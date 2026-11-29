@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
+import '../../theme/dl_context.dart';
+import '../../theme/devlink_tokens.dart';
 
 class ResetPasswordPage extends StatefulWidget {
   final String email;
@@ -58,10 +60,10 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(result.message),
-          backgroundColor: const Color(0xFFEF4444),
+          backgroundColor: context.cs.error,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           ),
         ),
       );
@@ -70,13 +72,9 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
 
   void _showSuccessDialog() {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardColor = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final textPrimary = isDark
-        ? const Color(0xFFF1F5F9)
-        : const Color(0xFF0F172A);
-    final textSecondary = isDark
-        ? const Color(0xFF94A3B8)
-        : const Color(0xFF64748B);
+    final cardColor = context.cs.surfaceContainerLowest;
+    final textPrimary = context.cs.onSurface;
+    final textSecondary = context.cs.onSurfaceVariant;
 
     // ✅ تحديد حجم مناسب للديسكتوب
     final screenWidth = MediaQuery.of(context).size.width;
@@ -89,47 +87,47 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
         return Dialog(
           backgroundColor: cardColor,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           ),
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: dialogMaxWidth),
             child: Padding(
-              padding: EdgeInsets.all(screenWidth > 1100 ? 32 : 24),
+              padding: EdgeInsets.all(screenWidth > 1100 ? DevLinkTokens.space2xl : DevLinkTokens.spaceXl),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    padding: EdgeInsets.all(screenWidth > 1100 ? 20 : 16),
+                    padding: EdgeInsets.all(screenWidth > 1100 ? DevLinkTokens.spaceLg : DevLinkTokens.spaceLg),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withOpacity(0.12),
+                      color: context.dl.success.withOpacity(0.12),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       Icons.check_rounded,
-                      color: const Color(0xFF10B981),
-                      size: screenWidth > 1100 ? 48 : 40,
+                      color: context.dl.success,
+                      size: screenWidth > 1100 ? DevLinkTokens.iconHero : DevLinkTokens.iconXl,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: DevLinkTokens.spaceLg),
                   Text(
-                    'Password Reset!',
+                    'Password changed',
                     style: TextStyle(
-                      fontSize: screenWidth > 1100 ? 24 : 20,
-                      fontWeight: FontWeight.w800,
+                      fontSize: screenWidth > 1100 ? DevLinkTokens.fontHeadline : DevLinkTokens.fontTitleLarge,
+                      fontWeight: FontWeight.w700,
                       color: textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: DevLinkTokens.spaceSm),
                   Text(
-                    'Your password has been updated. You can now log in with your new password.',
+                    'Your password was changed. Sign in with the new password.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: textSecondary,
-                      fontSize: screenWidth > 1100 ? 14 : 13,
+                      fontSize: screenWidth > 1100 ? DevLinkTokens.fontLabel : DevLinkTokens.fontCaption,
                       height: 1.4,
                     ),
                   ),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: DevLinkTokens.spaceXl),
                   SizedBox(
                     width: double.infinity,
                     height: screenWidth > 1100 ? 54 : 48,
@@ -140,18 +138,18 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                             .popUntil((route) => route.isFirst);
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF3B82F6),
-                        foregroundColor: Colors.white,
-                        elevation: 0,
+                        backgroundColor: context.cs.primary,
+                        foregroundColor: context.cs.onPrimary,
+                        elevation: DevLinkTokens.elevationNone,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                         ),
                       ),
                       child: Text(
-                        'Back to Login',
+                        'Back to sign in',
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
-                          fontSize: screenWidth > 1100 ? 15 : 14,
+                          fontSize: screenWidth > 1100 ? DevLinkTokens.fontBodySmall : DevLinkTokens.fontLabel,
                         ),
                       ),
                     ),
@@ -170,33 +168,15 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
     // ✅ كشف الوضع
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final bgColor = isDark
-        ? const Color(0xFF0F172A)
-        : const Color(0xFFF8FAFC);
-    final cardColor = isDark
-        ? const Color(0xFF1E293B)
-        : Colors.white;
-    final textPrimary = isDark
-        ? const Color(0xFFF1F5F9)
-        : const Color(0xFF0F172A);
-    final textSecondary = isDark
-        ? const Color(0xFF94A3B8)
-        : const Color(0xFF64748B);
-    final textMuted = isDark
-        ? const Color(0xFF64748B)
-        : const Color(0xFF94A3B8);
-    final borderColor = isDark
-        ? const Color(0xFF334155)
-        : const Color(0xFFE2E8F0);
-    final iconColor = isDark
-        ? const Color(0xFFCBD5E1)
-        : const Color(0xFF1E293B);
-    final iconBg = isDark
-        ? const Color(0xFF3B82F6).withOpacity(0.15)
-        : const Color(0xFFE0EAFF);
-    final iconFg = isDark
-        ? const Color(0xFF60A5FA)
-        : const Color(0xFF1D4ED8);
+    final bgColor = context.cs.surface;
+    final cardColor = context.cs.surfaceContainerLowest;
+    final textPrimary = context.cs.onSurface;
+    final textSecondary = context.cs.onSurfaceVariant;
+    final textMuted = context.cs.onSurfaceVariant;
+    final borderColor = context.cs.outlineVariant;
+    final iconColor = context.cs.onSurface;
+    final iconBg = context.cs.primaryContainer;
+    final iconFg = context.cs.primary;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -226,16 +206,16 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                       // ===== Back Button =====
                       Material(
                         color: cardColor,
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                           onTap: () => Navigator.pop(context),
                           child: Container(
                             width: 44,
                             height: 44,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                               border: Border.all(
                                 color: borderColor,
                                 width: 1.2,
@@ -244,13 +224,13 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                             child: Icon(
                               Icons.arrow_back_rounded,
                               color: iconColor,
-                              size: 20,
+                              size: DevLinkTokens.iconMd,
                             ),
                           ),
                         ),
                       ),
 
-                      SizedBox(height: isDesktop ? 44 : 32),
+                      SizedBox(height: isDesktop ? DevLinkTokens.space3xl : DevLinkTokens.space2xl),
 
                       // ===== Icon =====
                       Center(
@@ -264,38 +244,38 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                           child: Center(
                             child: Icon(
                               Icons.password_rounded,
-                              size: isDesktop ? 46 : 38,
+                              size: isDesktop ? DevLinkTokens.iconHero : DevLinkTokens.iconXl,
                               color: iconFg,
                             ),
                           ),
                         ),
                       ),
 
-                      SizedBox(height: isDesktop ? 32 : 24),
+                      SizedBox(height: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceXl),
 
                       // ===== Title =====
                       Center(
                         child: Text(
-                          'New Password',
+                          'New password',
                           style: TextStyle(
-                            fontSize: isDesktop ? 32 : 27,
-                            fontWeight: FontWeight.w800,
+                            fontSize: isDesktop ? DevLinkTokens.fontDisplay : DevLinkTokens.fontHeadlineLarge,
+                            fontWeight: FontWeight.w700,
                             color: textPrimary,
-                            letterSpacing: -0.8,
+                            letterSpacing: 0,
                           ),
                         ),
                       ),
 
-                      const SizedBox(height: 10),
+                      const SizedBox(height: DevLinkTokens.spaceSm),
 
                       Center(
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg),
                           child: Text(
                             'Create a strong new password for your account',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              fontSize: isDesktop ? 14.5 : 13.5,
+                              fontSize: isDesktop ? DevLinkTokens.fontLabel : DevLinkTokens.fontCaption,
                               color: textSecondary,
                               height: 1.5,
                               fontWeight: FontWeight.w500,
@@ -304,14 +284,14 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                         ),
                       ),
 
-                      SizedBox(height: isDesktop ? 42 : 34),
+                      SizedBox(height: isDesktop ? DevLinkTokens.space3xl : DevLinkTokens.space2xl),
 
                       // ===== Form Card =====
                       Container(
-                        padding: EdgeInsets.all(isDesktop ? 32 : 24),
+                        padding: EdgeInsets.all(isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceXl),
                         decoration: BoxDecoration(
                           color: cardColor,
-                          borderRadius: BorderRadius.circular(26),
+                          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                           border: Border.all(
                             color: borderColor,
                             width: 1.2,
@@ -323,23 +303,21 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'New Password',
+                                'New password',
                                 style: TextStyle(
-                                  fontSize: isDesktop ? 14 : 13,
-                                  fontWeight: FontWeight.w800,
-                                  color: isDark
-                                      ? const Color(0xFFCBD5E1)
-                                      : const Color(0xFF334155),
-                                  letterSpacing: 0.3,
+                                  fontSize: isDesktop ? DevLinkTokens.fontLabel : DevLinkTokens.fontCaption,
+                                  fontWeight: FontWeight.w700,
+                                  color: context.cs.onSurface,
+                                  letterSpacing: 0,
                                 ),
                               ),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: DevLinkTokens.spaceMd),
                               TextFormField(
                                 controller: _passController,
                                 obscureText: _obscurePass,
-                                cursorColor: const Color(0xFF3B82F6),
+                                cursorColor: context.cs.primary,
                                 style: TextStyle(
-                                  fontSize: isDesktop ? 16 : 15,
+                                  fontSize: isDesktop ? DevLinkTokens.fontBody : DevLinkTokens.fontBodySmall,
                                   fontWeight: FontWeight.w600,
                                   color: textPrimary,
                                 ),
@@ -348,7 +326,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                                   icon: Icons.lock_outline_rounded,
                                   isDark: isDark,
                                   isDesktop: isDesktop,
-                                  suffix: IconButton(
+                                  suffix: IconButton(tooltip: _obscurePass ? 'Show password' : 'Hide password', 
                                     onPressed: () => setState(
                                         () => _obscurePass = !_obscurePass),
                                     icon: Icon(
@@ -371,26 +349,24 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                                 },
                               ),
 
-                              const SizedBox(height: 20),
+                              const SizedBox(height: DevLinkTokens.spaceLg),
 
                               Text(
-                                'Confirm Password',
+                                'Confirm password',
                                 style: TextStyle(
-                                  fontSize: isDesktop ? 14 : 13,
-                                  fontWeight: FontWeight.w800,
-                                  color: isDark
-                                      ? const Color(0xFFCBD5E1)
-                                      : const Color(0xFF334155),
-                                  letterSpacing: 0.3,
+                                  fontSize: isDesktop ? DevLinkTokens.fontLabel : DevLinkTokens.fontCaption,
+                                  fontWeight: FontWeight.w700,
+                                  color: context.cs.onSurface,
+                                  letterSpacing: 0,
                                 ),
                               ),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: DevLinkTokens.spaceMd),
                               TextFormField(
                                 controller: _confirmController,
                                 obscureText: _obscureConfirm,
-                                cursorColor: const Color(0xFF3B82F6),
+                                cursorColor: context.cs.primary,
                                 style: TextStyle(
-                                  fontSize: isDesktop ? 16 : 15,
+                                  fontSize: isDesktop ? DevLinkTokens.fontBody : DevLinkTokens.fontBodySmall,
                                   fontWeight: FontWeight.w600,
                                   color: textPrimary,
                                 ),
@@ -399,7 +375,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                                   icon: Icons.lock_outline_rounded,
                                   isDark: isDark,
                                   isDesktop: isDesktop,
-                                  suffix: IconButton(
+                                  suffix: IconButton(tooltip: _obscureConfirm ? 'Show password' : 'Hide password', 
                                     onPressed: () => setState(() =>
                                         _obscureConfirm = !_obscureConfirm),
                                     icon: Icon(
@@ -422,59 +398,46 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                                 },
                               ),
 
-                              SizedBox(height: isDesktop ? 28 : 24),
+                              SizedBox(height: isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceXl),
 
                               // ===== Reset Button =====
                               SizedBox(
                                 width: double.infinity,
                                 height: isDesktop ? 62 : 58,
                                 child: Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(18),
-                                    gradient: const LinearGradient(
-                                      colors: [
-                                        Color(0xFF2563EB),
-                                        Color(0xFF3B82F6),
-                                        Color(0xFF06B6D4),
-                                      ],
-                                    ),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: const Color(0xFF3B82F6)
-                                            .withOpacity(0.35),
-                                        blurRadius: 20,
-                                        offset: const Offset(0, 10),
-                                      ),
-                                    ],
+                                  decoration: BoxDecoration(color: context.cs.primary, 
+                                    borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+                                    
+                                    
                                   ),
                                   child: ElevatedButton(
                                     onPressed: _isLoading ? null : _onReset,
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: Colors.transparent,
-                                      foregroundColor: Colors.white,
+                                      foregroundColor: context.cs.onPrimary,
                                       shadowColor: Colors.transparent,
                                       disabledBackgroundColor:
                                           Colors.transparent,
                                       shape: RoundedRectangleBorder(
                                         borderRadius:
-                                            BorderRadius.circular(18),
+                                            BorderRadius.circular(DevLinkTokens.radiusMd),
                                       ),
                                     ),
                                     child: _isLoading
-                                        ? const SizedBox(
+                                        ? SizedBox(
                                             width: 22,
                                             height: 22,
                                             child: CircularProgressIndicator(
                                               strokeWidth: 2.5,
-                                              color: Colors.white,
+                                              color: context.cs.onPrimary,
                                             ),
                                           )
                                         : Text(
-                                            'RESET PASSWORD',
+                                            'Reset password',
                                             style: TextStyle(
-                                              fontSize: isDesktop ? 15 : 14,
-                                              fontWeight: FontWeight.w900,
-                                              letterSpacing: 1.6,
+                                              fontSize: isDesktop ? DevLinkTokens.fontBodySmall : DevLinkTokens.fontLabel,
+                                              fontWeight: FontWeight.w700,
+                                              letterSpacing: 0,
                                             ),
                                           ),
                                   ),
@@ -485,7 +448,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                         ),
                       ),
 
-                      SizedBox(height: isDesktop ? 36 : 26),
+                      SizedBox(height: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceXl),
                     ],
                   ),
                 ),
@@ -504,65 +467,57 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
     required bool isDesktop,
     Widget? suffix,
   }) {
-    final textMuted = isDark
-        ? const Color(0xFF64748B)
-        : const Color(0xFF94A3B8);
-    final borderColor = isDark
-        ? const Color(0xFF334155)
-        : const Color(0xFFE2E8F0);
-    final inputFill = isDark
-        ? const Color(0xFF0F172A)
-        : const Color(0xFFF8FAFC);
-    final iconColor = isDark
-        ? const Color(0xFF60A5FA)
-        : const Color(0xFF1D4ED8);
+    final textMuted = context.cs.onSurfaceVariant;
+    final borderColor = context.cs.outlineVariant;
+    final inputFill = context.cs.surface;
+    final iconColor = context.cs.primary;
 
     return InputDecoration(
       hintText: hint,
       hintStyle: TextStyle(
         color: textMuted,
-        fontSize: 14,
+        fontSize: DevLinkTokens.fontLabel,
       ),
       prefixIcon: Padding(
-        padding: const EdgeInsets.only(left: 14, right: 6),
+        padding: const EdgeInsetsDirectional.only(start: DevLinkTokens.spaceMd, end: DevLinkTokens.spaceXs),
         child: Icon(
           icon,
           color: iconColor,
-          size: 20,
+          size: DevLinkTokens.iconMd,
         ),
       ),
       suffixIcon: suffix,
       filled: true,
       fillColor: inputFill,
       contentPadding: EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: isDesktop ? 22 : 20,
+        horizontal: DevLinkTokens.spaceLg,
+        vertical: isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceLg,
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         borderSide: BorderSide(
           color: borderColor,
           width: 1.4,
         ),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(
-          color: Color(0xFF3B82F6),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+        borderSide: BorderSide(
+          color: context.cs.primary,
           width: 2,
         ),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(
-          color: Color(0xFFEF4444),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+        borderSide: BorderSide(
+          color: context.cs.error,
           width: 1.4,
         ),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(
-          color: Color(0xFFEF4444),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+        borderSide: BorderSide(
+          color: context.cs.error,
           width: 2,
         ),
       ),

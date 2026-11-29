@@ -11,6 +11,8 @@ import 'admin_verifications_page.dart';
 import 'admin_add_admin_page.dart';
 import 'admin_support_page.dart';
 import 'admin_statistics_page.dart';
+import '../../theme/dl_context.dart';
+import '../../theme/devlink_tokens.dart';
 
 class AdminDashboardPage extends StatefulWidget {
   final int userId;
@@ -27,12 +29,12 @@ class AdminDashboardPage extends StatefulWidget {
 
 class _AdminDashboardPageState extends State<AdminDashboardPage>
     with SingleTickerProviderStateMixin {
-  static const Color primary = Color(0xFF3B82F6);
-  static const Color violet = Color(0xFF8B5CF6);
-  static const Color green = Color(0xFF10B981);
-  static const Color amber = Color(0xFFF59E0B);
-  static const Color pink = Color(0xFFEC4899);
-  static const Color cyan = Color(0xFF06B6D4);
+  Color get primary => context.cs.primary;
+  Color get violet => context.cs.primary;
+  Color get green => context.dl.success;
+  Color get amber => context.dl.warning;
+  Color get pink => context.cs.tertiary;
+  Color get cyan => context.cs.primary;
 
   late AnimationController _controller;
   late Animation<double> _fade;
@@ -90,8 +92,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
 
     return Scaffold(
       backgroundColor: isDark
-          ? const Color(0xFF0B1120)
-          : const Color(0xFFF4F7FC),
+          ? context.cs.surface
+          : context.cs.surface,
       body: Stack(
         children: [
           Positioned.fill(
@@ -119,9 +121,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
                           slivers: [
                             SliverToBoxAdapter(
                               child: Padding(
-                                padding: EdgeInsets.fromLTRB(
+                                padding: EdgeInsetsDirectional.fromSTEB(
                                   horizontalPadding,
-                                  18,
+                                  DevLinkTokens.spaceLg,
                                   horizontalPadding,
                                   0,
                                 ),
@@ -130,9 +132,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
                             ),
                             SliverToBoxAdapter(
                               child: Padding(
-                                padding: EdgeInsets.fromLTRB(
+                                padding: EdgeInsetsDirectional.fromSTEB(
                                   horizontalPadding,
-                                  28,
+                                  DevLinkTokens.spaceXl,
                                   horizontalPadding,
                                   0,
                                 ),
@@ -144,9 +146,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
                             ),
                             SliverToBoxAdapter(
                               child: Padding(
-                                padding: EdgeInsets.fromLTRB(
+                                padding: EdgeInsetsDirectional.fromSTEB(
                                   horizontalPadding,
-                                  26,
+                                  DevLinkTokens.spaceXl,
                                   horizontalPadding,
                                   0,
                                 ),
@@ -156,11 +158,11 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
                               ),
                             ),
                             SliverPadding(
-                              padding: EdgeInsets.fromLTRB(
+                              padding: EdgeInsetsDirectional.fromSTEB(
                                 horizontalPadding,
-                                16,
+                                DevLinkTokens.spaceLg,
                                 horizontalPadding,
-                                32,
+                                DevLinkTokens.space2xl,
                               ),
                               sliver: SliverLayoutBuilder(
                                 builder: (context, sliver) {
@@ -195,11 +197,11 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
                             ),
                             SliverToBoxAdapter(
                               child: Padding(
-                                padding: EdgeInsets.fromLTRB(
+                                padding: EdgeInsetsDirectional.fromSTEB(
                                   horizontalPadding,
                                   0,
                                   horizontalPadding,
-                                  28,
+                                  DevLinkTokens.spaceXl,
                                 ),
                                 child: _buildFooter(isDark),
                               ),
@@ -225,28 +227,14 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
           child: CustomPaint(
             painter: _GridPainter(
               color: isDark
-                  ? Colors.white.withOpacity(0.025)
-                  : const Color(0xFF64748B)
+                  ? context.cs.surfaceContainerLowest.withOpacity(0.025)
+                  : context.cs.outline
                       .withOpacity(0.045),
             ),
           ),
         ),
-        Positioned(
-          top: -180,
-          right: -100,
-          child: _orb(
-            420,
-            primary.withOpacity(isDark ? 0.15 : 0.09),
-          ),
-        ),
-        Positioned(
-          bottom: -180,
-          left: -100,
-          child: _orb(
-            400,
-            violet.withOpacity(isDark ? 0.13 : 0.08),
-          ),
-        ),
+        
+        
       ],
     );
   }
@@ -271,18 +259,18 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
   Widget _buildTopBar(bool isDark) {
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: 18,
-        vertical: 14,
+        horizontal: DevLinkTokens.spaceLg,
+        vertical: DevLinkTokens.spaceMd,
       ),
       decoration: BoxDecoration(
         color: isDark
-            ? const Color(0xFF111C30).withOpacity(0.94)
-            : Colors.white.withOpacity(0.94),
-        borderRadius: BorderRadius.circular(22),
+            ? context.cs.surface.withOpacity(0.94)
+            : context.cs.surfaceContainerLowest.withOpacity(0.94),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         border: Border.all(
           color: isDark
-              ? Colors.white.withOpacity(0.07)
-              : const Color(0xFFE5EAF3),
+              ? context.cs.surfaceContainerLowest.withOpacity(0.07)
+              : context.cs.outlineVariant,
         ),
       ),
       child: LayoutBuilder(
@@ -294,28 +282,18 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
               Container(
                 width: 46,
                 height: 46,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [primary, violet],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(15),
-                  boxShadow: [
-                    BoxShadow(
-                      color: primary.withOpacity(0.25),
-                      blurRadius: 16,
-                      offset: const Offset(0, 5),
-                    ),
-                  ],
+                decoration: BoxDecoration(color: context.cs.primary, 
+                  
+                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+                  
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.hub_rounded,
-                  color: Colors.white,
-                  size: 25,
+                  color: context.cs.onPrimary,
+                  size: DevLinkTokens.iconLg,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: DevLinkTokens.spaceMd),
               Expanded(
                 child: Column(
                   crossAxisAlignment:
@@ -324,24 +302,24 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
                     Text(
                       'DevLink',
                       style: TextStyle(
-                        fontSize: 21,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.7,
+                        fontSize: DevLinkTokens.fontTitleLarge,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0,
                         color: isDark
-                            ? Colors.white
-                            : const Color(0xFF17233B),
+                            ? context.cs.onPrimary
+                            : context.cs.onSurface,
                       ),
                     ),
                     if (!compact)
                       Text(
                         'ADMINISTRATION PORTAL',
                         style: TextStyle(
-                          fontSize: 9,
-                          letterSpacing: 1.3,
-                          fontWeight: FontWeight.w800,
+                          fontSize: DevLinkTokens.fontMicro,
+                          letterSpacing: 0,
+                          fontWeight: FontWeight.w700,
                           color: isDark
-                              ? Colors.white54
-                              : Colors.blueGrey,
+                              ? context.cs.onPrimary
+                              : context.cs.onSurfaceVariant,
                         ),
                       ),
                   ],
@@ -351,23 +329,23 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
                 themeManager: themeManager,
                 compact: true,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: DevLinkTokens.spaceSm),
               Tooltip(
                 message: 'Logout',
                 child: Material(
-                  color: const Color(0xFFEF4444)
+                  color: context.cs.error
                       .withOpacity(0.10),
-                  borderRadius: BorderRadius.circular(13),
+                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                   child: InkWell(
                     onTap: _logout,
-                    borderRadius: BorderRadius.circular(13),
-                    child: const SizedBox(
+                    borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+                    child: SizedBox(
                       width: 44,
                       height: 44,
                       child: Icon(
                         Icons.logout_rounded,
-                        color: Color(0xFFEF4444),
-                        size: 21,
+                        color: context.cs.error,
+                        size: DevLinkTokens.iconMd,
                       ),
                     ),
                   ),
@@ -384,44 +362,22 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
     final compact = width < 700;
 
     return Container(
-      padding: EdgeInsets.all(compact ? 24 : 36),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF2563EB),
-            Color(0xFF4F46E5),
-            Color(0xFF7138C9),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(30),
-        boxShadow: [
-          BoxShadow(
-            color: primary.withOpacity(0.23),
-            blurRadius: 35,
-            offset: const Offset(0, 16),
-          ),
-        ],
+      padding: EdgeInsets.all(compact ? DevLinkTokens.spaceXl : DevLinkTokens.space2xl),
+      decoration: BoxDecoration(color: context.cs.primary, 
+        
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusFull),
+        
       ),
       child: Stack(
         children: [
-          Positioned(
-            right: -24,
-            top: -35,
-            child: Icon(
-              Icons.hub_rounded,
-              size: compact ? 130 : 200,
-              color: Colors.white.withOpacity(0.07),
-            ),
-          ),
+          
           Positioned(
             right: compact ? 0 : 30,
             bottom: -25,
             child: Icon(
               Icons.code_rounded,
-              size: compact ? 80 : 120,
-              color: Colors.white.withOpacity(0.06),
+              size: compact ? DevLinkTokens.iconHero : DevLinkTokens.iconHero,
+              color: context.cs.onPrimary.withOpacity(0.06),
             ),
           ),
           Column(
@@ -429,49 +385,49 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 7,
+                  horizontal: DevLinkTokens.spaceMd,
+                  vertical: DevLinkTokens.spaceSm,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(30),
+                  color: context.cs.surfaceContainerLowest.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusFull),
                   border: Border.all(
-                    color: Colors.white.withOpacity(0.18),
+                    color: context.cs.surfaceContainerLowest.withOpacity(0.18),
                   ),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
                       Icons.shield_rounded,
-                      color: Colors.white,
-                      size: 15,
+                      color: context.cs.onPrimary,
+                      size: DevLinkTokens.iconSm,
                     ),
-                    SizedBox(width: 7),
+                    SizedBox(width: DevLinkTokens.spaceSm),
                     Text(
                       'ADMIN CONTROL CENTER',
                       style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1,
+                        color: context.cs.onPrimary,
+                        fontSize: DevLinkTokens.fontMicro,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: DevLinkTokens.spaceXl),
               Text(
                 'Welcome back, Admin',
                 style: TextStyle(
-                  fontSize: compact ? 27 : 38,
+                  fontSize: compact ? DevLinkTokens.fontHeadlineLarge : DevLinkTokens.fontDisplay,
                   height: 1.15,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -1,
-                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0,
+                  color: context.cs.onPrimary,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: DevLinkTokens.spaceMd),
               ConstrainedBox(
                 constraints: const BoxConstraints(
                   maxWidth: 510,
@@ -480,13 +436,13 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
                   'Your platform, your control. Manage users, '
                   'review projects and keep DevLink running smoothly.',
                   style: TextStyle(
-                    fontSize: compact ? 13 : 15,
+                    fontSize: compact ? DevLinkTokens.fontCaption : DevLinkTokens.fontBodySmall,
                     height: 1.7,
-                    color: Colors.white.withOpacity(0.83),
+                    color: context.cs.onPrimary.withOpacity(0.83),
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: DevLinkTokens.spaceXl),
               Wrap(
                 spacing: 10,
                 runSpacing: 10,
@@ -511,23 +467,23 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
   Widget _heroPill(IconData icon, String label) {
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 9,
+        horizontal: DevLinkTokens.spaceMd,
+        vertical: DevLinkTokens.spaceSm,
       ),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.12),
-        borderRadius: BorderRadius.circular(12),
+        color: context.cs.surfaceContainerLowest.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: Colors.white, size: 16),
-          const SizedBox(width: 7),
+          Icon(icon, color: context.cs.onPrimary, size: DevLinkTokens.iconSm),
+          const SizedBox(width: DevLinkTokens.spaceSm),
           Text(
             label,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 11,
+            style: TextStyle(
+              color: context.cs.onPrimary,
+              fontSize: DevLinkTokens.fontMicro,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -544,10 +500,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
           height: 34,
           decoration: BoxDecoration(
             color: primary,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: DevLinkTokens.spaceMd),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -555,22 +511,22 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
               Text(
                 'Workspace',
                 style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -0.5,
+                  fontSize: DevLinkTokens.fontTitleLarge,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0,
                   color: isDark
-                      ? Colors.white
-                      : const Color(0xFF17233B),
+                      ? context.cs.onPrimary
+                      : context.cs.onSurface,
                 ),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: DevLinkTokens.spaceXs),
               Text(
                 'Everything you need, in one place.',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: DevLinkTokens.fontMicro,
                   color: isDark
-                      ? Colors.white54
-                      : Colors.blueGrey.shade500,
+                      ? context.cs.onPrimary
+                      : context.cs.onSurfaceVariant,
                 ),
               ),
             ],
@@ -578,28 +534,28 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
         ),
         Container(
           padding: const EdgeInsets.symmetric(
-            horizontal: 11,
-            vertical: 8,
+            horizontal: DevLinkTokens.spaceMd,
+            vertical: DevLinkTokens.spaceSm,
           ),
           decoration: BoxDecoration(
             color: primary.withOpacity(0.10),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           ),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
                 Icons.dashboard_customize_rounded,
                 color: primary,
-                size: 16,
+                size: DevLinkTokens.iconSm,
               ),
-              SizedBox(width: 6),
+              SizedBox(width: DevLinkTokens.spaceXs),
               Text(
                 '6 modules',
                 style: TextStyle(
                   color: primary,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                  fontSize: DevLinkTokens.fontMicro,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
@@ -701,47 +657,47 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
 
   Widget _buildFooter(bool isDark) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
       decoration: BoxDecoration(
         color: isDark
-            ? const Color(0xFF111C30)
-            : Colors.white.withOpacity(0.85),
-        borderRadius: BorderRadius.circular(18),
+            ? context.cs.surface
+            : context.cs.surfaceContainerLowest.withOpacity(0.85),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         border: Border.all(
           color: isDark
-              ? Colors.white.withOpacity(0.06)
-              : const Color(0xFFE5EAF3),
+              ? context.cs.surfaceContainerLowest.withOpacity(0.06)
+              : context.cs.outlineVariant,
         ),
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.hub_rounded,
             color: primary,
-            size: 21,
+            size: DevLinkTokens.iconMd,
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: DevLinkTokens.spaceSm),
           Expanded(
             child: Text(
               'DevLink Administration',
               style: TextStyle(
-                fontWeight: FontWeight.w800,
-                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                fontSize: DevLinkTokens.fontMicro,
                 color: isDark
-                    ? Colors.white70
-                    : const Color(0xFF334155),
+                    ? context.cs.onPrimary
+                    : context.cs.onSurface,
               ),
             ),
           ),
           Text(
             'CONTROL PANEL',
             style: TextStyle(
-              fontSize: 9,
-              letterSpacing: 1.2,
-              fontWeight: FontWeight.w800,
+              fontSize: DevLinkTokens.fontMicro,
+              letterSpacing: 0,
+              fontWeight: FontWeight.w700,
               color: isDark
-                  ? Colors.white38
-                  : Colors.blueGrey.shade300,
+                  ? context.cs.onPrimary
+                  : context.cs.onSurfaceVariant,
             ),
           ),
         ],
@@ -796,37 +752,27 @@ class _ModuleCardState extends State<_ModuleCard> {
         ),
         decoration: BoxDecoration(
           color: isDark
-              ? const Color(0xFF111C30)
-              : Colors.white,
-          borderRadius: BorderRadius.circular(23),
+              ? context.cs.surface
+              : context.cs.surfaceContainerLowest,
+          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           border: Border.all(
             color: _hovered
                 ? color.withOpacity(0.55)
                 : isDark
-                    ? Colors.white.withOpacity(0.07)
-                    : const Color(0xFFE8EDF5),
+                    ? context.cs.surfaceContainerLowest.withOpacity(0.07)
+                    : context.cs.outlineVariant,
             width: 1.2,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: _hovered
-                  ? color.withOpacity(0.12)
-                  : Colors.black.withOpacity(
-                      isDark ? 0.06 : 0.025,
-                    ),
-              blurRadius: _hovered ? 25 : 14,
-              offset: Offset(0, _hovered ? 10 : 5),
-            ),
-          ],
+          
         ),
         child: Material(
           color: Colors.transparent,
-          borderRadius: BorderRadius.circular(23),
+          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           child: InkWell(
             onTap: widget.onTap,
-            borderRadius: BorderRadius.circular(23),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             child: Padding(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final horizontal =
@@ -842,15 +788,15 @@ class _ModuleCardState extends State<_ModuleCard> {
                             isDark ? 0.16 : 0.10,
                           ),
                           borderRadius:
-                              BorderRadius.circular(17),
+                              BorderRadius.circular(DevLinkTokens.radiusMd),
                         ),
                         child: Icon(
                           widget.icon,
-                          size: 27,
+                          size: DevLinkTokens.iconLg,
                           color: color,
                         ),
                       ),
-                      const SizedBox(width: 14),
+                      const SizedBox(width: DevLinkTokens.spaceMd),
                       Expanded(
                         child: Column(
                           crossAxisAlignment:
@@ -863,28 +809,28 @@ class _ModuleCardState extends State<_ModuleCard> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: horizontal ? 14 : 16,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: -0.3,
+                                fontSize: horizontal ? DevLinkTokens.fontLabel : DevLinkTokens.fontBody,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0,
                                 color: isDark
-                                    ? Colors.white
-                                    : const Color(0xFF17233B),
+                                    ? context.cs.onPrimary
+                                    : context.cs.onSurface,
                               ),
                             ),
-                            const SizedBox(height: 5),
+                            const SizedBox(height: DevLinkTokens.spaceXs),
                             Text(
                               widget.subtitle,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize: DevLinkTokens.fontMicro,
                                 height: 1.4,
                                 color: isDark
-                                    ? Colors.white54
-                                    : Colors.blueGrey.shade500,
+                                    ? context.cs.onPrimary
+                                    : context.cs.onSurfaceVariant,
                               ),
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: DevLinkTokens.spaceSm),
                             Row(
                               children: [
                                 Container(
@@ -895,7 +841,7 @@ class _ModuleCardState extends State<_ModuleCard> {
                                     shape: BoxShape.circle,
                                   ),
                                 ),
-                                const SizedBox(width: 6),
+                                const SizedBox(width: DevLinkTokens.spaceXs),
                                 Flexible(
                                   child: Text(
                                     widget.description,
@@ -903,7 +849,7 @@ class _ModuleCardState extends State<_ModuleCard> {
                                     overflow:
                                         TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      fontSize: 10,
+                                      fontSize: DevLinkTokens.fontMicro,
                                       fontWeight: FontWeight.w700,
                                       color: color,
                                     ),
@@ -914,16 +860,16 @@ class _ModuleCardState extends State<_ModuleCard> {
                           ],
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: DevLinkTokens.spaceSm),
                       Container(
                         width: 34,
                         height: 34,
                         decoration: BoxDecoration(
                           color: isDark
-                              ? Colors.white.withOpacity(0.04)
-                              : const Color(0xFFF5F7FB),
+                              ? context.cs.surfaceContainerLowest.withOpacity(0.04)
+                              : context.cs.surface,
                           borderRadius:
-                              BorderRadius.circular(11),
+                              BorderRadius.circular(DevLinkTokens.radiusMd),
                         ),
                         child: Icon(
                           _hovered
@@ -932,8 +878,8 @@ class _ModuleCardState extends State<_ModuleCard> {
                           color: _hovered
                               ? color
                               : isDark
-                                  ? Colors.white38
-                                  : Colors.blueGrey.shade300,
+                                  ? context.cs.onPrimary
+                                  : context.cs.onSurfaceVariant,
                           size: 20,
                         ),
                       ),

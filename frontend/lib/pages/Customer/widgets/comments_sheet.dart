@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../../services/media_url.dart';
 import '../../../models/post_model.dart';
 import '../../../services/post_service.dart';
+import '../../../theme/dl_context.dart';
+import '../../../theme/devlink_tokens.dart';
 
 class CommentsSheet extends StatefulWidget {
   final int postId;
@@ -81,7 +83,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(result['message'] ?? 'Failed'),
-          backgroundColor: const Color(0xFFEF4444),
+          backgroundColor: context.cs.error,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -113,19 +115,11 @@ class _CommentsSheetState extends State<CommentsSheet> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardColor = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final textPrimary = isDark
-        ? const Color(0xFFF1F5F9)
-        : const Color(0xFF0F172A);
-    final textSecondary = isDark
-        ? const Color(0xFF94A3B8)
-        : const Color(0xFF64748B);
-    final borderColor = isDark
-        ? const Color(0xFF334155)
-        : const Color(0xFFE2E8F0);
-    final inputFill = isDark
-        ? const Color(0xFF0F172A)
-        : const Color(0xFFF1F5F9);
+    final cardColor = context.cs.surfaceContainerLowest;
+    final textPrimary = context.cs.onSurface;
+    final textSecondary = context.cs.onSurfaceVariant;
+    final borderColor = context.cs.outlineVariant;
+    final inputFill = context.cs.surface;
 
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
@@ -139,43 +133,43 @@ class _CommentsSheetState extends State<CommentsSheet> {
         decoration: BoxDecoration(
           color: cardColor,
           borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(28),
+            top: Radius.circular(DevLinkTokens.radiusMd),
           ),
         ),
         child: Column(
           children: [
             Container(
-              margin: const EdgeInsets.only(top: 10, bottom: 6),
+              margin: const EdgeInsets.only(top: DevLinkTokens.spaceSm, bottom: DevLinkTokens.spaceXs),
               width: 40,
               height: 4,
               decoration: BoxDecoration(
                 color: textSecondary.withOpacity(0.4),
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(DevLinkTokens.radiusXs),
               ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: 20,
-                vertical: 10,
+                horizontal: DevLinkTokens.spaceLg,
+                vertical: DevLinkTokens.spaceSm,
               ),
               child: Row(
                 children: [
                   Icon(
                     Icons.chat_bubble_outline_rounded,
-                    size: 20,
+                    size: DevLinkTokens.iconMd,
                     color: textPrimary,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: DevLinkTokens.spaceSm),
                   Text(
                     'Comments',
                     style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w900,
+                      fontSize: DevLinkTokens.fontBody,
+                      fontWeight: FontWeight.w700,
                       color: textPrimary,
                     ),
                   ),
                   const Spacer(),
-                  IconButton(
+                  IconButton(tooltip: 'Close', 
                     onPressed: () =>
                         Navigator.pop(context, _addedSomething),
                     icon: Icon(
@@ -189,29 +183,29 @@ class _CommentsSheetState extends State<CommentsSheet> {
             Divider(height: 1, color: borderColor),
             Expanded(
               child: _isLoading
-                  ? const Center(
+                  ? Center(
                       child: CircularProgressIndicator(
-                        color: Color(0xFF8B5CF6),
+                        color: context.cs.primary,
                       ),
                     )
                   : _comments.isEmpty
                       ? _empty(textSecondary)
                       : ListView.separated(
                           controller: _scrollController,
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
                           itemCount: _comments.length,
                           separatorBuilder: (_, __) =>
-                              const SizedBox(height: 12),
+                              const SizedBox(height: DevLinkTokens.spaceMd),
                           itemBuilder: (_, i) =>
                               _commentTile(_comments[i], isDark),
                         ),
             ),
             Divider(height: 1, color: borderColor),
             Container(
-              padding: EdgeInsets.fromLTRB(
-                12,
-                8,
-                12,
+              padding: EdgeInsetsDirectional.fromSTEB(
+                DevLinkTokens.spaceMd,
+                DevLinkTokens.spaceSm,
+                DevLinkTokens.spaceMd,
                 8 + bottomInset,
               ),
               color: cardColor,
@@ -225,61 +219,61 @@ class _CommentsSheetState extends State<CommentsSheet> {
                       onSubmitted: (_) => _send(),
                       style: TextStyle(
                         color: textPrimary,
-                        fontSize: 14,
+                        fontSize: DevLinkTokens.fontLabel,
                         fontWeight: FontWeight.w500,
                       ),
                       decoration: InputDecoration(
                         hintText: 'Write a comment...',
                         hintStyle: TextStyle(
                           color: textSecondary,
-                          fontSize: 13.5,
+                          fontSize: DevLinkTokens.fontCaption,
                         ),
                         filled: true,
                         fillColor: inputFill,
                         contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
+                          horizontal: DevLinkTokens.spaceLg,
+                          vertical: DevLinkTokens.spaceMd,
                         ),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                           borderSide: BorderSide.none,
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                           borderSide: BorderSide.none,
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
-                          borderSide: const BorderSide(
-                            color: Color(0xFF8B5CF6),
+                          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+                          borderSide: BorderSide(
+                            color: context.cs.primary,
                             width: 1.5,
                           ),
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: DevLinkTokens.spaceSm),
                   Material(
-                    color: const Color(0xFF8B5CF6),
+                    color: context.cs.primary,
                     shape: const CircleBorder(),
                     child: InkWell(
                       customBorder: const CircleBorder(),
                       onTap: _isSending ? null : _send,
                       child: Padding(
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(DevLinkTokens.spaceMd),
                         child: _isSending
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 18,
                                 height: 18,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.white,
+                                  color: context.cs.onPrimary,
                                 ),
                               )
-                            : const Icon(
+                            : Icon(
                                 Icons.send_rounded,
-                                color: Colors.white,
-                                size: 18,
+                                color: context.cs.onPrimary,
+                                size: DevLinkTokens.iconSm,
                               ),
                       ),
                     ),
@@ -300,24 +294,24 @@ class _CommentsSheetState extends State<CommentsSheet> {
         children: [
           Icon(
             Icons.chat_bubble_outline_rounded,
-            size: 48,
+            size: DevLinkTokens.iconHero,
             color: textSecondary.withOpacity(0.4),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: DevLinkTokens.spaceMd),
           Text(
             'No comments yet',
             style: TextStyle(
               color: textSecondary,
-              fontSize: 15,
+              fontSize: DevLinkTokens.fontBodySmall,
               fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: DevLinkTokens.spaceXs),
           Text(
             'Be the first to comment!',
             style: TextStyle(
               color: textSecondary,
-              fontSize: 12.5,
+              fontSize: DevLinkTokens.fontMicro,
             ),
           ),
         ],
@@ -326,21 +320,15 @@ class _CommentsSheetState extends State<CommentsSheet> {
   }
 
   Widget _commentTile(CommentModel c, bool isDark) {
-    final textPrimary = isDark
-        ? const Color(0xFFF1F5F9)
-        : const Color(0xFF0F172A);
-    final textSecondary = isDark
-        ? const Color(0xFF94A3B8)
-        : const Color(0xFF64748B);
-    final cardColor = isDark
-        ? const Color(0xFF0F172A)
-        : const Color(0xFFF8FAFC);
+    final textPrimary = context.cs.onSurface;
+    final textSecondary = context.cs.onSurfaceVariant;
+    final cardColor = context.cs.surface;
 
     final isMine = c.userId == widget.currentUserId;
     final isProg = c.authorType == 'Programmer';
     final accent = isProg
-        ? const Color(0xFF8B5CF6)
-        : const Color(0xFF10B981);
+        ? context.cs.primary
+        : context.dl.success;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -360,24 +348,24 @@ class _CommentsSheetState extends State<CommentsSheet> {
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Icon(
                       isProg ? Icons.code_rounded : Icons.person_rounded,
-                      size: 18,
+                      size: DevLinkTokens.iconSm,
                       color: accent,
                     ),
                   )
                 : Icon(
                     isProg ? Icons.code_rounded : Icons.person_rounded,
-                    size: 18,
+                    size: DevLinkTokens.iconSm,
                     color: accent,
                   ),
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: DevLinkTokens.spaceSm),
         Expanded(
           child: Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(DevLinkTokens.spaceMd),
             decoration: BoxDecoration(
               color: cardColor,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -390,38 +378,38 @@ class _CommentsSheetState extends State<CommentsSheet> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w900,
+                          fontSize: DevLinkTokens.fontCaption,
+                          fontWeight: FontWeight.w700,
                           color: textPrimary,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: DevLinkTokens.spaceXs),
                     Text(
                       '• ${_timeAgo(c.createdAt)}',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: DevLinkTokens.fontMicro,
                         color: textSecondary,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
                     const Spacer(),
                     if (isMine)
-                      GestureDetector(
+                      InkWell(
                         onTap: () => _deleteComment(c.id),
-                        child: const Icon(
+                        child: Icon(
                           Icons.delete_outline_rounded,
-                          size: 15,
-                          color: Color(0xFFEF4444),
+                          size: DevLinkTokens.iconSm,
+                          color: context.cs.error,
                         ),
                       ),
                   ],
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: DevLinkTokens.spaceXs),
                 Text(
                   c.content,
                   style: TextStyle(
-                    fontSize: 13.5,
+                    fontSize: DevLinkTokens.fontCaption,
                     color: textPrimary,
                     height: 1.4,
                     fontWeight: FontWeight.w500,

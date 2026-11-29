@@ -32,6 +32,6 @@ void main() {
     expect(find.textContaining('DevLink', findRichText: true), findsWidgets);
 
     // زر Sign Up
-    expect(find.text('Sign Up'), findsOneWidget);
+    expect(find.text('Sign up'), findsOneWidget);
   });
 }

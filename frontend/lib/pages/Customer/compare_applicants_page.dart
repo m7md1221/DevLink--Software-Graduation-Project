@@ -5,6 +5,8 @@ import '../../services/server_time.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
 import '../Common/application_details_page.dart';
+import '../../theme/dl_context.dart';
+import '../../widgets/dl/dl_components.dart';
 
 /// The owner's applicants side by side. Sorting is the customer's choice; there is no ranking.
 class CompareApplicantsPage extends StatefulWidget {
@@ -128,7 +130,7 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          padding: EdgeInsets.symmetric(horizontal: width < 720 ? 16 : 32, vertical: DevLinkTokens.spaceXl),
+          padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
           children: [
             Text(widget.projectTitle, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
             const SizedBox(height: DevLinkTokens.spaceSm),
@@ -138,22 +140,14 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
                 style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
             const SizedBox(height: DevLinkTokens.spaceLg),
             if (_loading && _rows.isEmpty)
-              const Padding(padding: EdgeInsets.all(DevLinkTokens.space2xl), child: Center(child: CircularProgressIndicator()))
+              const DLSkeletonList(rows: 3, rowHeight: 56)
             else if (_error != null)
-              Column(children: [
-                Text(_error!, style: theme.textTheme.bodyLarge),
-                const SizedBox(height: DevLinkTokens.spaceMd),
-                OutlinedButton(onPressed: _load, child: const Text('Try again')),
-              ])
+              DLErrorState(message: _error!, onRetry: _load)
             else if (_rows.isEmpty)
-              Container(
-                padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
-                decoration: BoxDecoration(
-                  border: Border.all(color: scheme.outlineVariant),
-                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                ),
-                child: Text('No applications yet. Programmers who apply appear here with their answer to each requirement.',
-                    style: theme.textTheme.bodyLarge),
+              const DLEmptyState(
+                icon: Icons.people_outline_rounded,
+                title: 'No applications yet',
+                message: 'Programmers who apply appear here with their answer to each requirement.',
               )
             else
               _table(theme),

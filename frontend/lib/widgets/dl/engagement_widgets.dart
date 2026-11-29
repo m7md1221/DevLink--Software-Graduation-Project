@@ -111,9 +111,9 @@ class DLTimeline extends StatelessWidget {
                 SizedBox(
                   width: 32,
                   child: Column(children: [
-                    Icon(_icon(events[i]['type'] as String?), size: 20, color: scheme.primary),
+                    Icon(_icon(events[i]['type'] as String?), size: DevLinkTokens.iconMd, color: scheme.primary),
                     if (i < events.length - 1)
-                      Expanded(child: Container(width: 2, margin: const EdgeInsets.symmetric(vertical: 4), color: scheme.outlineVariant)),
+                      Expanded(child: Container(width: 2, margin: const EdgeInsets.symmetric(vertical: DevLinkTokens.spaceXs), color: scheme.outlineVariant)),
                   ]),
                 ),
                 const SizedBox(width: DevLinkTokens.spaceSm),
@@ -124,7 +124,7 @@ class DLTimeline extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(events[i]['message'] ?? '', style: theme.textTheme.bodyMedium),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: DevLinkTokens.space2xs),
                         Text('${events[i]['actorName'] ?? ''} · ${formatWhen(events[i]['createdAt'] as String?)}',
                             style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                       ],
@@ -156,7 +156,7 @@ class DLCard extends StatelessWidget {
         side: BorderSide(color: borderColor ?? scheme.outlineVariant),
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
       ),
-      child: Padding(padding: const EdgeInsets.all(20), child: child),
+      child: Padding(padding: const EdgeInsets.all(DevLinkTokens.spaceLg), child: child),
     );
   }
 }

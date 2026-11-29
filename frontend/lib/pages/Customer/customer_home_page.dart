@@ -21,6 +21,8 @@ import 'user_profile_page.dart';
 import 'search_users_page.dart';
 import 'contact_support_page.dart';
 import '../Common/active_work_page.dart';
+import '../../theme/dl_context.dart';
+import '../../widgets/dl/dl_top_bar.dart';
 
 class CustomerHomePage extends StatefulWidget {
   final int userId;
@@ -49,24 +51,24 @@ class _CustomerHomePageState extends State<CustomerHomePage>
   Timer? _clockTimer;
   DateTime _currentTime = DateTime.now();
 
-  final List<Map<String, dynamic>> _proTips = [
+  List<Map<String, dynamic>> get _proTips => [
     {
       'icon': Icons.photo_camera_rounded,
       'title': 'Complete Your Profile',
       'desc': 'Add a profile photo to get 3x more engagement.',
-      'color': const Color(0xFF8B5CF6),
+      'color': context.cs.primary,
     },
     {
       'icon': Icons.bolt_rounded,
       'title': 'Be Fast',
       'desc': 'Reply quickly to build trust with clients.',
-      'color': const Color(0xFFF59E0B),
+      'color': context.dl.warning,
     },
     {
       'icon': Icons.verified_rounded,
       'title': 'Get Verified',
       'desc': 'Upload certificates for the verified badge.',
-      'color': const Color(0xFF10B981),
+      'color': context.dl.success,
     },
   ];
   int _currentTipIndex = 0;
@@ -206,7 +208,7 @@ class _CustomerHomePageState extends State<CustomerHomePage>
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, 0, DevLinkTokens.spaceLg, DevLinkTokens.spaceMd),
       child: Container(
         padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
         decoration: BoxDecoration(
@@ -260,9 +262,9 @@ class _CustomerHomePageState extends State<CustomerHomePage>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0F172A) : const Color(0xFFF5F3FF);
-    final cardColor = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final borderColor = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
+    final bgColor = context.cs.surface;
+    final cardColor = context.cs.surfaceContainerLowest;
+    final borderColor = context.cs.outlineVariant;
 
     final pages = [
       _buildFeedTab(),
@@ -279,80 +281,15 @@ class _CustomerHomePageState extends State<CustomerHomePage>
     return Scaffold(
       backgroundColor: bgColor,
       appBar: _currentIndex == 0
-          ? AppBar(
-              elevation: 0,
-              toolbarHeight: 60,
-              backgroundColor: Colors.transparent,
-              automaticallyImplyLeading: false,
-              flexibleSpace: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Color(0xFF8B5CF6), Color(0xFF6D28D9)],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Color(0x228B5CF6),
-                      blurRadius: 10,
-                      offset: Offset(0, 4),
-                    ),
-                  ],
-                ),
-              ),
-              title: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(Icons.hub_rounded, color: Colors.white, size: 18),
-                  ),
-                  const SizedBox(width: 10),
-                  const Text(
-                    'DevLink',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
-                      letterSpacing: -0.5,
-                    ),
-                  ),
-                ],
-              ),
+          ? DLTopBar(
+              userId: widget.userId,
+              themeManager: themeManager,
+              onSignOut: _logout,
               actions: [
-                IconButton(
-                  tooltip: 'Active work',
-                  icon: const Icon(Icons.work_outline_rounded, color: Colors.white),
+                DLTopBarAction(
+                  icon: Icons.work_outline_rounded,
+                  label: 'Active work',
                   onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ActiveWorkPage())),
-                ),
-                NotificationBell(
-                  userId: widget.userId,
-                  isDark: isDark,
-                ),
-                const SizedBox(width: 4),
-                ThemeToggle(themeManager: themeManager, compact: true),
-                const SizedBox(width: 8),
-                Padding(
-                  padding: const EdgeInsets.only(right: 12),
-                  child: Material(
-                    color: Colors.white.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(10),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
-                      onTap: _logout,
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: Colors.white.withOpacity(0.2), width: 1),
-                        ),
-                        child: const Icon(Icons.logout_rounded, color: Colors.white, size: 18),
-                      ),
-                    ),
-                  ),
                 ),
               ],
             )
@@ -373,11 +310,11 @@ class _CustomerHomePageState extends State<CustomerHomePage>
             onTap: (i) => setState(() => _currentIndex = i),
             type: BottomNavigationBarType.fixed,
             backgroundColor: cardColor,
-            selectedItemColor: const Color(0xFF8B5CF6),
-            unselectedItemColor: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
-            selectedFontSize: 11,
-            unselectedFontSize: 11,
-            elevation: 0,
+            selectedItemColor: context.cs.primary,
+            unselectedItemColor: context.cs.onSurfaceVariant,
+            selectedFontSize: DevLinkTokens.fontMicro,
+            unselectedFontSize: DevLinkTokens.fontMicro,
+            elevation: DevLinkTokens.elevationNone,
             items: const [
               BottomNavigationBarItem(icon: Icon(Icons.home_rounded), label: 'Home'),
               BottomNavigationBarItem(icon: Icon(Icons.search_rounded), label: 'Search'),
@@ -389,11 +326,12 @@ class _CustomerHomePageState extends State<CustomerHomePage>
       ),
       floatingActionButton: _currentIndex == 0
           ? FloatingActionButton(
+              tooltip: 'Write a post',
               onPressed: _openCreatePost,
-              backgroundColor: const Color(0xFF8B5CF6),
-              foregroundColor: Colors.white,
-              elevation: 6,
-              child: const Icon(Icons.add_rounded, size: 28),
+              backgroundColor: context.cs.primary,
+              foregroundColor: context.cs.onPrimary,
+              elevation: DevLinkTokens.elevationMenu,
+              child: const Icon(Icons.add_rounded, size: DevLinkTokens.iconLg),
             )
           : null,
     );
@@ -401,10 +339,10 @@ class _CustomerHomePageState extends State<CustomerHomePage>
 
   Widget _buildFeedTab() {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardColor = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final textPrimary = isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A);
-    final textSecondary = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
-    final borderColor = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
+    final cardColor = context.cs.surfaceContainerLowest;
+    final textPrimary = context.cs.onSurface;
+    final textSecondary = context.cs.onSurfaceVariant;
+    final borderColor = context.cs.outlineVariant;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -418,7 +356,7 @@ class _CustomerHomePageState extends State<CustomerHomePage>
               SizedBox(
                 width: 260,
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 8, 100),
+                  padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceSm, DevLinkTokens.space3xl),
                   child: _buildLeftSidebar(isDark, cardColor, textPrimary, textSecondary, borderColor),
                 ),
               ),
@@ -434,7 +372,7 @@ class _CustomerHomePageState extends State<CustomerHomePage>
               SizedBox(
                 width: 300,
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(8, 16, 20, 100),
+                  padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceSm, DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.space3xl),
                   child: _buildRightSidebar(isDark, cardColor, textPrimary, textSecondary, borderColor),
                 ),
               ),
@@ -457,7 +395,7 @@ class _CustomerHomePageState extends State<CustomerHomePage>
     return ScrollConfiguration(
       behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
       child: RefreshIndicator(
-        color: const Color(0xFF8B5CF6),
+        color: context.cs.primary,
         onRefresh: () async {
           await _loadFeed();
           await _loadWeatherFromGps();
@@ -467,17 +405,17 @@ class _CustomerHomePageState extends State<CustomerHomePage>
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceMd),
                 child: Material(
                   color: cardColor,
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                     onTap: _openCreatePost,
                     child: Container(
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(DevLinkTokens.spaceMd),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                         border: Border.all(color: borderColor, width: 1.2),
                       ),
                       child: Row(
@@ -487,31 +425,31 @@ class _CustomerHomePageState extends State<CustomerHomePage>
                             height: 40,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: const Color(0xFF8B5CF6).withOpacity(0.12),
+                              color: context.cs.primary.withOpacity(0.12),
                             ),
                             child: ClipOval(
                               child: OwnAvatarImage(
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => const Icon(
+                                errorBuilder: (_, __, ___) => Icon(
                                   Icons.person_rounded,
-                                  color: Color(0xFF8B5CF6),
-                                  size: 20,
+                                  color: context.cs.primary,
+                                  size: DevLinkTokens.iconMd,
                                 ),
                               ),
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: DevLinkTokens.spaceMd),
                           Expanded(
                             child: Text(
                               "What's on your mind?",
                               style: TextStyle(
-                                fontSize: 14,
+                                fontSize: DevLinkTokens.fontLabel,
                                 color: textSecondary,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
                           ),
-                          const Icon(Icons.photo_library_rounded, color: Color(0xFF10B981), size: 22),
+                          Icon(Icons.photo_library_rounded, color: context.dl.success, size: DevLinkTokens.iconMd),
                         ],
                       ),
                     ),
@@ -525,12 +463,12 @@ class _CustomerHomePageState extends State<CustomerHomePage>
             if (!isDesktop)
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, 0, DevLinkTokens.spaceLg, DevLinkTokens.spaceMd),
                   child: Container(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
                     decoration: BoxDecoration(
                       color: cardColor,
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                       border: Border.all(color: borderColor, width: 1.2),
                     ),
                     child: Row(
@@ -538,18 +476,18 @@ class _CustomerHomePageState extends State<CustomerHomePage>
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.location_on_rounded, size: 18, color: Color(0xFF3B82F6)),
-                            const SizedBox(width: 6),
+                            Icon(Icons.location_on_rounded, size: DevLinkTokens.iconSm, color: context.cs.primary),
+                            const SizedBox(width: DevLinkTokens.spaceXs),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   _weather?.city ?? "Loading...",
-                                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: textPrimary),
+                                  style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: textPrimary),
                                 ),
                                 Text(
                                   _weather?.weatherText ?? "Waiting for GPS...",
-                                  style: TextStyle(fontSize: 11, color: textSecondary),
+                                  style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary),
                                 ),
                               ],
                             ),
@@ -559,12 +497,12 @@ class _CustomerHomePageState extends State<CustomerHomePage>
                           children: [
                             Text(
                               _weather?.weatherIcon ?? "⏳",
-                              style: const TextStyle(fontSize: 28),
+                              style: const TextStyle(fontSize: DevLinkTokens.fontHeadlineLarge),
                             ),
-                            const SizedBox(width: 10),
+                            const SizedBox(width: DevLinkTokens.spaceSm),
                             Text(
                               _weather != null ? '${_weather!.temperature.round()}°C' : '--°C',
-                              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Color(0xFF3B82F6)),
+                              style: TextStyle(fontSize: DevLinkTokens.fontHeadline, fontWeight: FontWeight.w700, color: context.cs.primary),
                             ),
                           ],
                         ),
@@ -575,10 +513,10 @@ class _CustomerHomePageState extends State<CustomerHomePage>
               ),
 
             if (_isLoading)
-              const SliverToBoxAdapter(
+              SliverToBoxAdapter(
                 child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 60),
-                  child: Center(child: CircularProgressIndicator(color: Color(0xFF8B5CF6))),
+                  padding: EdgeInsets.symmetric(vertical: DevLinkTokens.space3xl),
+                  child: Center(child: CircularProgressIndicator(color: context.cs.primary)),
                 ),
               )
             else if (_posts.isEmpty)
@@ -587,7 +525,7 @@ class _CustomerHomePageState extends State<CustomerHomePage>
               )
             else
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+                padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, 0, DevLinkTokens.spaceLg, DevLinkTokens.space3xl),
                 sliver: SliverList(
                   delegate: SliverChildBuilderDelegate(
                     (_, i) => PostCard(
@@ -620,10 +558,10 @@ class _CustomerHomePageState extends State<CustomerHomePage>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
           decoration: BoxDecoration(
             color: cardColor,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             border: Border.all(color: borderColor, width: 1.2),
           ),
           child: Column(
@@ -633,55 +571,55 @@ class _CustomerHomePageState extends State<CustomerHomePage>
                 height: 70,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFF8B5CF6), width: 3),
+                  border: Border.all(color: context.cs.primary, width: 3),
                 ),
                 child: ClipOval(
                   child: OwnAvatarImage(
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const Icon(
+                    errorBuilder: (_, __, ___) => Icon(
                       Icons.person_rounded,
-                      color: Color(0xFF8B5CF6),
-                      size: 32,
+                      color: context.cs.primary,
+                      size: DevLinkTokens.iconXl,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: DevLinkTokens.spaceMd),
               Text(
                 widget.authorName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
+                  fontSize: DevLinkTokens.fontBodySmall,
+                  fontWeight: FontWeight.w700,
                   color: textPrimary,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: DevLinkTokens.spaceXs),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceSm, vertical: DevLinkTokens.spaceXs),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(20),
+                  color: context.dl.success.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                 ),
                 child: Text(
                   widget.authorType,
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF10B981),
+                  style: TextStyle(
+                    fontSize: DevLinkTokens.fontMicro,
+                    fontWeight: FontWeight.w700,
+                    color: context.dl.success,
                   ),
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: DevLinkTokens.spaceLg),
         Container(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: DevLinkTokens.spaceSm),
           decoration: BoxDecoration(
             color: cardColor,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             border: Border.all(color: borderColor, width: 1.2),
           ),
           child: Column(
@@ -693,12 +631,12 @@ class _CustomerHomePageState extends State<CustomerHomePage>
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: DevLinkTokens.spaceLg),
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
           decoration: BoxDecoration(
             color: cardColor,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             border: Border.all(color: borderColor, width: 1.2),
           ),
           child: Column(
@@ -707,16 +645,16 @@ class _CustomerHomePageState extends State<CustomerHomePage>
               Text(
                 'Your Stats',
                 style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w900,
+                  fontSize: DevLinkTokens.fontCaption,
+                  fontWeight: FontWeight.w700,
                   color: textPrimary,
-                  letterSpacing: 0.3,
+                  letterSpacing: 0,
                 ),
               ),
-              const SizedBox(height: 14),
-              _statRow(Icons.article_rounded, 'Posts', '${_posts.length}', const Color(0xFF3B82F6), textPrimary),
-              const SizedBox(height: 10),
-              _statRow(Icons.favorite_rounded, 'Likes', '$totalLikes', const Color(0xFFEF4444), textPrimary),
+              const SizedBox(height: DevLinkTokens.spaceMd),
+              _statRow(Icons.article_rounded, 'Posts', '${_posts.length}', context.cs.primary, textPrimary),
+              const SizedBox(height: DevLinkTokens.spaceSm),
+              _statRow(Icons.favorite_rounded, 'Likes', '$totalLikes', context.cs.error, textPrimary),
             ],
           ),
         ),
@@ -734,21 +672,21 @@ class _CustomerHomePageState extends State<CustomerHomePage>
           else if (label == 'Profile') setState(() => _currentIndex = 3);
         },
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg, vertical: DevLinkTokens.spaceMd),
           child: Row(
             children: [
               Icon(
                 icon,
-                size: 20,
-                color: active ? const Color(0xFF8B5CF6) : textSecondary,
+                size: DevLinkTokens.iconMd,
+                color: active ? context.cs.primary : textSecondary,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: DevLinkTokens.spaceMd),
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: active ? FontWeight.w900 : FontWeight.w600,
-                  color: active ? const Color(0xFF8B5CF6) : textPrimary,
+                  fontSize: DevLinkTokens.fontCaption,
+                  fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+                  color: active ? context.cs.primary : textPrimary,
                 ),
               ),
               if (active) ...[
@@ -756,8 +694,8 @@ class _CustomerHomePageState extends State<CustomerHomePage>
                 Container(
                   width: 6,
                   height: 6,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF8B5CF6),
+                  decoration: BoxDecoration(
+                    color: context.cs.primary,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -773,18 +711,18 @@ class _CustomerHomePageState extends State<CustomerHomePage>
     return Row(
       children: [
         Container(
-          padding: const EdgeInsets.all(6),
+          padding: const EdgeInsets.all(DevLinkTokens.spaceXs),
           decoration: BoxDecoration(
             color: color.withOpacity(0.12),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           ),
-          child: Icon(icon, size: 14, color: color),
+          child: Icon(icon, size: DevLinkTokens.iconSm, color: color),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: DevLinkTokens.spaceSm),
         Text(
           label,
           style: TextStyle(
-            fontSize: 12,
+            fontSize: DevLinkTokens.fontMicro,
             fontWeight: FontWeight.w600,
             color: textPrimary,
           ),
@@ -793,8 +731,8 @@ class _CustomerHomePageState extends State<CustomerHomePage>
         Text(
           value,
           style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w900,
+            fontSize: DevLinkTokens.fontCaption,
+            fontWeight: FontWeight.w700,
             color: textPrimary,
           ),
         ),
@@ -813,10 +751,10 @@ class _CustomerHomePageState extends State<CustomerHomePage>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
           decoration: BoxDecoration(
             color: cardColor,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             border: Border.all(color: borderColor, width: 1.2),
           ),
           child: Column(
@@ -824,35 +762,35 @@ class _CustomerHomePageState extends State<CustomerHomePage>
             children: [
               Row(
                 children: [
-                  const Icon(Icons.people_alt_rounded, size: 16, color: Color(0xFF3B82F6)),
-                  const SizedBox(width: 6),
+                  Icon(Icons.people_alt_rounded, size: DevLinkTokens.iconSm, color: context.cs.primary),
+                  const SizedBox(width: DevLinkTokens.spaceXs),
                   Text(
                     'Suggested People',
                     style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w900,
+                      fontSize: DevLinkTokens.fontCaption,
+                      fontWeight: FontWeight.w700,
                       color: textPrimary,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: DevLinkTokens.spaceMd),
               if (_suggestedPeople.isEmpty)
                 Text(
                   'No suggestions',
-                  style: TextStyle(fontSize: 12, color: textSecondary),
+                  style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary),
                 )
               else
                 ..._suggestedPeople.map((p) => _suggestedPersonTile(p, textPrimary, textSecondary)),
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: DevLinkTokens.spaceLg),
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
           decoration: BoxDecoration(
             color: cardColor,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             border: Border.all(color: borderColor, width: 1.2),
           ),
           child: Column(
@@ -863,21 +801,21 @@ class _CustomerHomePageState extends State<CustomerHomePage>
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.location_on_rounded, size: 16, color: Color(0xFF3B82F6)),
-                      const SizedBox(width: 4),
+                      Icon(Icons.location_on_rounded, size: DevLinkTokens.iconSm, color: context.cs.primary),
+                      const SizedBox(width: DevLinkTokens.spaceXs),
                       Text(
                         _weather?.city ?? "Loading...",
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: textPrimary),
+                        style: TextStyle(fontSize: DevLinkTokens.fontCaption, fontWeight: FontWeight.w700, color: textPrimary),
                       ),
                     ],
                   ),
                   Text(
                     _weather?.weatherIcon ?? "⏳",
-                    style: const TextStyle(fontSize: 24),
+                    style: const TextStyle(fontSize: DevLinkTokens.fontHeadline),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: DevLinkTokens.spaceMd),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -887,11 +825,11 @@ class _CustomerHomePageState extends State<CustomerHomePage>
                     children: [
                       Text(
                         '${_currentTime.hour.toString().padLeft(2, '0')}:${_currentTime.minute.toString().padLeft(2, '0')}',
-                        style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: textPrimary, letterSpacing: -1),
+                        style: TextStyle(fontSize: DevLinkTokens.fontDisplay, fontWeight: FontWeight.w700, color: textPrimary, letterSpacing: 0),
                       ),
                       Text(
                         _weather?.weatherText ?? "Waiting for GPS...",
-                        style: TextStyle(fontSize: 12, color: textSecondary),
+                        style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary),
                       ),
                     ],
                   ),
@@ -900,11 +838,11 @@ class _CustomerHomePageState extends State<CustomerHomePage>
                     children: [
                       Text(
                         _weather != null ? '${_weather!.temperature.round()}°C' : '--°C',
-                        style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: Color(0xFF3B82F6)),
+                        style: TextStyle(fontSize: DevLinkTokens.fontHeadlineLarge, fontWeight: FontWeight.w700, color: context.cs.primary),
                       ),
                       Text(
                         _weather != null ? '${_weather!.windSpeed.round()} km/h' : '-- km/h',
-                        style: TextStyle(fontSize: 11, color: textSecondary),
+                        style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary),
                       ),
                     ],
                   ),
@@ -913,12 +851,12 @@ class _CustomerHomePageState extends State<CustomerHomePage>
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: DevLinkTokens.spaceLg),
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
           decoration: BoxDecoration(
             color: cardColor,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             border: Border.all(color: borderColor, width: 1.2),
           ),
           child: Column(
@@ -929,29 +867,29 @@ class _CustomerHomePageState extends State<CustomerHomePage>
                 children: [
                   Row(
                     children: [
-                      Icon(_proTips[_currentTipIndex]['icon'], size: 16, color: _proTips[_currentTipIndex]['color']),
-                      const SizedBox(width: 6),
+                      Icon(_proTips[_currentTipIndex]['icon'], size: DevLinkTokens.iconSm, color: _proTips[_currentTipIndex]['color']),
+                      const SizedBox(width: DevLinkTokens.spaceXs),
                       Text(
                         'Pro Tip',
                         style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w900,
+                          fontSize: DevLinkTokens.fontCaption,
+                          fontWeight: FontWeight.w700,
                           color: textPrimary,
                         ),
                       ),
                     ],
                   ),
-                  GestureDetector(
+                  InkWell(
                     onTap: () {
                       setState(() {
                         _currentTipIndex = (_currentTipIndex + 1) % _proTips.length;
                       });
                     },
-                    child: Icon(Icons.refresh_rounded, size: 16, color: textSecondary),
+                    child: Icon(Icons.refresh_rounded, size: DevLinkTokens.iconSm, color: textSecondary),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: DevLinkTokens.spaceMd),
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 300),
                 transitionBuilder: (child, animation) {
@@ -965,16 +903,16 @@ class _CustomerHomePageState extends State<CustomerHomePage>
                       Text(
                         _proTips[_currentTipIndex]['title'],
                         style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w900,
+                          fontSize: DevLinkTokens.fontLabel,
+                          fontWeight: FontWeight.w700,
                           color: _proTips[_currentTipIndex]['color'],
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: DevLinkTokens.spaceXs),
                       Text(
                         _proTips[_currentTipIndex]['desc'],
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: DevLinkTokens.fontMicro,
                           color: textSecondary,
                           height: 1.5,
                         ),
@@ -992,13 +930,13 @@ class _CustomerHomePageState extends State<CustomerHomePage>
 
   Widget _suggestedPersonTile(UserSearchResult p, Color textPrimary, Color textSecondary) {
     final isProg = p.userType == 'Programmer';
-    final accent = isProg ? const Color(0xFF8B5CF6) : const Color(0xFF10B981);
+    final accent = isProg ? context.cs.primary : context.dl.success;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceMd),
       child: InkWell(
         onTap: () => _openProfile(p.userId),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         child: Row(
           children: [
             Container(
@@ -1016,18 +954,18 @@ class _CustomerHomePageState extends State<CustomerHomePage>
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) => Icon(
                           isProg ? Icons.code_rounded : Icons.person_rounded,
-                          size: 18,
+                          size: DevLinkTokens.iconSm,
                           color: accent,
                         ),
                       )
                     : Icon(
                         isProg ? Icons.code_rounded : Icons.person_rounded,
-                        size: 18,
+                        size: DevLinkTokens.iconSm,
                         color: accent,
                       ),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: DevLinkTokens.spaceSm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1037,15 +975,15 @@ class _CustomerHomePageState extends State<CustomerHomePage>
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w900,
+                      fontSize: DevLinkTokens.fontMicro,
+                      fontWeight: FontWeight.w700,
                       color: textPrimary,
                     ),
                   ),
                   Text(
                     p.userType,
                     style: TextStyle(
-                      fontSize: 10.5,
+                      fontSize: DevLinkTokens.fontMicro,
                       color: accent,
                       fontWeight: FontWeight.w700,
                     ),
@@ -1061,26 +999,26 @@ class _CustomerHomePageState extends State<CustomerHomePage>
 
   Widget _emptyFeed(Color textPrimary, Color textSecondary) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 60, horizontal: 20),
+      padding: const EdgeInsets.symmetric(vertical: DevLinkTokens.space3xl, horizontal: DevLinkTokens.spaceLg),
       child: Column(
         children: [
           Container(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
             decoration: BoxDecoration(
-              color: const Color(0xFF8B5CF6).withOpacity(0.10),
+              color: context.cs.primary.withOpacity(0.10),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.article_outlined, size: 56, color: Color(0xFF8B5CF6)),
+            child: Icon(Icons.article_outlined, size: DevLinkTokens.iconHero, color: context.cs.primary),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: DevLinkTokens.spaceLg),
           Text(
             'No posts yet',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: textPrimary),
+            style: TextStyle(fontSize: DevLinkTokens.fontTitle, fontWeight: FontWeight.w700, color: textPrimary),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: DevLinkTokens.spaceXs),
           Text(
             'Be the first to share something!',
-            style: TextStyle(fontSize: 13.5, color: textSecondary),
+            style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textSecondary),
           ),
         ],
       ),

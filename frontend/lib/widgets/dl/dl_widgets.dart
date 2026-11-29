@@ -47,7 +47,7 @@ class DLDashedDivider extends StatelessWidget {
         children: List.generate(
           count,
           (_) => Padding(
-            padding: const EdgeInsets.only(right: gap),
+            padding: const EdgeInsetsDirectional.only(end: gap),
             child: SizedBox(width: dash, height: 1, child: ColoredBox(color: color)),
           ),
         ),
@@ -79,7 +79,7 @@ class DLCriteriaList extends StatelessWidget {
               label: 'Requirement ${i + 1}: ${criteria[i]}',
               excludeSemantics: true,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg, vertical: DevLinkTokens.spaceMd),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -87,7 +87,7 @@ class DLCriteriaList extends StatelessWidget {
                     const SizedBox(width: DevLinkTokens.spaceMd),
                     Expanded(
                       child: Padding(
-                        padding: const EdgeInsets.only(top: 3),
+                        padding: const EdgeInsets.only(top: DevLinkTokens.spaceXs),
                         child: Text(criteria[i], style: Theme.of(context).textTheme.bodyLarge),
                       ),
                     ),
@@ -137,13 +137,13 @@ class DLStatusChip extends StatelessWidget {
       DLChipKind.danger => (scheme.errorContainer, scheme.onErrorContainer),
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceSm, vertical: DevLinkTokens.spaceXs),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 15, color: fg),
-          const SizedBox(width: 6),
+          Icon(icon, size: DevLinkTokens.iconSm, color: fg),
+          const SizedBox(width: DevLinkTokens.spaceXs),
           Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: fg, fontWeight: FontWeight.w600)),
         ],
       ),
@@ -167,7 +167,7 @@ class DLPaymentNotice extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline_rounded, size: 16, color: scheme.onSurfaceVariant),
+          Icon(Icons.info_outline_rounded, size: DevLinkTokens.iconSm, color: scheme.onSurfaceVariant),
           const SizedBox(width: DevLinkTokens.spaceSm),
           Expanded(
             child: Text(
@@ -228,7 +228,7 @@ class DLReadinessPanel extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, size: 18, color: color),
+              Icon(icon, size: DevLinkTokens.iconSm, color: color),
               const SizedBox(width: DevLinkTokens.spaceSm),
               Expanded(child: Text(i.message, style: theme.textTheme.bodyMedium)),
             ],
@@ -334,7 +334,7 @@ class DLAnswerList extends StatelessWidget {
           for (var i = 0; i < answers.length; i++) ...[
             if (i > 0) const DLDashedDivider(),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg, vertical: DevLinkTokens.spaceMd),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -345,7 +345,7 @@ class DLAnswerList extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Padding(
-                          padding: const EdgeInsets.only(top: 3),
+                          padding: const EdgeInsets.only(top: DevLinkTokens.spaceXs),
                           child: Text(answers[i].text, style: theme.textTheme.bodyLarge),
                         ),
                         const SizedBox(height: DevLinkTokens.spaceSm),

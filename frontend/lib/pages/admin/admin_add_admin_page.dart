@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../theme/theme_manager.dart';
 import '../../widgets/theme_toggle.dart';
+import '../../theme/dl_context.dart';
+import '../../theme/devlink_tokens.dart';
 
 class AdminAddAdminPage extends StatefulWidget {
   const AdminAddAdminPage({super.key});
@@ -13,9 +15,9 @@ class AdminAddAdminPage extends StatefulWidget {
 
 class _AdminAddAdminPageState extends State<AdminAddAdminPage>
     with TickerProviderStateMixin {
-  final Color primary = const Color(0xFF8B5CF6);
-  final Color primaryDark = const Color(0xFF6D28D9);
-  final Color accentAmber = const Color(0xFFF59E0B);
+  Color get primary => context.cs.primary;
+  Color get primaryDark => context.cs.primary;
+  Color get accentAmber => context.dl.warning;
 
   static const double maxWidth = 1200;
   static const double formMaxWidth = 700;
@@ -118,9 +120,9 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
   }
 
   Color _strengthColor() {
-    if (_passwordStrength <= 2) return const Color(0xFFEF4444);
+    if (_passwordStrength <= 2) return context.cs.error;
     if (_passwordStrength <= 3) return accentAmber;
-    return const Color(0xFF10B981);
+    return context.dl.success;
   }
 
   String _strengthText() {
@@ -166,13 +168,11 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
 
   void _showSuccessDialog() {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardColor = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final textPrimary = isDark
-        ? const Color(0xFFF1F5F9)
-        : const Color(0xFF0F172A);
+    final cardColor = context.cs.surfaceContainerLowest;
+    final textPrimary = context.cs.onSurface;
     final textSecondary = isDark
-        ? const Color(0xFF94A3B8)
-        : Colors.grey.shade600;
+        ? context.cs.outline
+        : context.cs.outline;
 
     showDialog(
       context: context,
@@ -181,7 +181,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
         return Dialog(
           backgroundColor: cardColor,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           ),
           child: TweenAnimationBuilder<double>(
             tween: Tween(begin: 0.0, end: 1.0),
@@ -191,69 +191,52 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
               return Transform.scale(scale: scale, child: child);
             },
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF10B981), Color(0xFF059669)],
-                      ),
+                    padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
+                    decoration: BoxDecoration(color: context.cs.primary, 
+                      
                       shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color:
-                              const Color(0xFF10B981).withOpacity(0.4),
-                          blurRadius: 20,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
+                      
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.check_rounded,
-                      color: Colors.white,
-                      size: 42,
+                      color: context.cs.onPrimary,
+                      size: DevLinkTokens.iconHero,
                     ),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: DevLinkTokens.spaceLg),
                   Text(
                     'Admin Created!',
                     style: TextStyle(
-                      fontSize: 21,
-                      fontWeight: FontWeight.w900,
+                      fontSize: DevLinkTokens.fontTitleLarge,
+                      fontWeight: FontWeight.w700,
                       color: textPrimary,
-                      letterSpacing: -0.4,
+                      letterSpacing: 0,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: DevLinkTokens.spaceSm),
                   Text(
                     'The new admin account is ready to use.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: textSecondary,
-                      fontSize: 13,
+                      fontSize: DevLinkTokens.fontCaption,
                       height: 1.5,
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: DevLinkTokens.spaceXl),
                   SizedBox(
                     width: double.infinity,
                     height: 52,
                     child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        gradient: LinearGradient(
-                          colors: [primary, primaryDark],
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: primary.withOpacity(0.4),
-                            blurRadius: 18,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
+                      decoration: BoxDecoration(color: context.cs.primary, 
+                        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+                        
+                        
                       ),
                       child: ElevatedButton(
                         onPressed: () {
@@ -262,23 +245,23 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.transparent,
-                          foregroundColor: Colors.white,
+                          foregroundColor: context.cs.onPrimary,
                           shadowColor: Colors.transparent,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                           ),
                         ),
                         child: const Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.done_all_rounded, size: 20),
-                            SizedBox(width: 8),
+                            Icon(Icons.done_all_rounded, size: DevLinkTokens.iconMd),
+                            SizedBox(width: DevLinkTokens.spaceSm),
                             Text(
                               'DONE',
                               style: TextStyle(
-                                fontWeight: FontWeight.w900,
-                                fontSize: 14,
-                                letterSpacing: 1.2,
+                                fontWeight: FontWeight.w700,
+                                fontSize: DevLinkTokens.fontLabel,
+                                letterSpacing: 0,
                               ),
                             ),
                           ],
@@ -304,27 +287,27 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
               isError
                   ? Icons.error_outline_rounded
                   : Icons.check_circle_outline_rounded,
-              color: Colors.white,
-              size: 20,
+              color: context.cs.onPrimary,
+              size: DevLinkTokens.iconMd,
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: DevLinkTokens.spaceMd),
             Expanded(
               child: Text(
                 msg,
                 style: const TextStyle(
                   fontWeight: FontWeight.w600,
-                  fontSize: 13.5,
+                  fontSize: DevLinkTokens.fontCaption,
                 ),
               ),
             ),
           ],
         ),
-        backgroundColor: isError ? const Color(0xFFEF4444) : primary,
+        backgroundColor: isError ? context.cs.error : primary,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         ),
-        margin: const EdgeInsets.all(16),
+        margin: const EdgeInsets.all(DevLinkTokens.spaceLg),
       ),
     );
   }
@@ -333,19 +316,13 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final cardColor = isDark ? const Color(0xFF1E293B) : Colors.white;
+    final cardColor = context.cs.surfaceContainerLowest;
     final textPrimary = isDark
-        ? const Color(0xFFF1F5F9)
-        : const Color(0xFF4C1D95);
-    final textSecondary = isDark
-        ? const Color(0xFF94A3B8)
-        : const Color(0xFF64748B);
-    final borderColor = isDark
-        ? const Color(0xFF334155)
-        : const Color(0xFFE2E8F0);
-    final iconColor = isDark
-        ? const Color(0xFFCBD5E1)
-        : const Color(0xFF1E293B);
+        ? context.cs.surfaceContainerHigh
+        : context.cs.primary;
+    final textSecondary = context.cs.onSurfaceVariant;
+    final borderColor = context.cs.outlineVariant;
+    final iconColor = context.cs.onSurface;
 
     return Scaffold(
       body: Stack(
@@ -354,42 +331,14 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
           Container(
             width: double.infinity,
             height: double.infinity,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: isDark
-                    ? const [
-                        Color(0xFF0F172A),
-                        Color(0xFF1E293B),
-                        Color(0xFF2E1065),
-                      ]
-                    : const [
-                        Color(0xFFF5F3FF),
-                        Color(0xFFEDE9FE),
-                        Color(0xFFEEF2FF),
-                      ],
-              ),
+            decoration: BoxDecoration(color: context.cs.surface, 
+              
             ),
           ),
 
           // ===== Glow Circles =====
-          Positioned(
-            top: -150,
-            right: -150,
-            child: _glow(
-              320,
-              primary.withOpacity(isDark ? 0.12 : 0.18),
-            ),
-          ),
-          Positioned(
-            bottom: -150,
-            left: -150,
-            child: _glow(
-              340,
-              primaryDark.withOpacity(isDark ? 0.08 : 0.12),
-            ),
-          ),
+          
+          
 
           // ===== Content =====
           SafeArea(
@@ -402,8 +351,8 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                     constraints: const BoxConstraints(maxWidth: maxWidth),
                     child: SingleChildScrollView(
                       padding: EdgeInsets.symmetric(
-                        horizontal: isDesktop ? 40 : 20,
-                        vertical: isDesktop ? 24 : 12,
+                        horizontal: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceLg,
+                        vertical: isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceMd,
                       ),
                       child: FadeTransition(
                         opacity: _fade,
@@ -422,7 +371,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                                 iconColor,
                               ),
                             ),
-                            SizedBox(height: isDesktop ? 32 : 24),
+                            SizedBox(height: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceXl),
 
                             // ===== Desktop: 2 Columns =====
                             if (isDesktop)
@@ -443,7 +392,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                                             textSecondary,
                                           ),
                                         ),
-                                        const SizedBox(height: 20),
+                                        const SizedBox(height: DevLinkTokens.spaceLg),
                                         SlideTransition(
                                           position: _slideButton,
                                           child: _buildSaveButton(),
@@ -451,7 +400,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                                       ],
                                     ),
                                   ),
-                                  const SizedBox(width: 24),
+                                  const SizedBox(width: DevLinkTokens.spaceXl),
                                   // Right: Tips
                                   Expanded(
                                     flex: 2,
@@ -484,7 +433,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 20),
+                              const SizedBox(height: DevLinkTokens.spaceLg),
                               SlideTransition(
                                 position: _slideButton,
                                 child: ConstrainedBox(
@@ -494,7 +443,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                                   child: _buildSaveButton(),
                                 ),
                               ),
-                              const SizedBox(height: 24),
+                              const SizedBox(height: DevLinkTokens.spaceXl),
                               SlideTransition(
                                 position: _slideTips,
                                 child: ConstrainedBox(
@@ -540,46 +489,38 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
         'icon': Icons.security_rounded,
         'title': 'Strong Password',
         'desc': 'Use 10+ characters with mix of letters, numbers & symbols',
-        'color': const Color(0xFFEF4444),
+        'color': context.cs.error,
       },
       {
         'icon': Icons.verified_user_rounded,
         'title': 'Full Access',
         'desc': 'Admins can manage users, posts, and verify programmers',
-        'color': const Color(0xFF10B981),
+        'color': context.dl.success,
       },
       {
         'icon': Icons.share_rounded,
         'title': 'Share Carefully',
         'desc': 'Never share admin credentials with untrusted people',
-        'color': const Color(0xFF3B82F6),
+        'color': context.cs.primary,
       },
       {
         'icon': Icons.history_rounded,
         'title': 'Track Activity',
         'desc': 'All admin actions are logged for security purposes',
-        'color': const Color(0xFFF59E0B),
+        'color': context.dl.warning,
       },
     ];
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         border: Border.all(
           color: borderColor,
           width: 1.2,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: isDark
-                ? Colors.black.withOpacity(0.3)
-                : primary.withOpacity(0.08),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -587,30 +528,30 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(DevLinkTokens.spaceSm),
                 decoration: BoxDecoration(
                   color: primary.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                 ),
                 child: Icon(
                   Icons.tips_and_updates_rounded,
                   color: primary,
-                  size: 18,
+                  size: DevLinkTokens.iconSm,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: DevLinkTokens.spaceSm),
               Text(
                 'Security Tips',
                 style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
+                  fontSize: DevLinkTokens.fontBodySmall,
+                  fontWeight: FontWeight.w700,
                   color: textPrimary,
-                  letterSpacing: -0.2,
+                  letterSpacing: 0,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: DevLinkTokens.spaceLg),
 
           ...tips.asMap().entries.map((entry) {
             final index = entry.key;
@@ -618,23 +559,23 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
             final isLast = index == tips.length - 1;
 
             return Padding(
-              padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
+              padding: EdgeInsets.only(bottom: isLast ? 0 : DevLinkTokens.spaceMd),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(DevLinkTokens.spaceSm),
                     decoration: BoxDecoration(
                       color: (tip['color'] as Color).withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                     ),
                     child: Icon(
                       tip['icon'] as IconData,
                       color: tip['color'] as Color,
-                      size: 16,
+                      size: DevLinkTokens.iconSm,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: DevLinkTokens.spaceMd),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -642,16 +583,16 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                         Text(
                           tip['title'] as String,
                           style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
+                            fontSize: DevLinkTokens.fontCaption,
+                            fontWeight: FontWeight.w700,
                             color: textPrimary,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: DevLinkTokens.space2xs),
                         Text(
                           tip['desc'] as String,
                           style: TextStyle(
-                            fontSize: 11.5,
+                            fontSize: DevLinkTokens.fontMicro,
                             color: textSecondary,
                             height: 1.4,
                             fontWeight: FontWeight.w500,
@@ -684,18 +625,18 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
       children: [
         Material(
           color: cardColor,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           elevation: isDark ? 0 : 2,
           shadowColor: primary.withOpacity(0.2),
           child: InkWell(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             onTap: () => Navigator.pop(context),
             child: Container(
               width: 44,
               height: 44,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                 border: Border.all(
                   color: borderColor,
                   width: 1.2,
@@ -704,12 +645,12 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
               child: Icon(
                 Icons.arrow_back_rounded,
                 color: iconColor,
-                size: 20,
+                size: DevLinkTokens.iconMd,
               ),
             ),
           ),
         ),
-        const SizedBox(width: 14),
+        const SizedBox(width: DevLinkTokens.spaceMd),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -719,32 +660,32 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                   Text(
                     'Add New Admin',
                     style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
+                      fontSize: DevLinkTokens.fontTitleLarge,
+                      fontWeight: FontWeight.w700,
                       color: textPrimary,
-                      letterSpacing: -0.5,
+                      letterSpacing: 0,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: DevLinkTokens.spaceSm),
                   Container(
-                    padding: const EdgeInsets.all(4),
+                    padding: const EdgeInsets.all(DevLinkTokens.spaceXs),
                     decoration: BoxDecoration(
                       color: primary.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                     ),
                     child: Icon(
                       Icons.star_rounded,
-                      size: 14,
+                      size: DevLinkTokens.iconSm,
                       color: primary,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: DevLinkTokens.space2xs),
               Text(
                 'Create a new admin account',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: DevLinkTokens.fontMicro,
                   color: textSecondary,
                   fontWeight: FontWeight.w500,
                 ),
@@ -770,19 +711,11 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
     Color textSecondary,
   ) {
     return Container(
-      padding: const EdgeInsets.all(22),
+      padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: isDark
-                ? Colors.black.withOpacity(0.3)
-                : primary.withOpacity(0.10),
-            blurRadius: 24,
-            offset: const Offset(0, 12),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+        
       ),
       child: Form(
         key: _formKey,
@@ -791,63 +724,50 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
           children: [
             Center(
               child: Container(
-                padding: const EdgeInsets.all(18),
+                padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      primary.withOpacity(0.15),
-                      primaryDark.withOpacity(0.15),
-                    ],
-                  ),
+                  
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: primary.withOpacity(0.3),
                     width: 2,
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: primary.withOpacity(0.25),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
+                  
                 ),
                 child: Icon(
                   Icons.admin_panel_settings_rounded,
                   color: primary,
-                  size: 40,
+                  size: DevLinkTokens.iconXl,
                 ),
               ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: DevLinkTokens.spaceLg),
             Center(
               child: Text(
                 'Admin Account',
                 style: TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w900,
+                  fontSize: DevLinkTokens.fontTitle,
+                  fontWeight: FontWeight.w700,
                   color: textPrimary,
-                  letterSpacing: -0.3,
+                  letterSpacing: 0,
                 ),
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: DevLinkTokens.spaceXs),
             Center(
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
                     Icons.shield_rounded,
-                    size: 13,
+                    size: DevLinkTokens.iconSm,
                     color: textSecondary,
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: DevLinkTokens.spaceXs),
                   Text(
                     'Full system access',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: DevLinkTokens.fontMicro,
                       color: textSecondary,
                       fontWeight: FontWeight.w500,
                     ),
@@ -855,21 +775,19 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                 ],
               ),
             ),
-            const SizedBox(height: 26),
+            const SizedBox(height: DevLinkTokens.spaceXl),
 
             // Email
-            _buildLabel('Email Address', isDark),
-            const SizedBox(height: 10),
+            _buildLabel('Email', isDark),
+            const SizedBox(height: DevLinkTokens.spaceSm),
             TextFormField(
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
               cursorColor: primary,
               style: TextStyle(
-                fontSize: 15,
+                fontSize: DevLinkTokens.fontBodySmall,
                 fontWeight: FontWeight.w600,
-                color: isDark
-                    ? const Color(0xFFF1F5F9)
-                    : const Color(0xFF0F172A),
+                color: context.cs.onSurface,
               ),
               decoration: _inputDecoration(
                 hint: 'admin@example.com',
@@ -887,28 +805,26 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                 return null;
               },
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: DevLinkTokens.spaceLg),
 
             // Password
             _buildLabel('Password', isDark),
-            const SizedBox(height: 10),
+            const SizedBox(height: DevLinkTokens.spaceSm),
             TextFormField(
               controller: _passwordController,
               obscureText: _obscurePass,
               cursorColor: primary,
               onChanged: _checkPasswordStrength,
               style: TextStyle(
-                fontSize: 15,
+                fontSize: DevLinkTokens.fontBodySmall,
                 fontWeight: FontWeight.w600,
-                color: isDark
-                    ? const Color(0xFFF1F5F9)
-                    : const Color(0xFF0F172A),
+                color: context.cs.onSurface,
               ),
               decoration: _inputDecoration(
                 hint: 'At least 6 characters',
                 icon: Icons.lock_outline_rounded,
                 isDark: isDark,
-                suffix: IconButton(
+                suffix: IconButton(tooltip: _obscurePass ? 'Show password' : 'Hide password', 
                   icon: Icon(
                     _obscurePass
                         ? Icons.visibility_off_rounded
@@ -933,7 +849,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
 
             // Password Strength
             if (_passwordStrength > 0) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: DevLinkTokens.spaceMd),
               AnimatedContainer(
                 duration: const Duration(milliseconds: 300),
                 child: Column(
@@ -948,38 +864,36 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                               return Expanded(
                                 child: Container(
                                   height: 4,
-                                  margin: EdgeInsets.only(
-                                    right: index < 3 ? 4 : 0,
+                                  margin: EdgeInsetsDirectional.only(
+                                    end: index < 3 ? DevLinkTokens.spaceXs : 0,
                                   ),
                                   decoration: BoxDecoration(
                                     color: isActive
                                         ? _strengthColor()
-                                        : (isDark
-                                            ? const Color(0xFF334155)
-                                            : const Color(0xFFE2E8F0)),
-                                    borderRadius: BorderRadius.circular(2),
+                                        : (context.cs.outlineVariant),
+                                    borderRadius: BorderRadius.circular(DevLinkTokens.radiusXs),
                                   ),
                                 ),
                               );
                             }),
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: DevLinkTokens.spaceSm),
                         Text(
                           _strengthText(),
                           style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
+                            fontSize: DevLinkTokens.fontMicro,
+                            fontWeight: FontWeight.w700,
                             color: _strengthColor(),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: DevLinkTokens.spaceXs),
                     Text(
                       _getStrengthHint(),
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: DevLinkTokens.fontMicro,
                         color: textSecondary,
                         fontWeight: FontWeight.w500,
                       ),
@@ -989,27 +903,25 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
               ),
             ],
 
-            const SizedBox(height: 20),
+            const SizedBox(height: DevLinkTokens.spaceLg),
 
             // Confirm Password
-            _buildLabel('Confirm Password', isDark),
-            const SizedBox(height: 10),
+            _buildLabel('Confirm password', isDark),
+            const SizedBox(height: DevLinkTokens.spaceSm),
             TextFormField(
               controller: _confirmController,
               obscureText: _obscureConfirm,
               cursorColor: primary,
               style: TextStyle(
-                fontSize: 15,
+                fontSize: DevLinkTokens.fontBodySmall,
                 fontWeight: FontWeight.w600,
-                color: isDark
-                    ? const Color(0xFFF1F5F9)
-                    : const Color(0xFF0F172A),
+                color: context.cs.onSurface,
               ),
               decoration: _inputDecoration(
                 hint: 'Re-enter password',
                 icon: Icons.lock_outline_rounded,
                 isDark: isDark,
-                suffix: IconButton(
+                suffix: IconButton(tooltip: _obscureConfirm ? 'Show password' : 'Hide password', 
                   icon: Icon(
                     _obscureConfirm
                         ? Icons.visibility_off_rounded
@@ -1046,56 +958,46 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
       width: double.infinity,
       height: 58,
       child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          gradient: LinearGradient(
-            colors: [primary, primaryDark],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: primary.withOpacity(0.40),
-              blurRadius: 22,
-              offset: const Offset(0, 10),
-            ),
-          ],
+        decoration: BoxDecoration(color: context.cs.primary, 
+          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+          
+          
         ),
         child: ElevatedButton(
           onPressed: _isLoading ? null : _save,
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.transparent,
-            foregroundColor: Colors.white,
+            foregroundColor: context.cs.onPrimary,
             shadowColor: Colors.transparent,
             disabledBackgroundColor: Colors.transparent,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             ),
           ),
           child: _isLoading
-              ? const SizedBox(
+              ? SizedBox(
                   width: 22,
                   height: 22,
                   child: CircularProgressIndicator(
                     strokeWidth: 2.5,
-                    color: Colors.white,
+                    color: context.cs.onPrimary,
                   ),
                 )
               : const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.person_add_rounded, size: 20),
-                    SizedBox(width: 10),
+                    Icon(Icons.person_add_rounded, size: DevLinkTokens.iconMd),
+                    SizedBox(width: DevLinkTokens.spaceSm),
                     Text(
                       'CREATE ADMIN ACCOUNT',
                       style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1.2,
+                        fontSize: DevLinkTokens.fontLabel,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0,
                       ),
                     ),
-                    SizedBox(width: 8),
-                    Icon(Icons.arrow_forward_rounded, size: 18),
+                    SizedBox(width: DevLinkTokens.spaceSm),
+                    Icon(Icons.arrow_forward_rounded, size: DevLinkTokens.iconSm),
                   ],
                 ),
         ),
@@ -1114,19 +1016,17 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
           height: 14,
           decoration: BoxDecoration(
             color: primary,
-            borderRadius: BorderRadius.circular(2),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusXs),
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: DevLinkTokens.spaceSm),
         Text(
           text,
           style: TextStyle(
-            fontSize: 13.5,
-            fontWeight: FontWeight.w800,
-            color: isDark
-                ? const Color(0xFFCBD5E1)
-                : const Color(0xFF334155),
-            letterSpacing: 0.2,
+            fontSize: DevLinkTokens.fontCaption,
+            fontWeight: FontWeight.w700,
+            color: context.cs.onSurface,
+            letterSpacing: 0,
           ),
         ),
       ],
@@ -1139,62 +1039,56 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
     required bool isDark,
     Widget? suffix,
   }) {
-    final textMuted = isDark
-        ? const Color(0xFF64748B)
-        : const Color(0xFF94A3B8);
-    final inputFill = isDark
-        ? const Color(0xFF0F172A)
-        : const Color(0xFFF8FAFC);
-    final borderColor = isDark
-        ? const Color(0xFF334155)
-        : const Color(0xFFE2E8F0);
+    final textMuted = context.cs.onSurfaceVariant;
+    final inputFill = context.cs.surface;
+    final borderColor = context.cs.outlineVariant;
 
     return InputDecoration(
       hintText: hint,
       hintStyle: TextStyle(
         color: textMuted,
-        fontSize: 14,
+        fontSize: DevLinkTokens.fontLabel,
       ),
       prefixIcon: Padding(
-        padding: const EdgeInsets.only(left: 14, right: 6),
+        padding: const EdgeInsetsDirectional.only(start: DevLinkTokens.spaceMd, end: DevLinkTokens.spaceXs),
         child: Icon(
           icon,
           color: isDark ? primary : primaryDark,
-          size: 20,
+          size: DevLinkTokens.iconMd,
         ),
       ),
       suffixIcon: suffix,
       filled: true,
       fillColor: inputFill,
       contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 18,
+        horizontal: DevLinkTokens.spaceLg,
+        vertical: DevLinkTokens.spaceLg,
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         borderSide: BorderSide(
           color: borderColor,
           width: 1.4,
         ),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         borderSide: BorderSide(
           color: primary,
           width: 2,
         ),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(
-          color: Color(0xFFEF4444),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+        borderSide: BorderSide(
+          color: context.cs.error,
           width: 1.4,
         ),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(
-          color: Color(0xFFEF4444),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+        borderSide: BorderSide(
+          color: context.cs.error,
           width: 2,
         ),
       ),
@@ -1207,9 +1101,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [color, color.withOpacity(0.0)],
-        ),
+        color: color,
       ),
     );
   }

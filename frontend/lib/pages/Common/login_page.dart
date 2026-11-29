@@ -16,6 +16,10 @@ import '../Programmer/programmer_home_page.dart';
 import '../admin/admin_dashboard_page.dart';
 import 'forgot_password_page.dart';
 import 'signup_page.dart';
+import '../../widgets/dl/dl_components.dart';
+import '../../widgets/dl/dl_top_bar.dart';
+import '../../theme/dl_context.dart';
+import '../../theme/devlink_tokens.dart';
 
 class LoginPage extends StatefulWidget {
   final String userType;
@@ -91,39 +95,39 @@ class _LoginPageState extends State<LoginPage>
   Color get accentColor {
     switch (widget.userType) {
       case 'Admin':
-        return const Color(0xFF3B82F6);
+        return context.cs.primary;
       case 'Customer':
-        return const Color(0xFF10B981);
+        return context.dl.success;
       case 'Programmer':
-        return const Color(0xFF3B82F6);
+        return context.cs.primary;
       default:
-        return const Color(0xFF2563EB);
+        return context.cs.primary;
     }
   }
 
   Color get accentDark {
     switch (widget.userType) {
       case 'Admin':
-        return const Color(0xFF1D4ED8);
+        return context.cs.primary;
       case 'Customer':
-        return const Color(0xFF047857);
+        return context.dl.success;
       case 'Programmer':
-        return const Color(0xFF1D4ED8);
+        return context.cs.primary;
       default:
-        return const Color(0xFF1E40AF);
+        return context.cs.primary;
     }
   }
 
   Color get accentSoft {
     switch (widget.userType) {
       case 'Admin':
-        return const Color(0xFFDBEAFE);
+        return context.cs.primaryContainer;
       case 'Customer':
-        return const Color(0xFFD1FAE5);
+        return context.dl.successC;
       case 'Programmer':
-        return const Color(0xFFDBEAFE);
+        return context.cs.primaryContainer;
       default:
-        return const Color(0xFFDBEAFE);
+        return context.cs.primaryContainer;
     }
   }
 
@@ -321,37 +325,37 @@ class _LoginPageState extends State<LoginPage>
         content: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(6),
+              padding: const EdgeInsets.all(DevLinkTokens.spaceXs),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.22),
+                color: context.cs.surfaceContainerLowest.withOpacity(0.22),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 success ? Icons.check_rounded : Icons.close_rounded,
-                color: Colors.white,
-                size: 16,
+                color: context.cs.onPrimary,
+                size: DevLinkTokens.iconSm,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: DevLinkTokens.spaceMd),
             Expanded(
               child: Text(
                 message,
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
-                  fontSize: 14,
+                  fontSize: DevLinkTokens.fontLabel,
                 ),
               ),
             ),
           ],
         ),
         backgroundColor:
-            success ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+            success ? context.dl.success : context.cs.error,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         ),
-        margin: const EdgeInsets.all(16),
-        elevation: 10,
+        margin: const EdgeInsets.all(DevLinkTokens.spaceLg),
+        elevation: DevLinkTokens.elevationMenu,
         duration: const Duration(seconds: 3),
       ),
     );
@@ -370,770 +374,168 @@ class _LoginPageState extends State<LoginPage>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final width = MediaQuery.sizeOf(context).width;
+    final wide = width >= 900;
+    final member = widget.userType == 'Customer' || widget.userType == 'Programmer';
 
-    final bgColor = isDark
-        ? const Color(0xFF0F172A)
-        : const Color(0xFFF1F5F9);
-    final cardColor = isDark
-        ? const Color(0xFF1E293B)
-        : Colors.white;
-    final textPrimary = isDark
-        ? const Color(0xFFF1F5F9)
-        : const Color(0xFF0F172A);
-    final textSecondary = isDark
-        ? const Color(0xFF94A3B8)
-        : const Color(0xFF64748B);
-    final textMuted = isDark
-        ? const Color(0xFF64748B)
-        : const Color(0xFF94A3B8);
-    final borderColor = isDark
-        ? const Color(0xFF334155)
-        : const Color(0xFFE2E8F0);
-    final inputFill = isDark
-        ? const Color(0xFF0F172A)
-        : const Color(0xFFF8FAFC);
-    final iconColor = isDark
-        ? const Color(0xFFCBD5E1)
-        : const Color(0xFF1E293B);
-
-    return Scaffold(
-      backgroundColor: bgColor,
-      body: Stack(
-        children: [
-          Positioned(
-            top: -180,
-            right: -140,
-            child: Container(
-              width: 380,
-              height: 380,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    accentColor.withOpacity(isDark ? 0.18 : 0.28),
-                    accentColor.withOpacity(0.0),
-                  ],
-                ),
-              ),
+    final form = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _label('Email'),
+        TextField(
+          controller: emailController,
+          focusNode: emailFocus,
+          keyboardType: TextInputType.emailAddress,
+          textInputAction: TextInputAction.next,
+          textDirection: TextDirection.ltr,
+          autofillHints: const [AutofillHints.email],
+          onSubmitted: (_) => passwordFocus.requestFocus(),
+          decoration: InputDecoration(
+            hintText: emailHint,
+            prefixIcon: const Icon(Icons.mail_outline_rounded),
+          ),
+        ),
+        const SizedBox(height: DevLinkTokens.spaceLg),
+        _label('Password'),
+        TextField(
+          controller: passwordController,
+          focusNode: passwordFocus,
+          obscureText: hidePassword,
+          textInputAction: TextInputAction.done,
+          textDirection: TextDirection.ltr,
+          autofillHints: const [AutofillHints.password],
+          onSubmitted: (_) {
+            if (!isLoading) login();
+          },
+          decoration: InputDecoration(
+            hintText: 'Enter your password',
+            prefixIcon: const Icon(Icons.lock_outline_rounded),
+            suffixIcon: IconButton(
+              tooltip: hidePassword ? 'Show password' : 'Hide password',
+              onPressed: () => setState(() => hidePassword = !hidePassword),
+              icon: Icon(hidePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
             ),
           ),
-          Positioned(
-            top: 60,
-            left: -120,
-            child: Container(
-              width: 260,
-              height: 260,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    accentColor.withOpacity(isDark ? 0.10 : 0.16),
-                    accentColor.withOpacity(0.0),
-                  ],
-                ),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton(onPressed: _goToForgotPassword, child: const Text('Forgot password?')),
+        ),
+        const SizedBox(height: DevLinkTokens.spaceSm),
+        FilledButton(
+          onPressed: isLoading ? null : login,
+          child: DLButtonLabel('Sign in', loading: isLoading),
+        ),
+        if (widget.userType != 'Admin' && !kIsWeb) ...[
+          const SizedBox(height: DevLinkTokens.spaceLg),
+          Row(children: [
+            const Expanded(child: Divider()),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceMd),
+              child: Text('or', style: context.tt.bodySmall),
+            ),
+            const Expanded(child: Divider()),
+          ]),
+          const SizedBox(height: DevLinkTokens.spaceLg),
+          GoogleSignInButton(accentColor: context.cs.primary, onIdToken: _handleGoogleLogin),
+        ],
+        if (member) ...[
+          const SizedBox(height: DevLinkTokens.spaceLg),
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text("Don't have an account?", style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
+              TextButton(
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SignUpPage())),
+                child: const Text('Sign up'),
               ),
-            ),
-          ),
-          Positioned(
-            bottom: -200,
-            left: -160,
-            child: Container(
-              width: 420,
-              height: 420,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    accentColor.withOpacity(isDark ? 0.14 : 0.20),
-                    accentColor.withOpacity(0.0),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: -120,
-            right: -100,
-            child: Container(
-              width: 260,
-              height: 260,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    accentColor.withOpacity(isDark ? 0.10 : 0.14),
-                    accentColor.withOpacity(0.0),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final isDesktop = constraints.maxWidth > 1100;
-                final isTablet = constraints.maxWidth > 700 &&
-                    constraints.maxWidth <= 1100;
-
-                final topBarPad = EdgeInsets.fromLTRB(
-                  isDesktop ? 40 : 12,
-                  isDesktop ? 24 : 8,
-                  isDesktop ? 40 : 12,
-                  0,
-                );
-
-                final contentHPad = isDesktop ? 40.0 : 26.0;
-
-                return Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: maxWidth),
-                    child: Column(
-                      children: [
-                        Padding(
-                          padding: topBarPad,
-                          child: Row(
-                            mainAxisAlignment:
-                                MainAxisAlignment.spaceBetween,
-                            children: [
-                              Material(
-                                color: cardColor,
-                                borderRadius: BorderRadius.circular(14),
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(14),
-                                  onTap: () => Navigator.pop(context),
-                                  child: Container(
-                                    width: 44,
-                                    height: 44,
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      borderRadius:
-                                          BorderRadius.circular(14),
-                                      border: Border.all(
-                                        color: borderColor,
-                                        width: 1.2,
-                                      ),
-                                    ),
-                                    child: Icon(
-                                      Icons.arrow_back_rounded,
-                                      color: iconColor,
-                                      size: 20,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              ThemeToggle(
-                                themeManager: themeManager,
-                                compact: true,
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        Expanded(
-                          child: ScrollConfiguration(
-                            behavior: ScrollConfiguration.of(context)
-                                .copyWith(scrollbars: false),
-                            child: SingleChildScrollView(
-                              physics: const BouncingScrollPhysics(),
-                              padding: EdgeInsets.symmetric(
-                                horizontal: contentHPad,
-                              ),
-                              child: Column(
-                                children: [
-                                  const SizedBox(height: 12),
-                                  FadeTransition(
-                                    opacity: _cardFade,
-                                    child: SlideTransition(
-                                      position: _cardSlide,
-                                      child: Column(
-                                        children: [
-                                          Center(
-                                            child: Container(
-                                              width: isDesktop ? 140 : 120,
-                                              height: isDesktop ? 140 : 120,
-                                              padding: EdgeInsets.all(
-                                                isDesktop ? 24 : 20,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                color: Colors.white,
-                                                borderRadius:
-                                                    BorderRadius.circular(
-                                                  isDesktop ? 40 : 34,
-                                                ),
-                                                border: Border.all(
-                                                  color: isDark
-                                                      ? accentColor
-                                                          .withOpacity(0.4)
-                                                      : accentSoft,
-                                                  width: 1.5,
-                                                ),
-                                                boxShadow: [
-                                                  BoxShadow(
-                                                    color: accentColor
-                                                        .withOpacity(0.35),
-                                                    blurRadius: 45,
-                                                    spreadRadius: -5,
-                                                    offset:
-                                                        const Offset(0, 20),
-                                                  ),
-                                                  BoxShadow(
-                                                    color: Colors.black
-                                                        .withOpacity(
-                                                      isDark ? 0.5 : 0.05,
-                                                    ),
-                                                    blurRadius: 14,
-                                                    offset:
-                                                        const Offset(0, 4),
-                                                  ),
-                                                ],
-                                              ),
-                                              child: Image.asset(
-                                                'assets/images/devlink_logo.png',
-                                                fit: BoxFit.contain,
-                                              ),
-                                            ),
-                                          ),
-                                          SizedBox(
-                                            height: isDesktop ? 38 : 30,
-                                          ),
-
-                                          Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.center,
-                                            children: [
-                                              Container(
-                                                padding:
-                                                    const EdgeInsets.all(6),
-                                                decoration: BoxDecoration(
-                                                  gradient: LinearGradient(
-                                                    colors: [
-                                                      accentColor,
-                                                      accentDark,
-                                                    ],
-                                                  ),
-                                                  shape: BoxShape.circle,
-                                                ),
-                                                child: Icon(
-                                                  roleIcon,
-                                                  size: 14,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                              const SizedBox(width: 10),
-                                              Text(
-                                                '${widget.userType} Login',
-                                                style: TextStyle(
-                                                  fontSize:
-                                                      isDesktop ? 32 : 28,
-                                                  fontWeight: FontWeight.w900,
-                                                  color: textPrimary,
-                                                  letterSpacing: -0.6,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          const SizedBox(height: 14),
-                                          Text(
-                                            roleSubtitleAr,
-                                            textAlign: TextAlign.center,
-                                            style: TextStyle(
-                                              fontSize:
-                                                  isDesktop ? 16 : 15,
-                                              color: isDark
-                                                  ? accentColor
-                                                  : accentDark
-                                                      .withOpacity(0.85),
-                                              height: 1.5,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 6),
-                                          Padding(
-                                            padding:
-                                                const EdgeInsets.symmetric(
-                                              horizontal: 16,
-                                            ),
-                                            child: Text(
-                                              roleSubtitleEn,
-                                              textAlign: TextAlign.center,
-                                              style: TextStyle(
-                                                fontSize:
-                                                    isDesktop ? 13.5 : 12.5,
-                                                color: textMuted,
-                                                height: 1.5,
-                                                fontWeight: FontWeight.w500,
-                                              ),
-                                            ),
-                                          ),
-                                          SizedBox(
-                                            height: isDesktop ? 42 : 34,
-                                          ),
-
-                                          Container(
-                                            padding: EdgeInsets.all(
-                                              isDesktop ? 28 : 22,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: cardColor,
-                                              borderRadius:
-                                                  BorderRadius.circular(28),
-                                              border: Border.all(
-                                                color: borderColor,
-                                                width: 1.2,
-                                              ),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: isDark
-                                                      ? Colors.black
-                                                          .withOpacity(0.3)
-                                                      : const Color(
-                                                              0xFF0F172A)
-                                                          .withOpacity(0.07),
-                                                  blurRadius: 35,
-                                                  spreadRadius: -5,
-                                                  offset:
-                                                      const Offset(0, 14),
-                                                ),
-                                              ],
-                                            ),
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                _buildLabel(
-                                                  'Email Address',
-                                                  isDark,
-                                                ),
-                                                const SizedBox(height: 10),
-                                                _buildTextField(
-                                                  controller:
-                                                      emailController,
-                                                  focusNode: emailFocus,
-                                                  hint: emailHint,
-                                                  icon: Icons
-                                                      .mail_outline_rounded,
-                                                  keyboardType:
-                                                      TextInputType
-                                                          .emailAddress,
-                                                  textInputAction:
-                                                      TextInputAction.next,
-                                                  isDark: isDark,
-                                                  onSubmitted: (_) =>
-                                                      passwordFocus
-                                                          .requestFocus(),
-                                                ),
-                                                const SizedBox(height: 20),
-                                                _buildLabel(
-                                                  'Password',
-                                                  isDark,
-                                                ),
-                                                const SizedBox(height: 10),
-                                                _buildTextField(
-                                                  controller:
-                                                      passwordController,
-                                                  focusNode: passwordFocus,
-                                                  hint:
-                                                      'Enter your password',
-                                                  icon: Icons
-                                                      .lock_outline_rounded,
-                                                  obscure: hidePassword,
-                                                  textInputAction:
-                                                      TextInputAction.done,
-                                                  isDark: isDark,
-                                                  onSubmitted: (_) {
-                                                    if (!isLoading) login();
-                                                  },
-                                                  suffix: IconButton(
-                                                    splashRadius: 20,
-                                                    onPressed: () {
-                                                      setState(
-                                                        () =>
-                                                            hidePassword =
-                                                                !hidePassword,
-                                                      );
-                                                    },
-                                                    icon: Icon(
-                                                      hidePassword
-                                                          ? Icons
-                                                              .visibility_outlined
-                                                          : Icons
-                                                              .visibility_off_outlined,
-                                                      color: textMuted,
-                                                      size: 20,
-                                                    ),
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 12),
-                                                Align(
-                                                  alignment:
-                                                      Alignment.centerRight,
-                                                  child: TextButton(
-                                                    onPressed:
-                                                        _goToForgotPassword,
-                                                    style:
-                                                        TextButton.styleFrom(
-                                                      padding:
-                                                          EdgeInsets.zero,
-                                                      minimumSize:
-                                                          const Size(0, 0),
-                                                      tapTargetSize:
-                                                          MaterialTapTargetSize
-                                                              .shrinkWrap,
-                                                    ),
-                                                    child: Text(
-                                                      'Forgot Password?',
-                                                      style: TextStyle(
-                                                        fontSize: 13,
-                                                        fontWeight:
-                                                            FontWeight.w700,
-                                                        color: accentColor,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 18),
-
-                                                SizedBox(
-                                                  width: double.infinity,
-                                                  height:
-                                                      isDesktop ? 62 : 60,
-                                                  child: Container(
-                                                    decoration: BoxDecoration(
-                                                      borderRadius:
-                                                          BorderRadius
-                                                              .circular(18),
-                                                      gradient:
-                                                          LinearGradient(
-                                                        colors: [
-                                                          accentColor,
-                                                          accentDark,
-                                                        ],
-                                                      ),
-                                                      boxShadow: [
-                                                        BoxShadow(
-                                                          color: accentColor
-                                                              .withOpacity(
-                                                                  0.45),
-                                                          blurRadius: 24,
-                                                          offset:
-                                                              const Offset(
-                                                                  0,
-                                                                  12),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                    child: ElevatedButton(
-                                                      onPressed: isLoading
-                                                          ? null
-                                                          : login,
-                                                      style: ElevatedButton
-                                                          .styleFrom(
-                                                        backgroundColor:
-                                                            Colors
-                                                                .transparent,
-                                                        foregroundColor:
-                                                            Colors.white,
-                                                        shadowColor:
-                                                            Colors
-                                                                .transparent,
-                                                        shape:
-                                                            RoundedRectangleBorder(
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .circular(
-                                                                      18),
-                                                        ),
-                                                      ),
-                                                      child: isLoading
-                                                          ? const SizedBox(
-                                                              width: 24,
-                                                              height: 24,
-                                                              child:
-                                                                  CircularProgressIndicator(
-                                                                strokeWidth:
-                                                                    2.5,
-                                                                color: Colors
-                                                                    .white,
-                                                              ),
-                                                            )
-                                                          : Row(
-                                                              mainAxisAlignment:
-                                                                  MainAxisAlignment
-                                                                      .center,
-                                                              children: [
-                                                                Text(
-                                                                  'LOGIN',
-                                                                  style:
-                                                                      TextStyle(
-                                                                    fontSize:
-                                                                        isDesktop
-                                                                            ? 16
-                                                                            : 15,
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .w900,
-                                                                    letterSpacing:
-                                                                        1.8,
-                                                                  ),
-                                                                ),
-                                                                const SizedBox(
-                                                                    width: 10),
-                                                                const Icon(
-                                                                  Icons
-                                                                      .arrow_forward_rounded,
-                                                                  size: 20,
-                                                                ),
-                                                              ],
-                                                            ),
-                                                    ),
-                                                  ),
-                                                ),
-
-                                                if (widget.userType !=
-                                                        'Admin' &&
-                                                    !kIsWeb) ...[
-                                                  const SizedBox(
-                                                      height: 18),
-                                                  Row(
-                                                    children: [
-                                                      Expanded(
-                                                        child: Divider(
-                                                          color:
-                                                              borderColor,
-                                                        ),
-                                                      ),
-                                                      Padding(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .symmetric(
-                                                          horizontal: 12,
-                                                        ),
-                                                        child: Text(
-                                                          'OR',
-                                                          style: TextStyle(
-                                                            fontSize: 12,
-                                                            fontWeight:
-                                                                FontWeight
-                                                                    .w800,
-                                                            color: textMuted,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                      Expanded(
-                                                        child: Divider(
-                                                          color:
-                                                              borderColor,
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  const SizedBox(
-                                                      height: 14),
-                                                  GoogleSignInButton(
-                                                    accentColor: accentColor,
-                                                    onIdToken:
-                                                        _handleGoogleLogin,
-                                                  ),
-                                                ],
-                                              ],
-                                            ),
-                                          ),
-
-                                          if (widget.userType ==
-                                                  'Customer' ||
-                                              widget.userType ==
-                                                  'Programmer') ...[
-                                            const SizedBox(height: 22),
-                                            Center(
-                                              child: Container(
-                                                padding:
-                                                    const EdgeInsets
-                                                        .symmetric(
-                                                  horizontal: 18,
-                                                  vertical: 10,
-                                                ),
-                                                decoration: BoxDecoration(
-                                                  color: cardColor,
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                          30),
-                                                  border: Border.all(
-                                                    color: borderColor,
-                                                    width: 1.2,
-                                                  ),
-                                                ),
-                                                child: Row(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  children: [
-                                                    Text(
-                                                      "Don't have an account? ",
-                                                      style: TextStyle(
-                                                        color:
-                                                            textSecondary,
-                                                        fontSize: 12.5,
-                                                        fontWeight:
-                                                            FontWeight
-                                                                .w500,
-                                                      ),
-                                                    ),
-                                                    GestureDetector(
-                                                      onTap: () {
-                                                        Navigator.push(
-                                                          context,
-                                                          MaterialPageRoute(
-                                                            builder: (_) =>
-                                                                const SignUpPage(),
-                                                          ),
-                                                        );
-                                                      },
-                                                      child: Row(
-                                                        mainAxisSize:
-                                                            MainAxisSize
-                                                                .min,
-                                                        children: [
-                                                          Text(
-                                                            'Sign Up',
-                                                            style: TextStyle(
-                                                              color:
-                                                                  accentColor,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w900,
-                                                              fontSize:
-                                                                  12.5,
-                                                            ),
-                                                          ),
-                                                          const SizedBox(
-                                                              width: 4),
-                                                          Icon(
-                                                            Icons
-                                                                .arrow_forward_rounded,
-                                                            size: 14,
-                                                            color:
-                                                                accentColor,
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                          SizedBox(
-                                            height: isDesktop ? 40 : 30,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
+            ],
           ),
         ],
-      ),
+      ],
     );
-  }
 
-  Widget _buildLabel(String text, bool isDark) {
-    return Text(
-      text,
-      style: TextStyle(
-        fontSize: 13.5,
-        fontWeight: FontWeight.w800,
-        color: isDark
-            ? const Color(0xFFCBD5E1)
-            : const Color(0xFF334155),
-        letterSpacing: 0.2,
-      ),
-    );
-  }
-
-  Widget _buildTextField({
-    required TextEditingController controller,
-    required FocusNode focusNode,
-    required String hint,
-    required IconData icon,
-    required bool isDark,
-    TextInputType? keyboardType,
-    TextInputAction? textInputAction,
-    bool obscure = false,
-    Widget? suffix,
-    ValueChanged<String>? onSubmitted,
-  }) {
-    final textPrimary = isDark
-        ? const Color(0xFFF1F5F9)
-        : const Color(0xFF0F172A);
-    final textMuted = isDark
-        ? const Color(0xFF64748B)
-        : const Color(0xFF94A3B8);
-    final borderColor = isDark
-        ? const Color(0xFF334155)
-        : const Color(0xFFE2E8F0);
-    final inputFill = isDark
-        ? const Color(0xFF0F172A)
-        : const Color(0xFFF8FAFC);
-
-    return TextField(
-      controller: controller,
-      focusNode: focusNode,
-      keyboardType: keyboardType,
-      textInputAction: textInputAction,
-      obscureText: obscure,
-      onSubmitted: onSubmitted,
-      cursorColor: accentColor,
-      style: TextStyle(
-        fontSize: 15,
-        fontWeight: FontWeight.w600,
-        color: textPrimary,
-      ),
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: TextStyle(
-          color: textMuted,
-          fontSize: 14,
+    final intro = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 48,
+          height: 48,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: context.cs.primaryContainer, borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm)),
+          child: Icon(roleIcon, color: context.cs.onPrimaryContainer),
         ),
-        prefixIcon: Padding(
-          padding: const EdgeInsets.only(left: 12, right: 4),
-          child: Icon(
-            icon,
-            color: isDark ? accentColor : accentDark,
-            size: 20,
+        const SizedBox(height: DevLinkTokens.spaceLg),
+        Semantics(
+          header: true,
+          child: Text('Sign in as ${widget.userType.toLowerCase()}', style: wide ? context.tt.displaySmall : context.tt.headlineSmall),
+        ),
+        const SizedBox(height: DevLinkTokens.spaceSm),
+        Text(roleSubtitleEn, style: context.tt.bodyLarge?.copyWith(color: context.cs.onSurfaceVariant)),
+        const SizedBox(height: DevLinkTokens.spaceXs),
+        Text(roleSubtitleAr, textDirection: TextDirection.rtl, style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
+      ],
+    );
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Back',
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const DLWordmark(size: DevLinkTokens.iconLg),
+        actions: [
+          ThemeToggle(themeManager: themeManager, compact: true),
+          SizedBox(width: context.gutter - DevLinkTokens.spaceSm),
+        ],
+      ),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.space2xl),
+            child: FadeTransition(
+              opacity: _cardFade,
+              child: SlideTransition(
+                position: _cardSlide,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1000),
+                  child: AutofillGroup(
+                    child: wide
+                        ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Expanded(child: Padding(padding: const EdgeInsets.only(top: DevLinkTokens.spaceXl), child: intro)),
+                            const SizedBox(width: DevLinkTokens.space3xl),
+                            SizedBox(width: 440, child: _formCard(form)),
+                          ])
+                        : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                            intro,
+                            const SizedBox(height: DevLinkTokens.spaceXl),
+                            _formCard(form),
+                          ]),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
-        suffixIcon: suffix,
-        filled: true,
-        fillColor: inputFill,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 18,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(
-            color: borderColor,
-            width: 1.4,
-          ),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: accentColor, width: 2),
-        ),
       ),
     );
   }
+
+  Widget _formCard(Widget child) => Container(
+        padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
+        decoration: BoxDecoration(
+          color: context.cs.surfaceContainerLowest,
+          border: Border.all(color: context.cs.outlineVariant),
+          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+        ),
+        child: child,
+      );
+
+  // Labels sit above fields, never placeholder-only (§6 Inputs).
+  Widget _label(String text) => Padding(
+        padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceSm),
+        child: Text(text, style: context.tt.labelLarge),
+      );
 }

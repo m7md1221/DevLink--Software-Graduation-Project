@@ -20,6 +20,9 @@ import 'programmer_dashboard_page.dart';
 import 'programmer_saved_posts_page.dart';
 import 'my_applications_page.dart';
 import '../Common/active_work_page.dart';
+import '../../theme/dl_context.dart';
+import '../../theme/devlink_tokens.dart';
+import '../../widgets/dl/dl_top_bar.dart';
 
 class ProgrammerHomePage extends StatefulWidget {
   final int userId;
@@ -49,27 +52,27 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
   DateTime _currentTime = DateTime.now();
 
   // ✅ الألوان صارت أزرق (للمبرمج)
-  final Color primary = const Color(0xFF3B82F6);
-  final Color primaryDark = const Color(0xFF1D4ED8);
+  Color get primary => context.cs.primary;
+  Color get primaryDark => context.cs.primary;
 
-  final List<Map<String, dynamic>> _proTips = [
+  List<Map<String, dynamic>> get _proTips => [
     {
       'icon': Icons.rocket_launch_rounded,
       'title': 'Apply Fast',
       'desc': 'Submit proposals early to increase acceptance chances.',
-      'color': const Color(0xFFF59E0B),
+      'color': context.dl.warning,
     },
     {
       'icon': Icons.star_rounded,
       'title': 'Build Your Rating',
       'desc': 'Deliver quality work to earn 5-star reviews.',
-      'color': const Color(0xFF10B981),
+      'color': context.dl.success,
     },
     {
       'icon': Icons.verified_rounded,
       'title': 'Get Verified',
       'desc': 'Upload certificates for the verified badge.',
-      'color': const Color(0xFF3B82F6),
+      'color': context.cs.primary,
     },
   ];
   int _currentTipIndex = 0;
@@ -184,10 +187,10 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor =
-        isDark ? const Color(0xFF0F172A) : const Color(0xFFF0F9FF);
-    final cardColor = isDark ? const Color(0xFF1E293B) : Colors.white;
+        context.cs.surface;
+    final cardColor = context.cs.surfaceContainerLowest;
     final borderColor =
-        isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
+        context.cs.outlineVariant;
 
     final pages = [
       _buildFeedTab(),
@@ -200,90 +203,22 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
     return Scaffold(
       backgroundColor: bgColor,
       appBar: _currentIndex == 0
-          ? AppBar(
-              elevation: 0,
-              toolbarHeight: 60,
-              backgroundColor: Colors.transparent,
-              automaticallyImplyLeading: false,
-              flexibleSpace: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Color(0xFF3B82F6), Color(0xFF1D4ED8)],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Color(0x223B82F6),
-                      blurRadius: 10,
-                      offset: Offset(0, 4),
-                    ),
-                  ],
-                ),
-              ),
-              title: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child:
-                        const Icon(Icons.code_rounded, color: Colors.white, size: 18),
-                  ),
-                  const SizedBox(width: 10),
-                  const Text(
-                    'DevLink',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
-                      letterSpacing: -0.5,
-                    ),
-                  ),
-                ],
-              ),
+          ? DLTopBar(
+              userId: widget.userId,
+              themeManager: themeManager,
+              onSignOut: _logout,
               actions: [
-                IconButton(
-                  tooltip: 'Active work',
-                  icon: const Icon(Icons.work_outline_rounded, color: Colors.white),
+                DLTopBarAction(
+                  icon: Icons.work_outline_rounded,
+                  label: 'Active work',
                   onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ActiveWorkPage())),
                 ),
-                IconButton(
-                  tooltip: 'My applications',
-                  icon: const Icon(Icons.assignment_outlined, color: Colors.white),
+                DLTopBarAction(
+                  icon: Icons.assignment_outlined,
+                  label: 'My applications',
                   onPressed: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => MyApplicationsPage(userId: widget.userId)),
-                  ),
-                ),
-                NotificationBell(
-                  userId: widget.userId,
-                  isDark: isDark,
-                ),
-                const SizedBox(width: 4),
-                ThemeToggle(themeManager: themeManager, compact: true),
-                const SizedBox(width: 8),
-                Padding(
-                  padding: const EdgeInsets.only(right: 12),
-                  child: Material(
-                    color: Colors.white.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(10),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
-                      onTap: _logout,
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                              color: Colors.white.withOpacity(0.2), width: 1),
-                        ),
-                        child: const Icon(Icons.logout_rounded,
-                            color: Colors.white, size: 18),
-                      ),
-                    ),
                   ),
                 ),
               ],
@@ -307,10 +242,10 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
             backgroundColor: cardColor,
             selectedItemColor: primary,
             unselectedItemColor:
-                isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
-            selectedFontSize: 11,
-            unselectedFontSize: 11,
-            elevation: 0,
+                context.cs.onSurfaceVariant,
+            selectedFontSize: DevLinkTokens.fontMicro,
+            unselectedFontSize: DevLinkTokens.fontMicro,
+            elevation: DevLinkTokens.elevationNone,
             items: const [
               BottomNavigationBarItem(
                   icon: Icon(Icons.home_rounded), label: 'Home'),
@@ -329,13 +264,13 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
 
   Widget _buildFeedTab() {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardColor = isDark ? const Color(0xFF1E293B) : Colors.white;
+    final cardColor = context.cs.surfaceContainerLowest;
     final textPrimary =
-        isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A);
+        context.cs.onSurface;
     final textSecondary =
-        isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+        context.cs.onSurfaceVariant;
     final borderColor =
-        isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
+        context.cs.outlineVariant;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -349,7 +284,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
               SizedBox(
                 width: 260,
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 8, 100),
+                  padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceSm, DevLinkTokens.space3xl),
                   child: _buildLeftSidebar(
                       isDark, cardColor, textPrimary, textSecondary, borderColor),
                 ),
@@ -367,7 +302,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
               SizedBox(
                 width: 300,
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(8, 16, 20, 100),
+                  padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceSm, DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.space3xl),
                   child: _buildRightSidebar(
                       isDark, cardColor, textPrimary, textSecondary, borderColor),
                 ),
@@ -402,52 +337,44 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceMd),
                 child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF3B82F6), Color(0xFF1D4ED8)],
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: primary.withOpacity(0.3),
-                        blurRadius: 20,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
+                  padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
+                  decoration: BoxDecoration(color: context.cs.primary, 
+                    
+                    borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+                    
                   ),
                   child: Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(DevLinkTokens.spaceMd),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(14),
+                          color: context.cs.surfaceContainerLowest.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                         ),
-                        child: const Icon(Icons.work_rounded,
-                            color: Colors.white, size: 24),
+                        child: Icon(Icons.work_rounded,
+                            color: context.cs.onPrimary, size: DevLinkTokens.iconLg),
                       ),
-                      const SizedBox(width: 14),
-                      const Expanded(
+                      const SizedBox(width: DevLinkTokens.spaceMd),
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               'Find Projects',
                               style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w900,
-                                color: Colors.white,
+                                fontSize: DevLinkTokens.fontBody,
+                                fontWeight: FontWeight.w700,
+                                color: context.cs.onPrimary,
                               ),
                             ),
-                            SizedBox(height: 2),
+                            SizedBox(height: DevLinkTokens.space2xs),
                             Text(
                               'Browse open projects and submit proposals',
                               style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.white70,
+                                fontSize: DevLinkTokens.fontMicro,
+                                color: context.cs.onPrimary,
                               ),
                             ),
                           ],
@@ -462,12 +389,12 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
             if (!isDesktop)
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, 0, DevLinkTokens.spaceLg, DevLinkTokens.spaceMd),
                   child: Container(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
                     decoration: BoxDecoration(
                       color: cardColor,
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                       border: Border.all(color: borderColor, width: 1.2),
                     ),
                     child: Row(
@@ -475,23 +402,23 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.location_on_rounded,
-                                size: 18, color: Color(0xFF3B82F6)),
-                            const SizedBox(width: 6),
+                            Icon(Icons.location_on_rounded,
+                                size: DevLinkTokens.iconSm, color: context.cs.primary),
+                            const SizedBox(width: DevLinkTokens.spaceXs),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   _weather?.city ?? "Loading...",
                                   style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w900,
+                                      fontSize: DevLinkTokens.fontLabel,
+                                      fontWeight: FontWeight.w700,
                                       color: textPrimary),
                                 ),
                                 Text(
                                   _weather?.weatherText ?? "Waiting for GPS...",
                                   style: TextStyle(
-                                      fontSize: 11, color: textSecondary),
+                                      fontSize: DevLinkTokens.fontMicro, color: textSecondary),
                                 ),
                               ],
                             ),
@@ -501,16 +428,16 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                           children: [
                             Text(
                               _weather?.weatherIcon ?? "⏳",
-                              style: const TextStyle(fontSize: 28),
+                              style: const TextStyle(fontSize: DevLinkTokens.fontHeadlineLarge),
                             ),
-                            const SizedBox(width: 10),
+                            const SizedBox(width: DevLinkTokens.spaceSm),
                             Text(
                               _weather != null
                                   ? '${_weather!.temperature.round()}°C'
                                   : '--°C',
                               style: TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w900,
+                                  fontSize: DevLinkTokens.fontHeadline,
+                                  fontWeight: FontWeight.w700,
                                   color: primary),
                             ),
                           ],
@@ -522,11 +449,11 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
               ),
 
             if (_isLoading)
-              const SliverToBoxAdapter(
+              SliverToBoxAdapter(
                 child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 60),
+                  padding: EdgeInsets.symmetric(vertical: DevLinkTokens.space3xl),
                   child: Center(
-                      child: CircularProgressIndicator(color: Color(0xFF3B82F6))),
+                      child: CircularProgressIndicator(color: context.cs.primary)),
                 ),
               )
             else if (_posts.isEmpty)
@@ -535,7 +462,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
               )
             else
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+                padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, 0, DevLinkTokens.spaceLg, DevLinkTokens.space3xl),
                 sliver: SliverList(
                   delegate: SliverChildBuilderDelegate(
                     (_, i) => PostCard(
@@ -566,19 +493,11 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF3B82F6), Color(0xFF1D4ED8)],
-            ),
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: [
-              BoxShadow(
-                color: primary.withOpacity(0.3),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
-              ),
-            ],
+          padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
+          decoration: BoxDecoration(color: context.cs.primary, 
+            
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+            
           ),
           child: Column(
             children: [
@@ -587,56 +506,56 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                 height: 70,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 3),
+                  border: Border.all(color: context.cs.surfaceContainerLowest, width: 3),
                 ),
                 child: ClipOval(
                   child: OwnAvatarImage(
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const Icon(
+                    errorBuilder: (_, __, ___) => Icon(
                       Icons.code_rounded,
-                      color: Colors.white,
-                      size: 32,
+                      color: context.cs.onPrimary,
+                      size: DevLinkTokens.iconXl,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: DevLinkTokens.spaceMd),
               Text(
                 widget.authorName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white,
+                style: TextStyle(
+                  fontSize: DevLinkTokens.fontBodySmall,
+                  fontWeight: FontWeight.w700,
+                  color: context.cs.onPrimary,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: DevLinkTokens.spaceXs),
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceSm, vertical: DevLinkTokens.spaceXs),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(20),
+                  color: context.cs.surfaceContainerLowest.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                 ),
-                child: const Text(
+                child: Text(
                   'Programmer',
                   style: TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
+                    fontSize: DevLinkTokens.fontMicro,
+                    fontWeight: FontWeight.w700,
+                    color: context.cs.onPrimary,
                   ),
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: DevLinkTokens.spaceLg),
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
           decoration: BoxDecoration(
             color: cardColor,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             border: Border.all(color: borderColor, width: 1.2),
           ),
           child: Column(
@@ -648,20 +567,20 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                   Row(
                     children: [
                       Icon(_proTips[_currentTipIndex]['icon'] as IconData,
-                          size: 16,
+                          size: DevLinkTokens.iconSm,
                           color: _proTips[_currentTipIndex]['color'] as Color),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: DevLinkTokens.spaceXs),
                       Text(
                         'Pro Tip',
                         style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w900,
+                          fontSize: DevLinkTokens.fontCaption,
+                          fontWeight: FontWeight.w700,
                           color: textPrimary,
                         ),
                       ),
                     ],
                   ),
-                  GestureDetector(
+                  InkWell(
                     onTap: () {
                       setState(() {
                         _currentTipIndex =
@@ -669,24 +588,24 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                       });
                     },
                     child: Icon(Icons.refresh_rounded,
-                        size: 16, color: textSecondary),
+                        size: DevLinkTokens.iconSm, color: textSecondary),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: DevLinkTokens.spaceMd),
               Text(
                 _proTips[_currentTipIndex]['title'] as String,
                 style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w900,
+                  fontSize: DevLinkTokens.fontLabel,
+                  fontWeight: FontWeight.w700,
                   color: _proTips[_currentTipIndex]['color'] as Color,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: DevLinkTokens.spaceXs),
               Text(
                 _proTips[_currentTipIndex]['desc'] as String,
                 style: TextStyle(
-                    fontSize: 12, color: textSecondary, height: 1.5),
+                    fontSize: DevLinkTokens.fontMicro, color: textSecondary, height: 1.5),
               ),
             ],
           ),
@@ -706,10 +625,10 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
           decoration: BoxDecoration(
             color: cardColor,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             border: Border.all(color: borderColor, width: 1.2),
           ),
           child: Column(
@@ -717,24 +636,24 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
             children: [
               Row(
                 children: [
-                  const Icon(Icons.people_alt_rounded,
-                      size: 16, color: Color(0xFF3B82F6)),
-                  const SizedBox(width: 6),
+                  Icon(Icons.people_alt_rounded,
+                      size: DevLinkTokens.iconSm, color: context.cs.primary),
+                  const SizedBox(width: DevLinkTokens.spaceXs),
                   Text(
                     'Suggested People',
                     style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w900,
+                      fontSize: DevLinkTokens.fontCaption,
+                      fontWeight: FontWeight.w700,
                       color: textPrimary,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: DevLinkTokens.spaceMd),
               if (_suggestedPeople.isEmpty)
                 Text(
                   'No suggestions',
-                  style: TextStyle(fontSize: 12, color: textSecondary),
+                  style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary),
                 )
               else
                 ..._suggestedPeople.map(
@@ -742,12 +661,12 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: DevLinkTokens.spaceLg),
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
           decoration: BoxDecoration(
             color: cardColor,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             border: Border.all(color: borderColor, width: 1.2),
           ),
           child: Column(
@@ -758,25 +677,25 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.location_on_rounded,
-                          size: 16, color: Color(0xFF3B82F6)),
-                      const SizedBox(width: 4),
+                      Icon(Icons.location_on_rounded,
+                          size: DevLinkTokens.iconSm, color: context.cs.primary),
+                      const SizedBox(width: DevLinkTokens.spaceXs),
                       Text(
                         _weather?.city ?? "Loading...",
                         style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w900,
+                            fontSize: DevLinkTokens.fontCaption,
+                            fontWeight: FontWeight.w700,
                             color: textPrimary),
                       ),
                     ],
                   ),
                   Text(
                     _weather?.weatherIcon ?? "⏳",
-                    style: const TextStyle(fontSize: 24),
+                    style: const TextStyle(fontSize: DevLinkTokens.fontHeadline),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: DevLinkTokens.spaceMd),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -787,15 +706,15 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                       Text(
                         '${_currentTime.hour.toString().padLeft(2, '0')}:${_currentTime.minute.toString().padLeft(2, '0')}',
                         style: TextStyle(
-                            fontSize: 32,
-                            fontWeight: FontWeight.w900,
+                            fontSize: DevLinkTokens.fontDisplay,
+                            fontWeight: FontWeight.w700,
                             color: textPrimary,
-                            letterSpacing: -1),
+                            letterSpacing: 0),
                       ),
                       Text(
                         _weather?.weatherText ?? "Waiting for GPS...",
                         style:
-                            TextStyle(fontSize: 12, color: textSecondary),
+                            TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary),
                       ),
                     ],
                   ),
@@ -807,8 +726,8 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                             ? '${_weather!.temperature.round()}°C'
                             : '--°C',
                         style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w900,
+                            fontSize: DevLinkTokens.fontHeadlineLarge,
+                            fontWeight: FontWeight.w700,
                             color: primary),
                       ),
                       Text(
@@ -816,7 +735,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                             ? '${_weather!.windSpeed.round()} km/h'
                             : '-- km/h',
                         style:
-                            TextStyle(fontSize: 11, color: textSecondary),
+                            TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary),
                       ),
                     ],
                   ),
@@ -833,13 +752,13 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
       UserSearchResult p, Color textPrimary, Color textSecondary) {
     final isProg = p.userType == 'Programmer';
     final accent =
-        isProg ? const Color(0xFF3B82F6) : const Color(0xFF10B981);
+        isProg ? context.cs.primary : context.dl.success;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceMd),
       child: InkWell(
         onTap: () => _openProfile(p.userId),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         child: Row(
           children: [
             Container(
@@ -857,18 +776,18 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) => Icon(
                           isProg ? Icons.code_rounded : Icons.person_rounded,
-                          size: 18,
+                          size: DevLinkTokens.iconSm,
                           color: accent,
                         ),
                       )
                     : Icon(
                         isProg ? Icons.code_rounded : Icons.person_rounded,
-                        size: 18,
+                        size: DevLinkTokens.iconSm,
                         color: accent,
                       ),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: DevLinkTokens.spaceSm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -878,14 +797,14 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w900,
+                        fontSize: DevLinkTokens.fontMicro,
+                        fontWeight: FontWeight.w700,
                         color: textPrimary),
                   ),
                   Text(
                     p.userType,
                     style: TextStyle(
-                        fontSize: 10.5,
+                        fontSize: DevLinkTokens.fontMicro,
                         color: accent,
                         fontWeight: FontWeight.w700),
                   ),
@@ -900,30 +819,30 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
 
   Widget _emptyFeed(Color textPrimary, Color textSecondary) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 60, horizontal: 20),
+      padding: const EdgeInsets.symmetric(vertical: DevLinkTokens.space3xl, horizontal: DevLinkTokens.spaceLg),
       child: Column(
         children: [
           Container(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
             decoration: BoxDecoration(
-              color: const Color(0xFF3B82F6).withOpacity(0.10),
+              color: context.cs.primary.withOpacity(0.10),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.work_outline_rounded,
-                size: 56, color: Color(0xFF3B82F6)),
+            child: Icon(Icons.work_outline_rounded,
+                size: DevLinkTokens.iconHero, color: context.cs.primary),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: DevLinkTokens.spaceLg),
           Text(
             'No projects yet',
             style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
+                fontSize: DevLinkTokens.fontTitle,
+                fontWeight: FontWeight.w700,
                 color: textPrimary),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: DevLinkTokens.spaceXs),
           Text(
             'Check back soon for new opportunities!',
-            style: TextStyle(fontSize: 13.5, color: textSecondary),
+            style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textSecondary),
           ),
         ],
       ),

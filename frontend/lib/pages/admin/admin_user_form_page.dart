@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../theme/theme_manager.dart';
 import '../../widgets/theme_toggle.dart';
+import '../../theme/dl_context.dart';
+import '../../theme/devlink_tokens.dart';
 
 class AdminUserFormPage extends StatefulWidget {
   final Map<String, dynamic>? user;
@@ -15,8 +17,8 @@ class AdminUserFormPage extends StatefulWidget {
 
 class _AdminUserFormPageState extends State<AdminUserFormPage>
     with SingleTickerProviderStateMixin {
-  final Color primary = const Color(0xFF3B82F6);
-  final Color primaryDark = const Color(0xFF1D4ED8);
+  Color get primary => context.cs.primary;
+  Color get primaryDark => context.cs.primary;
 
   static const double maxWidth = 1200;
   static const double formMaxWidth = 700;
@@ -130,12 +132,12 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(result.message),
-          backgroundColor: const Color(0xFFEF4444),
+          backgroundColor: context.cs.error,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           ),
-          margin: const EdgeInsets.all(16),
+          margin: const EdgeInsets.all(DevLinkTokens.spaceLg),
         ),
       );
     }
@@ -145,19 +147,11 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final cardColor = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final textPrimary = isDark
-        ? const Color(0xFFF1F5F9)
-        : const Color(0xFF1E3A8A);
-    final textSecondary = isDark
-        ? const Color(0xFF94A3B8)
-        : const Color(0xFF64748B);
-    final borderColor = isDark
-        ? const Color(0xFF334155)
-        : const Color(0xFFE2E8F0);
-    final iconColor = isDark
-        ? const Color(0xFFCBD5E1)
-        : const Color(0xFF1E293B);
+    final cardColor = context.cs.surfaceContainerLowest;
+    final textPrimary = context.cs.onSurface;
+    final textSecondary = context.cs.onSurfaceVariant;
+    final borderColor = context.cs.outlineVariant;
+    final iconColor = context.cs.onSurface;
 
     return Scaffold(
       body: Stack(
@@ -166,22 +160,8 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
           Container(
             width: double.infinity,
             height: double.infinity,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: isDark
-                    ? const [
-                        Color(0xFF0F172A),
-                        Color(0xFF1E293B),
-                        Color(0xFF1E3A8A),
-                      ]
-                    : const [
-                        Color(0xFFEEF2FF),
-                        Color(0xFFE0E7FF),
-                        Color(0xFFF5F3FF),
-                      ],
-              ),
+            decoration: BoxDecoration(color: context.cs.surface, 
+              
             ),
           ),
 
@@ -196,8 +176,8 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
                     constraints: const BoxConstraints(maxWidth: maxWidth),
                     child: SingleChildScrollView(
                       padding: EdgeInsets.symmetric(
-                        horizontal: isDesktop ? 40 : 20,
-                        vertical: isDesktop ? 24 : 12,
+                        horizontal: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceLg,
+                        vertical: isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceMd,
                       ),
                       child: FadeTransition(
                         opacity: _fade,
@@ -215,7 +195,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
                                 iconColor,
                               ),
                             ),
-                            SizedBox(height: isDesktop ? 32 : 24),
+                            SizedBox(height: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceXl),
 
                             // Desktop: form متمركز بعرض 700
                             if (isDesktop)
@@ -236,7 +216,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
                                           borderColor,
                                         ),
                                       ),
-                                      const SizedBox(height: 20),
+                                      const SizedBox(height: DevLinkTokens.spaceLg),
                                       SlideTransition(
                                         position: _slideButton,
                                         child: _buildSaveButton(),
@@ -256,7 +236,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
                                   borderColor,
                                 ),
                               ),
-                              const SizedBox(height: 20),
+                              const SizedBox(height: DevLinkTokens.spaceLg),
                               SlideTransition(
                                 position: _slideButton,
                                 child: _buildSaveButton(),
@@ -291,18 +271,18 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
       children: [
         Material(
           color: cardColor,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           elevation: isDark ? 0 : 2,
           shadowColor: primary.withOpacity(0.2),
           child: InkWell(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             onTap: () => Navigator.pop(context),
             child: Container(
               width: 44,
               height: 44,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                 border: Border.all(
                   color: borderColor,
                   width: 1.2,
@@ -311,12 +291,12 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
               child: Icon(
                 Icons.arrow_back_rounded,
                 color: iconColor,
-                size: 20,
+                size: DevLinkTokens.iconMd,
               ),
             ),
           ),
         ),
-        const SizedBox(width: 14),
+        const SizedBox(width: DevLinkTokens.spaceMd),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -326,34 +306,34 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
                   Text(
                     isEditing ? 'Edit User' : 'Add New User',
                     style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
+                      fontSize: DevLinkTokens.fontTitleLarge,
+                      fontWeight: FontWeight.w700,
                       color: textPrimary,
-                      letterSpacing: -0.5,
+                      letterSpacing: 0,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: DevLinkTokens.spaceSm),
                   Container(
-                    padding: const EdgeInsets.all(4),
+                    padding: const EdgeInsets.all(DevLinkTokens.spaceXs),
                     decoration: BoxDecoration(
                       color: primary.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                     ),
                     child: Icon(
                       isEditing ? Icons.edit_rounded : Icons.add_rounded,
-                      size: 14,
+                      size: DevLinkTokens.iconSm,
                       color: primary,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: DevLinkTokens.space2xs),
               Text(
                 isEditing
                     ? 'Update user information'
                     : 'Create a new user account',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: DevLinkTokens.fontMicro,
                   color: textSecondary,
                   fontWeight: FontWeight.w500,
                 ),
@@ -380,37 +360,27 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
     Color borderColor,
   ) {
     return Container(
-      padding: const EdgeInsets.all(22),
+      padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: isDark
-                ? Colors.black.withOpacity(0.3)
-                : primary.withOpacity(0.10),
-            blurRadius: 24,
-            offset: const Offset(0, 12),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+        
       ),
       child: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildLabel('Email Address', isDark),
-            const SizedBox(height: 10),
+            _buildLabel('Email', isDark),
+            const SizedBox(height: DevLinkTokens.spaceSm),
             TextFormField(
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
               cursorColor: primary,
               style: TextStyle(
-                fontSize: 15,
+                fontSize: DevLinkTokens.fontBodySmall,
                 fontWeight: FontWeight.w600,
-                color: isDark
-                    ? const Color(0xFFF1F5F9)
-                    : const Color(0xFF0F172A),
+                color: context.cs.onSurface,
               ),
               decoration: _inputDecoration(
                 hint: 'user@example.com',
@@ -428,7 +398,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
                 return null;
               },
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: DevLinkTokens.spaceLg),
 
             _buildLabel(
               isEditing
@@ -436,17 +406,15 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
                   : 'Password',
               isDark,
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: DevLinkTokens.spaceSm),
             TextFormField(
               controller: _passwordController,
               obscureText: _obscurePassword,
               cursorColor: primary,
               style: TextStyle(
-                fontSize: 15,
+                fontSize: DevLinkTokens.fontBodySmall,
                 fontWeight: FontWeight.w600,
-                color: isDark
-                    ? const Color(0xFFF1F5F9)
-                    : const Color(0xFF0F172A),
+                color: context.cs.onSurface,
               ),
               decoration: _inputDecoration(
                 hint: isEditing
@@ -454,7 +422,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
                     : 'At least 8 characters',
                 icon: Icons.lock_outline_rounded,
                 isDark: isDark,
-                suffix: IconButton(
+                suffix: IconButton(tooltip: _obscurePassword ? 'Show password' : 'Hide password', 
                   icon: Icon(
                     _obscurePassword
                         ? Icons.visibility_off_rounded
@@ -483,29 +451,29 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
                 return null;
               },
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: DevLinkTokens.spaceXl),
 
             _buildLabel('User Type', isDark),
-            const SizedBox(height: 12),
+            const SizedBox(height: DevLinkTokens.spaceMd),
             Row(
               children: [
                 Expanded(
                   child: _typeCard(
                     'Customer',
                     Icons.person_rounded,
-                    const Color(0xFF10B981),
+                    context.dl.success,
                     isDark,
                     textPrimary,
                     textSecondary,
                     borderColor,
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: DevLinkTokens.spaceSm),
                 Expanded(
                   child: _typeCard(
                     'Programmer',
                     Icons.code_rounded,
-                    const Color(0xFF8B5CF6),
+                    context.cs.primary,
                     isDark,
                     textPrimary,
                     textSecondary,
@@ -531,18 +499,16 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
   ) {
     final selected = _selectedType == value;
 
-    return GestureDetector(
+    return InkWell(
       onTap: () => setState(() => _selectedType = value),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 18),
+        padding: const EdgeInsets.symmetric(vertical: DevLinkTokens.spaceLg),
         decoration: BoxDecoration(
           color: selected
               ? color.withOpacity(isDark ? 0.20 : 0.10)
-              : (isDark
-                  ? const Color(0xFF0F172A)
-                  : const Color(0xFFF8FAFC)),
-          borderRadius: BorderRadius.circular(16),
+              : (context.cs.surface),
+          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           border: Border.all(
             color: selected ? color : borderColor,
             width: 2,
@@ -561,15 +527,15 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
           children: [
             Icon(
               icon,
-              size: 28,
+              size: DevLinkTokens.iconLg,
               color: selected ? color : textSecondary,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: DevLinkTokens.spaceSm),
             Text(
               value,
               style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
+                fontSize: DevLinkTokens.fontCaption,
+                fontWeight: FontWeight.w700,
                 color: selected ? color : textPrimary,
               ),
             ),
@@ -587,39 +553,29 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
       width: double.infinity,
       height: 58,
       child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          gradient: LinearGradient(
-            colors: [primary, primaryDark],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: primary.withOpacity(0.40),
-              blurRadius: 22,
-              offset: const Offset(0, 10),
-            ),
-          ],
+        decoration: BoxDecoration(color: context.cs.primary, 
+          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+          
+          
         ),
         child: ElevatedButton(
           onPressed: _isLoading ? null : _save,
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.transparent,
-            foregroundColor: Colors.white,
+            foregroundColor: context.cs.onPrimary,
             shadowColor: Colors.transparent,
             disabledBackgroundColor: Colors.transparent,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             ),
           ),
           child: _isLoading
-              ? const SizedBox(
+              ? SizedBox(
                   width: 22,
                   height: 22,
                   child: CircularProgressIndicator(
                     strokeWidth: 2.5,
-                    color: Colors.white,
+                    color: context.cs.onPrimary,
                   ),
                 )
               : Row(
@@ -629,15 +585,15 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
                       isEditing
                           ? Icons.save_rounded
                           : Icons.add_circle_rounded,
-                      size: 20,
+                      size: DevLinkTokens.iconMd,
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: DevLinkTokens.spaceSm),
                     Text(
                       isEditing ? 'SAVE CHANGES' : 'CREATE USER',
                       style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1.4,
+                        fontSize: DevLinkTokens.fontLabel,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0,
                       ),
                     ),
                   ],
@@ -658,19 +614,17 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
           height: 14,
           decoration: BoxDecoration(
             color: primary,
-            borderRadius: BorderRadius.circular(2),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusXs),
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: DevLinkTokens.spaceSm),
         Text(
           text,
           style: TextStyle(
-            fontSize: 13.5,
-            fontWeight: FontWeight.w800,
-            color: isDark
-                ? const Color(0xFFCBD5E1)
-                : const Color(0xFF334155),
-            letterSpacing: 0.2,
+            fontSize: DevLinkTokens.fontCaption,
+            fontWeight: FontWeight.w700,
+            color: context.cs.onSurface,
+            letterSpacing: 0,
           ),
         ),
       ],
@@ -683,62 +637,56 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
     required bool isDark,
     Widget? suffix,
   }) {
-    final textMuted = isDark
-        ? const Color(0xFF64748B)
-        : const Color(0xFF94A3B8);
-    final inputFill = isDark
-        ? const Color(0xFF0F172A)
-        : const Color(0xFFF8FAFC);
-    final borderColor = isDark
-        ? const Color(0xFF334155)
-        : const Color(0xFFE2E8F0);
+    final textMuted = context.cs.onSurfaceVariant;
+    final inputFill = context.cs.surface;
+    final borderColor = context.cs.outlineVariant;
 
     return InputDecoration(
       hintText: hint,
       hintStyle: TextStyle(
         color: textMuted,
-        fontSize: 14,
+        fontSize: DevLinkTokens.fontLabel,
       ),
       prefixIcon: Padding(
-        padding: const EdgeInsets.only(left: 14, right: 6),
+        padding: const EdgeInsetsDirectional.only(start: DevLinkTokens.spaceMd, end: DevLinkTokens.spaceXs),
         child: Icon(
           icon,
           color: isDark ? primary : primaryDark,
-          size: 20,
+          size: DevLinkTokens.iconMd,
         ),
       ),
       suffixIcon: suffix,
       filled: true,
       fillColor: inputFill,
       contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 18,
+        horizontal: DevLinkTokens.spaceLg,
+        vertical: DevLinkTokens.spaceLg,
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         borderSide: BorderSide(
           color: borderColor,
           width: 1.4,
         ),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         borderSide: BorderSide(
           color: primary,
           width: 2,
         ),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(
-          color: Color(0xFFEF4444),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+        borderSide: BorderSide(
+          color: context.cs.error,
           width: 1.4,
         ),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(
-          color: Color(0xFFEF4444),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+        borderSide: BorderSide(
+          color: context.cs.error,
           width: 2,
         ),
       ),

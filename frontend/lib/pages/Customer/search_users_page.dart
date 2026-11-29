@@ -4,6 +4,8 @@ import '../../services/media_url.dart';
 import '../../models/post_model.dart';
 import '../../services/post_service.dart';
 import 'user_profile_page.dart';
+import '../../theme/dl_context.dart';
+import '../../theme/devlink_tokens.dart';
 
 class SearchUsersPage extends StatefulWidget {
   final int currentUserId;
@@ -74,11 +76,11 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0F172A) : const Color(0xFFF5F3FF);
-    final cardColor = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final textPrimary = isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A);
-    final textSecondary = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
-    final borderColor = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
+    final bgColor = context.cs.surface;
+    final cardColor = context.cs.surfaceContainerLowest;
+    final textPrimary = context.cs.onSurface;
+    final textSecondary = context.cs.onSurfaceVariant;
+    final borderColor = context.cs.outlineVariant;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -87,24 +89,24 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+              padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceMd),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'Find People',
                     style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w900,
+                      fontSize: DevLinkTokens.fontHeadline,
+                      fontWeight: FontWeight.w700,
                       color: textPrimary,
-                      letterSpacing: -0.5,
+                      letterSpacing: 0,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: DevLinkTokens.space2xs),
                   Text(
                     'Search customers & programmers',
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: DevLinkTokens.fontCaption,
                       color: textSecondary,
                       fontWeight: FontWeight.w500,
                     ),
@@ -113,37 +115,37 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg),
               child: Container(
                 decoration: BoxDecoration(
                   color: cardColor,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                   border: Border.all(color: borderColor, width: 1.2),
                 ),
                 child: TextField(
                   controller: _controller,
                   onChanged: _onChanged,
-                  style: TextStyle(color: textPrimary, fontSize: 14.5),
+                  style: TextStyle(color: textPrimary, fontSize: DevLinkTokens.fontLabel),
                   decoration: InputDecoration(
                     hintText: 'Search by name, email, or specialty...',
-                    hintStyle: TextStyle(color: textSecondary, fontSize: 13.5),
-                    prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF8B5CF6)),
+                    hintStyle: TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontCaption),
+                    prefixIcon: Icon(Icons.search_rounded, color: context.cs.primary),
                     border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 16),
+                    contentPadding: const EdgeInsets.symmetric(vertical: DevLinkTokens.spaceLg),
                   ),
                 ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+              padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceMd, DevLinkTokens.spaceLg, DevLinkTokens.spaceSm),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
                     _chip('All', 'All', isDark),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: DevLinkTokens.spaceSm),
                     _chip('Customer', 'Customers', isDark),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: DevLinkTokens.spaceSm),
                     _chip('Programmer', 'Programmers', isDark),
                   ],
                 ),
@@ -151,13 +153,13 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
             ),
             Expanded(
               child: _isLoading
-                  ? const Center(child: CircularProgressIndicator(color: Color(0xFF8B5CF6)))
+                  ? Center(child: CircularProgressIndicator(color: context.cs.primary))
                   : _controller.text.isEmpty
                       ? _empty('Start typing to search', Icons.search_rounded, textSecondary)
                       : _results.isEmpty
                           ? _empty('No results found', Icons.person_off_rounded, textSecondary)
                           : ListView.builder(
-                              padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+                              padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceSm, DevLinkTokens.spaceLg, DevLinkTokens.space3xl),
                               itemCount: _results.length,
                               itemBuilder: (_, i) => _userTile(
                                 _results[i],
@@ -177,22 +179,22 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
   Widget _chip(String value, String label, bool isDark) {
     final selected = _filter == value;
     final color = value == 'Programmer'
-        ? const Color(0xFF8B5CF6)
+        ? context.cs.primary
         : value == 'Customer'
-            ? const Color(0xFF10B981)
-            : const Color(0xFF3B82F6);
+            ? context.dl.success
+            : context.cs.primary;
 
-    return GestureDetector(
+    return InkWell(
       onTap: () {
         setState(() => _filter = value);
         _search(_controller.text);
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceMd, vertical: DevLinkTokens.spaceSm),
         decoration: BoxDecoration(
           color: selected ? color : color.withOpacity(isDark ? 0.15 : 0.10),
-          borderRadius: BorderRadius.circular(30),
+          borderRadius: BorderRadius.circular(DevLinkTokens.radiusFull),
           border: Border.all(
             color: selected ? color : color.withOpacity(0.25),
             width: 1.5,
@@ -201,9 +203,9 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w800,
-            color: selected ? Colors.white : color,
+            fontSize: DevLinkTokens.fontMicro,
+            fontWeight: FontWeight.w700,
+            color: selected ? context.cs.onPrimary : color,
           ),
         ),
       ),
@@ -218,16 +220,16 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
     Color borderColor,
   ) {
     final isProg = u.userType == 'Programmer';
-    final accent = isProg ? const Color(0xFF8B5CF6) : const Color(0xFF10B981);
+    final accent = isProg ? context.cs.primary : context.dl.success;
 
-    return GestureDetector(
+    return InkWell(
       onTap: () => _openProfile(u.userId),
       child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(14),
+        margin: const EdgeInsets.only(bottom: DevLinkTokens.spaceSm),
+        padding: const EdgeInsets.all(DevLinkTokens.spaceMd),
         decoration: BoxDecoration(
           color: cardColor,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           border: Border.all(color: borderColor, width: 1.2),
         ),
         child: Row(
@@ -248,17 +250,17 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
                         errorBuilder: (_, __, ___) => Icon(
                           isProg ? Icons.code_rounded : Icons.person_rounded,
                           color: accent,
-                          size: 24,
+                          size: DevLinkTokens.iconLg,
                         ),
                       )
                     : Icon(
                         isProg ? Icons.code_rounded : Icons.person_rounded,
                         color: accent,
-                        size: 24,
+                        size: DevLinkTokens.iconLg,
                       ),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: DevLinkTokens.spaceMd),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -268,18 +270,18 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w900,
+                      fontSize: DevLinkTokens.fontBodySmall,
+                      fontWeight: FontWeight.w700,
                       color: textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 3),
+                  const SizedBox(height: DevLinkTokens.spaceXs),
                   Text(
                     u.specialty ?? u.email,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: DevLinkTokens.fontMicro,
                       color: textSecondary,
                       fontWeight: FontWeight.w500,
                     ),
@@ -288,16 +290,16 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
               ),
             ),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceSm, vertical: DevLinkTokens.spaceXs),
               decoration: BoxDecoration(
                 color: accent.withOpacity(0.12),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               ),
               child: Text(
                 u.userType,
                 style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w900,
+                  fontSize: DevLinkTokens.fontMicro,
+                  fontWeight: FontWeight.w700,
                   color: accent,
                 ),
               ),
@@ -313,12 +315,12 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 56, color: color.withOpacity(0.4)),
-          const SizedBox(height: 14),
+          Icon(icon, size: DevLinkTokens.iconHero, color: color.withOpacity(0.4)),
+          const SizedBox(height: DevLinkTokens.spaceMd),
           Text(
             text,
             style: TextStyle(
-              fontSize: 15,
+              fontSize: DevLinkTokens.fontBodySmall,
               fontWeight: FontWeight.w700,
               color: color,
             ),

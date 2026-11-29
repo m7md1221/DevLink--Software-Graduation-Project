@@ -3,6 +3,8 @@ import '../../models/post_model.dart';
 import '../../services/post_service.dart';
 import '../Customer/widgets/post_card.dart';
 import '../Customer/user_profile_page.dart';
+import '../../theme/dl_context.dart';
+import '../../theme/devlink_tokens.dart';
 
 class ProgrammerSavedPostsPage extends StatefulWidget {
   final int userId;
@@ -23,7 +25,7 @@ class _ProgrammerSavedPostsPageState extends State<ProgrammerSavedPostsPage> {
   List<PostModel> _savedPosts = [];
   bool _isLoading = true;
 
-  static const Color primary = Color(0xFF8B5CF6);
+  Color get primary => context.cs.primary;
 
   @override
   void initState() {
@@ -59,11 +61,11 @@ class _ProgrammerSavedPostsPageState extends State<ProgrammerSavedPostsPage> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor =
-        isDark ? const Color(0xFF0F172A) : const Color(0xFFF5F3FF);
+        context.cs.surface;
     final textPrimary =
-        isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A);
+        context.cs.onSurface;
     final textSecondary =
-        isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+        context.cs.onSurfaceVariant;
 
     return Container(
       color: bgColor,
@@ -74,35 +76,35 @@ class _ProgrammerSavedPostsPageState extends State<ProgrammerSavedPostsPage> {
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
+                  padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceSm),
                   child: Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(10),
+                        padding: const EdgeInsets.all(DevLinkTokens.spaceSm),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF59E0B).withOpacity(0.12),
-                          borderRadius: BorderRadius.circular(12),
+                          color: context.dl.warning.withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                         ),
-                        child: const Icon(Icons.bookmark_rounded,
-                            color: Color(0xFFF59E0B), size: 22),
+                        child: Icon(Icons.bookmark_rounded,
+                            color: context.dl.warning, size: DevLinkTokens.iconMd),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: DevLinkTokens.spaceMd),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'Saved Projects',
                             style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w900,
+                              fontSize: DevLinkTokens.fontTitleLarge,
+                              fontWeight: FontWeight.w700,
                               color: textPrimary,
-                              letterSpacing: -0.4,
+                              letterSpacing: 0,
                             ),
                           ),
                           Text(
                             '${_savedPosts.length} saved ${_savedPosts.length == 1 ? "item" : "items"}',
                             style: TextStyle(
-                                fontSize: 12,
+                                fontSize: DevLinkTokens.fontMicro,
                                 color: textSecondary,
                                 fontWeight: FontWeight.w500),
                           ),
@@ -113,7 +115,7 @@ class _ProgrammerSavedPostsPageState extends State<ProgrammerSavedPostsPage> {
                 ),
                 Expanded(
                   child: _isLoading
-                      ? const Center(
+                      ? Center(
                           child: CircularProgressIndicator(color: primary))
                       : _savedPosts.isEmpty
                           ? _empty(textPrimary, textSecondary)
@@ -122,7 +124,7 @@ class _ProgrammerSavedPostsPageState extends State<ProgrammerSavedPostsPage> {
                               onRefresh: _load,
                               child: ListView.builder(
                                 padding:
-                                    const EdgeInsets.fromLTRB(16, 8, 16, 30),
+                                    const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceSm, DevLinkTokens.spaceLg, DevLinkTokens.space2xl),
                                 itemCount: _savedPosts.length,
                                 itemBuilder: (_, i) => PostCard(
                                   post: _savedPosts[i],
@@ -146,32 +148,32 @@ class _ProgrammerSavedPostsPageState extends State<ProgrammerSavedPostsPage> {
   Widget _empty(Color textPrimary, Color textSecondary) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(30),
+        padding: const EdgeInsets.all(DevLinkTokens.space2xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
               decoration: BoxDecoration(
-                color: const Color(0xFFF59E0B).withOpacity(0.10),
+                color: context.dl.warning.withOpacity(0.10),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.bookmark_border_rounded,
-                  size: 56, color: Color(0xFFF59E0B)),
+              child: Icon(Icons.bookmark_border_rounded,
+                  size: DevLinkTokens.iconHero, color: context.dl.warning),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: DevLinkTokens.spaceLg),
             Text(
               'No Saved Posts',
               style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
+                  fontSize: DevLinkTokens.fontTitle,
+                  fontWeight: FontWeight.w700,
                   color: textPrimary),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: DevLinkTokens.spaceXs),
             Text(
               'Tap the bookmark icon on any post to save it here',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: textSecondary),
+              style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textSecondary),
             ),
           ],
         ),

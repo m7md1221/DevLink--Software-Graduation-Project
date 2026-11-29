@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../models/support_message_model.dart';
 import '../../services/support_service.dart';
+import '../../theme/dl_context.dart';
+import '../../theme/devlink_tokens.dart';
 
 class CustomerSupportMessagesPage extends StatefulWidget {
   final int userId;
@@ -36,13 +38,13 @@ class _CustomerSupportMessagesPageState
   Color _statusColor(String status) {
     switch (status) {
       case 'New':
-        return const Color(0xFF3B82F6);
+        return context.cs.primary;
       case 'Read':
-        return const Color(0xFFF59E0B);
+        return context.dl.warning;
       case 'Replied':
-        return const Color(0xFF10B981);
+        return context.dl.success;
       default:
-        return const Color(0xFF64748B);
+        return context.cs.outline;
     }
   }
 
@@ -73,23 +75,17 @@ class _CustomerSupportMessagesPageState
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark
-        ? const Color(0xFF0F172A)
-        : const Color(0xFFF5F3FF);
-    final cardColor = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final textPrimary = isDark
-        ? const Color(0xFFF1F5F9)
-        : const Color(0xFF0F172A);
-    final textSecondary = isDark
-        ? const Color(0xFF94A3B8)
-        : const Color(0xFF64748B);
+    final bgColor = context.cs.surface;
+    final cardColor = context.cs.surfaceContainerLowest;
+    final textPrimary = context.cs.onSurface;
+    final textSecondary = context.cs.onSurfaceVariant;
 
     return Scaffold(
       backgroundColor: bgColor,
       appBar: AppBar(
         backgroundColor: cardColor,
-        elevation: 0,
-        leading: IconButton(
+        elevation: DevLinkTokens.elevationNone,
+        leading: IconButton(tooltip: 'Back', 
           onPressed: () => Navigator.pop(context),
           icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
         ),
@@ -97,22 +93,22 @@ class _CustomerSupportMessagesPageState
           'My Messages',
           style: TextStyle(
             color: textPrimary,
-            fontWeight: FontWeight.w900,
-            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            fontSize: DevLinkTokens.fontTitle,
           ),
         ),
       ),
       body: _isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: Color(0xFF8B5CF6)),
+          ? Center(
+              child: CircularProgressIndicator(color: context.cs.primary),
             )
           : _messages.isEmpty
               ? _emptyState(textPrimary, textSecondary)
               : RefreshIndicator(
-                  color: const Color(0xFF8B5CF6),
+                  color: context.cs.primary,
                   onRefresh: _load,
                   child: ListView.builder(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
                     itemCount: _messages.length,
                     itemBuilder: (_, i) => _messageCard(
                       _messages[i],
@@ -132,30 +128,30 @@ class _CustomerSupportMessagesPageState
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
             decoration: BoxDecoration(
-              color: const Color(0xFF8B5CF6).withOpacity(0.10),
+              color: context.cs.primary.withOpacity(0.10),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.inbox_rounded,
-              size: 56,
-              color: Color(0xFF8B5CF6),
+              size: DevLinkTokens.iconHero,
+              color: context.cs.primary,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: DevLinkTokens.spaceLg),
           Text(
             'No Messages Yet',
             style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w900,
+              fontSize: DevLinkTokens.fontTitle,
+              fontWeight: FontWeight.w700,
               color: textPrimary,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: DevLinkTokens.spaceXs),
           Text(
             "You haven't contacted support yet",
-            style: TextStyle(fontSize: 13.5, color: textSecondary),
+            style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textSecondary),
           ),
         ],
       ),
@@ -170,29 +166,21 @@ class _CustomerSupportMessagesPageState
     Color textSecondary,
   ) {
     final statusColor = _statusColor(msg.status);
-    final borderColor = isDark
-        ? const Color(0xFF334155)
-        : const Color(0xFFE2E8F0);
+    final borderColor = context.cs.outlineVariant;
     final hasReply = msg.adminReply != null && msg.adminReply!.isNotEmpty;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: DevLinkTokens.spaceMd),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         border: Border.all(
           color: hasReply
-              ? const Color(0xFF10B981).withOpacity(0.4)
+              ? context.dl.success.withOpacity(0.4)
               : borderColor,
           width: hasReply ? 1.8 : 1.2,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        
       ),
       child: Theme(
         data: Theme.of(context).copyWith(
@@ -202,25 +190,25 @@ class _CustomerSupportMessagesPageState
         ),
         child: ExpansionTile(
           tilePadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 6,
+            horizontal: DevLinkTokens.spaceLg,
+            vertical: DevLinkTokens.spaceXs,
           ),
-          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          childrenPadding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, 0, DevLinkTokens.spaceLg, DevLinkTokens.spaceLg),
           onExpansionChanged: (expanded) {
             if (expanded && hasReply) {
               SupportService.markReplyAsRead(msg.id);
             }
           },
           leading: Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(DevLinkTokens.spaceSm),
             decoration: BoxDecoration(
               color: statusColor.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             ),
             child: Icon(
               _statusIcon(msg.status),
               color: statusColor,
-              size: 20,
+              size: DevLinkTokens.iconMd,
             ),
           ),
           title: Text(
@@ -228,49 +216,49 @@ class _CustomerSupportMessagesPageState
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 14.5,
-              fontWeight: FontWeight.w900,
+              fontSize: DevLinkTokens.fontLabel,
+              fontWeight: FontWeight.w700,
               color: textPrimary,
             ),
           ),
           subtitle: Padding(
-            padding: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.only(top: DevLinkTokens.spaceXs),
             child: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
+                    horizontal: DevLinkTokens.spaceSm,
+                    vertical: DevLinkTokens.spaceXs,
                   ),
                   decoration: BoxDecoration(
                     color: statusColor.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                   ),
                   child: Text(
                     _statusLabel(msg.status),
                     style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w900,
+                      fontSize: DevLinkTokens.fontMicro,
+                      fontWeight: FontWeight.w700,
                       color: statusColor,
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: DevLinkTokens.spaceSm),
                 if (hasReply)
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.mark_email_read_rounded,
-                        size: 12,
-                        color: Color(0xFF10B981),
+                        size: DevLinkTokens.iconSm,
+                        color: context.dl.success,
                       ),
-                      const SizedBox(width: 3),
-                      const Text(
+                      const SizedBox(width: DevLinkTokens.spaceXs),
+                      Text(
                         'Has reply',
                         style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF10B981),
+                          fontSize: DevLinkTokens.fontMicro,
+                          fontWeight: FontWeight.w700,
+                          color: context.dl.success,
                         ),
                       ),
                     ],
@@ -281,16 +269,14 @@ class _CustomerSupportMessagesPageState
           iconColor: textSecondary,
           collapsedIconColor: textSecondary,
           children: [
-            const SizedBox(height: 4),
+            const SizedBox(height: DevLinkTokens.spaceXs),
 
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(DevLinkTokens.spaceMd),
               decoration: BoxDecoration(
-                color: isDark
-                    ? const Color(0xFF0F172A)
-                    : const Color(0xFFF8FAFC),
-                borderRadius: BorderRadius.circular(12),
+                color: context.cs.surface,
+                borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -299,26 +285,26 @@ class _CustomerSupportMessagesPageState
                     children: [
                       Icon(
                         Icons.person_rounded,
-                        size: 14,
+                        size: DevLinkTokens.iconSm,
                         color: textSecondary,
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: DevLinkTokens.spaceXs),
                       Text(
                         'Your Message',
                         style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w900,
+                          fontSize: DevLinkTokens.fontMicro,
+                          fontWeight: FontWeight.w700,
                           color: textSecondary,
-                          letterSpacing: 0.5,
+                          letterSpacing: 0,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: DevLinkTokens.spaceSm),
                   Text(
                     msg.message,
                     style: TextStyle(
-                      fontSize: 13.5,
+                      fontSize: DevLinkTokens.fontCaption,
                       color: textPrimary,
                       height: 1.5,
                     ),
@@ -328,15 +314,15 @@ class _CustomerSupportMessagesPageState
             ),
 
             if (hasReply) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: DevLinkTokens.spaceMd),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(DevLinkTokens.spaceMd),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withOpacity(0.10),
-                  borderRadius: BorderRadius.circular(12),
+                  color: context.dl.success.withOpacity(0.10),
+                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                   border: Border.all(
-                    color: const Color(0xFF10B981).withOpacity(0.3),
+                    color: context.dl.success.withOpacity(0.3),
                     width: 1.2,
                   ),
                 ),
@@ -345,19 +331,19 @@ class _CustomerSupportMessagesPageState
                   children: [
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.support_agent_rounded,
-                          size: 16,
-                          color: Color(0xFF10B981),
+                          size: DevLinkTokens.iconSm,
+                          color: context.dl.success,
                         ),
-                        const SizedBox(width: 6),
-                        const Text(
+                        const SizedBox(width: DevLinkTokens.spaceXs),
+                        Text(
                           'Support Team Reply',
                           style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF10B981),
-                            letterSpacing: 0.5,
+                            fontSize: DevLinkTokens.fontMicro,
+                            fontWeight: FontWeight.w700,
+                            color: context.dl.success,
+                            letterSpacing: 0,
                           ),
                         ),
                         const Spacer(),
@@ -365,18 +351,18 @@ class _CustomerSupportMessagesPageState
                           Text(
                             msg.repliedAt!.toString().substring(5, 16),
                             style: TextStyle(
-                              fontSize: 10,
+                              fontSize: DevLinkTokens.fontMicro,
                               color: textSecondary,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: DevLinkTokens.spaceSm),
                     Text(
                       msg.adminReply!,
                       style: TextStyle(
-                        fontSize: 13.5,
+                        fontSize: DevLinkTokens.fontCaption,
                         color: textPrimary,
                         height: 1.5,
                         fontWeight: FontWeight.w600,
@@ -386,27 +372,27 @@ class _CustomerSupportMessagesPageState
                 ),
               ),
             ] else ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: DevLinkTokens.spaceMd),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(DevLinkTokens.spaceMd),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF59E0B).withOpacity(0.10),
-                  borderRadius: BorderRadius.circular(12),
+                  color: context.dl.warning.withOpacity(0.10),
+                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.schedule_rounded,
-                      size: 16,
-                      color: Color(0xFFF59E0B),
+                      size: DevLinkTokens.iconSm,
+                      color: context.dl.warning,
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: DevLinkTokens.spaceSm),
                     Expanded(
                       child: Text(
                         'Waiting for support team response',
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: DevLinkTokens.fontMicro,
                           color: textPrimary,
                           fontWeight: FontWeight.w600,
                         ),

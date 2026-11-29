@@ -4,6 +4,7 @@ import '../../models/post_model.dart';
 import '../../services/post_service.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
+import '../../theme/dl_context.dart';
 
 /// Title, brief and numbered criteria of a customer project, so the admin reviews what programmers will see.
 class _ProjectReview extends StatelessWidget {
@@ -107,22 +108,22 @@ class _AdminPostsPageState extends State<AdminPostsPage>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Approve Post?', style: TextStyle(fontWeight: FontWeight.w900)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
+        title: const Text('Approve Post?', style: TextStyle(fontWeight: FontWeight.w700)),
         content: Text('Approve this post by ${post.authorName}?', style: const TextStyle(height: 1.5)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel', style: TextStyle(color: Color(0xFF64748B), fontWeight: FontWeight.w700)),
+            child: Text('Cancel', style: TextStyle(color: context.cs.onSurfaceVariant, fontWeight: FontWeight.w700)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF10B981),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              backgroundColor: context.dl.success,
+              foregroundColor: context.cs.onPrimary,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
             ),
-            child: const Text('Approve', style: TextStyle(fontWeight: FontWeight.w800)),
+            child: const Text('Approve', style: TextStyle(fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -134,10 +135,10 @@ class _AdminPostsPageState extends State<AdminPostsPage>
     if (!mounted) return;
 
     if (result['success'] == true) {
-      _showSnack('✅ Post approved', const Color(0xFF10B981));
+      _showSnack('✅ Post approved', context.dl.success);
       _load();
     } else {
-      _showSnack(result['message'] ?? 'Failed', const Color(0xFFEF4444));
+      _showSnack(result['message'] ?? 'Failed', context.cs.error);
     }
   }
 
@@ -147,24 +148,24 @@ class _AdminPostsPageState extends State<AdminPostsPage>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Reject Post', style: TextStyle(fontWeight: FontWeight.w900)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
+        title: const Text('Reject Post', style: TextStyle(fontWeight: FontWeight.w700)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Reject post by ${post.authorName}?', style: const TextStyle(height: 1.5)),
-            const SizedBox(height: 8),
-            const Text('Leave a note explaining the reason. The user will receive it via email.', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
-            const SizedBox(height: 16),
+            const SizedBox(height: DevLinkTokens.spaceSm),
+            Text('Leave a note explaining the reason. The user will receive it via email.', style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: context.cs.onSurfaceVariant)),
+            const SizedBox(height: DevLinkTokens.spaceLg),
             TextField(
               controller: noteController,
               maxLines: 3,
               decoration: InputDecoration(
                 labelText: 'Leave a note *',
                 hintText: 'e.g. Please remove inappropriate content...',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                contentPadding: const EdgeInsets.all(12),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
+                contentPadding: const EdgeInsets.all(DevLinkTokens.spaceMd),
               ),
             ),
           ],
@@ -172,22 +173,22 @@ class _AdminPostsPageState extends State<AdminPostsPage>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel', style: TextStyle(color: Color(0xFF64748B), fontWeight: FontWeight.w700)),
+            child: Text('Cancel', style: TextStyle(color: context.cs.onSurfaceVariant, fontWeight: FontWeight.w700)),
           ),
           ElevatedButton(
             onPressed: () {
               if (noteController.text.trim().isEmpty) {
-                _showSnack('Please write a note', const Color(0xFFF59E0B));
+                _showSnack('Please write a note', context.dl.warning);
                 return;
               }
               Navigator.pop(ctx, true);
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF4444),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              backgroundColor: context.cs.error,
+              foregroundColor: context.cs.onPrimary,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
             ),
-            child: const Text('Reject', style: TextStyle(fontWeight: FontWeight.w800)),
+            child: const Text('Reject', style: TextStyle(fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -203,10 +204,10 @@ class _AdminPostsPageState extends State<AdminPostsPage>
     if (!mounted) return;
 
     if (result['success'] == true) {
-      _showSnack('❌ Post rejected', const Color(0xFFEF4444));
+      _showSnack('❌ Post rejected', context.cs.error);
       _load();
     } else {
-      _showSnack(result['message'] ?? 'Failed', const Color(0xFFEF4444));
+      _showSnack(result['message'] ?? 'Failed', context.cs.error);
     }
   }
 
@@ -216,8 +217,8 @@ class _AdminPostsPageState extends State<AdminPostsPage>
         content: Text(msg),
         backgroundColor: color,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        margin: const EdgeInsets.all(16),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
+        margin: const EdgeInsets.all(DevLinkTokens.spaceLg),
       ),
     );
   }
@@ -227,30 +228,30 @@ class _AdminPostsPageState extends State<AdminPostsPage>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isDesktop = MediaQuery.of(context).size.width > 900;
     
-    final bgColor = isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9);
-    final cardColor = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final textPrimary = isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A);
-    final textSecondary = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
-    final borderColor = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
+    final bgColor = context.cs.surface;
+    final cardColor = context.cs.surfaceContainerLowest;
+    final textPrimary = context.cs.onSurface;
+    final textSecondary = context.cs.onSurfaceVariant;
+    final borderColor = context.cs.outlineVariant;
 
     return Scaffold(
       backgroundColor: bgColor,
       appBar: AppBar(
         backgroundColor: cardColor,
-        elevation: 0,
+        elevation: DevLinkTokens.elevationNone,
         centerTitle: false,
         leading: Padding(
-          padding: const EdgeInsets.all(8.0),
+          padding: const EdgeInsets.all(DevLinkTokens.spaceSm),
           child: Material(
-            color: isDark ? const Color(0xFF334155).withOpacity(0.5) : const Color(0xFFF1F5F9),
-            borderRadius: BorderRadius.circular(10),
+            color: context.cs.surfaceContainerHigh,
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             child: InkWell(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               onTap: () => Navigator.pop(context),
               child: Icon(
                 Icons.arrow_back_rounded,
                 color: textPrimary,
-                size: 20,
+                size: DevLinkTokens.iconMd,
               ),
             ),
           ),
@@ -258,17 +259,17 @@ class _AdminPostsPageState extends State<AdminPostsPage>
         title: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(6),
+              padding: const EdgeInsets.all(DevLinkTokens.spaceXs),
               decoration: BoxDecoration(
-                color: const Color(0xFFF59E0B).withOpacity(0.15),
-                borderRadius: BorderRadius.circular(8),
+                color: context.dl.warning.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               ),
-              child: const Icon(Icons.article_rounded, color: Color(0xFFF59E0B), size: 18),
+              child: Icon(Icons.article_rounded, color: context.dl.warning, size: DevLinkTokens.iconSm),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: DevLinkTokens.spaceSm),
             Text(
               'Posts Management',
-              style: TextStyle(color: textPrimary, fontWeight: FontWeight.w900, fontSize: 18),
+              style: TextStyle(color: textPrimary, fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontTitle),
             ),
           ],
         ),
@@ -282,13 +283,13 @@ class _AdminPostsPageState extends State<AdminPostsPage>
             child: SlideTransition(
               position: _slide,
               child: _isLoading
-                  ? const Center(child: CircularProgressIndicator(color: Color(0xFFF59E0B)))
+                  ? Center(child: CircularProgressIndicator(color: context.dl.warning))
                   : Column(
                       children: [
                         _buildGuidelinesCard(isDark, cardColor, textPrimary, textSecondary),
 
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+                          padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceSm, DevLinkTokens.spaceLg, DevLinkTokens.spaceLg),
                           child: Row(
                             children: [
                               Expanded(
@@ -296,20 +297,20 @@ class _AdminPostsPageState extends State<AdminPostsPage>
                                   'Pending Posts',
                                   '$_totalPending',
                                   Icons.pending_actions_rounded,
-                                  const Color(0xFFF59E0B),
+                                  context.dl.warning,
                                   cardColor,
                                   textPrimary,
                                   textSecondary,
                                   borderColor,
                                 ),
                               ),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: DevLinkTokens.spaceMd),
                               Expanded(
                                 child: _buildStatCard(
                                   'Total Images',
                                   '$_totalImages',
                                   Icons.image_rounded,
-                                  const Color(0xFF3B82F6),
+                                  context.cs.primary,
                                   cardColor,
                                   textPrimary,
                                   textSecondary,
@@ -317,13 +318,13 @@ class _AdminPostsPageState extends State<AdminPostsPage>
                                 ),
                               ),
                               if (isDesktop) ...[
-                                const SizedBox(width: 12),
+                                const SizedBox(width: DevLinkTokens.spaceMd),
                                 Expanded(
                                   child: _buildStatCard(
                                     'Status',
                                     'Needs Review',
                                     Icons.info_outline_rounded,
-                                    const Color(0xFFEF4444),
+                                    context.cs.error,
                                     cardColor,
                                     textPrimary,
                                     textSecondary,
@@ -339,10 +340,10 @@ class _AdminPostsPageState extends State<AdminPostsPage>
                           child: _pendingPosts.isEmpty
                               ? _buildEmptyState(textPrimary, textSecondary)
                               : RefreshIndicator(
-                                  color: const Color(0xFFF59E0B),
+                                  color: context.dl.warning,
                                   onRefresh: _load,
                                   child: ListView.builder(
-                                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
+                                    padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, 0, DevLinkTokens.spaceLg, DevLinkTokens.space2xl),
                                     itemCount: _pendingPosts.length,
                                     itemBuilder: (_, i) => _buildPostCard(
                                       _pendingPosts[i],
@@ -366,37 +367,37 @@ class _AdminPostsPageState extends State<AdminPostsPage>
 
   Widget _buildGuidelinesCard(bool isDark, Color cardColor, Color textPrimary, Color textSecondary) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(20, 20, 20, 10),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceSm),
+      padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
       decoration: BoxDecoration(
-        color: const Color(0xFF3B82F6).withOpacity(isDark ? 0.10 : 0.05),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF3B82F6).withOpacity(0.3), width: 1.2),
+        color: context.cs.primary.withOpacity(isDark ? 0.10 : 0.05),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+        border: Border.all(color: context.cs.primary.withOpacity(0.3), width: 1.2),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(DevLinkTokens.spaceSm),
             decoration: BoxDecoration(
-              color: const Color(0xFF3B82F6).withOpacity(0.15),
+              color: context.cs.primary.withOpacity(0.15),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.info_outline_rounded, color: Color(0xFF3B82F6), size: 20),
+            child: Icon(Icons.info_outline_rounded, color: context.cs.primary, size: DevLinkTokens.iconMd),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: DevLinkTokens.spaceMd),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Review Guidelines',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: textPrimary),
+                  style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: textPrimary),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: DevLinkTokens.spaceXs),
                 Text(
                   'Before approving a post, please ensure it does not contain any political or offensive language. The idea of the project must align with ethical and community standards.',
-                  style: TextStyle(fontSize: 12.5, color: textSecondary, height: 1.5),
+                  style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary, height: 1.5),
                 ),
               ],
             ),
@@ -409,26 +410,24 @@ class _AdminPostsPageState extends State<AdminPostsPage>
   Widget _buildStatCard(String title, String value, IconData icon, Color color, Color cardColor, Color textPrimary, Color textSecondary, Color borderColor) {
     return _HoverCard(
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
         decoration: BoxDecoration(
           color: cardColor,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           border: Border.all(color: borderColor, width: 1.2),
-          boxShadow: [
-            BoxShadow(color: color.withOpacity(0.08), blurRadius: 10, offset: const Offset(0, 4)),
-          ],
+          
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(10)),
-              child: Icon(icon, color: color, size: 20),
+              padding: const EdgeInsets.all(DevLinkTokens.spaceSm),
+              decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
+              child: Icon(icon, color: color, size: DevLinkTokens.iconMd),
             ),
-            const SizedBox(height: 12),
-            Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: textPrimary)),
-            Text(title, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: textSecondary)),
+            const SizedBox(height: DevLinkTokens.spaceMd),
+            Text(value, style: TextStyle(fontSize: DevLinkTokens.fontTitleLarge, fontWeight: FontWeight.w700, color: textPrimary)),
+            Text(title, style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w600, color: textSecondary)),
           ],
         ),
       ),
@@ -441,14 +440,14 @@ class _AdminPostsPageState extends State<AdminPostsPage>
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(color: const Color(0xFF10B981).withOpacity(0.10), shape: BoxShape.circle),
-            child: const Icon(Icons.check_circle_rounded, size: 56, color: Color(0xFF10B981)),
+            padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
+            decoration: BoxDecoration(color: context.dl.success.withOpacity(0.10), shape: BoxShape.circle),
+            child: Icon(Icons.check_circle_rounded, size: DevLinkTokens.iconHero, color: context.dl.success),
           ),
-          const SizedBox(height: 16),
-          Text('All Caught Up!', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: textPrimary)),
-          const SizedBox(height: 6),
-          Text('No pending posts to review', style: TextStyle(fontSize: 13.5, color: textSecondary)),
+          const SizedBox(height: DevLinkTokens.spaceLg),
+          Text('All Caught Up!', style: TextStyle(fontSize: DevLinkTokens.fontTitle, fontWeight: FontWeight.w700, color: textPrimary)),
+          const SizedBox(height: DevLinkTokens.spaceXs),
+          Text('No pending posts to review', style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textSecondary)),
         ],
       ),
     );
@@ -457,15 +456,13 @@ class _AdminPostsPageState extends State<AdminPostsPage>
   Widget _buildPostCard(PostModel post, bool isDark, Color cardColor, Color textPrimary, Color textSecondary, Color borderColor) {
     return _HoverCard(
       child: Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.all(20),
+        margin: const EdgeInsets.only(bottom: DevLinkTokens.spaceLg),
+        padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
         decoration: BoxDecoration(
           color: cardColor,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFFF59E0B).withOpacity(0.3), width: 1.5),
-          boxShadow: [
-            BoxShadow(color: const Color(0xFFF59E0B).withOpacity(0.08), blurRadius: 15, offset: const Offset(0, 8)),
-          ],
+          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+          border: Border.all(color: context.dl.warning.withOpacity(0.3), width: 1.5),
+          
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -476,8 +473,8 @@ class _AdminPostsPageState extends State<AdminPostsPage>
                   width: 46, height: 46,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: (post.authorType == 'Programmer' ? const Color(0xFF8B5CF6) : const Color(0xFF10B981)).withOpacity(0.12),
-                    border: Border.all(color: post.authorType == 'Programmer' ? const Color(0xFF8B5CF6) : const Color(0xFF10B981), width: 2),
+                    color: (post.authorType == 'Programmer' ? context.cs.primary : context.dl.success).withOpacity(0.12),
+                    border: Border.all(color: post.authorType == 'Programmer' ? context.cs.primary : context.dl.success, width: 2),
                   ),
                   child: ClipOval(
                     child: Image.network(
@@ -485,56 +482,56 @@ class _AdminPostsPageState extends State<AdminPostsPage>
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => Icon(
                         post.authorType == 'Programmer' ? Icons.code_rounded : Icons.person_rounded,
-                        color: post.authorType == 'Programmer' ? const Color(0xFF8B5CF6) : const Color(0xFF10B981),
+                        color: post.authorType == 'Programmer' ? context.cs.primary : context.dl.success,
                         size: 22,
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: DevLinkTokens.spaceMd),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(post.authorName, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: textPrimary)),
-                      Text(post.authorType, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: post.authorType == 'Programmer' ? const Color(0xFF8B5CF6) : const Color(0xFF10B981))),
+                      Text(post.authorName, style: TextStyle(fontSize: DevLinkTokens.fontBodySmall, fontWeight: FontWeight.w700, color: textPrimary)),
+                      Text(post.authorType, style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700, color: post.authorType == 'Programmer' ? context.cs.primary : context.dl.success)),
                     ],
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(color: const Color(0xFFF59E0B).withOpacity(0.15), borderRadius: BorderRadius.circular(20)),
-                  child: const Text('PENDING', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFFF59E0B))),
+                  padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceSm, vertical: DevLinkTokens.spaceXs),
+                  decoration: BoxDecoration(color: context.dl.warning.withOpacity(0.15), borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
+                  child: Text('PENDING', style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700, color: context.dl.warning)),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: DevLinkTokens.spaceLg),
 
             if (post.isProject)
               _ProjectReview(post)
             else if (post.content != null && post.content!.trim().isNotEmpty)
-              Text(post.content!, style: TextStyle(fontSize: 14.5, color: textPrimary, height: 1.5)),
+              Text(post.content!, style: TextStyle(fontSize: DevLinkTokens.fontLabel, color: textPrimary, height: 1.5)),
 
             if (post.images.isNotEmpty) ...[
-              const SizedBox(height: 14),
+              const SizedBox(height: DevLinkTokens.spaceMd),
               SizedBox(
                 height: 180,
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   itemCount: post.images.length,
                   itemBuilder: (_, i) => Container(
-                    margin: const EdgeInsets.only(right: 10),
+                    margin: const EdgeInsetsDirectional.only(end: DevLinkTokens.spaceSm),
                     width: 180,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
+                      borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+                      color: context.cs.surface,
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                       child: Image.network(
                         MediaUrl.resolve(post.images[i].url),
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const Center(child: Icon(Icons.broken_image, color: Color(0xFF94A3B8))),
+                        errorBuilder: (_, __, ___) => Center(child: Icon(Icons.broken_image, color: context.cs.onSurfaceVariant)),
                       ),
                     ),
                   ),
@@ -542,9 +539,9 @@ class _AdminPostsPageState extends State<AdminPostsPage>
               ),
             ],
 
-            const SizedBox(height: 20),
+            const SizedBox(height: DevLinkTokens.spaceLg),
             Divider(color: borderColor, height: 1),
-            const SizedBox(height: 16),
+            const SizedBox(height: DevLinkTokens.spaceLg),
 
             Row(
               children: [
@@ -552,28 +549,28 @@ class _AdminPostsPageState extends State<AdminPostsPage>
                   child: OutlinedButton.icon(
                     onPressed: () => _reject(post),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFFEF4444),
-                      side: const BorderSide(color: Color(0xFFEF4444), width: 1.5),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      foregroundColor: context.cs.error,
+                      side: BorderSide(color: context.cs.error, width: 1.5),
+                      padding: const EdgeInsets.symmetric(vertical: DevLinkTokens.spaceMd),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
                     ),
-                    icon: const Icon(Icons.close_rounded, size: 18),
-                    label: const Text('Reject', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+                    icon: const Icon(Icons.close_rounded, size: DevLinkTokens.iconSm),
+                    label: const Text('Reject', style: TextStyle(fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontCaption)),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: DevLinkTokens.spaceMd),
                 Expanded(
                   child: ElevatedButton.icon(
                     onPressed: () => _approve(post),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF10B981),
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      backgroundColor: context.dl.success,
+                      foregroundColor: context.cs.onPrimary,
+                      elevation: DevLinkTokens.elevationNone,
+                      padding: const EdgeInsets.symmetric(vertical: DevLinkTokens.spaceMd),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
                     ),
-                    icon: const Icon(Icons.check_rounded, size: 18),
-                    label: const Text('Approve', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+                    icon: const Icon(Icons.check_rounded, size: DevLinkTokens.iconSm),
+                    label: const Text('Approve', style: TextStyle(fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontCaption)),
                   ),
                 ),
               ],

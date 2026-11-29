@@ -147,7 +147,7 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: isPhone ? 16 : 24, vertical: 24),
+                padding: EdgeInsets.symmetric(horizontal: isPhone ? DevLinkTokens.spaceLg : DevLinkTokens.spaceXl, vertical: DevLinkTokens.spaceXl),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 760),
@@ -183,7 +183,7 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
                 color: scheme.surfaceContainerLowest,
                 border: Border(top: BorderSide(color: scheme.outlineVariant)),
               ),
-              padding: EdgeInsets.symmetric(horizontal: isPhone ? 16 : 24, vertical: 12),
+              padding: EdgeInsets.symmetric(horizontal: isPhone ? DevLinkTokens.spaceLg : DevLinkTokens.spaceXl, vertical: DevLinkTokens.spaceMd),
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 760),
@@ -240,7 +240,7 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
             children: [
               DLNumberChip(c['order'] as int),
               const SizedBox(width: DevLinkTokens.spaceMd),
-              Expanded(child: Padding(padding: const EdgeInsets.only(top: 3), child: Text(c['text'] ?? '', style: theme.textTheme.bodyLarge))),
+              Expanded(child: Padding(padding: const EdgeInsets.only(top: DevLinkTokens.spaceXs), child: Text(c['text'] ?? '', style: theme.textTheme.bodyLarge))),
             ],
           ),
           const SizedBox(height: DevLinkTokens.spaceMd),
@@ -358,7 +358,7 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: DevLinkTokens.spaceSm),
+          padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg, vertical: DevLinkTokens.spaceSm),
           decoration: BoxDecoration(
             color: scheme.surfaceContainerLowest,
             border: Border.all(color: scheme.outlineVariant),

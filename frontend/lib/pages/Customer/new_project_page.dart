@@ -203,7 +203,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: isPhone ? 16 : 24, vertical: 24),
+                padding: EdgeInsets.symmetric(horizontal: isPhone ? DevLinkTokens.spaceLg : DevLinkTokens.spaceXl, vertical: DevLinkTokens.spaceXl),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 760),
@@ -266,7 +266,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
         decoration: BoxDecoration(color: scheme.errorContainer, borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm)),
         child: Row(
           children: [
-            Icon(Icons.error_outline_rounded, color: scheme.onErrorContainer, size: 20),
+            Icon(Icons.error_outline_rounded, color: scheme.onErrorContainer, size: DevLinkTokens.iconMd),
             const SizedBox(width: DevLinkTokens.spaceSm),
             Expanded(child: Text(_banner!, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onErrorContainer))),
           ],
@@ -381,7 +381,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(padding: const EdgeInsets.only(top: 12), child: DLNumberChip(i + 1)),
+                Padding(padding: const EdgeInsets.only(top: DevLinkTokens.spaceMd), child: DLNumberChip(i + 1)),
                 const SizedBox(width: DevLinkTokens.spaceMd),
                 Expanded(
                   child: Column(
@@ -406,8 +406,8 @@ class _NewProjectPageState extends State<NewProjectPage> {
                           padding: const EdgeInsets.only(top: DevLinkTokens.spaceXs),
                           child: Row(
                             children: [
-                              Icon(Icons.warning_amber_rounded, size: 16, color: dl.warning),
-                              const SizedBox(width: 6),
+                              Icon(Icons.warning_amber_rounded, size: DevLinkTokens.iconSm, color: dl.warning),
+                              const SizedBox(width: DevLinkTokens.spaceXs),
                               Expanded(
                                 child: Text('This may be hard to verify. Describe what you will check.',
                                     style: theme.textTheme.bodySmall?.copyWith(color: dl.warning)),
@@ -525,7 +525,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
         color: scheme.surfaceContainerLowest,
         border: Border(top: BorderSide(color: scheme.outlineVariant)),
       ),
-      padding: EdgeInsets.symmetric(horizontal: isPhone ? 16 : 24, vertical: 12),
+      padding: EdgeInsets.symmetric(horizontal: isPhone ? DevLinkTokens.spaceLg : DevLinkTokens.spaceXl, vertical: DevLinkTokens.spaceMd),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
@@ -536,7 +536,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
               if (blocked && !_checking)
                 Flexible(
                   child: Padding(
-                    padding: const EdgeInsets.only(right: DevLinkTokens.spaceMd),
+                    padding: const EdgeInsetsDirectional.only(end: DevLinkTokens.spaceMd),
                     child: Text('Fix the items above to submit.',
                         textAlign: TextAlign.end, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                   ),

@@ -5,6 +5,8 @@ import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
 import '../../widgets/dl/engagement_widgets.dart';
 import 'engagement_page.dart';
+import '../../theme/dl_context.dart';
+import '../../widgets/dl/dl_components.dart';
 
 /// The caller's engagements for either role: open ones first.
 class ActiveWorkPage extends StatefulWidget {
@@ -50,16 +52,14 @@ class _ActiveWorkPageState extends State<ActiveWorkPage> {
 
     Widget body;
     if (_loading) {
-      body = const Padding(padding: EdgeInsets.all(DevLinkTokens.space2xl), child: Center(child: CircularProgressIndicator()));
+      body = const DLSkeletonList(rows: 3);
     } else if (_error != null) {
-      body = Column(children: [
-        Text(_error!, style: theme.textTheme.bodyLarge),
-        const SizedBox(height: DevLinkTokens.spaceMd),
-        OutlinedButton(onPressed: _load, child: const Text('Try again')),
-      ]);
+      body = DLErrorState(message: _error!, onRetry: _load);
     } else if (_rows.isEmpty) {
-      body = DLCard(
-        child: Text('No work yet. When an application is accepted, the engagement appears here for both of you.', style: theme.textTheme.bodyLarge),
+      body = const DLEmptyState(
+        icon: Icons.work_outline_rounded,
+        title: 'No work yet',
+        message: 'When an application is accepted, the engagement appears here for both of you.',
       );
     } else {
       body = Container(
@@ -83,7 +83,7 @@ class _ActiveWorkPageState extends State<ActiveWorkPage> {
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          padding: EdgeInsets.symmetric(horizontal: width < 720 ? 16 : 32, vertical: DevLinkTokens.spaceXl),
+          padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
           children: [Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 900), child: body))],
         ),
       ),

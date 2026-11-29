@@ -5,6 +5,8 @@ import '../../widgets/sign_out_dialog.dart';
 import '../../services/api_service.dart';
 import '../../theme/theme_manager.dart';
 import '../../widgets/theme_toggle.dart';
+import '../../theme/dl_context.dart';
+import '../../theme/devlink_tokens.dart';
 
 class DashboardPlaceholderPage extends StatefulWidget {
   final int userId;
@@ -25,9 +27,9 @@ class _DashboardPlaceholderPageState
   Map<String, dynamic>? _profile;
   bool _isLoading = true;
 
-  final Color primary = const Color(0xFF10B981);
-  final Color primaryDark = const Color(0xFF047857);
-  final Color primaryDeep = const Color(0xFF064E3B);
+  Color get primary => context.dl.success;
+  Color get primaryDark => context.dl.success;
+  Color get primaryDeep => context.dl.success;
 
   // ✅ نفس maxWidth المستخدم في AdminDashboardPage
   static const double maxWidth = 1200;
@@ -91,31 +93,24 @@ class _DashboardPlaceholderPageState
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final bgColor = isDark
-        ? const Color(0xFF0F172A)
-        : const Color(0xFFECFDF5);
-    final cardColor = isDark ? const Color(0xFF1E293B) : Colors.white;
+        ? context.cs.inverseSurface
+        : context.dl.successC;
+    final cardColor = context.cs.surfaceContainerLowest;
     final textPrimary = isDark
-        ? const Color(0xFFF1F5F9)
-        : const Color(0xFF064E3B);
+        ? context.cs.surfaceContainerHigh
+        : context.dl.success;
     final textSecondary = isDark
-        ? const Color(0xFF94A3B8)
-        : Colors.grey.shade700;
+        ? context.cs.outline
+        : context.cs.outline;
     final borderColor = isDark
-        ? const Color(0xFF334155)
+        ? context.cs.outlineVariant
         : primary.withOpacity(0.15);
 
     return Scaffold(
       backgroundColor: bgColor,
       body: Stack(
         children: [
-          Positioned(
-            top: -150,
-            right: -120,
-            child: _glowCircle(
-              360,
-              primary.withOpacity(isDark ? 0.18 : 0.35),
-            ),
-          ),
+          
           Positioned(
             top: 200,
             left: -140,
@@ -124,14 +119,7 @@ class _DashboardPlaceholderPageState
               primary.withOpacity(isDark ? 0.08 : 0.15),
             ),
           ),
-          Positioned(
-            bottom: -180,
-            right: -100,
-            child: _glowCircle(
-              380,
-              primaryDeep.withOpacity(isDark ? 0.12 : 0.22),
-            ),
-          ),
+          
 
           // ===== Content (Responsive + maxWidth) =====
           SafeArea(
@@ -154,7 +142,7 @@ class _DashboardPlaceholderPageState
                       child: SlideTransition(
                         position: _slide,
                         child: SingleChildScrollView(
-                          padding: EdgeInsets.fromLTRB(
+                          padding: EdgeInsetsDirectional.fromSTEB(
                             hPad,
                             vTop,
                             hPad,
@@ -171,25 +159,25 @@ class _DashboardPlaceholderPageState
                                 borderColor,
                                 isDesktop: isDesktop,
                               ),
-                              SizedBox(height: isDesktop ? 28 : 20),
+                              SizedBox(height: isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceLg),
                               _isLoading
                                   ? _buildLoading(isDark, cardColor)
                                   : _buildHeroCard(
                                       isDesktop: isDesktop,
                                     ),
-                              SizedBox(height: isDesktop ? 24 : 18),
+                              SizedBox(height: isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceLg),
                               if (!_isLoading)
                                 _buildStatsRow(
                                   isDark,
                                   isDesktop: isDesktop,
                                 ),
-                              SizedBox(height: isDesktop ? 24 : 18),
+                              SizedBox(height: isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceLg),
                               if (!_isLoading)
                                 _buildInfoGrid(
                                   isDark,
                                   isDesktop: isDesktop,
                                 ),
-                              SizedBox(height: isDesktop ? 24 : 18),
+                              SizedBox(height: isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceLg),
                               _buildComingSoon(
                                 isDesktop: isDesktop,
                               ),
@@ -229,17 +217,17 @@ class _DashboardPlaceholderPageState
               Text(
                 'Dashboard',
                 style: TextStyle(
-                  fontSize: isDesktop ? 32 : 28,
-                  fontWeight: FontWeight.w900,
+                  fontSize: isDesktop ? DevLinkTokens.fontDisplay : DevLinkTokens.fontHeadlineLarge,
+                  fontWeight: FontWeight.w700,
                   color: textPrimary,
-                  letterSpacing: -0.8,
+                  letterSpacing: 0,
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: DevLinkTokens.space2xs),
               Text(
                 'Welcome back 👋',
                 style: TextStyle(
-                  fontSize: isDesktop ? 14 : 13,
+                  fontSize: isDesktop ? DevLinkTokens.fontLabel : DevLinkTokens.fontCaption,
                   color: textSecondary,
                   fontWeight: FontWeight.w500,
                 ),
@@ -253,28 +241,28 @@ class _DashboardPlaceholderPageState
               themeManager: themeManager,
               compact: true,
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: DevLinkTokens.spaceSm),
             Material(
               color: cardColor,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               elevation: isDark ? 0 : 2,
               shadowColor: primary.withOpacity(0.2),
               child: InkWell(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                 onTap: _logout,
                 child: Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(DevLinkTokens.spaceMd),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                     border: Border.all(
                       color: borderColor,
                       width: 1.2,
                     ),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.logout_rounded,
-                    color: Color(0xFFEF4444),
-                    size: 22,
+                    color: context.cs.error,
+                    size: DevLinkTokens.iconMd,
                   ),
                 ),
               ),
@@ -291,19 +279,11 @@ class _DashboardPlaceholderPageState
   Widget _buildLoading(bool isDark, Color cardColor) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(60),
+      padding: const EdgeInsets.all(DevLinkTokens.space3xl),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: isDark
-                ? Colors.black.withOpacity(0.3)
-                : primary.withOpacity(0.08),
-            blurRadius: 24,
-            offset: const Offset(0, 12),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+        
       ),
       child: Center(
         child: CircularProgressIndicator(color: primary),
@@ -323,49 +303,16 @@ class _DashboardPlaceholderPageState
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(isDesktop ? 32 : 24),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [primary, primaryDark, primaryDeep],
-        ),
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: primary.withOpacity(0.45),
-            blurRadius: 30,
-            spreadRadius: -5,
-            offset: const Offset(0, 15),
-          ),
-        ],
+      padding: EdgeInsets.all(isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceXl),
+      decoration: BoxDecoration(color: context.cs.surfaceContainerLowest, 
+        
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+        
       ),
       child: Stack(
         children: [
-          Positioned(
-            top: -40,
-            right: -30,
-            child: Container(
-              width: 120,
-              height: 120,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.10),
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: -50,
-            left: -20,
-            child: Container(
-              width: 100,
-              height: 100,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.08),
-              ),
-            ),
-          ),
+          
+          
 
           Row(
             children: [
@@ -374,22 +321,11 @@ class _DashboardPlaceholderPageState
                   Container(
                     width: avatarSize,
                     height: avatarSize,
-                    padding: const EdgeInsets.all(3),
-                    decoration: BoxDecoration(
+                    padding: const EdgeInsets.all(DevLinkTokens.spaceXs),
+                    decoration: BoxDecoration(color: context.cs.primary, 
                       shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        colors: [
-                          Colors.white,
-                          Colors.white.withOpacity(0.6),
-                        ],
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          blurRadius: 14,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
+                      
+                      
                     ),
                     child: ClipOval(
                       child: hasImage
@@ -397,27 +333,27 @@ class _DashboardPlaceholderPageState
                               MediaUrl.resolve(_profile?['avatarUrl'] as String?),
                               fit: BoxFit.cover,
                               errorBuilder: (_, __, ___) => Container(
-                                color: Colors.white.withOpacity(0.2),
+                                color: context.cs.surfaceContainerLowest.withOpacity(0.2),
                                 child: Icon(
                                   Icons.person_rounded,
-                                  size: isDesktop ? 48 : 40,
-                                  color: Colors.white,
+                                  size: isDesktop ? DevLinkTokens.iconHero : DevLinkTokens.iconXl,
+                                  color: context.cs.onPrimary,
                                 ),
                               ),
                             )
                           : Container(
-                              color: Colors.white.withOpacity(0.2),
+                              color: context.cs.surfaceContainerLowest.withOpacity(0.2),
                               child: Icon(
                                 Icons.person_rounded,
-                                size: isDesktop ? 48 : 40,
-                                color: Colors.white,
+                                size: isDesktop ? DevLinkTokens.iconHero : DevLinkTokens.iconXl,
+                                color: context.cs.onPrimary,
                               ),
                             ),
                     ),
                   ),
                 ],
               ),
-              SizedBox(width: isDesktop ? 20 : 16),
+              SizedBox(width: isDesktop ? DevLinkTokens.spaceLg : DevLinkTokens.spaceLg),
 
               Expanded(
                 child: Column(
@@ -428,52 +364,52 @@ class _DashboardPlaceholderPageState
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: isDesktop ? 26 : 22,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
-                        letterSpacing: -0.4,
+                        fontSize: isDesktop ? DevLinkTokens.fontHeadline : DevLinkTokens.fontTitleLarge,
+                        fontWeight: FontWeight.w700,
+                        color: context.cs.onPrimary,
+                        letterSpacing: 0,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: DevLinkTokens.spaceXs),
                     Text(
                       city,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: isDesktop ? 14 : 13,
-                        color: Colors.white.withOpacity(0.85),
+                        fontSize: isDesktop ? DevLinkTokens.fontLabel : DevLinkTokens.fontCaption,
+                        color: context.cs.onPrimary.withOpacity(0.85),
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: DevLinkTokens.spaceSm),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
+                        horizontal: DevLinkTokens.spaceSm,
+                        vertical: DevLinkTokens.spaceXs,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.22),
-                        borderRadius: BorderRadius.circular(20),
+                        color: context.cs.surfaceContainerLowest.withOpacity(0.22),
+                        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                         border: Border.all(
-                          color: Colors.white.withOpacity(0.3),
+                          color: context.cs.surfaceContainerLowest.withOpacity(0.3),
                         ),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
                             Icons.person_rounded,
-                            size: 12,
-                            color: Colors.white,
+                            size: DevLinkTokens.iconSm,
+                            color: context.cs.onPrimary,
                           ),
-                          SizedBox(width: 4),
+                          SizedBox(width: DevLinkTokens.spaceXs),
                           Text(
                             'Customer',
                             style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
-                              letterSpacing: 0.3,
+                              fontSize: DevLinkTokens.fontMicro,
+                              fontWeight: FontWeight.w700,
+                              color: context.cs.onPrimary,
+                              letterSpacing: 0,
                             ),
                           ),
                         ],
@@ -506,23 +442,23 @@ class _DashboardPlaceholderPageState
                 ? '${phone.substring(0, 10)}...'
                 : phone,
             label: 'Phone',
-            color: const Color(0xFF3B82F6),
+            color: context.cs.primary,
             isDark: isDark,
             isDesktop: isDesktop,
           ),
         ),
-        SizedBox(width: isDesktop ? 14 : 10),
+        SizedBox(width: isDesktop ? DevLinkTokens.spaceMd : DevLinkTokens.spaceSm),
         Expanded(
           child: _statCard(
             icon: Icons.location_city_rounded,
             value: city,
             label: 'City',
-            color: const Color(0xFFF59E0B),
+            color: context.dl.warning,
             isDark: isDark,
             isDesktop: isDesktop,
           ),
         ),
-        SizedBox(width: isDesktop ? 14 : 10),
+        SizedBox(width: isDesktop ? DevLinkTokens.spaceMd : DevLinkTokens.spaceSm),
         Expanded(
           child: _statCard(
             icon: Icons.public_rounded,
@@ -530,7 +466,7 @@ class _DashboardPlaceholderPageState
                 ? '${country.substring(0, 8)}...'
                 : country,
             label: 'Country',
-            color: const Color(0xFF10B981),
+            color: context.dl.success,
             isDark: isDark,
             isDesktop: isDesktop,
           ),
@@ -547,60 +483,54 @@ class _DashboardPlaceholderPageState
     required bool isDark,
     required bool isDesktop,
   }) {
-    final cardColor = isDark ? const Color(0xFF1E293B) : Colors.white;
+    final cardColor = context.cs.surfaceContainerLowest;
     final textPrimary = isDark
-        ? const Color(0xFFF1F5F9)
-        : const Color(0xFF064E3B);
+        ? context.cs.surfaceContainerHigh
+        : context.dl.success;
     final textSecondary = isDark
-        ? const Color(0xFF94A3B8)
-        : Colors.grey.shade600;
+        ? context.cs.outline
+        : context.cs.outline;
 
     return Container(
       padding: EdgeInsets.symmetric(
-        vertical: isDesktop ? 20 : 16,
-        horizontal: isDesktop ? 16 : 12,
+        vertical: isDesktop ? DevLinkTokens.spaceLg : DevLinkTokens.spaceLg,
+        horizontal: isDesktop ? DevLinkTokens.spaceLg : DevLinkTokens.spaceMd,
       ),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         border: Border.all(
           color: color.withOpacity(isDark ? 0.3 : 0.15),
           width: 1.5,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: color.withOpacity(isDark ? 0.15 : 0.10),
-            blurRadius: 16,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        
       ),
       child: Column(
         children: [
           Container(
-            padding: EdgeInsets.all(isDesktop ? 10 : 8),
+            padding: EdgeInsets.all(isDesktop ? DevLinkTokens.spaceSm : DevLinkTokens.spaceSm),
             decoration: BoxDecoration(
               color: color.withOpacity(0.12),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: color, size: isDesktop ? 22 : 18),
+            child: Icon(icon, color: color, size: isDesktop ? DevLinkTokens.iconMd : DevLinkTokens.iconSm),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: DevLinkTokens.spaceSm),
           Text(
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: isDesktop ? 14 : 13,
-              fontWeight: FontWeight.w900,
+              fontSize: isDesktop ? DevLinkTokens.fontLabel : DevLinkTokens.fontCaption,
+              fontWeight: FontWeight.w700,
               color: textPrimary,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: DevLinkTokens.space2xs),
           Text(
             label,
             style: TextStyle(
-              fontSize: isDesktop ? 12 : 11,
+              fontSize: isDesktop ? DevLinkTokens.fontMicro : DevLinkTokens.fontMicro,
               color: textSecondary,
               fontWeight: FontWeight.w600,
             ),
@@ -619,21 +549,21 @@ class _DashboardPlaceholderPageState
     final country = _profile?['country'] ?? '-';
 
     final textPrimary = isDark
-        ? const Color(0xFFF1F5F9)
-        : const Color(0xFF064E3B);
+        ? context.cs.surfaceContainerHigh
+        : context.dl.success;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 12),
+          padding: const EdgeInsetsDirectional.only(start: DevLinkTokens.spaceXs, bottom: DevLinkTokens.spaceMd),
           child: Text(
             'Profile Information',
             style: TextStyle(
-              fontSize: isDesktop ? 18 : 16,
-              fontWeight: FontWeight.w900,
+              fontSize: isDesktop ? DevLinkTokens.fontTitle : DevLinkTokens.fontBody,
+              fontWeight: FontWeight.w700,
               color: textPrimary,
-              letterSpacing: -0.3,
+              letterSpacing: 0,
             ),
           ),
         ),
@@ -641,25 +571,25 @@ class _DashboardPlaceholderPageState
           icon: Icons.phone_rounded,
           label: 'Phone Number',
           value: phone,
-          color: const Color(0xFF3B82F6),
+          color: context.cs.primary,
           isDark: isDark,
           isDesktop: isDesktop,
         ),
-        SizedBox(height: isDesktop ? 14 : 10),
+        SizedBox(height: isDesktop ? DevLinkTokens.spaceMd : DevLinkTokens.spaceSm),
         _infoCard(
           icon: Icons.location_city_rounded,
           label: 'City / Village',
           value: city,
-          color: const Color(0xFFF59E0B),
+          color: context.dl.warning,
           isDark: isDark,
           isDesktop: isDesktop,
         ),
-        SizedBox(height: isDesktop ? 14 : 10),
+        SizedBox(height: isDesktop ? DevLinkTokens.spaceMd : DevLinkTokens.spaceSm),
         _infoCard(
           icon: Icons.public_rounded,
           label: 'Country',
           value: country,
-          color: const Color(0xFF10B981),
+          color: context.dl.success,
           isDark: isDark,
           isDesktop: isDesktop,
         ),
@@ -676,48 +606,42 @@ class _DashboardPlaceholderPageState
     required bool isDesktop,
     Widget? trailing,
   }) {
-    final cardColor = isDark ? const Color(0xFF1E293B) : Colors.white;
+    final cardColor = context.cs.surfaceContainerLowest;
     final textPrimary = isDark
-        ? const Color(0xFFF1F5F9)
-        : const Color(0xFF064E3B);
+        ? context.cs.surfaceContainerHigh
+        : context.dl.success;
     final textSecondary = isDark
-        ? const Color(0xFF94A3B8)
-        : Colors.grey.shade600;
+        ? context.cs.outline
+        : context.cs.outline;
     final borderColor = isDark
-        ? const Color(0xFF334155)
-        : const Color(0xFFD1FAE5);
+        ? context.cs.outlineVariant
+        : context.dl.successC;
 
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: isDesktop ? 20 : 16,
-        vertical: isDesktop ? 18 : 14,
+        horizontal: isDesktop ? DevLinkTokens.spaceLg : DevLinkTokens.spaceLg,
+        vertical: isDesktop ? DevLinkTokens.spaceLg : DevLinkTokens.spaceMd,
       ),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         border: Border.all(
           color: borderColor,
           width: 1.2,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: primary.withOpacity(isDark ? 0.08 : 0.05),
-            blurRadius: 12,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        
       ),
       child: Row(
         children: [
           Container(
-            padding: EdgeInsets.all(isDesktop ? 12 : 10),
+            padding: EdgeInsets.all(isDesktop ? DevLinkTokens.spaceMd : DevLinkTokens.spaceSm),
             decoration: BoxDecoration(
               color: color.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             ),
-            child: Icon(icon, color: color, size: isDesktop ? 22 : 18),
+            child: Icon(icon, color: color, size: isDesktop ? DevLinkTokens.iconMd : DevLinkTokens.iconSm),
           ),
-          SizedBox(width: isDesktop ? 16 : 14),
+          SizedBox(width: isDesktop ? DevLinkTokens.spaceLg : DevLinkTokens.spaceMd),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -725,20 +649,20 @@ class _DashboardPlaceholderPageState
                 Text(
                   label,
                   style: TextStyle(
-                    fontSize: isDesktop ? 12 : 11,
+                    fontSize: isDesktop ? DevLinkTokens.fontMicro : DevLinkTokens.fontMicro,
                     color: textSecondary,
                     fontWeight: FontWeight.w600,
-                    letterSpacing: 0.3,
+                    letterSpacing: 0,
                   ),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: DevLinkTokens.spaceXs),
                 Text(
                   value,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: isDesktop ? 15 : 14,
-                    fontWeight: FontWeight.w800,
+                    fontSize: isDesktop ? DevLinkTokens.fontBodySmall : DevLinkTokens.fontLabel,
+                    fontWeight: FontWeight.w700,
                     color: textPrimary,
                   ),
                 ),
@@ -757,72 +681,50 @@ class _DashboardPlaceholderPageState
   Widget _buildComingSoon({required bool isDesktop}) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(isDesktop ? 28 : 22),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            primary.withOpacity(0.95),
-            primaryDark,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: primary.withOpacity(0.40),
-            blurRadius: 26,
-            spreadRadius: -5,
-            offset: const Offset(0, 14),
-          ),
-        ],
+      padding: EdgeInsets.all(isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceXl),
+      decoration: BoxDecoration(color: context.cs.primary, 
+        
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+        
       ),
       child: Stack(
         children: [
-          Positioned(
-            top: -20,
-            right: -20,
-            child: Icon(
-              Icons.rocket_launch_rounded,
-              size: isDesktop ? 140 : 120,
-              color: Colors.white.withOpacity(0.10),
-            ),
-          ),
+          
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
                   Container(
-                    padding: EdgeInsets.all(isDesktop ? 10 : 8),
+                    padding: EdgeInsets.all(isDesktop ? DevLinkTokens.spaceSm : DevLinkTokens.spaceSm),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.20),
-                      borderRadius: BorderRadius.circular(12),
+                      color: context.cs.surfaceContainerLowest.withOpacity(0.20),
+                      borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                     ),
                     child: Icon(
                       Icons.rocket_launch_rounded,
-                      color: Colors.white,
-                      size: isDesktop ? 22 : 18,
+                      color: context.cs.onPrimary,
+                      size: isDesktop ? DevLinkTokens.iconMd : DevLinkTokens.iconSm,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: DevLinkTokens.spaceSm),
                   Text(
                     'Coming Soon',
                     style: TextStyle(
-                      fontSize: isDesktop ? 19 : 17,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
-                      letterSpacing: 0.3,
+                      fontSize: isDesktop ? DevLinkTokens.fontTitle : DevLinkTokens.fontBody,
+                      fontWeight: FontWeight.w700,
+                      color: context.cs.onPrimary,
+                      letterSpacing: 0,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: DevLinkTokens.spaceMd),
               Text(
                 'Browse services, place orders, and connect with programmers — all from your dashboard.',
                 style: TextStyle(
-                  fontSize: isDesktop ? 13.5 : 12.5,
-                  color: Colors.white,
+                  fontSize: isDesktop ? DevLinkTokens.fontCaption : DevLinkTokens.fontMicro,
+                  color: context.cs.onPrimary,
                   height: 1.55,
                   fontWeight: FontWeight.w500,
                 ),
@@ -843,12 +745,7 @@ class _DashboardPlaceholderPageState
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [
-            color,
-            color.withOpacity(0.0),
-          ],
-        ),
+        color: color,
       ),
     );
   }

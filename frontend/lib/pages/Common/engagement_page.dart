@@ -6,6 +6,7 @@ import '../../widgets/dl/dl_widgets.dart';
 import '../../widgets/dl/engagement_widgets.dart';
 import '../Customer/review_delivery_page.dart';
 import '../Programmer/delivery_form_page.dart';
+import '../../theme/dl_context.dart';
 
 /// One engagement for either party: the requirements checklist, progress, timeline and the caller's actions.
 class EngagementPage extends StatefulWidget {
@@ -227,7 +228,7 @@ class _EngagementPageState extends State<EngagementPage> {
 
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.symmetric(horizontal: width < 720 ? 16 : 32, vertical: DevLinkTokens.spaceXl),
+      padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1200),
@@ -236,12 +237,15 @@ class _EngagementPageState extends State<EngagementPage> {
             children: [
               Text(e['projectTitle'] ?? '', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
               const SizedBox(height: DevLinkTokens.spaceSm),
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(
-                  child: Text(heading, style: width < 720 ? theme.textTheme.headlineSmall : theme.textTheme.displaySmall),
-                ),
-                engagementStatusChip(e['status'] as String?, role: role, revisionsUsed: revisionsUsed),
-              ]),
+              Wrap(
+                spacing: DevLinkTokens.spaceMd,
+                runSpacing: DevLinkTokens.spaceSm,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(heading, style: width < 720 ? theme.textTheme.headlineSmall : theme.textTheme.displaySmall),
+                  engagementStatusChip(e['status'] as String?, role: role, revisionsUsed: revisionsUsed),
+                ],
+              ),
               const SizedBox(height: DevLinkTokens.spaceXs),
               Text('Started ${formatWhen(e['createdAt'] as String?)}', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
               const SizedBox(height: DevLinkTokens.spaceXl),
@@ -297,10 +301,11 @@ class _EngagementPageState extends State<EngagementPage> {
   }
 
   Widget _criterion(ThemeData theme, Map<String, dynamic> c) {
+    final narrow = MediaQuery.sizeOf(context).width < 600;
     final scheme = theme.colorScheme;
     final claim = c['claim'] as String?;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.symmetric(vertical: DevLinkTokens.spaceMd),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -311,6 +316,10 @@ class _EngagementPageState extends State<EngagementPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(c['text'] ?? '', style: theme.textTheme.bodyLarge),
+                if (narrow) ...[
+                  const SizedBox(height: DevLinkTokens.spaceSm),
+                  criterionStatusChip(c['status'] as String?, waived: c['waived'] == true),
+                ],
                 if (claim != null) ...[
                   const SizedBox(height: DevLinkTokens.spaceXs),
                   Text('${claim == 'Met' ? 'Marked met' : 'Marked not met'} · ${c['evidence'] ?? ''}',
@@ -323,8 +332,10 @@ class _EngagementPageState extends State<EngagementPage> {
               ],
             ),
           ),
-          const SizedBox(width: DevLinkTokens.spaceMd),
-          criterionStatusChip(c['status'] as String?, waived: c['waived'] == true),
+          if (!narrow) ...[
+            const SizedBox(width: DevLinkTokens.spaceMd),
+            criterionStatusChip(c['status'] as String?, waived: c['waived'] == true),
+          ],
         ],
       ),
     );

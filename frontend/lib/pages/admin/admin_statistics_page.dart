@@ -4,6 +4,8 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import '../../services/api_service.dart';
+import '../../theme/dl_context.dart';
+import '../../theme/devlink_tokens.dart';
 
 class AdminStatisticsPage extends StatefulWidget {
   const AdminStatisticsPage({super.key});
@@ -43,34 +45,34 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
       pdf.addPage(
         pw.MultiPage(
           pageFormat: PdfPageFormat.a4,
-          margin: const pw.EdgeInsets.all(32),
+          margin: const pw.EdgeInsets.all(DevLinkTokens.space2xl),
           build: (context) => [
             pw.Header(
               level: 0,
               child: pw.Row(
                 mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                 children: [
-                  pw.Text('DevLink Statistics', style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold)),
+                  pw.Text('DevLink Statistics', style: pw.TextStyle(fontSize: DevLinkTokens.fontHeadline, fontWeight: pw.FontWeight.bold)),
                   pw.Text(DateTime.now().toString().split(' ')[0]),
                 ],
               ),
             ),
-            pw.SizedBox(height: 20),
+            pw.SizedBox(height: DevLinkTokens.spaceLg),
             pw.Container(
-              padding: const pw.EdgeInsets.all(12),
+              padding: const pw.EdgeInsets.all(DevLinkTokens.spaceMd),
               decoration: pw.BoxDecoration(
                 color: PdfColors.red50,
                 border: pw.Border.all(color: PdfColors.red, width: 1),
-                borderRadius: const pw.BorderRadius.all(pw.Radius.circular(8)),
+                borderRadius: const pw.BorderRadius.all(pw.Radius.circular(DevLinkTokens.radiusMd)),
               ),
               child: pw.Text(
                 'CONFIDENTIAL: This data is private and only for the admin. Do not share with anyone.',
-                style: pw.TextStyle(fontSize: 11, color: PdfColors.red, fontWeight: pw.FontWeight.bold),
+                style: pw.TextStyle(fontSize: DevLinkTokens.fontMicro, color: PdfColors.red, fontWeight: pw.FontWeight.bold),
               ),
             ),
-            pw.SizedBox(height: 24),
-            pw.Text('Overview', style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
-            pw.SizedBox(height: 12),
+            pw.SizedBox(height: DevLinkTokens.spaceXl),
+            pw.Text('Overview', style: pw.TextStyle(fontSize: DevLinkTokens.fontTitle, fontWeight: pw.FontWeight.bold)),
+            pw.SizedBox(height: DevLinkTokens.spaceMd),
             pw.TableHelper.fromTextArray(
               headers: ['Metric', 'Value'],
               data: [
@@ -100,9 +102,9 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('✅ PDF Ready'),
-            backgroundColor: Color(0xFF10B981),
+            backgroundColor: context.dl.success,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -112,7 +114,7 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error: $e'),
-            backgroundColor: const Color(0xFFEF4444),
+            backgroundColor: context.cs.error,
           ),
         );
       }
@@ -124,44 +126,44 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9);
-    final cardColor = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final textPrimary = isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A);
-    final textSecondary = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
-    final borderColor = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
+    final bgColor = context.cs.surface;
+    final cardColor = context.cs.surfaceContainerLowest;
+    final textPrimary = context.cs.onSurface;
+    final textSecondary = context.cs.onSurfaceVariant;
+    final borderColor = context.cs.outlineVariant;
 
     return Scaffold(
       backgroundColor: bgColor,
       appBar: AppBar(
         backgroundColor: cardColor,
-        elevation: 0,
-        leading: IconButton(
+        elevation: DevLinkTokens.elevationNone,
+        leading: IconButton(tooltip: 'Back', 
           onPressed: () => Navigator.pop(context),
           icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
         ),
         title: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(6),
+              padding: const EdgeInsets.all(DevLinkTokens.spaceXs),
               decoration: BoxDecoration(
-                color: const Color(0xFFEC4899).withOpacity(0.15),
-                borderRadius: BorderRadius.circular(8),
+                color: context.cs.tertiary.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               ),
-              child: const Icon(Icons.insights_rounded, color: Color(0xFFEC4899), size: 18),
+              child: Icon(Icons.insights_rounded, color: context.cs.tertiary, size: DevLinkTokens.iconSm),
             ),
-            const SizedBox(width: 10),
-            Text('Statistics', style: TextStyle(color: textPrimary, fontWeight: FontWeight.w900, fontSize: 18)),
+            const SizedBox(width: DevLinkTokens.spaceSm),
+            Text('Statistics', style: TextStyle(color: textPrimary, fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontTitle)),
           ],
         ),
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 12),
+            padding: const EdgeInsetsDirectional.only(end: DevLinkTokens.spaceMd),
             child: _isExporting
-                ? const Center(child: Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator()))
+                ? const Center(child: Padding(padding: EdgeInsets.all(DevLinkTokens.spaceMd), child: CircularProgressIndicator()))
                 : TextButton.icon(
                     onPressed: _exportPdf,
-                    icon: const Icon(Icons.picture_as_pdf_rounded, color: Color(0xFFEF4444), size: 20),
-                    label: const Text('Export PDF', style: TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.w900)),
+                    icon: Icon(Icons.picture_as_pdf_rounded, color: context.cs.error, size: DevLinkTokens.iconMd),
+                    label: Text('Export PDF', style: TextStyle(color: context.cs.error, fontWeight: FontWeight.w700)),
                   ),
           ),
         ],
@@ -174,27 +176,27 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
               : _stats == null
                   ? Center(child: Text('Failed to load statistics', style: TextStyle(color: textSecondary)))
                   : SingleChildScrollView(
-                      padding: const EdgeInsets.all(20),
+                      padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // ✅ تنبيه الخصوصية
                           Container(
-                            margin: const EdgeInsets.only(bottom: 20),
-                            padding: const EdgeInsets.all(16),
+                            margin: const EdgeInsets.only(bottom: DevLinkTokens.spaceLg),
+                            padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFEF4444).withOpacity(isDark ? 0.10 : 0.05),
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: const Color(0xFFEF4444).withOpacity(0.3), width: 1.2),
+                              color: context.cs.error.withOpacity(isDark ? 0.10 : 0.05),
+                              borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+                              border: Border.all(color: context.cs.error.withOpacity(0.3), width: 1.2),
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.lock_rounded, color: Color(0xFFEF4444), size: 22),
-                                const SizedBox(width: 12),
+                                Icon(Icons.lock_rounded, color: context.cs.error, size: DevLinkTokens.iconMd),
+                                const SizedBox(width: DevLinkTokens.spaceMd),
                                 Expanded(
                                   child: Text(
                                     'Confidential: This data is private for the admin only. Please do not share it with anyone.',
-                                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: const Color(0xFFEF4444)),
+                                    style: TextStyle(fontSize: DevLinkTokens.fontCaption, fontWeight: FontWeight.w700, color: context.cs.error),
                                   ),
                                 ),
                               ],
@@ -214,15 +216,15 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
                                 spacing: 12,
                                 runSpacing: 12,
                                 children: [
-                                  SizedBox(width: cardWidth, child: _statCard('Total Users', '${_stats!['totalUsers'] ?? 0}', Icons.people_alt_rounded, const Color(0xFF3B82F6), cardColor, textPrimary, textSecondary, borderColor)),
-                                  SizedBox(width: cardWidth, child: _statCard('Customers', '${_stats!['customers'] ?? 0}', Icons.person_rounded, const Color(0xFF10B981), cardColor, textPrimary, textSecondary, borderColor)),
-                                  SizedBox(width: cardWidth, child: _statCard('Programmers', '${_stats!['programmers'] ?? 0}', Icons.code_rounded, const Color(0xFF8B5CF6), cardColor, textPrimary, textSecondary, borderColor)),
-                                  SizedBox(width: cardWidth, child: _statCard('Posts', '${_stats!['posts'] ?? 0}', Icons.article_rounded, const Color(0xFFF59E0B), cardColor, textPrimary, textSecondary, borderColor)),
+                                  SizedBox(width: cardWidth, child: _statCard('Total Users', '${_stats!['totalUsers'] ?? 0}', Icons.people_alt_rounded, context.cs.primary, cardColor, textPrimary, textSecondary, borderColor)),
+                                  SizedBox(width: cardWidth, child: _statCard('Customers', '${_stats!['customers'] ?? 0}', Icons.person_rounded, context.dl.success, cardColor, textPrimary, textSecondary, borderColor)),
+                                  SizedBox(width: cardWidth, child: _statCard('Programmers', '${_stats!['programmers'] ?? 0}', Icons.code_rounded, context.cs.primary, cardColor, textPrimary, textSecondary, borderColor)),
+                                  SizedBox(width: cardWidth, child: _statCard('Posts', '${_stats!['posts'] ?? 0}', Icons.article_rounded, context.dl.warning, cardColor, textPrimary, textSecondary, borderColor)),
                                 ],
                               );
                             },
                           ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: DevLinkTokens.spaceLg),
 
                           // ✅ الرسوم البيانية
                           LayoutBuilder(
@@ -234,7 +236,7 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Expanded(child: _buildLineChartCard(cardColor, textPrimary, textSecondary, borderColor)),
-                                    const SizedBox(width: 16),
+                                    const SizedBox(width: DevLinkTokens.spaceLg),
                                     Expanded(child: _buildPieChartCard(cardColor, textPrimary, textSecondary, borderColor)),
                                   ],
                                 );
@@ -243,7 +245,7 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
                               return Column(
                                 children: [
                                   _buildLineChartCard(cardColor, textPrimary, textSecondary, borderColor),
-                                  const SizedBox(height: 16),
+                                  const SizedBox(height: DevLinkTokens.spaceLg),
                                   _buildPieChartCard(cardColor, textPrimary, textSecondary, borderColor),
                                 ],
                               );
@@ -259,33 +261,33 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
 
   Widget _statCard(String title, String value, IconData icon, Color color, Color cardColor, Color textPrimary, Color textSecondary, Color borderColor) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         border: Border.all(color: borderColor, width: 1.2),
-        boxShadow: [BoxShadow(color: color.withOpacity(0.08), blurRadius: 10, offset: const Offset(0, 4))],
+        
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            padding: const EdgeInsets.all(8), 
-            decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(10)),
-            child: Icon(icon, color: color, size: 20),
+            padding: const EdgeInsets.all(DevLinkTokens.spaceSm), 
+            decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
+            child: Icon(icon, color: color, size: DevLinkTokens.iconMd),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: DevLinkTokens.spaceMd),
           Text(
             value, 
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: textPrimary),
+            style: TextStyle(fontSize: DevLinkTokens.fontTitleLarge, fontWeight: FontWeight.w700, color: textPrimary),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: DevLinkTokens.space2xs),
           Text(
             title, 
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: textSecondary), 
+            style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w600, color: textSecondary), 
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -298,18 +300,18 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
     final totalUsers = (_stats!['totalUsers'] ?? 0).toDouble();
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         border: Border.all(color: borderColor, width: 1.2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Total Users Growth', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: textPrimary)),
-          Text('Current: ${totalUsers.toInt()} users', style: TextStyle(fontSize: 12, color: textSecondary)),
-          const SizedBox(height: 20),
+          Text('Total Users Growth', style: TextStyle(fontSize: DevLinkTokens.fontBody, fontWeight: FontWeight.w700, color: textPrimary)),
+          Text('Current: ${totalUsers.toInt()} users', style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary)),
+          const SizedBox(height: DevLinkTokens.spaceLg),
           AspectRatio(
             aspectRatio: 1.8,
             child: LineChart(
@@ -327,7 +329,7 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
                     sideTitles: SideTitles(
                       showTitles: true,
                       reservedSize: 30,
-                      getTitlesWidget: (value, meta) => Text(value.toInt().toString(), style: TextStyle(color: textSecondary, fontSize: 10)),
+                      getTitlesWidget: (value, meta) => Text(value.toInt().toString(), style: TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontMicro)),
                     ),
                   ),
                   bottomTitles: AxisTitles(
@@ -336,7 +338,7 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
                       getTitlesWidget: (value, meta) {
                         const days = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
                         if (value.toInt() < days.length) {
-                          return Text(days[value.toInt()], style: TextStyle(color: textSecondary, fontSize: 10, fontWeight: FontWeight.w700));
+                          return Text(days[value.toInt()], style: TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700));
                         }
                         return const Text('');
                       },
@@ -355,9 +357,9 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
                       FlSpot(5, totalUsers),
                     ],
                     isCurved: true,
-                    color: const Color(0xFF3B82F6),
+                    color: context.cs.primary,
                     barWidth: 3,
-                    belowBarData: BarAreaData(show: true, color: const Color(0xFF3B82F6).withOpacity(0.2)),
+                    belowBarData: BarAreaData(show: true, color: context.cs.primary.withOpacity(0.2)),
                     dotData: const FlDotData(show: true),
                   ),
                 ],
@@ -374,17 +376,17 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
     final programmers = (_stats!['programmers'] ?? 0).toDouble();
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         border: Border.all(color: borderColor, width: 1.2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('User Distribution', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: textPrimary)),
-          const SizedBox(height: 20),
+          Text('User Distribution', style: TextStyle(fontSize: DevLinkTokens.fontBody, fontWeight: FontWeight.w700, color: textPrimary)),
+          const SizedBox(height: DevLinkTokens.spaceLg),
           AspectRatio(
             aspectRatio: 1.5,
             child: PieChart(
@@ -393,16 +395,16 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
                   PieChartSectionData(
                     value: customers,
                     title: 'Customers',
-                    color: const Color(0xFF10B981),
+                    color: context.dl.success,
                     radius: 60,
-                    titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12),
+                    titleStyle: TextStyle(color: context.cs.onPrimary, fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontMicro),
                   ),
                   PieChartSectionData(
                     value: programmers,
                     title: 'Programmers',
-                    color: const Color(0xFF8B5CF6),
+                    color: context.cs.primary,
                     radius: 60,
-                    titleStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12),
+                    titleStyle: TextStyle(color: context.cs.onPrimary, fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontMicro),
                   ),
                 ],
                 sectionsSpace: 2,
@@ -410,13 +412,13 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: DevLinkTokens.spaceLg),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _legendItem('Customers', const Color(0xFF10B981), textSecondary),
-              const SizedBox(width: 16),
-              _legendItem('Programmers', const Color(0xFF8B5CF6), textSecondary),
+              _legendItem('Customers', context.dl.success, textSecondary),
+              const SizedBox(width: DevLinkTokens.spaceLg),
+              _legendItem('Programmers', context.cs.primary, textSecondary),
             ],
           ),
         ],
@@ -429,8 +431,8 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(width: 12, height: 12, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-        const SizedBox(width: 6),
-        Text(label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: textColor)),
+        const SizedBox(width: DevLinkTokens.spaceXs),
+        Text(label, style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700, color: textColor)),
       ],
     );
   }

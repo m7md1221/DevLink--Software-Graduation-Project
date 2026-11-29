@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import 'reset_verify_page.dart';
+import '../../theme/dl_context.dart';
+import '../../theme/devlink_tokens.dart';
 
 class ForgotPasswordPage extends StatefulWidget {
   final String userType;
@@ -71,10 +73,10 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(result.message),
-          backgroundColor: const Color(0xFFEF4444),
+          backgroundColor: context.cs.error,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           ),
         ),
       );
@@ -86,12 +88,12 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isMobile = MediaQuery.of(context).size.width < 600;
 
-    final cardColor = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final textPrimary = isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A);
-    final textSecondary = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
-    final borderColor = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
-    final inputFill = isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC);
-    final iconColor = isDark ? const Color(0xFFCBD5E1) : const Color(0xFF1E293B);
+    final cardColor = context.cs.surfaceContainerLowest;
+    final textPrimary = context.cs.onSurface;
+    final textSecondary = context.cs.onSurfaceVariant;
+    final borderColor = context.cs.outlineVariant;
+    final inputFill = context.cs.surface;
+    final iconColor = context.cs.onSurface;
 
     return Scaffold(
       body: Stack(
@@ -100,28 +102,14 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
           Container(
             width: double.infinity,
             height: double.infinity,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: isDark
-                    ? const [Color(0xFF0F172A), Color(0xFF1E293B), Color(0xFF1E3A8A)]
-                    : const [Color(0xFFEFF6FF), Color(0xFFF8FAFC), Color(0xFFF1F5F9)],
-              ),
+            decoration: BoxDecoration(color: context.cs.surface, 
+              
             ),
           ),
 
           // ===== Glows =====
-          Positioned(
-            top: -100,
-            right: -100,
-            child: _glowCircle(320, const Color(0xFF3B82F6).withOpacity(isDark ? 0.15 : 0.25)),
-          ),
-          Positioned(
-            bottom: -120,
-            left: -100,
-            child: _glowCircle(300, const Color(0xFF1D4ED8).withOpacity(isDark ? 0.10 : 0.20)),
-          ),
+          
+          
 
           // ===== Content =====
           SafeArea(
@@ -129,24 +117,24 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
               children: [
                 // ✅ زر الرجوع فوق ثابت
                 Padding(
-                  padding: EdgeInsets.fromLTRB(isMobile ? 24 : 40, 12, isMobile ? 24 : 40, 0),
+                  padding: EdgeInsetsDirectional.fromSTEB(isMobile ? DevLinkTokens.spaceXl : DevLinkTokens.space2xl, DevLinkTokens.spaceMd, isMobile ? DevLinkTokens.spaceXl : DevLinkTokens.space2xl, 0),
                   child: Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     child: Material(
                       color: cardColor,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                       child: InkWell(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                         onTap: () => Navigator.pop(context),
                         child: Container(
                           width: 44,
                           height: 44,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                             border: Border.all(color: borderColor, width: 1.2),
                           ),
-                          child: Icon(Icons.arrow_back_rounded, color: iconColor, size: 20),
+                          child: Icon(Icons.arrow_back_rounded, color: iconColor, size: DevLinkTokens.iconMd),
                         ),
                       ),
                     ),
@@ -164,83 +152,66 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
                         child: SlideTransition(
                           position: _slide,
                           child: SingleChildScrollView(
-                            padding: EdgeInsets.all(isMobile ? 24 : 32),
+                            padding: EdgeInsets.all(isMobile ? DevLinkTokens.spaceXl : DevLinkTokens.space2xl),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const SizedBox(height: 8), // ✅ مسافة أقل
+                                const SizedBox(height: DevLinkTokens.spaceSm), // ✅ مسافة أقل
 
                                 // Icon
                                 Center(
                                   child: Container(
                                     width: isMobile ? 90 : 110, // ✅ صغرنا الأيقونة شوي
                                     height: isMobile ? 90 : 110,
-                                    decoration: BoxDecoration(
-                                      gradient: const LinearGradient(
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                        colors: [Color(0xFF60A5FA), Color(0xFF3B82F6), Color(0xFF1D4ED8)],
-                                      ),
+                                    decoration: BoxDecoration(color: context.cs.primary, 
+                                      
                                       shape: BoxShape.circle,
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: const Color(0xFF3B82F6).withOpacity(isDark ? 0.5 : 0.30),
-                                          blurRadius: 25,
-                                          spreadRadius: 3,
-                                          offset: const Offset(0, 10),
-                                        ),
-                                      ],
+                                      
                                     ),
                                     child: Icon(
                                       Icons.lock_reset_rounded,
-                                      size: isMobile ? 44 : 54,
-                                      color: Colors.white,
+                                      size: isMobile ? DevLinkTokens.iconHero : DevLinkTokens.iconHero,
+                                      color: context.cs.onPrimary,
                                     ),
                                   ),
                                 ),
-                                SizedBox(height: isMobile ? 18 : 24), // ✅ مسافة أقل
+                                SizedBox(height: isMobile ? DevLinkTokens.spaceLg : DevLinkTokens.spaceXl), // ✅ مسافة أقل
 
                                 // Title
                                 Center(
                                   child: Text(
-                                    'Forgot Password?',
+                                    'Forgot your password?',
                                     style: TextStyle(
-                                      fontSize: isMobile ? 26 : 30, // ✅ صغرنا الخط شوي
-                                      fontWeight: FontWeight.w900,
+                                      fontSize: isMobile ? DevLinkTokens.fontHeadline : DevLinkTokens.fontHeadlineLarge, // ✅ صغرنا الخط شوي
+                                      fontWeight: FontWeight.w700,
                                       color: textPrimary,
-                                      letterSpacing: -0.8,
+                                      letterSpacing: 0,
                                     ),
                                   ),
                                 ),
-                                const SizedBox(height: 8), // ✅ مسافة أقل
+                                const SizedBox(height: DevLinkTokens.spaceSm), // ✅ مسافة أقل
                                 Center(
                                   child: Text(
-                                    'No worries! Enter your registered email and we will send you a reset code.',
+                                    'Enter the email you signed up with and we will send you a 6-digit reset code.',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
-                                      fontSize: isMobile ? 13.5 : 14.5,
+                                      fontSize: isMobile ? DevLinkTokens.fontCaption : DevLinkTokens.fontLabel,
                                       color: textSecondary,
                                       height: 1.5,
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),
                                 ),
-                                SizedBox(height: isMobile ? 24 : 32), // ✅ مسافة أقل
+                                SizedBox(height: isMobile ? DevLinkTokens.spaceXl : DevLinkTokens.space2xl), // ✅ مسافة أقل
 
                                 // Form Card
                                 Container(
-                                  padding: EdgeInsets.all(isMobile ? 20 : 28),
+                                  padding: EdgeInsets.all(isMobile ? DevLinkTokens.spaceLg : DevLinkTokens.spaceXl),
                                   decoration: BoxDecoration(
                                     color: cardColor,
-                                    borderRadius: BorderRadius.circular(24), // ✅ زوايا أنعم شوي
+                                    borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd), // ✅ زوايا أنعم شوي
                                     border: Border.all(color: borderColor, width: 1.2),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: isDark ? Colors.black.withOpacity(0.3) : const Color(0xFF0F172A).withOpacity(0.05),
-                                        blurRadius: 25,
-                                        offset: const Offset(0, 12),
-                                      ),
-                                    ],
+                                    
                                   ),
                                   child: Form(
                                     key: _formKey,
@@ -248,52 +219,52 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          'Email Address',
+                                          'Email',
                                           style: TextStyle(
-                                            fontSize: 13.5,
-                                            fontWeight: FontWeight.w800,
-                                            color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF334155),
+                                            fontSize: DevLinkTokens.fontCaption,
+                                            fontWeight: FontWeight.w700,
+                                            color: context.cs.onSurface,
                                           ),
                                         ),
-                                        const SizedBox(height: 8), // ✅ مسافة أقل
+                                        const SizedBox(height: DevLinkTokens.spaceSm), // ✅ مسافة أقل
                                         TextFormField(
                                           controller: _emailController,
                                           keyboardType: TextInputType.emailAddress,
-                                          cursorColor: const Color(0xFF3B82F6),
+                                          cursorColor: context.cs.primary,
                                           style: TextStyle(
-                                            fontSize: 15,
+                                            fontSize: DevLinkTokens.fontBodySmall,
                                             fontWeight: FontWeight.w600,
                                             color: textPrimary,
                                           ),
                                           decoration: InputDecoration(
                                             hintText: 'you@example.com',
                                             hintStyle: TextStyle(
-                                              color: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
-                                              fontSize: 14,
+                                              color: context.cs.onSurfaceVariant,
+                                              fontSize: DevLinkTokens.fontLabel,
                                             ),
                                             prefixIcon: Icon(
                                               Icons.mail_outline_rounded,
-                                              color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF1D4ED8),
-                                              size: 20,
+                                              color: context.cs.primary,
+                                              size: DevLinkTokens.iconMd,
                                             ),
                                             filled: true,
                                             fillColor: inputFill,
-                                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16), // ✅ حشوة أقل
+                                            contentPadding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg, vertical: DevLinkTokens.spaceLg), // ✅ حشوة أقل
                                             enabledBorder: OutlineInputBorder(
-                                              borderRadius: BorderRadius.circular(14),
+                                              borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                                               borderSide: BorderSide(color: borderColor, width: 1.4),
                                             ),
                                             focusedBorder: OutlineInputBorder(
-                                              borderRadius: BorderRadius.circular(14),
-                                              borderSide: const BorderSide(color: Color(0xFF3B82F6), width: 2),
+                                              borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+                                              borderSide: BorderSide(color: context.cs.primary, width: 2),
                                             ),
                                             errorBorder: OutlineInputBorder(
-                                              borderRadius: BorderRadius.circular(14),
-                                              borderSide: const BorderSide(color: Color(0xFFEF4444), width: 1.4),
+                                              borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+                                              borderSide: BorderSide(color: context.cs.error, width: 1.4),
                                             ),
                                             focusedErrorBorder: OutlineInputBorder(
-                                              borderRadius: BorderRadius.circular(14),
-                                              borderSide: const BorderSide(color: Color(0xFFEF4444), width: 2),
+                                              borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+                                              borderSide: BorderSide(color: context.cs.error, width: 2),
                                             ),
                                           ),
                                           validator: (v) {
@@ -305,54 +276,44 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
                                             return null;
                                           },
                                         ),
-                                        SizedBox(height: isMobile ? 20 : 24), // ✅ مسافة أقل
+                                        SizedBox(height: isMobile ? DevLinkTokens.spaceLg : DevLinkTokens.spaceXl), // ✅ مسافة أقل
 
                                         // Send Button
                                         SizedBox(
                                           width: double.infinity,
                                           height: isMobile ? 52 : 56, // ✅ زر أقصر شوي
                                           child: Container(
-                                            decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(14),
-                                              gradient: const LinearGradient(
-                                                begin: Alignment.centerLeft,
-                                                end: Alignment.centerRight,
-                                                colors: [Color(0xFF2563EB), Color(0xFF3B82F6), Color(0xFF06B6D4)],
-                                              ),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: const Color(0xFF3B82F6).withOpacity(0.35),
-                                                  blurRadius: 18,
-                                                  offset: const Offset(0, 8),
-                                                ),
-                                              ],
+                                            decoration: BoxDecoration(color: context.cs.primary, 
+                                              borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+                                              
+                                              
                                             ),
                                             child: ElevatedButton(
                                               onPressed: _isLoading ? null : _onSend,
                                               style: ElevatedButton.styleFrom(
                                                 backgroundColor: Colors.transparent,
-                                                foregroundColor: Colors.white,
+                                                foregroundColor: context.cs.onPrimary,
                                                 shadowColor: Colors.transparent,
                                                 disabledBackgroundColor: Colors.transparent,
-                                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
                                               ),
                                               child: _isLoading
-                                                  ? const SizedBox(
+                                                  ? SizedBox(
                                                       width: 22,
                                                       height: 22,
-                                                      child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                                                      child: CircularProgressIndicator(strokeWidth: 2.5, color: context.cs.onPrimary),
                                                     )
                                                   : const Row(
                                                       mainAxisAlignment: MainAxisAlignment.center,
                                                       children: [
-                                                        Icon(Icons.send_rounded, size: 18),
-                                                        SizedBox(width: 8),
+                                                        Icon(Icons.send_rounded, size: DevLinkTokens.iconSm),
+                                                        SizedBox(width: DevLinkTokens.spaceSm),
                                                         Text(
-                                                          'SEND RESET CODE',
+                                                          'Send reset code',
                                                           style: TextStyle(
-                                                            fontSize: 14,
-                                                            fontWeight: FontWeight.w900,
-                                                            letterSpacing: 1.2,
+                                                            fontSize: DevLinkTokens.fontLabel,
+                                                            fontWeight: FontWeight.w700,
+                                                            letterSpacing: 0,
                                                           ),
                                                         ),
                                                       ],
@@ -364,25 +325,9 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
                                     ),
                                   ),
                                 ),
-                                SizedBox(height: isMobile ? 24 : 32), // ✅ مسافة أقل
+                                SizedBox(height: isMobile ? DevLinkTokens.spaceXl : DevLinkTokens.space2xl), // ✅ مسافة أقل
 
-                                // Footer
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(Icons.shield_outlined, size: 16, color: textSecondary),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      'Your data is secure and encrypted',
-                                      style: TextStyle(
-                                        color: textSecondary,
-                                        fontSize: 12.5,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 20), // مسافة أمان تحت
+                                const SizedBox(height: DevLinkTokens.spaceLg), // مسافة أمان تحت
                               ],
                             ),
                           ),
@@ -405,9 +350,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage>
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [color, color.withOpacity(0.0)],
-        ),
+        color: color,
       ),
     );
   }

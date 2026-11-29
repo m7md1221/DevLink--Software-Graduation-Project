@@ -8,6 +8,8 @@ import 'package:intl_phone_field_v2/intl_phone_field.dart';
 import '../../services/api_service.dart';
 import '../../services/session_manager.dart';
 import 'programmer_home_page.dart';
+import '../../theme/dl_context.dart';
+import '../../theme/devlink_tokens.dart';
 
 class ProgrammerProfileSetupPage extends StatefulWidget {
   final int userId;
@@ -53,8 +55,8 @@ class _ProgrammerProfileSetupPageState
   bool _isPickingCv = false;
   bool _isPickingCert = false;
 
-  final Color accentColor = const Color(0xFF3B82F6);
-  final Color accentDark = const Color(0xFF1D4ED8);
+  Color get accentColor => context.cs.primary;
+  Color get accentDark => context.cs.primary;
 
   static const double maxWidth = 1200;
 
@@ -274,13 +276,11 @@ class _ProgrammerProfileSetupPageState
 
   void _showSuccessDialog() {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardColor = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final textPrimary = isDark
-        ? const Color(0xFFF1F5F9)
-        : const Color(0xFF0F172A);
+    final cardColor = context.cs.surfaceContainerLowest;
+    final textPrimary = context.cs.onSurface;
     final textSecondary = isDark
-        ? const Color(0xFF94A3B8)
-        : Colors.grey.shade600;
+        ? context.cs.outline
+        : context.cs.outline;
 
     final screenWidth = MediaQuery.of(context).size.width;
     final isDesktop = screenWidth > 1100;
@@ -293,17 +293,17 @@ class _ProgrammerProfileSetupPageState
         return Dialog(
           backgroundColor: cardColor,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           ),
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: dialogMaxWidth),
             child: Padding(
-              padding: EdgeInsets.all(isDesktop ? 32 : 24),
+              padding: EdgeInsets.all(isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceXl),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    padding: EdgeInsets.all(isDesktop ? 20 : 16),
+                    padding: EdgeInsets.all(isDesktop ? DevLinkTokens.spaceLg : DevLinkTokens.spaceLg),
                     decoration: BoxDecoration(
                       color: accentColor.withOpacity(0.12),
                       shape: BoxShape.circle,
@@ -311,38 +311,36 @@ class _ProgrammerProfileSetupPageState
                     child: Icon(
                       Icons.check_rounded,
                       color: accentColor,
-                      size: isDesktop ? 48 : 42,
+                      size: isDesktop ? DevLinkTokens.iconHero : DevLinkTokens.iconHero,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: DevLinkTokens.spaceLg),
                   Text(
                     'Profile Completed!',
                     style: TextStyle(
-                      fontSize: isDesktop ? 24 : 20,
-                      fontWeight: FontWeight.w800,
+                      fontSize: isDesktop ? DevLinkTokens.fontHeadline : DevLinkTokens.fontTitleLarge,
+                      fontWeight: FontWeight.w700,
                       color: textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: DevLinkTokens.spaceSm),
                   Text(
                     'Your programmer profile is ready. Welcome aboard!',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: textSecondary,
-                      fontSize: isDesktop ? 14 : 13,
+                      fontSize: isDesktop ? DevLinkTokens.fontLabel : DevLinkTokens.fontCaption,
                       height: 1.5,
                     ),
                   ),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: DevLinkTokens.spaceXl),
                   SizedBox(
                     width: double.infinity,
                     height: isDesktop ? 56 : 50,
                     child: Container(
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        gradient: LinearGradient(
-                          colors: [accentColor, accentDark],
-                        ),
+                        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+                        color: accentColor,
                       ),
                       child: ElevatedButton(
                         onPressed: () {
@@ -360,18 +358,18 @@ class _ProgrammerProfileSetupPageState
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.transparent,
-                          foregroundColor: Colors.white,
+                          foregroundColor: context.cs.onPrimary,
                           shadowColor: Colors.transparent,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                           ),
                         ),
                         child: Text(
                           'Continue',
                           style: TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: isDesktop ? 15 : 14,
-                            letterSpacing: 0.5,
+                            fontWeight: FontWeight.w700,
+                            fontSize: isDesktop ? DevLinkTokens.fontBodySmall : DevLinkTokens.fontLabel,
+                            letterSpacing: 0,
                           ),
                         ),
                       ),
@@ -391,12 +389,12 @@ class _ProgrammerProfileSetupPageState
       SnackBar(
         content: Text(msg),
         backgroundColor:
-            isError ? const Color(0xFFEF4444) : accentColor,
+            isError ? context.cs.error : accentColor,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         ),
-        margin: const EdgeInsets.all(16),
+        margin: const EdgeInsets.all(DevLinkTokens.spaceLg),
       ),
     );
   }
@@ -405,43 +403,19 @@ class _ProgrammerProfileSetupPageState
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final bgColor = isDark
-        ? const Color(0xFF0F172A)
-        : const Color(0xFFF1F5F9);
-    final cardColor = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final textPrimary = isDark
-        ? const Color(0xFFF1F5F9)
-        : const Color(0xFF0F172A);
-    final textSecondary = isDark
-        ? const Color(0xFF94A3B8)
-        : const Color(0xFF64748B);
-    final borderColor = isDark
-        ? const Color(0xFF334155)
-        : const Color(0xFFE2E8F0);
-    final iconColor = isDark
-        ? const Color(0xFFCBD5E1)
-        : const Color(0xFF1E293B);
+    final bgColor = context.cs.surface;
+    final cardColor = context.cs.surfaceContainerLowest;
+    final textPrimary = context.cs.onSurface;
+    final textSecondary = context.cs.onSurfaceVariant;
+    final borderColor = context.cs.outlineVariant;
+    final iconColor = context.cs.onSurface;
 
     return Scaffold(
       backgroundColor: bgColor,
       body: Stack(
         children: [
-          Positioned(
-            top: -180,
-            right: -140,
-            child: _glowCircle(
-              380,
-              accentColor.withOpacity(isDark ? 0.15 : 0.28),
-            ),
-          ),
-          Positioned(
-            bottom: -200,
-            left: -160,
-            child: _glowCircle(
-              420,
-              accentColor.withOpacity(isDark ? 0.10 : 0.20),
-            ),
-          ),
+          
+          
 
           SafeArea(
             child: LayoutBuilder(
@@ -455,7 +429,7 @@ class _ProgrammerProfileSetupPageState
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: maxWidth),
                     child: SingleChildScrollView(
-                      padding: EdgeInsets.fromLTRB(
+                      padding: EdgeInsetsDirectional.fromSTEB(
                         hPad,
                         vTop,
                         hPad,
@@ -470,9 +444,9 @@ class _ProgrammerProfileSetupPageState
                             children: [
                               Material(
                                 color: cardColor,
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                                 child: InkWell(
-                                  borderRadius: BorderRadius.circular(14),
+                                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                                   onTap: () => Navigator.pop(context),
                                   child: Container(
                                     width: 44,
@@ -480,7 +454,7 @@ class _ProgrammerProfileSetupPageState
                                     alignment: Alignment.center,
                                     decoration: BoxDecoration(
                                       borderRadius:
-                                          BorderRadius.circular(14),
+                                          BorderRadius.circular(DevLinkTokens.radiusMd),
                                       border: Border.all(
                                         color: borderColor,
                                         width: 1.2,
@@ -489,17 +463,17 @@ class _ProgrammerProfileSetupPageState
                                     child: Icon(
                                       Icons.arrow_back_rounded,
                                       color: iconColor,
-                                      size: 20,
+                                      size: DevLinkTokens.iconMd,
                                     ),
                                   ),
                                 ),
                               ),
-                              SizedBox(height: isDesktop ? 36 : 26),
+                              SizedBox(height: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceXl),
 
                               Center(
                                 child: Container(
                                   padding: EdgeInsets.all(
-                                    isDesktop ? 22 : 18,
+                                    isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceLg,
                                   ),
                                   decoration: BoxDecoration(
                                     color:
@@ -508,36 +482,35 @@ class _ProgrammerProfileSetupPageState
                                   ),
                                   child: Icon(
                                     Icons.code_rounded,
-                                    size: isDesktop ? 52 : 42,
+                                    size: isDesktop ? DevLinkTokens.iconHero : DevLinkTokens.iconHero,
                                     color: accentColor,
                                   ),
                                 ),
                               ),
-                              SizedBox(height: isDesktop ? 28 : 20),
+                              SizedBox(height: isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceLg),
 
                               Center(
                                 child: Text(
                                   'Programmer Profile',
                                   style: TextStyle(
-                                    fontSize: isDesktop ? 32 : 26,
-                                    fontWeight: FontWeight.w900,
+                                    fontSize: isDesktop ? DevLinkTokens.fontDisplay : DevLinkTokens.fontHeadline,
+                                    fontWeight: FontWeight.w700,
                                     color: textPrimary,
-                                    letterSpacing: -0.6,
+                                    letterSpacing: 0,
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 10),
+                              const SizedBox(height: DevLinkTokens.spaceSm),
                               Center(
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
+                                    horizontal: DevLinkTokens.spaceLg,
                                   ),
                                   child: Text(
                                     'Showcase your skills and let customers find you',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
-                                      fontSize:
-                                          isDesktop ? 14.5 : 13.5,
+                                      fontSize: isDesktop ? DevLinkTokens.fontLabel : DevLinkTokens.fontCaption,
                                       color: textSecondary,
                                       height: 1.5,
                                       fontWeight: FontWeight.w500,
@@ -545,30 +518,20 @@ class _ProgrammerProfileSetupPageState
                                   ),
                                 ),
                               ),
-                              SizedBox(height: isDesktop ? 40 : 30),
+                              SizedBox(height: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.space2xl),
 
                               Container(
                                 padding: EdgeInsets.all(
-                                  isDesktop ? 32 : 22,
+                                  isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceXl,
                                 ),
                                 decoration: BoxDecoration(
                                   color: cardColor,
-                                  borderRadius: BorderRadius.circular(26),
+                                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                                   border: Border.all(
                                     color: borderColor,
                                     width: 1.2,
                                   ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: isDark
-                                          ? Colors.black
-                                              .withOpacity(0.3)
-                                          : const Color(0xFF0F172A)
-                                              .withOpacity(0.06),
-                                      blurRadius: 30,
-                                      offset: const Offset(0, 12),
-                                    ),
-                                  ],
+                                  
                                 ),
                                 child: Form(
                                   key: _formKey,
@@ -587,12 +550,12 @@ class _ProgrammerProfileSetupPageState
                                       ),
 
                                       _buildLabel('Nickname', isDark),
-                                      const SizedBox(height: 10),
+                                      const SizedBox(height: DevLinkTokens.spaceSm),
                                       TextFormField(
                                         controller: _nicknameController,
                                         cursorColor: accentColor,
                                         style: TextStyle(
-                                          fontSize: isDesktop ? 16 : 15,
+                                          fontSize: isDesktop ? DevLinkTokens.fontBody : DevLinkTokens.fontBodySmall,
                                           fontWeight: FontWeight.w600,
                                           color: textPrimary,
                                         ),
@@ -616,27 +579,25 @@ class _ProgrammerProfileSetupPageState
                                           return null;
                                         },
                                       ),
-                                      const SizedBox(height: 20),
+                                      const SizedBox(height: DevLinkTokens.spaceLg),
 
                                       _buildLabel(
                                         'Phone Number',
                                         isDark,
                                       ),
-                                      const SizedBox(height: 10),
+                                      const SizedBox(height: DevLinkTokens.spaceSm),
                                       IntlPhoneField(
                                         controller: _phoneController,
                                         initialCountryCode: 'PS',
                                         disableLengthCheck: false,
                                         showDropdownIcon: true,
                                         dropdownTextStyle: TextStyle(
-                                          fontSize:
-                                              isDesktop ? 16 : 15,
+                                          fontSize: isDesktop ? DevLinkTokens.fontBody : DevLinkTokens.fontBodySmall,
                                           fontWeight: FontWeight.w600,
                                           color: textPrimary,
                                         ),
                                         style: TextStyle(
-                                          fontSize:
-                                              isDesktop ? 16 : 15,
+                                          fontSize: isDesktop ? DevLinkTokens.fontBody : DevLinkTokens.fontBodySmall,
                                           fontWeight: FontWeight.w600,
                                           color: textPrimary,
                                         ),
@@ -644,24 +605,21 @@ class _ProgrammerProfileSetupPageState
                                           hintText: '599123456',
                                           hintStyle: TextStyle(
                                             color: textSecondary,
-                                            fontSize: 14,
+                                            fontSize: DevLinkTokens.fontLabel,
                                           ),
                                           counterText: '',
                                           filled: true,
-                                          fillColor: isDark
-                                              ? const Color(0xFF0F172A)
-                                              : const Color(0xFFF8FAFC),
+                                          fillColor: context.cs.surface,
                                           contentPadding:
                                               EdgeInsets.symmetric(
-                                            horizontal: 16,
+                                            horizontal: DevLinkTokens.spaceLg,
                                             vertical:
-                                                isDesktop ? 22 : 18,
+                                                isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceLg,
                                           ),
                                           enabledBorder:
                                               OutlineInputBorder(
                                             borderRadius:
-                                                BorderRadius.circular(
-                                                    14),
+                                                BorderRadius.circular(DevLinkTokens.radiusMd),
                                             borderSide: BorderSide(
                                               color: borderColor,
                                               width: 1.4,
@@ -670,8 +628,7 @@ class _ProgrammerProfileSetupPageState
                                           focusedBorder:
                                               OutlineInputBorder(
                                             borderRadius:
-                                                BorderRadius.circular(
-                                                    14),
+                                                BorderRadius.circular(DevLinkTokens.radiusMd),
                                             borderSide: BorderSide(
                                               color: accentColor,
                                               width: 2,
@@ -679,22 +636,20 @@ class _ProgrammerProfileSetupPageState
                                           ),
                                           errorBorder: OutlineInputBorder(
                                             borderRadius:
-                                                BorderRadius.circular(
-                                                    14),
+                                                BorderRadius.circular(DevLinkTokens.radiusMd),
                                             borderSide:
-                                                const BorderSide(
-                                              color: Color(0xFFEF4444),
+                                                BorderSide(
+                                              color: context.cs.error,
                                               width: 1.4,
                                             ),
                                           ),
                                           focusedErrorBorder:
                                               OutlineInputBorder(
                                             borderRadius:
-                                                BorderRadius.circular(
-                                                    14),
+                                                BorderRadius.circular(DevLinkTokens.radiusMd),
                                             borderSide:
-                                                const BorderSide(
-                                              color: Color(0xFFEF4444),
+                                                BorderSide(
+                                              color: context.cs.error,
                                               width: 2,
                                             ),
                                           ),
@@ -719,15 +674,15 @@ class _ProgrammerProfileSetupPageState
                                           return null;
                                         },
                                       ),
-                                      const SizedBox(height: 20),
+                                      const SizedBox(height: DevLinkTokens.spaceLg),
 
                                       _buildLabel('Country', isDark),
-                                      const SizedBox(height: 10),
+                                      const SizedBox(height: DevLinkTokens.spaceSm),
                                       TextFormField(
                                         controller: _countryController,
                                         cursorColor: accentColor,
                                         style: TextStyle(
-                                          fontSize: isDesktop ? 16 : 15,
+                                          fontSize: isDesktop ? DevLinkTokens.fontBody : DevLinkTokens.fontBodySmall,
                                           fontWeight: FontWeight.w600,
                                           color: textPrimary,
                                         ),
@@ -752,18 +707,18 @@ class _ProgrammerProfileSetupPageState
                                           return null;
                                         },
                                       ),
-                                      const SizedBox(height: 20),
+                                      const SizedBox(height: DevLinkTokens.spaceLg),
 
                                       _buildLabel(
                                         'City / Village',
                                         isDark,
                                       ),
-                                      const SizedBox(height: 10),
+                                      const SizedBox(height: DevLinkTokens.spaceSm),
                                       TextFormField(
                                         controller: _cityController,
                                         cursorColor: accentColor,
                                         style: TextStyle(
-                                          fontSize: isDesktop ? 16 : 15,
+                                          fontSize: isDesktop ? DevLinkTokens.fontBody : DevLinkTokens.fontBodySmall,
                                           fontWeight: FontWeight.w600,
                                           color: textPrimary,
                                         ),
@@ -788,15 +743,15 @@ class _ProgrammerProfileSetupPageState
                                           return null;
                                         },
                                       ),
-                                      const SizedBox(height: 20),
+                                      const SizedBox(height: DevLinkTokens.spaceLg),
 
                                       _buildLabel('Specialty', isDark),
-                                      const SizedBox(height: 10),
+                                      const SizedBox(height: DevLinkTokens.spaceSm),
                                       TextFormField(
                                         controller: _specialtyController,
                                         cursorColor: accentColor,
                                         style: TextStyle(
-                                          fontSize: isDesktop ? 16 : 15,
+                                          fontSize: isDesktop ? DevLinkTokens.fontBody : DevLinkTokens.fontBodySmall,
                                           fontWeight: FontWeight.w600,
                                           color: textPrimary,
                                         ),
@@ -822,15 +777,15 @@ class _ProgrammerProfileSetupPageState
                                           return null;
                                         },
                                       ),
-                                      const SizedBox(height: 20),
+                                      const SizedBox(height: DevLinkTokens.spaceLg),
 
                                       _buildLabel('University', isDark),
-                                      const SizedBox(height: 10),
+                                      const SizedBox(height: DevLinkTokens.spaceSm),
                                       TextFormField(
                                         controller: _universityController,
                                         cursorColor: accentColor,
                                         style: TextStyle(
-                                          fontSize: isDesktop ? 16 : 15,
+                                          fontSize: isDesktop ? DevLinkTokens.fontBody : DevLinkTokens.fontBodySmall,
                                           fontWeight: FontWeight.w600,
                                           color: textPrimary,
                                         ),
@@ -855,20 +810,20 @@ class _ProgrammerProfileSetupPageState
                                           return null;
                                         },
                                       ),
-                                      const SizedBox(height: 20),
+                                      const SizedBox(height: DevLinkTokens.spaceLg),
 
                                       _buildLabel(
                                         'LinkedIn URL (Optional)',
                                         isDark,
                                       ),
-                                      const SizedBox(height: 10),
+                                      const SizedBox(height: DevLinkTokens.spaceSm),
                                       TextFormField(
                                         controller: _linkedInController,
                                         keyboardType:
                                             TextInputType.url,
                                         cursorColor: accentColor,
                                         style: TextStyle(
-                                          fontSize: isDesktop ? 16 : 15,
+                                          fontSize: isDesktop ? DevLinkTokens.fontBody : DevLinkTokens.fontBodySmall,
                                           fontWeight: FontWeight.w600,
                                           color: textPrimary,
                                         ),
@@ -899,7 +854,7 @@ class _ProgrammerProfileSetupPageState
                                       ),
 
                                       _buildLabel('CV (PDF)', isDark),
-                                      const SizedBox(height: 10),
+                                      const SizedBox(height: DevLinkTokens.spaceSm),
                                       _buildFilePicker(
                                         label: _cvName ??
                                             'Choose CV file',
@@ -919,13 +874,13 @@ class _ProgrammerProfileSetupPageState
                                           });
                                         },
                                       ),
-                                      const SizedBox(height: 20),
+                                      const SizedBox(height: DevLinkTokens.spaceLg),
 
                                       _buildLabel(
                                         'Certificate (PDF / Image)',
                                         isDark,
                                       ),
-                                      const SizedBox(height: 10),
+                                      const SizedBox(height: DevLinkTokens.spaceSm),
                                       _buildFilePicker(
                                         label: _certName ??
                                             'Choose certificate file',
@@ -952,28 +907,11 @@ class _ProgrammerProfileSetupPageState
                                         width: double.infinity,
                                         height: isDesktop ? 62 : 58,
                                         child: Container(
-                                          decoration: BoxDecoration(
+                                          decoration: BoxDecoration(color: context.cs.primary, 
                                             borderRadius:
-                                                BorderRadius.circular(
-                                                    16),
-                                            gradient: LinearGradient(
-                                              colors: [
-                                                accentColor,
-                                                accentDark,
-                                              ],
-                                              begin: Alignment.topLeft,
-                                              end:
-                                                  Alignment.bottomRight,
-                                            ),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: accentColor
-                                                    .withOpacity(0.40),
-                                                blurRadius: 22,
-                                                offset:
-                                                    const Offset(0, 10),
-                                              ),
-                                            ],
+                                                BorderRadius.circular(DevLinkTokens.radiusMd),
+                                            
+                                            
                                           ),
                                           child: ElevatedButton(
                                             onPressed: _isLoading
@@ -984,7 +922,7 @@ class _ProgrammerProfileSetupPageState
                                               backgroundColor:
                                                   Colors.transparent,
                                               foregroundColor:
-                                                  Colors.white,
+                                                  context.cs.onPrimary,
                                               shadowColor:
                                                   Colors.transparent,
                                               disabledBackgroundColor:
@@ -993,18 +931,18 @@ class _ProgrammerProfileSetupPageState
                                                   RoundedRectangleBorder(
                                                 borderRadius:
                                                     BorderRadius
-                                                        .circular(16),
+                                                        .circular(DevLinkTokens.radiusMd),
                                               ),
                                             ),
                                             child: _isLoading
-                                                ? const SizedBox(
+                                                ? SizedBox(
                                                     width: 22,
                                                     height: 22,
                                                     child:
                                                         CircularProgressIndicator(
                                                       strokeWidth: 2.5,
                                                       color:
-                                                          Colors.white,
+                                                          context.cs.onPrimary,
                                                     ),
                                                   )
                                                 : Row(
@@ -1017,21 +955,16 @@ class _ProgrammerProfileSetupPageState
                                                             .check_circle_rounded,
                                                         size: 18,
                                                       ),
-                                                      const SizedBox(
-                                                          width: 10),
+                                                      const SizedBox(width: DevLinkTokens.spaceSm),
                                                       Text(
                                                         'SAVE & CONTINUE',
                                                         style:
                                                             TextStyle(
-                                                          fontSize:
-                                                              isDesktop
-                                                                  ? 15
-                                                                  : 14,
+                                                          fontSize: isDesktop ? DevLinkTokens.fontBodySmall : DevLinkTokens.fontLabel,
                                                           fontWeight:
                                                               FontWeight
                                                                   .w900,
-                                                          letterSpacing:
-                                                              1.4,
+                                                          letterSpacing: 0,
                                                         ),
                                                       ),
                                                     ],
@@ -1043,23 +976,22 @@ class _ProgrammerProfileSetupPageState
                                   ),
                                 ),
                               ),
-                              SizedBox(height: isDesktop ? 30 : 22),
+                              SizedBox(height: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceXl),
                               Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.center,
                                 children: [
                                   Icon(
                                     Icons.lock_outline_rounded,
-                                    size: 14,
+                                    size: DevLinkTokens.iconSm,
                                     color: textSecondary,
                                   ),
-                                  const SizedBox(width: 6),
+                                  const SizedBox(width: DevLinkTokens.spaceXs),
                                   Text(
                                     'Your data is safe with us',
                                     style: TextStyle(
                                       color: textSecondary,
-                                      fontSize:
-                                          isDesktop ? 13.5 : 12.5,
+                                      fontSize: isDesktop ? DevLinkTokens.fontCaption : DevLinkTokens.fontMicro,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -1083,18 +1015,18 @@ class _ProgrammerProfileSetupPageState
   Widget _buildImagePicker(bool isDark, {required bool isDesktop}) {
     final hasImage = _imageFile != null || _webImageBytes != null;
     final textSecondary = isDark
-        ? const Color(0xFF94A3B8)
-        : Colors.grey.shade600;
+        ? context.cs.outline
+        : context.cs.outline;
     final textMuted = isDark
-        ? const Color(0xFF64748B)
-        : Colors.grey.shade500;
+        ? context.cs.outline
+        : context.cs.outline;
 
     final imageSize = isDesktop ? 150.0 : 120.0;
     final iconSize = isDesktop ? 62.0 : 50.0;
 
     return Column(
       children: [
-        GestureDetector(
+        InkWell(
           onTap: _pickImage,
           child: Stack(
             children: [
@@ -1103,26 +1035,16 @@ class _ProgrammerProfileSetupPageState
                 height: imageSize,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: isDark
-                      ? const Color(0xFF0F172A)
-                      : const Color(0xFFF1F5F9),
+                  color: context.cs.surface,
                   border: Border.all(
                     color: hasImage
                         ? accentColor
                         : (isDark
-                            ? const Color(0xFF334155)
-                            : const Color(0xFFCBD5E1)),
+                            ? context.cs.outlineVariant
+                            : context.cs.outlineVariant),
                     width: 3,
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: accentColor.withOpacity(
-                        hasImage ? 0.30 : 0.10,
-                      ),
-                      blurRadius: 24,
-                      offset: const Offset(0, 10),
-                    ),
-                  ],
+                  
                 ),
                 child: ClipOval(
                   child: _buildImageContent(
@@ -1136,57 +1058,49 @@ class _ProgrammerProfileSetupPageState
                 bottom: 0,
                 right: 0,
                 child: Container(
-                  padding: EdgeInsets.all(isDesktop ? 10 : 8),
+                  padding: EdgeInsets.all(isDesktop ? DevLinkTokens.spaceSm : DevLinkTokens.spaceSm),
                   decoration: BoxDecoration(
                     color: accentColor,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: isDark
-                          ? const Color(0xFF1E293B)
-                          : Colors.white,
+                      color: context.cs.surfaceContainerLowest,
                       width: 2.5,
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: accentColor.withOpacity(0.5),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+                    
                   ),
                   child: _isPickingImage
                       ? SizedBox(
                           width: isDesktop ? 16 : 14,
                           height: isDesktop ? 16 : 14,
-                          child: const CircularProgressIndicator(
+                          child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.white,
+                            color: context.cs.onPrimary,
                           ),
                         )
                       : Icon(
                           Icons.camera_alt_rounded,
-                          color: Colors.white,
-                          size: isDesktop ? 18 : 16,
+                          color: context.cs.onPrimary,
+                          size: isDesktop ? DevLinkTokens.iconSm : DevLinkTokens.iconSm,
                         ),
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: DevLinkTokens.spaceMd),
         Text(
           hasImage ? 'Tap to change photo' : 'Tap to add a profile photo',
           style: TextStyle(
-            fontSize: isDesktop ? 13.5 : 12.5,
+            fontSize: isDesktop ? DevLinkTokens.fontCaption : DevLinkTokens.fontMicro,
             color: hasImage ? accentColor : textSecondary,
             fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: DevLinkTokens.spaceXs),
         Text(
           'Optional • Max 2MB • JPG/PNG',
           style: TextStyle(
-            fontSize: isDesktop ? 12 : 11,
+            fontSize: isDesktop ? DevLinkTokens.fontMicro : DevLinkTokens.fontMicro,
             color: textMuted,
             fontWeight: FontWeight.w500,
           ),
@@ -1200,16 +1114,16 @@ class _ProgrammerProfileSetupPageState
                 _imageName = null;
               });
             },
-            icon: const Icon(
+            icon: Icon(
               Icons.delete_outline_rounded,
-              size: 16,
-              color: Color(0xFFEF4444),
+              size: DevLinkTokens.iconSm,
+              color: context.cs.error,
             ),
-            label: const Text(
+            label: Text(
               'Remove',
               style: TextStyle(
-                color: Color(0xFFEF4444),
-                fontSize: 12.5,
+                color: context.cs.error,
+                fontSize: DevLinkTokens.fontMicro,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -1243,8 +1157,8 @@ class _ProgrammerProfileSetupPageState
       Icons.person_rounded,
       size: iconSize,
       color: isDark
-          ? const Color(0xFF64748B)
-          : Colors.grey.shade400,
+          ? context.cs.onSurfaceVariant
+          : context.cs.onSurfaceVariant,
     );
   }
 
@@ -1258,33 +1172,23 @@ class _ProgrammerProfileSetupPageState
     required VoidCallback onTap,
     required VoidCallback onRemove,
   }) {
-    final textPrimary = isDark
-        ? const Color(0xFFF1F5F9)
-        : const Color(0xFF0F172A);
-    final textMuted = isDark
-        ? const Color(0xFF64748B)
-        : const Color(0xFF94A3B8);
-    final borderColor = isDark
-        ? const Color(0xFF334155)
-        : const Color(0xFFE2E8F0);
-    final iconBg = isDark
-        ? const Color(0xFF334155)
-        : const Color(0xFFE2E8F0);
+    final textPrimary = context.cs.onSurface;
+    final textMuted = context.cs.onSurfaceVariant;
+    final borderColor = context.cs.outlineVariant;
+    final iconBg = context.cs.outlineVariant;
 
-    return GestureDetector(
+    return InkWell(
       onTap: hasFile ? null : onTap,
       child: Container(
         padding: EdgeInsets.symmetric(
-          horizontal: isDesktop ? 20 : 16,
-          vertical: isDesktop ? 18 : 16,
+          horizontal: isDesktop ? DevLinkTokens.spaceLg : DevLinkTokens.spaceLg,
+          vertical: isDesktop ? DevLinkTokens.spaceLg : DevLinkTokens.spaceLg,
         ),
         decoration: BoxDecoration(
           color: hasFile
               ? accentColor.withOpacity(isDark ? 0.15 : 0.08)
-              : (isDark
-                  ? const Color(0xFF0F172A)
-                  : const Color(0xFFF8FAFC)),
-          borderRadius: BorderRadius.circular(14),
+              : (context.cs.surface),
+          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           border: Border.all(
             color: hasFile ? accentColor : borderColor,
             width: hasFile ? 1.8 : 1.4,
@@ -1293,20 +1197,20 @@ class _ProgrammerProfileSetupPageState
         child: Row(
           children: [
             Container(
-              padding: EdgeInsets.all(isDesktop ? 10 : 8),
+              padding: EdgeInsets.all(isDesktop ? DevLinkTokens.spaceSm : DevLinkTokens.spaceSm),
               decoration: BoxDecoration(
                 color: hasFile
                     ? accentColor.withOpacity(0.15)
                     : iconBg,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               ),
               child: isLoading
                   ? SizedBox(
                       width: isDesktop ? 22 : 18,
                       height: isDesktop ? 22 : 18,
-                      child: const CircularProgressIndicator(
+                      child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Color(0xFF3B82F6),
+                        color: context.cs.primary,
                       ),
                     )
                   : Icon(
@@ -1314,41 +1218,41 @@ class _ProgrammerProfileSetupPageState
                       color: hasFile
                           ? accentColor
                           : (isDark
-                              ? const Color(0xFF94A3B8)
-                              : Colors.grey.shade600),
+                              ? context.cs.onSurfaceVariant
+                              : context.cs.onSurfaceVariant),
                       size: isDesktop ? 22 : 20,
                     ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: DevLinkTokens.spaceMd),
             Expanded(
               child: Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: isDesktop ? 14.5 : 13.5,
+                  fontSize: isDesktop ? DevLinkTokens.fontLabel : DevLinkTokens.fontCaption,
                   fontWeight: FontWeight.w600,
                   color: hasFile ? textPrimary : textMuted,
                 ),
               ),
             ),
             if (hasFile)
-              IconButton(
+              IconButton(tooltip: 'Close', 
                 onPressed: onRemove,
                 icon: Icon(
                   Icons.close_rounded,
-                  size: isDesktop ? 22 : 20,
-                  color: const Color(0xFFEF4444),
+                  size: isDesktop ? DevLinkTokens.iconMd : DevLinkTokens.iconMd,
+                  color: context.cs.error,
                 ),
                 splashRadius: 20,
               )
             else
               Icon(
                 Icons.upload_file_rounded,
-                size: isDesktop ? 22 : 20,
+                size: isDesktop ? DevLinkTokens.iconMd : DevLinkTokens.iconMd,
                 color: isDark
-                    ? const Color(0xFF64748B)
-                    : Colors.grey.shade500,
+                    ? context.cs.onSurfaceVariant
+                    : context.cs.onSurfaceVariant,
               ),
           ],
         ),
@@ -1362,12 +1266,7 @@ class _ProgrammerProfileSetupPageState
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [
-            color,
-            color.withOpacity(0.0),
-          ],
-        ),
+        color: color,
       ),
     );
   }
@@ -1376,12 +1275,10 @@ class _ProgrammerProfileSetupPageState
     return Text(
       text,
       style: TextStyle(
-        fontSize: 13.5,
-        fontWeight: FontWeight.w800,
-        color: isDark
-            ? const Color(0xFFCBD5E1)
-            : const Color(0xFF334155),
-        letterSpacing: 0.2,
+        fontSize: DevLinkTokens.fontCaption,
+        fontWeight: FontWeight.w700,
+        color: context.cs.onSurface,
+        letterSpacing: 0,
       ),
     );
   }
@@ -1392,61 +1289,55 @@ class _ProgrammerProfileSetupPageState
     required bool isDark,
     required bool isDesktop,
   }) {
-    final textMuted = isDark
-        ? const Color(0xFF64748B)
-        : const Color(0xFF94A3B8);
-    final inputFill = isDark
-        ? const Color(0xFF0F172A)
-        : const Color(0xFFF8FAFC);
-    final borderColor = isDark
-        ? const Color(0xFF334155)
-        : const Color(0xFFE2E8F0);
+    final textMuted = context.cs.onSurfaceVariant;
+    final inputFill = context.cs.surface;
+    final borderColor = context.cs.outlineVariant;
 
     return InputDecoration(
       hintText: hint,
       hintStyle: TextStyle(
         color: textMuted,
-        fontSize: 14,
+        fontSize: DevLinkTokens.fontLabel,
       ),
       prefixIcon: Padding(
-        padding: const EdgeInsets.only(left: 14, right: 6),
+        padding: const EdgeInsetsDirectional.only(start: DevLinkTokens.spaceMd, end: DevLinkTokens.spaceXs),
         child: Icon(
           icon,
           color: isDark ? accentColor : accentDark,
-          size: 20,
+          size: DevLinkTokens.iconMd,
         ),
       ),
       filled: true,
       fillColor: inputFill,
       contentPadding: EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: isDesktop ? 22 : 18,
+        horizontal: DevLinkTokens.spaceLg,
+        vertical: isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceLg,
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         borderSide: BorderSide(
           color: borderColor,
           width: 1.4,
         ),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         borderSide: BorderSide(
           color: accentColor,
           width: 2,
         ),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(
-          color: Color(0xFFEF4444),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+        borderSide: BorderSide(
+          color: context.cs.error,
           width: 1.4,
         ),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(
-          color: Color(0xFFEF4444),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+        borderSide: BorderSide(
+          color: context.cs.error,
           width: 2,
         ),
       ),

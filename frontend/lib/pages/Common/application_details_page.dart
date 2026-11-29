@@ -4,6 +4,7 @@ import '../../services/post_service.dart';
 import '../../services/project_service.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
+import '../../theme/dl_context.dart';
 
 /// One application with every requirement and its answer. The owner may accept it from here.
 class ApplicationDetailsPage extends StatefulWidget {
@@ -131,7 +132,7 @@ class _ApplicationDetailsPageState extends State<ApplicationDetailsPage> {
     };
 
     final summary = Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLowest,
         border: Border.all(color: scheme.outlineVariant),
@@ -179,7 +180,7 @@ class _ApplicationDetailsPageState extends State<ApplicationDetailsPage> {
     );
 
     return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: width < 720 ? 16 : 32, vertical: DevLinkTokens.spaceXl),
+      padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1200),

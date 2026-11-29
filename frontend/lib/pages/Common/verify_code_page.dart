@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../services/api_service.dart';
 import 'set_password_page.dart';
+import '../../theme/dl_context.dart';
+import '../../theme/devlink_tokens.dart';
 
 class VerifyCodePage extends StatefulWidget {
   final String email;
@@ -129,10 +131,10 @@ class _VerifyCodePageState extends State<VerifyCodePage>
       SnackBar(
         content: Text(msg),
         backgroundColor:
-            isError ? const Color(0xFFEF4444) : const Color(0xFF10B981),
+            isError ? context.cs.error : context.dl.success,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         ),
       ),
     );
@@ -142,18 +144,12 @@ class _VerifyCodePageState extends State<VerifyCodePage>
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final cardColor = isDark
-        ? const Color(0xFF1E293B)
-        : Colors.white;
-    final textPrimary = isDark
-        ? const Color(0xFFF1F5F9)
-        : const Color(0xFF0F172A);
+    final cardColor = context.cs.surfaceContainerLowest;
+    final textPrimary = context.cs.onSurface;
     final borderColor = isDark
-        ? const Color(0xFF334155)
+        ? context.cs.outlineVariant
         : Colors.transparent;
-    final inputFill = isDark
-        ? const Color(0xFF0F172A)
-        : const Color(0xFFF1F5F9);
+    final inputFill = context.cs.surface;
 
     return Scaffold(
       body: Stack(
@@ -162,40 +158,12 @@ class _VerifyCodePageState extends State<VerifyCodePage>
           Container(
             width: double.infinity,
             height: double.infinity,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: isDark
-                    ? const [
-                        Color(0xFF0F172A),
-                        Color(0xFF1E293B),
-                        Color(0xFF1E3A8A),
-                      ]
-                    : const [
-                        Color(0xFF1E3A8A),
-                        Color(0xFF3B82F6),
-                        Color(0xFF60A5FA),
-                      ],
-              ),
+            decoration: BoxDecoration(color: context.cs.surface, 
+              
             ),
           ),
-          Positioned(
-            top: -60,
-            left: -40,
-            child: _blurCircle(
-              200,
-              Colors.white.withOpacity(isDark ? 0.08 : 0.18),
-            ),
-          ),
-          Positioned(
-            bottom: -80,
-            right: -60,
-            child: _blurCircle(
-              260,
-              Colors.white.withOpacity(isDark ? 0.06 : 0.16),
-            ),
-          ),
+          
+          
 
           // ===== Content (Responsive + maxWidth) =====
           SafeArea(
@@ -229,97 +197,90 @@ class _VerifyCodePageState extends State<VerifyCodePage>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              IconButton(
+                              IconButton(tooltip: 'Back', 
                                 onPressed: () => Navigator.pop(context),
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.arrow_back_ios_new_rounded,
-                                  color: Colors.white,
+                                  color: context.cs.onPrimary,
                                 ),
                               ),
-                              const SizedBox(height: 10),
+                              const SizedBox(height: DevLinkTokens.spaceSm),
                               Text(
-                                'Verify Email',
+                                'Verify your email',
                                 style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: isDesktop ? 36 : 30,
-                                  fontWeight: FontWeight.w800,
+                                  color: context.cs.onPrimary,
+                                  fontSize: isDesktop ? DevLinkTokens.fontDisplay : DevLinkTokens.fontHeadlineLarge,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              const SizedBox(height: 6),
+                              const SizedBox(height: DevLinkTokens.spaceXs),
                               Text(
                                 'We sent a 6-digit code to\n${widget.email}',
                                 style: TextStyle(
-                                  color: Colors.white.withOpacity(0.8),
-                                  fontSize: isDesktop ? 15 : 14,
+                                  color: context.cs.onPrimary.withOpacity(0.8),
+                                  fontSize: isDesktop ? DevLinkTokens.fontBodySmall : DevLinkTokens.fontLabel,
                                   height: 1.4,
                                 ),
                               ),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: DevLinkTokens.spaceMd),
 
                               // ===== Timer Badge =====
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 6,
+                                  horizontal: DevLinkTokens.spaceMd,
+                                  vertical: DevLinkTokens.spaceXs,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.18),
-                                  borderRadius: BorderRadius.circular(20),
+                                  color: context.cs.surfaceContainerLowest.withOpacity(0.18),
+                                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                                   border: Border.all(
-                                    color: Colors.white.withOpacity(0.3),
+                                    color: context.cs.surfaceContainerLowest.withOpacity(0.3),
                                     width: 1,
                                   ),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.timer_outlined,
-                                      color: Colors.white,
-                                      size: 14,
+                                      color: context.cs.onPrimary,
+                                      size: DevLinkTokens.iconSm,
                                     ),
-                                    const SizedBox(width: 6),
+                                    const SizedBox(width: DevLinkTokens.spaceXs),
                                     Text(
                                       'Code valid for ${widget.expiresInMinutes} minutes',
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 12,
+                                      style: TextStyle(
+                                        color: context.cs.onPrimary,
+                                        fontSize: DevLinkTokens.fontMicro,
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
-                              SizedBox(height: isDesktop ? 42 : 32),
+                              SizedBox(height: isDesktop ? DevLinkTokens.space3xl : DevLinkTokens.space2xl),
 
                               // ===== Form Card =====
                               Container(
                                 padding: EdgeInsets.all(
-                                  isDesktop ? 32 : 22,
+                                  isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceXl,
                                 ),
                                 decoration: BoxDecoration(
                                   color: cardColor,
-                                  borderRadius: BorderRadius.circular(28),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black
-                                          .withOpacity(isDark ? 0.4 : 0.15),
-                                      blurRadius: 30,
-                                      offset: const Offset(0, 12),
-                                    ),
-                                  ],
+                                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+                                  
                                 ),
                                 child: Column(
                                   children: [
                                     Text(
-                                      'Enter verification code',
+                                      'Enter the 6-digit code',
                                       style: TextStyle(
                                         color: textPrimary,
                                         fontWeight: FontWeight.w700,
-                                        fontSize: isDesktop ? 17 : 15,
+                                        fontSize: isDesktop ? DevLinkTokens.fontBody : DevLinkTokens.fontBodySmall,
                                       ),
                                     ),
-                                    SizedBox(height: isDesktop ? 26 : 20),
+                                    SizedBox(height: isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceLg),
 
                                     // ===== 6 Digit Inputs =====
                                     Row(
@@ -340,7 +301,7 @@ class _VerifyCodePageState extends State<VerifyCodePage>
                                             maxLength: 1,
                                             style: TextStyle(
                                               fontSize: boxFontSize,
-                                              fontWeight: FontWeight.w800,
+                                              fontWeight: FontWeight.w700,
                                               color: textPrimary,
                                             ),
                                             inputFormatters: [
@@ -351,15 +312,14 @@ class _VerifyCodePageState extends State<VerifyCodePage>
                                               counterText: '',
                                               filled: true,
                                               fillColor: isFilled
-                                                  ? const Color(0xFF3B82F6)
+                                                  ? context.cs.primary
                                                       .withOpacity(0.15)
                                                   : inputFill,
                                               contentPadding:
                                                   EdgeInsets.zero,
                                               border: OutlineInputBorder(
                                                 borderRadius:
-                                                    BorderRadius.circular(
-                                                        14),
+                                                    BorderRadius.circular(DevLinkTokens.radiusMd),
                                                 borderSide: BorderSide(
                                                   color: borderColor,
                                                 ),
@@ -367,8 +327,7 @@ class _VerifyCodePageState extends State<VerifyCodePage>
                                               enabledBorder:
                                                   OutlineInputBorder(
                                                 borderRadius:
-                                                    BorderRadius.circular(
-                                                        14),
+                                                    BorderRadius.circular(DevLinkTokens.radiusMd),
                                                 borderSide: BorderSide(
                                                   color: isFilled
                                                       ? const Color(
@@ -380,11 +339,10 @@ class _VerifyCodePageState extends State<VerifyCodePage>
                                               focusedBorder:
                                                   OutlineInputBorder(
                                                 borderRadius:
-                                                    BorderRadius.circular(
-                                                        14),
+                                                    BorderRadius.circular(DevLinkTokens.radiusMd),
                                                 borderSide:
-                                                    const BorderSide(
-                                                  color: Color(0xFF3B82F6),
+                                                    BorderSide(
+                                                  color: context.cs.primary,
                                                   width: 2,
                                                 ),
                                               ),
@@ -395,7 +353,7 @@ class _VerifyCodePageState extends State<VerifyCodePage>
                                         );
                                       }),
                                     ),
-                                    SizedBox(height: isDesktop ? 34 : 28),
+                                    SizedBox(height: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceXl),
 
                                     // ===== Verify Button =====
                                     SizedBox(
@@ -406,36 +364,35 @@ class _VerifyCodePageState extends State<VerifyCodePage>
                                             _isLoading ? null : _verify,
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor:
-                                              const Color(0xFF3B82F6),
-                                          foregroundColor: Colors.white,
-                                          elevation: 0,
+                                              context.cs.primary,
+                                          foregroundColor: context.cs.onPrimary,
+                                          elevation: DevLinkTokens.elevationNone,
                                           shape: RoundedRectangleBorder(
                                             borderRadius:
-                                                BorderRadius.circular(16),
+                                                BorderRadius.circular(DevLinkTokens.radiusMd),
                                           ),
                                         ),
                                         child: _isLoading
-                                            ? const SizedBox(
+                                            ? SizedBox(
                                                 width: 22,
                                                 height: 22,
                                                 child:
                                                     CircularProgressIndicator(
                                                   strokeWidth: 2.5,
-                                                  color: Colors.white,
+                                                  color: context.cs.onPrimary,
                                                 ),
                                               )
                                             : Text(
                                                 'Verify',
                                                 style: TextStyle(
-                                                  fontSize:
-                                                      isDesktop ? 16 : 15,
+                                                  fontSize: isDesktop ? DevLinkTokens.fontBody : DevLinkTokens.fontBodySmall,
                                                   fontWeight:
                                                       FontWeight.w700,
                                                 ),
                                               ),
                                       ),
                                     ),
-                                    const SizedBox(height: 14),
+                                    const SizedBox(height: DevLinkTokens.spaceMd),
 
                                     // ===== Resend =====
                                     TextButton(
@@ -450,10 +407,10 @@ class _VerifyCodePageState extends State<VerifyCodePage>
                                                 isError: !r.success,
                                               );
                                             },
-                                      child: const Text(
+                                      child: Text(
                                         'Resend code',
                                         style: TextStyle(
-                                          color: Color(0xFF3B82F6),
+                                          color: context.cs.primary,
                                           fontWeight: FontWeight.w700,
                                         ),
                                       ),
@@ -461,7 +418,7 @@ class _VerifyCodePageState extends State<VerifyCodePage>
                                   ],
                                 ),
                               ),
-                              SizedBox(height: isDesktop ? 30 : 20),
+                              SizedBox(height: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceLg),
                             ],
                           ),
                         ),
@@ -484,9 +441,7 @@ class _VerifyCodePageState extends State<VerifyCodePage>
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: color,
-        boxShadow: [
-          BoxShadow(color: color, blurRadius: 40, spreadRadius: 5),
-        ],
+        
       ),
     );
   }

@@ -5,6 +5,7 @@ import '../../services/session_manager.dart';
 import '../Customer/contact_support_page.dart';
 import '../Customer/customer_support_messages_page.dart';
 import 'welcome_page.dart';
+import '../../theme/devlink_tokens.dart';
 
 /// Shown when the account is suspended (M2_AUTH_DESIGN §7.4, F11). The API then
 /// allows only the suspension notice, support and sign-out, so this screen offers
@@ -61,26 +62,26 @@ class _AccountSuspendedPageState extends State<AccountSuspendedPage> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
               child: Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
                   child: _loading
                       ? const Center(child: CircularProgressIndicator())
                       : Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Icon(Icons.block_rounded, size: 48, color: scheme.error),
-                            const SizedBox(height: 16),
+                            Icon(Icons.block_rounded, size: DevLinkTokens.iconHero, color: scheme.error),
+                            const SizedBox(height: DevLinkTokens.spaceLg),
                             Text(
                               'Your account is suspended',
                               textAlign: TextAlign.center,
                               style: theme.textTheme.headlineSmall,
                             ),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: DevLinkTokens.spaceMd),
                             Text(
                               'While it is suspended you can contact support or sign out. '
                               'Everything else in DevLink is unavailable.',
@@ -88,12 +89,12 @@ class _AccountSuspendedPageState extends State<AccountSuspendedPage> {
                               style: theme.textTheme.bodyMedium,
                             ),
                             if (_reason != null && _reason!.trim().isNotEmpty) ...[
-                              const SizedBox(height: 16),
+                              const SizedBox(height: DevLinkTokens.spaceLg),
                               Container(
-                                padding: const EdgeInsets.all(12),
+                                padding: const EdgeInsets.all(DevLinkTokens.spaceMd),
                                 decoration: BoxDecoration(
                                   color: scheme.errorContainer,
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                                 ),
                                 child: Text(
                                   'Reason: ${_reason!.trim()}',
@@ -101,20 +102,20 @@ class _AccountSuspendedPageState extends State<AccountSuspendedPage> {
                                 ),
                               ),
                             ],
-                            const SizedBox(height: 24),
+                            const SizedBox(height: DevLinkTokens.spaceXl),
                             if (userId != null) ...[
                               FilledButton.icon(
                                 onPressed: () => _open(ContactSupportPage(userId: userId)),
                                 icon: const Icon(Icons.support_agent_rounded),
                                 label: const Text('Contact support'),
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: DevLinkTokens.spaceSm),
                               OutlinedButton.icon(
                                 onPressed: () => _open(CustomerSupportMessagesPage(userId: userId)),
                                 icon: const Icon(Icons.forum_outlined),
                                 label: const Text('My support conversations'),
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: DevLinkTokens.spaceSm),
                             ],
                             TextButton.icon(
                               onPressed: _signOut,

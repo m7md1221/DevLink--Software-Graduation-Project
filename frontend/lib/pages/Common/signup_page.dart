@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:devlink/main.dart' show themeManager;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../services/api_service.dart';
 import '../../services/session_manager.dart';
@@ -6,6 +7,11 @@ import '../../widgets/google_sign_in_button.dart';
 import '../Customer/customer_profile_setup_page.dart';
 import '../Programmer/programmer_profile_setup_page.dart';
 import 'verify_code_page.dart';
+import '../../theme/dl_context.dart';
+import '../../theme/devlink_tokens.dart';
+import '../../widgets/dl/dl_components.dart';
+import '../../widgets/dl/dl_top_bar.dart';
+import '../../widgets/theme_toggle.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -158,706 +164,174 @@ class _SignUpPageState extends State<SignUpPage>
       SnackBar(
         content: Text(msg),
         backgroundColor:
-            isError ? const Color(0xFFEF4444) : const Color(0xFF10B981),
+            isError ? context.cs.error : context.dl.success,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         ),
-        margin: const EdgeInsets.all(16),
+        margin: const EdgeInsets.all(DevLinkTokens.spaceLg),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final wide = MediaQuery.sizeOf(context).width >= 900;
 
-    final cardColor = isDark
-        ? const Color(0xFF1E293B)
-        : Colors.white;
-    final textPrimary = isDark
-        ? const Color(0xFFF1F5F9)
-        : const Color(0xFF0F172A);
-    final textMuted = isDark
-        ? const Color(0xFF64748B)
-        : Colors.grey.shade400;
-    final textSecondary = isDark
-        ? const Color(0xFF94A3B8)
-        : Colors.grey.shade500;
-    final borderColor = isDark
-        ? const Color(0xFF334155)
-        : const Color(0xFFE2E8F0);
-
-    return Scaffold(
-      body: Stack(
+    final form = Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // ===== Background Gradient =====
-          Container(
-            width: double.infinity,
-            height: double.infinity,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: isDark
-                    ? const [
-                        Color(0xFF0F172A),
-                        Color(0xFF1E293B),
-                        Color(0xFF1E3A8A),
-                      ]
-                    : const [
-                        Color(0xFF2563EB),
-                        Color(0xFF3B82F6),
-                        Color(0xFF60A5FA),
-                        Color(0xFF7DD3FC),
-                      ],
+          Padding(
+            padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceSm),
+            child: Text('Email', style: context.tt.labelLarge),
+          ),
+          TextFormField(
+            controller: _emailController,
+            keyboardType: TextInputType.emailAddress,
+            textDirection: TextDirection.ltr,
+            autofillHints: const [AutofillHints.email],
+            decoration: const InputDecoration(
+              hintText: 'you@example.com',
+              prefixIcon: Icon(Icons.mail_outline_rounded),
+            ),
+            validator: (v) {
+              if (v == null || v.trim().isEmpty) return 'Email is required';
+              final ok = RegExp(r'^[\w\.\-]+@([\w\-]+\.)+[a-zA-Z]{2,}$').hasMatch(v.trim());
+              return ok ? null : 'Enter a valid email';
+            },
+          ),
+          const SizedBox(height: DevLinkTokens.spaceXl),
+          Text('Account type', style: context.tt.labelLarge),
+          const SizedBox(height: DevLinkTokens.spaceSm),
+          Row(children: [
+            Expanded(child: _typeOption('Customer', 'Post projects', Icons.person_outline_rounded)),
+            const SizedBox(width: DevLinkTokens.spaceMd),
+            Expanded(child: _typeOption('Programmer', 'Find projects', Icons.code_rounded)),
+          ]),
+          const SizedBox(height: DevLinkTokens.spaceXl),
+          FilledButton(
+            onPressed: _isLoading ? null : _onSendCode,
+            child: DLButtonLabel('Send verification code', loading: _isLoading),
+          ),
+          if (!kIsWeb) ...[
+            const SizedBox(height: DevLinkTokens.spaceLg),
+            Row(children: [
+              const Expanded(child: Divider()),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceMd),
+                child: Text('or', style: context.tt.bodySmall),
               ),
-            ),
-          ),
-
-          // ===== Glow Orbs =====
-          Positioned(
-            top: -120,
-            right: -100,
-            child: _glowOrb(
-              size: 320,
-              color: Colors.white.withOpacity(isDark ? 0.10 : 0.35),
-            ),
-          ),
-          Positioned(
-            bottom: -140,
-            left: -110,
-            child: _glowOrb(
-              size: 360,
-              color: (isDark
-                      ? const Color(0xFF3B82F6)
-                      : const Color(0xFF93C5FD))
-                  .withOpacity(isDark ? 0.20 : 0.55),
-            ),
-          ),
-
-          Positioned.fill(
-            child: IgnorePointer(
-              child: CustomPaint(
-                painter: _DotsPainter(),
-              ),
-            ),
-          ),
-
-          // ===== Content (Responsive + maxWidth) =====
-          SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                // ✅ نفس breakpoints الداشبورد
-                final isDesktop = constraints.maxWidth > 1100;
-                final isTablet = constraints.maxWidth > 700 &&
-                    constraints.maxWidth <= 1100;
-
-                final hPad = isDesktop ? 40.0 : 26.0;
-                final vPad = isDesktop ? 32.0 : 12.0;
-
-                return Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: maxWidth),
-                    child: SingleChildScrollView(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: hPad,
-                        vertical: vPad,
-                      ),
-                      child: FadeTransition(
-                        opacity: _fade,
-                        child: SlideTransition(
-                          position: _slide,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              IconButton(
-                                onPressed: () => Navigator.pop(context),
-                                icon: const Icon(
-                                  Icons.arrow_back_ios_new_rounded,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Container(
-                                    padding: EdgeInsets.all(
-                                      isDesktop ? 14 : 10,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        colors: [
-                                          Colors.white.withOpacity(0.30),
-                                          Colors.white.withOpacity(0.10),
-                                        ],
-                                      ),
-                                      borderRadius:
-                                          BorderRadius.circular(14),
-                                      border: Border.all(
-                                        color: Colors.white
-                                            .withOpacity(0.35),
-                                        width: 1,
-                                      ),
-                                    ),
-                                    child: Icon(
-                                      Icons.person_add_alt_1_rounded,
-                                      color: Colors.white,
-                                      size: isDesktop ? 30 : 24,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 14),
-                                  Expanded(
-                                    child: Text(
-                                      'Create\nAccount',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: isDesktop ? 38 : 30,
-                                        fontWeight: FontWeight.w900,
-                                        letterSpacing: -0.5,
-                                        height: 1.05,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 14),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Join DevLink and start your journey today',
-                                    style: TextStyle(
-                                      color: Colors.white
-                                          .withOpacity(0.92),
-                                      fontSize: isDesktop ? 15 : 13,
-                                      fontWeight: FontWeight.w500,
-                                      letterSpacing: 0.2,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Container(
-                                    height: 3,
-                                    width: isDesktop ? 180 : 130,
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        colors: [
-                                          Colors.white,
-                                          Colors.white.withOpacity(0.6),
-                                          Colors.white.withOpacity(0.0),
-                                        ],
-                                        stops: const [0.0, 0.5, 1.0],
-                                      ),
-                                      borderRadius: BorderRadius.circular(3),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              SizedBox(height: isDesktop ? 36 : 28),
-
-                              // ===== Form Card =====
-                              Container(
-                                padding: EdgeInsets.all(
-                                  isDesktop ? 32 : 22,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: cardColor,
-                                  borderRadius: BorderRadius.circular(28),
-                                  border: Border.all(
-                                    color: isDark
-                                        ? borderColor
-                                        : Colors.white.withOpacity(0.6),
-                                    width: 1,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: isDark
-                                          ? Colors.black.withOpacity(0.4)
-                                          : const Color(0xFF1E40AF)
-                                              .withOpacity(0.35),
-                                      blurRadius: 45,
-                                      spreadRadius: 2,
-                                      offset: const Offset(0, 20),
-                                    ),
-                                  ],
-                                ),
-                                child: Form(
-                                  key: _formKey,
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Icon(
-                                            Icons.alternate_email_rounded,
-                                            size: 16,
-                                            color: isDark
-                                                ? const Color(0xFF60A5FA)
-                                                : Colors.blue.shade700,
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Text(
-                                            'Email address',
-                                            style: TextStyle(
-                                              color: textPrimary,
-                                              fontWeight: FontWeight.w800,
-                                              fontSize:
-                                                  isDesktop ? 15 : 13.5,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 10),
-                                      TextFormField(
-                                        controller: _emailController,
-                                        keyboardType:
-                                            TextInputType.emailAddress,
-                                        textInputAction:
-                                            TextInputAction.done,
-                                        style: TextStyle(
-                                          color: textPrimary,
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: isDesktop ? 16 : 14,
-                                        ),
-                                        decoration: _inputDecoration(
-                                          hint: 'you@example.com',
-                                          icon:
-                                              Icons.mail_outline_rounded,
-                                          isDark: isDark,
-                                          isDesktop: isDesktop,
-                                        ),
-                                        validator: (v) {
-                                          if (v == null ||
-                                              v.trim().isEmpty) {
-                                            return 'Email is required';
-                                          }
-                                          final ok = RegExp(
-                                            r'^[\w\.\-]+@([\w\-]+\.)+[a-zA-Z]{2,}$',
-                                          ).hasMatch(v.trim());
-                                          if (!ok) {
-                                            return 'Enter a valid email';
-                                          }
-                                          return null;
-                                        },
-                                      ),
-                                      SizedBox(
-                                          height: isDesktop ? 28 : 24),
-                                      Row(
-                                        children: [
-                                          Icon(
-                                            Icons.tune_rounded,
-                                            size: 16,
-                                            color: isDark
-                                                ? const Color(0xFF60A5FA)
-                                                : Colors.blue.shade700,
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Text(
-                                            'Account type',
-                                            style: TextStyle(
-                                              color: textPrimary,
-                                              fontWeight: FontWeight.w800,
-                                              fontSize:
-                                                  isDesktop ? 15 : 13.5,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 10),
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                            child: _typeCard(
-                                              label: 'Customer',
-                                              subtitle: 'Hire developers',
-                                              icon: Icons.person_rounded,
-                                              color: const Color(0xFF10B981),
-                                              value: 'Customer',
-                                              isDark: isDark,
-                                              textPrimary: textPrimary,
-                                              textSecondary: textSecondary,
-                                              isDesktop: isDesktop,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 12),
-                                          Expanded(
-                                            child: _typeCard(
-                                              label: 'Programmer',
-                                              subtitle: 'Find projects',
-                                              icon: Icons.code_rounded,
-                                              color: const Color(0xFF8B5CF6),
-                                              value: 'Programmer',
-                                              isDark: isDark,
-                                              textPrimary: textPrimary,
-                                              textSecondary: textSecondary,
-                                              isDesktop: isDesktop,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      SizedBox(
-                                          height: isDesktop ? 24 : 20),
-
-                                      // ===== Google Sign Up (mobile only) =====
-                                      if (!kIsWeb) ...[
-                                        Row(
-                                          children: [
-                                            Expanded(
-                                              child: Divider(
-                                                color: borderColor,
-                                              ),
-                                            ),
-                                            Padding(
-                                              padding:
-                                                  const EdgeInsets
-                                                      .symmetric(
-                                                horizontal: 12,
-                                              ),
-                                              child: Text(
-                                                'OR',
-                                                style: TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight:
-                                                      FontWeight.w800,
-                                                  color: textSecondary,
-                                                ),
-                                              ),
-                                            ),
-                                            Expanded(
-                                              child: Divider(
-                                                color: borderColor,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 14),
-                                        GoogleSignInButton(
-                                          accentColor:
-                                              const Color(0xFF2563EB),
-                                          onIdToken: _handleGoogleSignUp,
-                                        ),
-                                        const SizedBox(height: 20),
-                                      ],
-
-                                      // ===== Send Code Button =====
-                                      SizedBox(
-                                        width: double.infinity,
-                                        height: isDesktop ? 62 : 56,
-                                        child: ElevatedButton(
-                                          onPressed: _isLoading
-                                              ? null
-                                              : _onSendCode,
-                                          style:
-                                              ElevatedButton.styleFrom(
-                                            backgroundColor:
-                                                Colors.transparent,
-                                            foregroundColor: Colors.white,
-                                            elevation: 0,
-                                            padding: EdgeInsets.zero,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(
-                                                      16),
-                                            ),
-                                          ),
-                                          child: Ink(
-                                            decoration: BoxDecoration(
-                                              gradient: const LinearGradient(
-                                                begin: Alignment.centerLeft,
-                                                end: Alignment.centerRight,
-                                                colors: [
-                                                  Color(0xFF2563EB),
-                                                  Color(0xFF3B82F6),
-                                                  Color(0xFF06B6D4),
-                                                ],
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(
-                                                      16),
-                                            ),
-                                            child: Container(
-                                              alignment: Alignment.center,
-                                              child: _isLoading
-                                                  ? const SizedBox(
-                                                      width: 22,
-                                                      height: 22,
-                                                      child:
-                                                          CircularProgressIndicator(
-                                                        strokeWidth: 2.5,
-                                                        color:
-                                                            Colors.white,
-                                                      ),
-                                                    )
-                                                  : Row(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .center,
-                                                      children: [
-                                                        const Icon(
-                                                          Icons
-                                                              .send_rounded,
-                                                          size: 18,
-                                                          color:
-                                                              Colors.white,
-                                                        ),
-                                                        const SizedBox(
-                                                            width: 10),
-                                                        Text(
-                                                          'Send Verification Code',
-                                                          style: TextStyle(
-                                                            fontSize:
-                                                                isDesktop
-                                                                    ? 16
-                                                                    : 15,
-                                                            fontWeight:
-                                                                FontWeight
-                                                                    .w700,
-                                                            color: Colors
-                                                                .white,
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              SizedBox(height: isDesktop ? 30 : 22),
-
-                              // ===== Login Link =====
-                              Center(
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 8,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withOpacity(0.15),
-                                    borderRadius: BorderRadius.circular(30),
-                                    border: Border.all(
-                                      color: Colors.white
-                                          .withOpacity(0.28),
-                                      width: 1,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        'Already have an account? ',
-                                        style: TextStyle(
-                                          color: Colors.white
-                                              .withOpacity(0.85),
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                      GestureDetector(
-                                        onTap: () =>
-                                            Navigator.pop(context),
-                                        child: const Text(
-                                          'Login',
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w900,
-                                            fontSize: 12.5,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 4),
-                                      const Icon(
-                                        Icons.arrow_forward_rounded,
-                                        size: 14,
-                                        color: Colors.white,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              SizedBox(height: isDesktop ? 30 : 20),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
+              const Expanded(child: Divider()),
+            ]),
+            const SizedBox(height: DevLinkTokens.spaceLg),
+            GoogleSignInButton(accentColor: context.cs.primary, onIdToken: _handleGoogleSignUp),
+          ],
+          const SizedBox(height: DevLinkTokens.spaceLg),
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text('Already have an account?', style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
+              TextButton(onPressed: () => Navigator.pop(context), child: const Text('Sign in')),
+            ],
           ),
         ],
       ),
     );
-  }
 
-  Widget _glowOrb({required double size, required Color color}) {
-    return Container(
-      width: size,
-      height: size,
+    final intro = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Semantics(header: true, child: Text('Create your account', style: wide ? context.tt.displaySmall : context.tt.headlineSmall)),
+      const SizedBox(height: DevLinkTokens.spaceSm),
+      Text('We email you a 6-digit code to confirm the address.', style: context.tt.bodyLarge?.copyWith(color: context.cs.onSurfaceVariant)),
+    ]);
+
+    final card = Container(
+      padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
       decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [
-            color,
-            color.withOpacity(0.0),
-          ],
-        ),
+        color: context.cs.surfaceContainerLowest,
+        border: Border.all(color: context.cs.outlineVariant),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
       ),
+      child: form,
     );
-  }
 
-  InputDecoration _inputDecoration({
-    required String hint,
-    required IconData icon,
-    required bool isDark,
-    required bool isDesktop,
-  }) {
-    final textMuted = isDark
-        ? const Color(0xFF64748B)
-        : Colors.grey.shade400;
-    final inputFill = isDark
-        ? const Color(0xFF0F172A)
-        : const Color(0xFFF1F5F9);
-    final borderColor = isDark
-        ? const Color(0xFF334155)
-        : Colors.transparent;
-
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: TextStyle(color: textMuted, fontSize: 14),
-      prefixIcon: Icon(icon, color: const Color(0xFF2563EB)),
-      filled: true,
-      fillColor: inputFill,
-      contentPadding: EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: isDesktop ? 22 : 18,
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(tooltip: 'Back', icon: const Icon(Icons.arrow_back_rounded), onPressed: () => Navigator.pop(context)),
+        title: const DLWordmark(size: DevLinkTokens.iconLg),
+        actions: [
+          ThemeToggle(themeManager: themeManager, compact: true),
+          SizedBox(width: context.gutter - DevLinkTokens.spaceSm),
+        ],
       ),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: borderColor),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: borderColor),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFF2563EB), width: 1.8),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFEF4444), width: 1.5),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFEF4444), width: 1.8),
-      ),
-    );
-  }
-
-  Widget _typeCard({
-    required String label,
-    required String subtitle,
-    required IconData icon,
-    required Color color,
-    required String value,
-    required bool isDark,
-    required Color textPrimary,
-    required Color textSecondary,
-    required bool isDesktop,
-  }) {
-    final selected = _selectedUserType == value;
-
-    return GestureDetector(
-      onTap: () => setState(() => _selectedUserType = value),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        padding: EdgeInsets.symmetric(
-          vertical: isDesktop ? 20 : 16,
-        ),
-        decoration: BoxDecoration(
-          color: selected
-              ? color.withOpacity(isDark ? 0.20 : 0.10)
-              : (isDark
-                  ? const Color(0xFF0F172A)
-                  : const Color(0xFFF1F5F9)),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: selected
-                ? color
-                : (isDark
-                    ? const Color(0xFF334155)
-                    : Colors.transparent),
-            width: 2,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.space2xl),
+            child: FadeTransition(
+              opacity: _fade,
+              child: SlideTransition(
+                position: _slide,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1000),
+                  child: wide
+                      ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Expanded(child: Padding(padding: const EdgeInsets.only(top: DevLinkTokens.spaceXl), child: intro)),
+                          const SizedBox(width: DevLinkTokens.space3xl),
+                          SizedBox(width: 440, child: card),
+                        ])
+                      : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          intro,
+                          const SizedBox(height: DevLinkTokens.spaceXl),
+                          card,
+                        ]),
+                ),
+              ),
+            ),
           ),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: color.withOpacity(0.20),
-                    blurRadius: 14,
-                    offset: const Offset(0, 6),
-                  ),
-                ]
-              : [],
-        ),
-        child: Column(
-          children: [
-            Icon(
-              icon,
-              size: isDesktop ? 32 : 26,
-              color: selected ? color : textSecondary,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              label,
-              style: TextStyle(
-                color: selected ? color : textPrimary,
-                fontWeight: FontWeight.w800,
-                fontSize: isDesktop ? 15 : 13,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              subtitle,
-              style: TextStyle(
-                color: selected
-                    ? color.withOpacity(0.75)
-                    : textSecondary,
-                fontWeight: FontWeight.w500,
-                fontSize: isDesktop ? 11.5 : 10,
-              ),
-            ),
-          ],
         ),
       ),
     );
   }
-}
 
-class _DotsPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.white.withOpacity(0.10)
-      ..style = PaintingStyle.fill;
-
-    const double spacing = 28;
-    const double radius = 1.2;
-
-    for (double x = 0; x < size.width; x += spacing) {
-      for (double y = 0; y < size.height; y += spacing) {
-        canvas.drawCircle(Offset(x, y), radius, paint);
-      }
-    }
+  // One account type: a selectable card that reads as a radio button.
+  Widget _typeOption(String value, String subtitle, IconData icon) {
+    final selected = _selectedUserType == value;
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: selected,
+      button: true,
+      label: '$value. $subtitle',
+      excludeSemantics: true,
+      child: Material(
+        color: selected ? context.cs.primaryContainer : context.cs.surfaceContainerLowest,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: selected ? context.cs.primary : context.cs.outline, width: selected ? 2 : 1),
+          borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => setState(() => _selectedUserType = value),
+          child: Padding(
+            padding: const EdgeInsets.all(DevLinkTokens.spaceMd),
+            child: Row(children: [
+              Icon(icon, color: selected ? context.cs.onPrimaryContainer : context.cs.onSurfaceVariant),
+              const SizedBox(width: DevLinkTokens.spaceSm),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(value, style: context.tt.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w600, color: selected ? context.cs.onPrimaryContainer : context.cs.onSurface)),
+                  Text(subtitle, style: context.tt.bodySmall?.copyWith(
+                      color: selected ? context.cs.onPrimaryContainer : context.cs.onSurfaceVariant)),
+                ]),
+              ),
+              if (selected) Icon(Icons.check_circle_rounded, size: DevLinkTokens.iconMd, color: context.cs.primary),
+            ]),
+          ),
+        ),
+      ),
+    );
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

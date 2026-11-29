@@ -4,6 +4,8 @@ import '../../services/session_manager.dart';
 import '../Customer/customer_profile_setup_page.dart';
 import '../Programmer/programmer_profile_setup_page.dart';
 import 'login_page.dart'; // تأكد من المسار الصحيح
+import '../../theme/dl_context.dart';
+import '../../theme/devlink_tokens.dart';
 
 class SetPasswordPage extends StatefulWidget {
   final String email;
@@ -144,13 +146,9 @@ class _SetPasswordPageState extends State<SetPasswordPage>
 
   void _showSuccessDialog() {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardColor = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final textPrimary = isDark
-        ? const Color(0xFFF1F5F9)
-        : const Color(0xFF0F172A);
-    final textSecondary = isDark
-        ? const Color(0xFF94A3B8)
-        : const Color(0xFF64748B);
+    final cardColor = context.cs.surfaceContainerLowest;
+    final textPrimary = context.cs.onSurface;
+    final textSecondary = context.cs.onSurfaceVariant;
 
     final screenWidth = MediaQuery.of(context).size.width;
     final dialogMaxWidth = screenWidth > 1100 ? 480.0 : 400.0;
@@ -163,47 +161,47 @@ class _SetPasswordPageState extends State<SetPasswordPage>
         return Dialog(
           backgroundColor: cardColor,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           ),
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: dialogMaxWidth),
             child: Padding(
-              padding: EdgeInsets.all(isDesktop ? 32 : 24),
+              padding: EdgeInsets.all(isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceXl),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    padding: EdgeInsets.all(isDesktop ? 20 : 16),
+                    padding: EdgeInsets.all(isDesktop ? DevLinkTokens.spaceLg : DevLinkTokens.spaceLg),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF10B981).withOpacity(0.12),
+                      color: context.dl.success.withOpacity(0.12),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       Icons.check_rounded,
-                      color: const Color(0xFF10B981),
-                      size: isDesktop ? 48 : 42,
+                      color: context.dl.success,
+                      size: isDesktop ? DevLinkTokens.iconHero : DevLinkTokens.iconHero,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: DevLinkTokens.spaceLg),
                   Text(
-                    'Account Created!',
+                    'Account created',
                     style: TextStyle(
-                      fontSize: isDesktop ? 24 : 20,
-                      fontWeight: FontWeight.w800,
+                      fontSize: isDesktop ? DevLinkTokens.fontHeadline : DevLinkTokens.fontTitleLarge,
+                      fontWeight: FontWeight.w700,
                       color: textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: DevLinkTokens.spaceSm),
                   Text(
-                    'Your DevLink account is ready. Please log in to continue.',
+                    'Your DevLink account is ready. Sign in to continue.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: textSecondary,
-                      fontSize: isDesktop ? 14 : 13,
+                      fontSize: isDesktop ? DevLinkTokens.fontLabel : DevLinkTokens.fontCaption,
                       height: 1.4,
                     ),
                   ),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: DevLinkTokens.spaceXl),
                   SizedBox(
                     width: double.infinity,
                     height: isDesktop ? 54 : 48,
@@ -221,18 +219,18 @@ class _SetPasswordPageState extends State<SetPasswordPage>
                         );
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF3B82F6),
-                        foregroundColor: Colors.white,
-                        elevation: 0,
+                        backgroundColor: context.cs.primary,
+                        foregroundColor: context.cs.onPrimary,
+                        elevation: DevLinkTokens.elevationNone,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                         ),
                       ),
                       child: Text(
-                        'Go to Login',
+                        'Go to sign in',
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
-                          fontSize: isDesktop ? 15 : 14,
+                          fontSize: isDesktop ? DevLinkTokens.fontBodySmall : DevLinkTokens.fontLabel,
                         ),
                       ),
                     ),
@@ -251,10 +249,10 @@ class _SetPasswordPageState extends State<SetPasswordPage>
       SnackBar(
         content: Text(msg),
         backgroundColor:
-            isError ? const Color(0xFFEF4444) : const Color(0xFF10B981),
+            isError ? context.cs.error : context.dl.success,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         ),
       ),
     );
@@ -264,12 +262,8 @@ class _SetPasswordPageState extends State<SetPasswordPage>
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final cardColor = isDark
-        ? const Color(0xFF1E293B)
-        : Colors.white;
-    final textPrimary = isDark
-        ? const Color(0xFFF1F5F9)
-        : const Color(0xFF0F172A);
+    final cardColor = context.cs.surfaceContainerLowest;
+    final textPrimary = context.cs.onSurface;
 
     return Scaffold(
       body: Stack(
@@ -277,34 +271,12 @@ class _SetPasswordPageState extends State<SetPasswordPage>
           Container(
             width: double.infinity,
             height: double.infinity,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: isDark
-                    ? const [
-                        Color(0xFF0F172A),
-                        Color(0xFF1E293B),
-                        Color(0xFF1E3A8A),
-                      ]
-                    : const [
-                        Color(0xFF1E3A8A),
-                        Color(0xFF3B82F6),
-                        Color(0xFF60A5FA),
-                      ],
-              ),
+            decoration: BoxDecoration(color: context.cs.surface, 
+              
             ),
           ),
-          Positioned(
-            top: -60,
-            left: -40,
-            child: _blurCircle(200, Colors.white.withOpacity(0.18)),
-          ),
-          Positioned(
-            bottom: -80,
-            right: -60,
-            child: _blurCircle(260, Colors.white.withOpacity(0.16)),
-          ),
+          
+          
 
           SafeArea(
             child: LayoutBuilder(
@@ -331,45 +303,38 @@ class _SetPasswordPageState extends State<SetPasswordPage>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              IconButton(
+                              IconButton(tooltip: 'Back', 
                                 onPressed: () => Navigator.pop(context),
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.arrow_back_ios_new_rounded,
-                                  color: Colors.white,
+                                  color: context.cs.onPrimary,
                                 ),
                               ),
-                              const SizedBox(height: 10),
+                              const SizedBox(height: DevLinkTokens.spaceSm),
                               Text(
-                                'Set Password',
+                                'Set your password',
                                 style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: isDesktop ? 36 : 30,
-                                  fontWeight: FontWeight.w800,
+                                  color: context.cs.onPrimary,
+                                  fontSize: isDesktop ? DevLinkTokens.fontDisplay : DevLinkTokens.fontHeadlineLarge,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              const SizedBox(height: 6),
+                              const SizedBox(height: DevLinkTokens.spaceXs),
                               Text(
-                                'Almost done! Create a secure password.',
+                                'Almost done. Choose a password of at least 8 characters.',
                                 style: TextStyle(
-                                  color: Colors.white.withOpacity(0.8),
-                                  fontSize: isDesktop ? 15 : 14,
+                                  color: context.cs.onPrimary.withOpacity(0.8),
+                                  fontSize: isDesktop ? DevLinkTokens.fontBodySmall : DevLinkTokens.fontLabel,
                                 ),
                               ),
-                              SizedBox(height: isDesktop ? 42 : 32),
+                              SizedBox(height: isDesktop ? DevLinkTokens.space3xl : DevLinkTokens.space2xl),
 
                               Container(
-                                padding: EdgeInsets.all(isDesktop ? 32 : 22),
+                                padding: EdgeInsets.all(isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceXl),
                                 decoration: BoxDecoration(
                                   color: cardColor,
-                                  borderRadius: BorderRadius.circular(28),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black
-                                          .withOpacity(isDark ? 0.4 : 0.15),
-                                      blurRadius: 30,
-                                      offset: const Offset(0, 12),
-                                    ),
-                                  ],
+                                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+                                  
                                 ),
                                 child: Form(
                                   key: _formKey,
@@ -382,10 +347,10 @@ class _SetPasswordPageState extends State<SetPasswordPage>
                                         style: TextStyle(
                                           color: textPrimary,
                                           fontWeight: FontWeight.w700,
-                                          fontSize: isDesktop ? 15 : 14,
+                                          fontSize: isDesktop ? DevLinkTokens.fontBodySmall : DevLinkTokens.fontLabel,
                                         ),
                                       ),
-                                      const SizedBox(height: 10),
+                                      const SizedBox(height: DevLinkTokens.spaceSm),
                                       TextFormField(
                                         controller: _passController,
                                         obscureText: _obscurePass,
@@ -394,14 +359,14 @@ class _SetPasswordPageState extends State<SetPasswordPage>
                                           icon: Icons.lock_outline_rounded,
                                           isDark: isDark,
                                           isDesktop: isDesktop,
-                                          suffix: IconButton(
+                                          suffix: IconButton(tooltip: _obscurePass ? 'Show password' : 'Hide password', 
                                             icon: Icon(
                                               _obscurePass
                                                   ? Icons.visibility_off_rounded
                                                   : Icons.visibility_rounded,
                                               color: isDark
-                                                  ? const Color(0xFF64748B)
-                                                  : Colors.grey.shade500,
+                                                  ? context.cs.onSurfaceVariant
+                                                  : context.cs.onSurfaceVariant,
                                             ),
                                             onPressed: () => setState(() =>
                                                 _obscurePass = !_obscurePass),
@@ -410,7 +375,7 @@ class _SetPasswordPageState extends State<SetPasswordPage>
                                         style: TextStyle(
                                           color: textPrimary,
                                           fontWeight: FontWeight.w600,
-                                          fontSize: isDesktop ? 16 : 14,
+                                          fontSize: isDesktop ? DevLinkTokens.fontBody : DevLinkTokens.fontLabel,
                                         ),
                                         validator: (v) {
                                           if (v == null || v.isEmpty) {
@@ -422,16 +387,16 @@ class _SetPasswordPageState extends State<SetPasswordPage>
                                           return null;
                                         },
                                       ),
-                                      const SizedBox(height: 20),
+                                      const SizedBox(height: DevLinkTokens.spaceLg),
                                       Text(
-                                        'Confirm Password',
+                                        'Confirm password',
                                         style: TextStyle(
                                           color: textPrimary,
                                           fontWeight: FontWeight.w700,
-                                          fontSize: isDesktop ? 15 : 14,
+                                          fontSize: isDesktop ? DevLinkTokens.fontBodySmall : DevLinkTokens.fontLabel,
                                         ),
                                       ),
-                                      const SizedBox(height: 10),
+                                      const SizedBox(height: DevLinkTokens.spaceSm),
                                       TextFormField(
                                         controller: _confirmController,
                                         obscureText: _obscureConfirm,
@@ -440,14 +405,14 @@ class _SetPasswordPageState extends State<SetPasswordPage>
                                           icon: Icons.lock_outline_rounded,
                                           isDark: isDark,
                                           isDesktop: isDesktop,
-                                          suffix: IconButton(
+                                          suffix: IconButton(tooltip: _obscureConfirm ? 'Show password' : 'Hide password', 
                                             icon: Icon(
                                               _obscureConfirm
                                                   ? Icons.visibility_off_rounded
                                                   : Icons.visibility_rounded,
                                               color: isDark
-                                                  ? const Color(0xFF64748B)
-                                                  : Colors.grey.shade500,
+                                                  ? context.cs.onSurfaceVariant
+                                                  : context.cs.onSurfaceVariant,
                                             ),
                                             onPressed: () => setState(() =>
                                                 _obscureConfirm =
@@ -457,7 +422,7 @@ class _SetPasswordPageState extends State<SetPasswordPage>
                                         style: TextStyle(
                                           color: textPrimary,
                                           fontWeight: FontWeight.w600,
-                                          fontSize: isDesktop ? 16 : 14,
+                                          fontSize: isDesktop ? DevLinkTokens.fontBody : DevLinkTokens.fontLabel,
                                         ),
                                         validator: (v) {
                                           if (v == null || v.isEmpty) {
@@ -469,7 +434,7 @@ class _SetPasswordPageState extends State<SetPasswordPage>
                                           return null;
                                         },
                                       ),
-                                      SizedBox(height: isDesktop ? 32 : 28),
+                                      SizedBox(height: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceXl),
 
                                       SizedBox(
                                         width: double.infinity,
@@ -480,32 +445,31 @@ class _SetPasswordPageState extends State<SetPasswordPage>
                                               : _createAccount,
                                           style: ElevatedButton.styleFrom(
                                             backgroundColor:
-                                                const Color(0xFF3B82F6),
-                                            foregroundColor: Colors.white,
-                                            elevation: 0,
+                                                context.cs.primary,
+                                            foregroundColor: context.cs.onPrimary,
+                                            elevation: DevLinkTokens.elevationNone,
                                             shape: RoundedRectangleBorder(
                                               borderRadius:
-                                                  BorderRadius.circular(16),
+                                                  BorderRadius.circular(DevLinkTokens.radiusMd),
                                             ),
                                           ),
                                           child: _isLoading
-                                              ? const SizedBox(
+                                              ? SizedBox(
                                                   width: 22,
                                                   height: 22,
                                                   child:
                                                       CircularProgressIndicator(
                                                     strokeWidth: 2.5,
-                                                    color: Colors.white,
+                                                    color: context.cs.onPrimary,
                                                   ),
                                                 )
                                               : Text(
-                                                  'Create Account',
+                                                  'Create account',
                                                   style: TextStyle(
-                                                    fontSize:
-                                                        isDesktop ? 16 : 15,
+                                                    fontSize: isDesktop ? DevLinkTokens.fontBody : DevLinkTokens.fontBodySmall,
                                                     fontWeight:
                                                         FontWeight.w700,
-                                                    letterSpacing: 0.3,
+                                                    letterSpacing: 0,
                                                   ),
                                                 ),
                                         ),
@@ -514,7 +478,7 @@ class _SetPasswordPageState extends State<SetPasswordPage>
                                   ),
                                 ),
                               ),
-                              SizedBox(height: isDesktop ? 30 : 20),
+                              SizedBox(height: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceLg),
                             ],
                           ),
                         ),
@@ -537,9 +501,7 @@ class _SetPasswordPageState extends State<SetPasswordPage>
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: color,
-        boxShadow: [
-          BoxShadow(color: color, blurRadius: 40, spreadRadius: 5),
-        ],
+        
       ),
     );
   }
@@ -552,45 +514,43 @@ class _SetPasswordPageState extends State<SetPasswordPage>
     Widget? suffix,
   }) {
     final textMuted = isDark
-        ? const Color(0xFF64748B)
-        : Colors.grey.shade400;
-    final inputFill = isDark
-        ? const Color(0xFF0F172A)
-        : const Color(0xFFF1F5F9);
+        ? context.cs.outline
+        : context.cs.outline;
+    final inputFill = context.cs.surface;
     final borderColor = isDark
-        ? const Color(0xFF334155)
+        ? context.cs.outlineVariant
         : Colors.transparent;
 
     return InputDecoration(
       hintText: hint,
-      hintStyle: TextStyle(color: textMuted, fontSize: 14),
-      prefixIcon: Icon(icon, color: const Color(0xFF3B82F6)),
+      hintStyle: TextStyle(color: textMuted, fontSize: DevLinkTokens.fontLabel),
+      prefixIcon: Icon(icon, color: context.cs.primary),
       suffixIcon: suffix,
       filled: true,
       fillColor: inputFill,
       contentPadding: EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: isDesktop ? 22 : 18,
+        horizontal: DevLinkTokens.spaceLg,
+        vertical: isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceLg,
       ),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         borderSide: BorderSide(color: borderColor),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         borderSide: BorderSide(color: borderColor),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFF3B82F6), width: 1.8),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+        borderSide: BorderSide(color: context.cs.primary, width: 1.8),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFEF4444), width: 1.5),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+        borderSide: BorderSide(color: context.cs.error, width: 1.5),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFEF4444), width: 1.8),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+        borderSide: BorderSide(color: context.cs.error, width: 1.8),
       ),
     );
   }

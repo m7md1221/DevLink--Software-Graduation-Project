@@ -4,6 +4,7 @@ import '../../services/engagement_service.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
 import '../../widgets/dl/engagement_widgets.dart';
+import '../../theme/dl_context.dart';
 
 /// The customer's review: accept each delivered requirement or ask for a revision with a note.
 class ReviewDeliveryPage extends StatefulWidget {
@@ -111,7 +112,7 @@ class _ReviewDeliveryPageState extends State<ReviewDeliveryPage> {
       backgroundColor: scheme.surface,
       appBar: AppBar(title: const Text('Review delivery')),
       body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: width < 720 ? 16 : 32, vertical: DevLinkTokens.spaceXl),
+        padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 820),
@@ -174,11 +175,15 @@ class _ReviewDeliveryPageState extends State<ReviewDeliveryPage> {
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             DLNumberChip(c['order'] as int),
             const SizedBox(width: DevLinkTokens.spaceMd),
-            Expanded(child: Text(c['text'] ?? '', style: theme.textTheme.bodyLarge)),
-            const SizedBox(width: DevLinkTokens.spaceMd),
-            notMet
-                ? const DLStatusChip(label: 'Marked not met', icon: Icons.close_rounded, kind: DLChipKind.warning)
-                : const DLStatusChip(label: 'Marked met', icon: Icons.check_rounded, kind: DLChipKind.success),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(c['text'] ?? '', style: theme.textTheme.bodyLarge),
+                const SizedBox(height: DevLinkTokens.spaceSm),
+                notMet
+                    ? const DLStatusChip(label: 'Marked not met', icon: Icons.close_rounded, kind: DLChipKind.warning)
+                    : const DLStatusChip(label: 'Marked met', icon: Icons.check_rounded, kind: DLChipKind.success),
+              ]),
+            ),
           ]),
           const SizedBox(height: DevLinkTokens.spaceMd),
           Text('Evidence', style: theme.textTheme.labelLarge),
@@ -188,13 +193,11 @@ class _ReviewDeliveryPageState extends State<ReviewDeliveryPage> {
           Wrap(spacing: DevLinkTokens.spaceSm, children: [
             ChoiceChip(
               label: const Text('Accept'),
-              avatar: const Icon(Icons.check_rounded, size: 18),
               selected: decision == 'Accept',
               onSelected: (_) => setState(() => _draft.decisions[id] = 'Accept'),
             ),
             ChoiceChip(
               label: const Text('Needs revision'),
-              avatar: const Icon(Icons.replay_rounded, size: 18),
               selected: decision == 'Revise',
               onSelected: _canRevise ? (_) => setState(() => _draft.decisions[id] = 'Revise') : null,
             ),
@@ -205,7 +208,7 @@ class _ReviewDeliveryPageState extends State<ReviewDeliveryPage> {
               controller: _noteFor(id),
               maxLength: 500,
               maxLines: 2,
-              decoration: InputDecoration(labelText: 'What needs to change in requirement ${c['order']}'),
+              decoration: InputDecoration(labelText: 'What needs to change'),
             ),
           ],
           if (decision == 'Accept' && notMet)

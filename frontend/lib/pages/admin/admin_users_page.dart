@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
+import '../../theme/dl_context.dart';
+import '../../theme/devlink_tokens.dart';
 
 class AdminUsersPage extends StatefulWidget {
   const AdminUsersPage({super.key});
@@ -78,7 +80,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
       builder: (ctx) => StatefulBuilder(
         builder: (context, setState) {
           return AlertDialog(
-            title: const Text('Add New User', style: TextStyle(fontWeight: FontWeight.w900)),
+            title: const Text('Add New User', style: TextStyle(fontWeight: FontWeight.w700)),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -86,13 +88,13 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                   controller: emailController,
                   decoration: const InputDecoration(labelText: 'Email'),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: DevLinkTokens.spaceSm),
                 TextField(
                   controller: passwordController,
                   obscureText: true,
                   decoration: const InputDecoration(labelText: 'Password'),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: DevLinkTokens.spaceSm),
                 DropdownButtonFormField<String>(
                   value: selectedType,
                   decoration: const InputDecoration(labelText: 'User Type'),
@@ -131,7 +133,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
 
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(result.message), backgroundColor: result.success ? Colors.green : Colors.red),
+      SnackBar(content: Text(result.message), backgroundColor: result.success ? context.dl.success : context.cs.error),
     );
 
     if (result.success) _loadUsers();
@@ -151,7 +153,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
       builder: (ctx) => StatefulBuilder(
         builder: (context, setState) {
           return AlertDialog(
-            title: const Text('Update User', style: TextStyle(fontWeight: FontWeight.w900)),
+            title: const Text('Update User', style: TextStyle(fontWeight: FontWeight.w700)),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -159,13 +161,13 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                   controller: emailController,
                   decoration: const InputDecoration(labelText: 'Email'),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: DevLinkTokens.spaceSm),
                 TextField(
                   controller: passwordController,
                   obscureText: true,
                   decoration: const InputDecoration(labelText: 'New Password (Optional)'),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: DevLinkTokens.spaceSm),
                 DropdownButtonFormField<String>(
                   value: selectedType,
                   decoration: const InputDecoration(labelText: 'User Type'),
@@ -202,7 +204,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
 
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(result.message), backgroundColor: result.success ? Colors.green : Colors.red),
+      SnackBar(content: Text(result.message), backgroundColor: result.success ? context.dl.success : context.cs.error),
     );
 
     if (result.success) _loadUsers();
@@ -218,7 +220,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete User', style: TextStyle(fontWeight: FontWeight.w900)),
+        title: const Text('Delete User', style: TextStyle(fontWeight: FontWeight.w700)),
         content: Text('Are you sure you want to delete $email?'),
         actions: [
           TextButton(
@@ -227,8 +229,8 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Delete', style: TextStyle(color: Colors.white)),
+            style: ElevatedButton.styleFrom(backgroundColor: context.cs.error),
+            child: Text('Delete', style: TextStyle(color: context.cs.onPrimary)),
           ),
         ],
       ),
@@ -240,7 +242,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
 
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(result.message), backgroundColor: result.success ? Colors.green : Colors.red),
+      SnackBar(content: Text(result.message), backgroundColor: result.success ? context.dl.success : context.cs.error),
     );
 
     if (result.success) _loadUsers();
@@ -249,13 +251,13 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
   Color _getTypeColor(String type) {
     switch (type) {
       case 'Admin':
-        return const Color(0xFF8B5CF6);
+        return context.cs.primary;
       case 'Customer':
-        return const Color(0xFF10B981);
+        return context.dl.success;
       case 'Programmer':
-        return const Color(0xFF3B82F6);
+        return context.cs.primary;
       default:
-        return const Color(0xFF64748B);
+        return context.cs.outline;
     }
   }
 
@@ -275,33 +277,33 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9);
-    final cardColor = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final textPrimary = isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A);
-    final textSecondary = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
-    final borderColor = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
+    final bgColor = context.cs.surface;
+    final cardColor = context.cs.surfaceContainerLowest;
+    final textPrimary = context.cs.onSurface;
+    final textSecondary = context.cs.onSurfaceVariant;
+    final borderColor = context.cs.outlineVariant;
 
     return Scaffold(
       backgroundColor: bgColor,
       appBar: AppBar(
         backgroundColor: cardColor,
-        elevation: 0,
-        leading: IconButton(
+        elevation: DevLinkTokens.elevationNone,
+        leading: IconButton(tooltip: 'Back', 
           onPressed: () => Navigator.pop(context),
           icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
         ),
         title: Text(
           'User Management',
-          style: TextStyle(color: textPrimary, fontWeight: FontWeight.w900),
+          style: TextStyle(color: textPrimary, fontWeight: FontWeight.w700),
         ),
         actions: [
-          IconButton(
+          IconButton(tooltip: 'Refresh', 
             onPressed: _loadUsers,
             icon: Icon(Icons.refresh_rounded, color: textPrimary),
           ),
-          IconButton(
+          IconButton(tooltip: 'Add user', 
             onPressed: _showAddUserDialog,
-            icon: const Icon(Icons.add_rounded, color: Colors.blue),
+            icon: Icon(Icons.add_rounded, color: context.cs.primary),
           ),
         ],
       ),
@@ -311,7 +313,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
                 child: Column(
                   children: [
                     TextField(
@@ -325,49 +327,49 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                         filled: true,
                         fillColor: cardColor,
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                           borderSide: BorderSide(color: borderColor),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                           borderSide: BorderSide(color: borderColor),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: Color(0xFF3B82F6), width: 2),
+                          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+                          borderSide: BorderSide(color: context.cs.primary, width: 2),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: DevLinkTokens.spaceMd),
                     Row(
                       children: ['All Users', 'Customers', 'Programmers'].map((f) {
                         final selected = _selectedFilter == f;
                         final color = f == 'All Users'
-                            ? const Color(0xFF3B82F6)
+                            ? context.cs.primary
                             : f == 'Customers'
-                                ? const Color(0xFF10B981)
-                                : const Color(0xFF8B5CF6);
+                                ? context.dl.success
+                                : context.cs.primary;
 
                         return Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: GestureDetector(
+                          padding: const EdgeInsetsDirectional.only(end: DevLinkTokens.spaceSm),
+                          child: InkWell(
                             onTap: () {
                               setState(() => _selectedFilter = f);
                               _applyFilter();
                             },
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                              padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg, vertical: DevLinkTokens.spaceSm),
                               decoration: BoxDecoration(
                                 color: selected ? color : color.withOpacity(0.1),
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                                 border: Border.all(color: color.withOpacity(0.3)),
                               ),
                               child: Text(
                                 f,
                                 style: TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: selected ? Colors.white : color,
+                                  fontSize: DevLinkTokens.fontMicro,
+                                  fontWeight: FontWeight.w700,
+                                  color: selected ? context.cs.onPrimary : color,
                                 ),
                               ),
                             ),
@@ -387,25 +389,25 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.people_outline_rounded, size: 64, color: textSecondary),
-                                const SizedBox(height: 12),
+                                Icon(Icons.people_outline_rounded, size: DevLinkTokens.iconHero, color: textSecondary),
+                                const SizedBox(height: DevLinkTokens.spaceMd),
                                 Text(
                                   'No Users Found',
-                                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: textPrimary),
+                                  style: TextStyle(fontSize: DevLinkTokens.fontTitle, fontWeight: FontWeight.w700, color: textPrimary),
                                 ),
-                                const SizedBox(height: 6),
+                                const SizedBox(height: DevLinkTokens.spaceXs),
                                 Text(
                                   'Try adjusting your search or filters',
-                                  style: TextStyle(fontSize: 13, color: textSecondary),
+                                  style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textSecondary),
                                 ),
                               ],
                             ),
                           )
                         : RefreshIndicator(
-                            color: const Color(0xFF3B82F6),
+                            color: context.cs.primary,
                             onRefresh: _loadUsers,
                             child: ListView.builder(
-                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
+                              padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, 0, DevLinkTokens.spaceLg, DevLinkTokens.space2xl),
                               itemCount: _filteredUsers.length,
                               itemBuilder: (_, i) {
                                 final user = _filteredUsers[i];
@@ -415,11 +417,11 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                                 final nickname = profile?['nickname'] ?? 'No nickname';
 
                                 return Container(
-                                  margin: const EdgeInsets.only(bottom: 10),
-                                  padding: const EdgeInsets.all(14),
+                                  margin: const EdgeInsets.only(bottom: DevLinkTokens.spaceSm),
+                                  padding: const EdgeInsets.all(DevLinkTokens.spaceMd),
                                   decoration: BoxDecoration(
                                     color: cardColor,
-                                    borderRadius: BorderRadius.circular(16),
+                                    borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                                     border: Border.all(color: borderColor),
                                   ),
                                   child: Row(
@@ -432,43 +434,43 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                                           color: typeColor.withOpacity(0.12),
                                           border: Border.all(color: typeColor, width: 2),
                                         ),
-                                        child: Icon(_getTypeIcon(type), color: typeColor, size: 22),
+                                        child: Icon(_getTypeIcon(type), color: typeColor, size: DevLinkTokens.iconMd),
                                       ),
-                                      const SizedBox(width: 12),
+                                      const SizedBox(width: DevLinkTokens.spaceMd),
                                       Expanded(
                                         child: Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
                                             Text(
                                               user['email'] ?? '',
-                                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: textPrimary),
+                                              style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: textPrimary),
                                             ),
-                                            const SizedBox(height: 2),
+                                            const SizedBox(height: DevLinkTokens.space2xs),
                                             Text(
                                               nickname,
-                                              style: TextStyle(fontSize: 12, color: textSecondary),
+                                              style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary),
                                             ),
                                           ],
                                         ),
                                       ),
                                       Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                        padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceSm, vertical: DevLinkTokens.spaceXs),
                                         decoration: BoxDecoration(
                                           color: typeColor.withOpacity(0.12),
-                                          borderRadius: BorderRadius.circular(20),
+                                          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                                         ),
                                         child: Text(
                                           type,
-                                          style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, color: typeColor),
+                                          style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700, color: typeColor),
                                         ),
                                       ),
-                                      const SizedBox(width: 8),
-                                      IconButton(
-                                        icon: const Icon(Icons.edit_rounded, color: Colors.blue, size: 20),
+                                      const SizedBox(width: DevLinkTokens.spaceSm),
+                                      IconButton(tooltip: 'Edit', 
+                                        icon: Icon(Icons.edit_rounded, color: context.cs.primary, size: DevLinkTokens.iconMd),
                                         onPressed: () => _showUpdateUserDialog(user),
                                       ),
-                                      IconButton(
-                                        icon: const Icon(Icons.delete_rounded, color: Colors.red, size: 20),
+                                      IconButton(tooltip: 'Delete', 
+                                        icon: Icon(Icons.delete_rounded, color: context.cs.error, size: DevLinkTokens.iconMd),
                                         onPressed: () => _deleteUser(user),
                                       ),
                                     ],

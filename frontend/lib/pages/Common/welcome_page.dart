@@ -2,8 +2,11 @@ import 'package:devlink/main.dart';
 import 'package:flutter/material.dart';
 import '../../theme/theme_manager.dart';
 import '../../widgets/theme_toggle.dart';
+import '../../widgets/dl/dl_top_bar.dart';
 import 'login_page.dart';
 import 'signup_page.dart';
+import '../../theme/dl_context.dart';
+import '../../theme/devlink_tokens.dart';
 
 class WelcomePage extends StatefulWidget {
   const WelcomePage({super.key});
@@ -98,7 +101,7 @@ class _WelcomePageState extends State<WelcomePage>
     showDialog(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black.withOpacity(0.7),
+      barrierColor: context.cs.shadow.withOpacity(0.7),
       builder: (dialogContext) => _LoadingOverlay(userType: userType),
     );
 
@@ -164,544 +167,180 @@ class _WelcomePageState extends State<WelcomePage>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    // Respect reduced motion: show the final frame at once.
+    if (MediaQuery.maybeDisableAnimationsOf(context) == true && _entranceController.value < 1) {
+      _entranceController.value = 1;
+    }
+    final width = MediaQuery.sizeOf(context).width;
+    final wide = width >= 900;
 
     return Scaffold(
-      body: Stack(
-        children: [
-          // ✅ الخلفية
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: isDark
-                    ? const [Color(0xFF0F172A), Color(0xFF1E1B4B)]
-                    : const [Color(0xFF0EA5E9), Color(0xFF3B82F6), Color(0xFF8B5CF6)],
-              ),
-            ),
-          ),
-
-          // ✅ دوائر جمالية في الخلفية
-          Positioned(
-            top: -100,
-            right: -100,
-            child: _buildBlurCircle(400, Colors.white.withOpacity(0.1)),
-          ),
-          Positioned(
-            bottom: -100,
-            left: -100,
-            child: _buildBlurCircle(300, Colors.white.withOpacity(0.1)),
-          ),
-
-          SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final isDesktop = constraints.maxWidth > 900;
-
-                return Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1200),
-                    child: isDesktop
-                        ? _buildDesktopLayout(context)
-                        : _buildMobileLayout(context),
-                  ),
-                );
-              },
-            ),
-          ),
-
-          Positioned(
-            top: MediaQuery.of(context).padding.top + 16,
-            right: 20,
-            child: ThemeToggle(
-              themeManager: themeManager,
-              compact: true,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ============================================================
-  // 📌 Desktop Layout (Split Screen)
-  // ============================================================
-  Widget _buildDesktopLayout(BuildContext context) {
-    return Row(
-      children: [
-        // اليسار: اللوجو والعنوان
-        Expanded(
-          flex: 5,
-          child: Padding(
-            padding: const EdgeInsets.all(60.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                FadeTransition(
-                  opacity: _logoFade,
-                  child: ScaleTransition(
-                    scale: _logoScale,
-                    child: Container(
-                      width: 120,
-                      height: 120,
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(30),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.white.withOpacity(0.3),
-                            blurRadius: 40,
-                            spreadRadius: 10,
-                          ),
-                        ],
-                      ),
-                      child: Image.asset('assets/images/devlink_logo.png'),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 40),
-                FadeTransition(
-                  opacity: _headerFade,
-                  child: SlideTransition(
-                    position: _headerSlide,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        RichText(
-                          text: TextSpan(
-                            style: const TextStyle(
-                              fontSize: 56,
-                              fontWeight: FontWeight.w900,
-                              height: 1.2,
-                              letterSpacing: -1,
-                            ),
-                            children: [
-                              const TextSpan(
-                                text: 'Welcome to\n',
-                                style: TextStyle(color: Colors.white),
-                              ),
-                              TextSpan(
-                                text: 'DevLink',
-                                style: TextStyle(
-                                  color: Colors.white.withOpacity(0.8),
-                                  fontStyle: FontStyle.italic,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        Text(
-                          'Connect. Build. Deliver.\nThe ultimate platform for programmers and clients.',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: Colors.white.withOpacity(0.8),
-                            height: 1.6,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          'منصتك الأولى للربط بين المبرمجين وأصحاب المشاريع.',
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Colors.white.withOpacity(0.9),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 32),
-                        
-                        // ✅ شعارات الثقة (Trust Badges) بعد التعديل
-                        Wrap(
-                          spacing: 12,
-                          runSpacing: 12,
-                          children: [
-                            _buildTrustBadge(Icons.verified_rounded, 'Verified Programmers'),
-                            _buildTrustBadge(Icons.support_agent_rounded, 'Strong Support'),
-                            _buildTrustBadge(Icons.high_quality_rounded, 'High Quality Projects'), // ✅ الإضافة الجديدة
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-
-        // اليمين: كروت الدخول
-        Expanded(
-          flex: 4,
-          child: Padding(
-            padding: const EdgeInsets.all(40.0),
-            child: FadeTransition(
-              opacity: _cardsFade,
-              child: SlideTransition(
-                position: _cardsSlide,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _buildModernCard(
-                      title: 'Admin',
-                      desc: 'Full system control',
-                      icon: Icons.admin_panel_settings_rounded,
-                      color: const Color(0xFF3B82F6),
-                      onTap: () => openLoginWithLoading(context, 'Admin'),
-                    ),
-                    const SizedBox(height: 16),
-                    _buildModernCard(
-                      title: 'Customer',
-                      desc: 'Hire top developers',
-                      icon: Icons.person_rounded,
-                      color: const Color(0xFF10B981),
-                      onTap: () => openLoginWithLoading(context, 'Customer'),
-                    ),
-                    const SizedBox(height: 16),
-                    _buildModernCard(
-                      title: 'Programmer',
-                      desc: 'Find your next project',
-                      icon: Icons.code_rounded,
-                      color: const Color(0xFF8B5CF6),
-                      onTap: () => openLoginWithLoading(context, 'Programmer'),
-                    ),
-                    const SizedBox(height: 40),
-                    _buildSignUpLink(context),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  // ============================================================
-  // 📌 Mobile Layout
-  // ============================================================
-  Widget _buildMobileLayout(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
-      child: Column(
-        children: [
-          FadeTransition(
-            opacity: _logoFade,
-            child: ScaleTransition(
-              scale: _logoScale,
-              child: Container(
-                width: 100,
-                height: 100,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.white.withOpacity(0.3),
-                      blurRadius: 30,
-                      spreadRadius: 5,
-                    ),
-                  ],
-                ),
-                child: Image.asset('assets/images/devlink_logo.png'),
-              ),
-            ),
-          ),
-          const SizedBox(height: 32),
-          FadeTransition(
-            opacity: _headerFade,
-            child: SlideTransition(
-              position: _headerSlide,
-              child: Column(
-                children: [
-                  RichText(
-                    textAlign: TextAlign.center,
-                    text: TextSpan(
-                      style: const TextStyle(
-                        fontSize: 34,
-                        fontWeight: FontWeight.w900,
-                        height: 1.2,
-                        letterSpacing: -0.5,
-                      ),
-                      children: [
-                        const TextSpan(
-                          text: 'Welcome to ',
-                          style: TextStyle(color: Colors.white),
-                        ),
-                        TextSpan(
-                          text: 'DevLink',
-                          style: TextStyle(
-                            color: Colors.white.withOpacity(0.8),
-                            fontStyle: FontStyle.italic,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Connect. Build. Deliver.',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.white.withOpacity(0.8),
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'منصتك الأولى للربط بين المبرمجين وأصحاب المشاريع',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.white.withOpacity(0.9),
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 48),
-          FadeTransition(
-            opacity: _cardsFade,
-            child: SlideTransition(
-              position: _cardsSlide,
-              child: Column(
-                children: [
-                  _buildModernCard(
-                    title: 'Admin',
-                    desc: 'Full system control',
-                    icon: Icons.admin_panel_settings_rounded,
-                    color: const Color(0xFF3B82F6),
-                    onTap: () => openLoginWithLoading(context, 'Admin'),
-                  ),
-                  const SizedBox(height: 16),
-                  _buildModernCard(
-                    title: 'Customer',
-                    desc: 'Hire top developers',
-                    icon: Icons.person_rounded,
-                    color: const Color(0xFF10B981),
-                    onTap: () => openLoginWithLoading(context, 'Customer'),
-                  ),
-                  const SizedBox(height: 16),
-                  _buildModernCard(
-                    title: 'Programmer',
-                    desc: 'Find your next project',
-                    icon: Icons.code_rounded,
-                    color: const Color(0xFF8B5CF6),
-                    onTap: () => openLoginWithLoading(context, 'Programmer'),
-                  ),
-                  const SizedBox(height: 32),
-                  _buildSignUpLink(context),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
- 
-  Widget _buildTrustBadge(IconData icon, String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.2), // خلفية داكنة شفافة
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withOpacity(0.1)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: Colors.white.withOpacity(0.8), size: 18),
-          const SizedBox(width: 8),
-          Text(
-            label,
-            style: TextStyle(
-              color: Colors.white.withOpacity(0.9),
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.3,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBlurCircle(double size, Color color) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color,
-        boxShadow: [
-          BoxShadow(color: color, blurRadius: 100, spreadRadius: 50),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildModernCard({
-    required String title,
-    required String desc,
-    required IconData icon,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return _HoverCard(
-      color: color,
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.white.withOpacity(0.2), width: 1.5),
-        ),
-        child: Row(
+      body: SafeArea(
+        child: Column(
           children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: color.withOpacity(0.2),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, color: Colors.white, size: 28),
+            Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(context.gutter, DevLinkTokens.spaceMd, context.gutter - DevLinkTokens.spaceSm, 0),
+              child: Row(children: [
+                const DLWordmark(),
+                const Spacer(),
+                ThemeToggle(themeManager: themeManager, compact: true),
+              ]),
             ),
-            const SizedBox(width: 20),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.space2xl),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1100),
+                    child: wide
+                        ? Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                            Expanded(child: _hero(context, wide: true)),
+                            const SizedBox(width: DevLinkTokens.space3xl),
+                            SizedBox(width: 420, child: _roles(context)),
+                          ])
+                        : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                            _hero(context, wide: false),
+                            const SizedBox(height: DevLinkTokens.space2xl),
+                            _roles(context),
+                          ]),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    desc,
-                    style: TextStyle(
-                      color: Colors.white.withOpacity(0.7),
-                      fontSize: 13,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
-            Icon(Icons.arrow_forward_ios_rounded, color: Colors.white.withOpacity(0.5), size: 18),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildSignUpLink(BuildContext context) {
-    return GestureDetector(
-      onTap: () => openSignUp(context),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.1),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
+  Widget _hero(BuildContext context, {required bool wide}) {
+    final facts = [
+      (Icons.format_list_numbered_rounded, 'Every project lists numbered requirements anyone can check.'),
+      (Icons.compare_arrows_rounded, 'Customers compare applicants side by side; DevLink does not rank them.'),
+      (Icons.handshake_outlined, 'You agree the amount and pay each other directly.'),
+    ];
+    return FadeTransition(
+      opacity: _headerFade,
+      child: SlideTransition(
+        position: _headerSlide,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Semantics(
+            header: true,
+            child: Text('Welcome to DevLink', style: wide ? context.tt.displayMedium : context.tt.displaySmall),
+          ),
+          const SizedBox(height: DevLinkTokens.spaceMd),
+          Text('Connect. Build. Deliver.', style: context.tt.titleMedium?.copyWith(color: context.cs.primary)),
+          const SizedBox(height: DevLinkTokens.spaceXs),
+          Text(
+            'منصتك الأولى للربط بين المبرمجين وأصحاب المشاريع',
+            textDirection: TextDirection.rtl,
+            style: context.tt.bodyLarge?.copyWith(color: context.cs.onSurfaceVariant),
+          ),
+          const SizedBox(height: DevLinkTokens.spaceXl),
+          for (final (icon, text) in facts)
+            Padding(
+              padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceMd),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Icon(icon, size: DevLinkTokens.iconMd, color: context.cs.primary),
+                const SizedBox(width: DevLinkTokens.spaceMd),
+                Expanded(child: Text(text, style: context.tt.bodyLarge)),
+              ]),
             ),
-          ],
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.person_add_alt_1_rounded, color: Color(0xFF3B82F6), size: 20),
-            const SizedBox(width: 10),
-            Text(
-              "Don't have an account? ",
-              style: TextStyle(color: Colors.grey.shade600, fontWeight: FontWeight.w600),
-            ),
-            const Text(
-              'Sign Up',
-              style: TextStyle(
-                color: Color(0xFF1E3A8A),
-                fontWeight: FontWeight.w900,
-                fontSize: 15,
-              ),
-            ),
-          ],
-        ),
+        ]),
       ),
+    );
+  }
+
+  Widget _roles(BuildContext context) {
+    return FadeTransition(
+      opacity: _cardsFade,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('Continue as', style: context.tt.titleMedium),
+        const SizedBox(height: DevLinkTokens.spaceMd),
+        _RoleCard(
+          title: 'Customer',
+          desc: 'Post a project and compare applicants',
+          icon: Icons.person_outline_rounded,
+          onTap: () => openLoginWithLoading(context, 'Customer'),
+        ),
+        const SizedBox(height: DevLinkTokens.spaceSm),
+        _RoleCard(
+          title: 'Programmer',
+          desc: 'Find projects and apply with your plan',
+          icon: Icons.code_rounded,
+          onTap: () => openLoginWithLoading(context, 'Programmer'),
+        ),
+        const SizedBox(height: DevLinkTokens.spaceSm),
+        _RoleCard(
+          title: 'Admin',
+          desc: 'Review posts, accounts and support',
+          icon: Icons.admin_panel_settings_outlined,
+          onTap: () => openLoginWithLoading(context, 'Admin'),
+        ),
+        const SizedBox(height: DevLinkTokens.spaceLg),
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text("Don't have an account?", style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
+            TextButton(onPressed: () => openSignUp(context), child: const Text('Sign up')),
+          ],
+        ),
+      ]),
     );
   }
 }
 
-// ============================================================
-// 🌟 Hover Card Widget
-// ============================================================
-class _HoverCard extends StatefulWidget {
-  final Widget child;
-  final Color color;
+/// One role on the welcome screen: a whole-row button with hover, focus and pressed states.
+class _RoleCard extends StatelessWidget {
+  final String title;
+  final String desc;
+  final IconData icon;
   final VoidCallback onTap;
 
-  const _HoverCard({
-    required this.child,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  State<_HoverCard> createState() => _HoverCardState();
-}
-
-class _HoverCardState extends State<_HoverCard> {
-  bool _isHovered = false;
-  bool _isPressed = false;
+  const _RoleCard({required this.title, required this.desc, required this.icon, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTapDown: (_) => setState(() => _isPressed = true),
-        onTapUp: (_) {
-          setState(() => _isPressed = false);
-          widget.onTap();
-        },
-        onTapCancel: () => setState(() => _isPressed = false),
-        child: AnimatedScale(
-          scale: _isPressed ? 0.97 : (_isHovered ? 1.03 : 1.0),
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOut,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: [
-                if (_isHovered)
-                  BoxShadow(
-                    color: widget.color.withOpacity(0.4),
-                    blurRadius: 30,
-                    spreadRadius: 5,
-                    offset: const Offset(0, 10),
+    return Semantics(
+      button: true,
+      label: '$title. $desc',
+      excludeSemantics: true,
+      child: Material(
+        color: context.cs.surfaceContainerLowest,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: context.cs.outlineVariant),
+          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 72),
+            child: Padding(
+              padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
+              child: Row(children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: context.cs.primaryContainer,
+                    borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm),
                   ),
-              ],
+                  child: Icon(icon, size: DevLinkTokens.iconLg, color: context.cs.onPrimaryContainer),
+                ),
+                const SizedBox(width: DevLinkTokens.spaceLg),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(title, style: context.tt.titleMedium),
+                    const SizedBox(height: DevLinkTokens.space2xs),
+                    Text(desc, style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
+                  ]),
+                ),
+                Icon(Icons.chevron_right_rounded, color: context.cs.onSurfaceVariant),
+              ]),
             ),
-            child: widget.child,
           ),
         ),
       ),
@@ -709,26 +348,10 @@ class _HoverCardState extends State<_HoverCard> {
   }
 }
 
-// ============================================================
-// ⏳ Loading Overlay
-// ============================================================
 class _LoadingOverlay extends StatelessWidget {
   final String userType;
 
   const _LoadingOverlay({required this.userType});
-
-  Color _accentFor(String type) {
-    switch (type) {
-      case 'Admin':
-        return const Color(0xFF3B82F6);
-      case 'Customer':
-        return const Color(0xFF10B981);
-      case 'Programmer':
-        return const Color(0xFF8B5CF6);
-      default:
-        return const Color(0xFF60A5FA);
-    }
-  }
 
   IconData _iconFor(String type) {
     switch (type) {
@@ -745,54 +368,44 @@ class _LoadingOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = _accentFor(userType);
+    final accent = context.cs.primary;
 
     return Dialog(
       backgroundColor: Colors.transparent,
-      elevation: 0,
+      elevation: DevLinkTokens.elevationNone,
       child: Center(
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 32),
+          padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.space2xl, vertical: DevLinkTokens.space2xl),
           decoration: BoxDecoration(
-            color: const Color(0xFF1E293B).withOpacity(0.95),
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: Colors.white.withOpacity(0.1), width: 1.5),
-            boxShadow: [
-              BoxShadow(
-                color: accent.withOpacity(0.3),
-                blurRadius: 40,
-                spreadRadius: -5,
-              ),
-            ],
+            color: context.cs.surfaceContainerLowest,
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+            border: Border.all(color: context.cs.outlineVariant),
+            
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
                 decoration: BoxDecoration(
-                  color: accent.withOpacity(0.2),
+                  color: context.cs.primaryContainer,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(_iconFor(userType), size: 36, color: accent),
+                child: Icon(_iconFor(userType), size: DevLinkTokens.iconXl, color: context.cs.onPrimaryContainer),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: DevLinkTokens.spaceXl),
               Text(
-                'Entering $userType Portal',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
+                'Opening $userType sign-in',
+                style: context.tt.titleMedium,
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: DevLinkTokens.spaceLg),
               SizedBox(
                 width: 200,
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                   child: LinearProgressIndicator(
                     minHeight: 6,
-                    backgroundColor: Colors.white.withOpacity(0.1),
+                    backgroundColor: context.cs.surfaceContainerHigh,
                     valueColor: AlwaysStoppedAnimation<Color>(accent),
                   ),
                 ),

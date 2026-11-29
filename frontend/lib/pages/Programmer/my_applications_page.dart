@@ -6,6 +6,8 @@ import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
 import '../Common/application_details_page.dart';
 import '../Common/engagement_page.dart';
+import '../../theme/dl_context.dart';
+import '../../widgets/dl/dl_components.dart';
 
 /// The programmer's applications to customer projects, with their answers one tap away.
 class MyApplicationsPage extends StatefulWidget {
@@ -65,28 +67,20 @@ class _MyApplicationsPageState extends State<MyApplicationsPage> {
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          padding: EdgeInsets.symmetric(horizontal: width < 720 ? 16 : 32, vertical: DevLinkTokens.spaceXl),
+          padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
           children: [
             Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 900),
                 child: _loading
-                    ? const Padding(padding: EdgeInsets.all(DevLinkTokens.space2xl), child: Center(child: CircularProgressIndicator()))
+                    ? const DLSkeletonList(rows: 3)
                     : _error != null
-                        ? Column(children: [
-                            Text(_error!, style: theme.textTheme.bodyLarge),
-                            const SizedBox(height: DevLinkTokens.spaceMd),
-                            OutlinedButton(onPressed: _load, child: const Text('Try again')),
-                          ])
+                        ? DLErrorState(message: _error!, onRetry: _load)
                         : _rows.isEmpty
-                            ? Container(
-                                padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
-                                decoration: BoxDecoration(
-                                  border: Border.all(color: scheme.outlineVariant),
-                                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                                ),
-                                child: Text('No applications yet. Projects you apply to appear here with your answers.',
-                                    style: theme.textTheme.bodyLarge),
+                            ? const DLEmptyState(
+                                icon: Icons.assignment_outlined,
+                                title: 'No applications yet',
+                                message: 'Projects you apply to appear here with your answers.',
                               )
                             : Container(
                                 decoration: BoxDecoration(

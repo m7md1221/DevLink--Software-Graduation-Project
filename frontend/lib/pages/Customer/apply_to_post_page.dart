@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../services/post_service.dart';
 import '../../widgets/custom_toast.dart';
+import '../../theme/dl_context.dart';
+import '../../theme/devlink_tokens.dart';
 
 class ApplyToPostPage extends StatefulWidget {
   final int postId;
@@ -93,48 +95,48 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
 
   void _showSuccessDialog() {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardColor = isDark ? const Color(0xFF1E293B) : Colors.white;
+    final cardColor = context.cs.surfaceContainerLowest;
     final textPrimary =
-        isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A);
+        context.cs.onSurface;
     final textSecondary =
-        isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+        context.cs.onSurfaceVariant;
 
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => Dialog(
         backgroundColor: cardColor,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withOpacity(0.12),
+                  color: context.dl.success.withOpacity(0.12),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.check_circle_rounded,
-                    color: Color(0xFF10B981), size: 42),
+                child: Icon(Icons.check_circle_rounded,
+                    color: context.dl.success, size: DevLinkTokens.iconHero),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: DevLinkTokens.spaceLg),
               Text(
                 'Application Sent!',
                 style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
+                    fontSize: DevLinkTokens.fontTitleLarge,
+                    fontWeight: FontWeight.w700,
                     color: textPrimary),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: DevLinkTokens.spaceSm),
               Text(
                 'Your proposal has been submitted. The post owner will review it soon.',
                 textAlign: TextAlign.center,
                 style:
-                    TextStyle(fontSize: 13, color: textSecondary, height: 1.5),
+                    TextStyle(fontSize: DevLinkTokens.fontCaption, color: textSecondary, height: 1.5),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: DevLinkTokens.spaceXl),
               SizedBox(
                 width: double.infinity,
                 height: 48,
@@ -144,14 +146,14 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
                     Navigator.pop(context, true);
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF8B5CF6),
-                    foregroundColor: Colors.white,
+                    backgroundColor: context.cs.primary,
+                    foregroundColor: context.cs.onPrimary,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
+                        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
                   ),
                   child: const Text('Got it',
                       style: TextStyle(
-                          fontWeight: FontWeight.w800, fontSize: 14)),
+                          fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontLabel)),
                 ),
               ),
             ],
@@ -165,23 +167,23 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor =
-        isDark ? const Color(0xFF0F172A) : const Color(0xFFF5F3FF);
-    final cardColor = isDark ? const Color(0xFF1E293B) : Colors.white;
+        context.cs.surface;
+    final cardColor = context.cs.surfaceContainerLowest;
     final textPrimary =
-        isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A);
+        context.cs.onSurface;
     final textSecondary =
-        isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+        context.cs.onSurfaceVariant;
     final borderColor =
-        isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
+        context.cs.outlineVariant;
     final inputFill =
-        isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC);
+        context.cs.surface;
 
     return Scaffold(
       backgroundColor: bgColor,
       appBar: AppBar(
         backgroundColor: cardColor,
-        elevation: 0,
-        leading: IconButton(
+        elevation: DevLinkTokens.elevationNone,
+        leading: IconButton(tooltip: 'Back', 
           onPressed: () => Navigator.pop(context, false),
           icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
         ),
@@ -189,13 +191,13 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
           'Apply to Post',
           style: TextStyle(
               color: textPrimary,
-              fontWeight: FontWeight.w900,
-              fontSize: 18),
+              fontWeight: FontWeight.w700,
+              fontSize: DevLinkTokens.fontTitle),
         ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
           child: Form(
             key: _formKey,
             child: Column(
@@ -203,10 +205,10 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
               children: [
                 // Post owner card
                 Container(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(DevLinkTokens.spaceMd),
                   decoration: BoxDecoration(
                     color: cardColor,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                     border: Border.all(color: borderColor, width: 1.2),
                   ),
                   child: Column(
@@ -215,21 +217,21 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
                       Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(8),
+                            padding: const EdgeInsets.all(DevLinkTokens.spaceSm),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF8B5CF6).withOpacity(0.12),
-                              borderRadius: BorderRadius.circular(10),
+                              color: context.cs.primary.withOpacity(0.12),
+                              borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                             ),
-                            child: const Icon(Icons.person_rounded,
-                                color: Color(0xFF8B5CF6), size: 16),
+                            child: Icon(Icons.person_rounded,
+                                color: context.cs.primary, size: DevLinkTokens.iconSm),
                           ),
-                          const SizedBox(width: 10),
+                          const SizedBox(width: DevLinkTokens.spaceSm),
                           Expanded(
                             child: Text(
                               widget.postAuthorName,
                               style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w900,
+                                  fontSize: DevLinkTokens.fontLabel,
+                                  fontWeight: FontWeight.w700,
                                   color: textPrimary),
                             ),
                           ),
@@ -237,13 +239,13 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
                       ),
                       if (widget.postContent != null &&
                           widget.postContent!.trim().isNotEmpty) ...[
-                        const SizedBox(height: 10),
+                        const SizedBox(height: DevLinkTokens.spaceSm),
                         Text(
                           widget.postContent!,
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                              fontSize: 13,
+                              fontSize: DevLinkTokens.fontCaption,
                               color: textSecondary,
                               height: 1.4),
                         ),
@@ -251,21 +253,21 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: DevLinkTokens.spaceLg),
 
                 // Proposal
                 Text(
                   'Your Proposal *',
                   style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w900,
+                      fontSize: DevLinkTokens.fontLabel,
+                      fontWeight: FontWeight.w700,
                       color: textPrimary),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: DevLinkTokens.spaceSm),
                 Container(
                   decoration: BoxDecoration(
                     color: cardColor,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                     border: Border.all(color: borderColor, width: 1.2),
                   ),
                   child: TextFormField(
@@ -273,16 +275,16 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
                     maxLines: 6,
                     maxLength: 2000,
                     style: TextStyle(
-                        color: textPrimary, fontSize: 14.5, height: 1.5),
+                        color: textPrimary, fontSize: DevLinkTokens.fontLabel, height: 1.5),
                     decoration: InputDecoration(
                       hintText:
                           'Tell the post owner how you can help, your experience, and your plan...',
                       hintStyle:
-                          TextStyle(color: textSecondary, fontSize: 13.5),
+                          TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontCaption),
                       border: InputBorder.none,
-                      contentPadding: const EdgeInsets.all(14),
+                      contentPadding: const EdgeInsets.all(DevLinkTokens.spaceMd),
                       counterStyle:
-                          TextStyle(color: textSecondary, fontSize: 11),
+                          TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontMicro),
                     ),
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) {
@@ -295,49 +297,49 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
                     },
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: DevLinkTokens.spaceLg),
 
                 // Framework
                 Text(
                   'Framework',
                   style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w900,
+                      fontSize: DevLinkTokens.fontLabel,
+                      fontWeight: FontWeight.w700,
                       color: textPrimary),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: DevLinkTokens.spaceSm),
                 if (widget.requiredFramework != null)
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 16),
+                        horizontal: DevLinkTokens.spaceLg, vertical: DevLinkTokens.spaceLg),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF8B5CF6).withOpacity(0.08),
-                      borderRadius: BorderRadius.circular(14),
+                      color: context.cs.primary.withOpacity(0.08),
+                      borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                       border: Border.all(
-                          color: const Color(0xFF8B5CF6).withOpacity(0.3),
+                          color: context.cs.primary.withOpacity(0.3),
                           width: 1.5),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.lock_rounded,
-                            color: Color(0xFF8B5CF6), size: 20),
-                        const SizedBox(width: 10),
+                        Icon(Icons.lock_rounded,
+                            color: context.cs.primary, size: DevLinkTokens.iconMd),
+                        const SizedBox(width: DevLinkTokens.spaceSm),
                         Expanded(
                           child: Text(
                             widget.requiredFramework!,
-                            style: const TextStyle(
-                                fontSize: 14.5,
-                                fontWeight: FontWeight.w800,
-                                color: Color(0xFF8B5CF6)),
+                            style: TextStyle(
+                                fontSize: DevLinkTokens.fontLabel,
+                                fontWeight: FontWeight.w700,
+                                color: context.cs.primary),
                           ),
                         ),
-                        const Text(
+                        Text(
                           'REQUIRED',
                           style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w900,
-                              color: Color(0xFF8B5CF6),
-                              letterSpacing: 0.5),
+                              fontSize: DevLinkTokens.fontMicro,
+                              fontWeight: FontWeight.w700,
+                              color: context.cs.primary,
+                              letterSpacing: 0),
                         ),
                       ],
                     ),
@@ -349,22 +351,22 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
                     decoration: InputDecoration(
                       hintText: 'Select Framework (Optional)',
                       hintStyle:
-                          TextStyle(color: textSecondary, fontSize: 13.5),
-                      prefixIcon: const Icon(Icons.code_rounded,
-                          color: Color(0xFF8B5CF6), size: 20),
+                          TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontCaption),
+                      prefixIcon: Icon(Icons.code_rounded,
+                          color: context.cs.primary, size: DevLinkTokens.iconMd),
                       filled: true,
                       fillColor: inputFill,
                       contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 16),
+                          horizontal: DevLinkTokens.spaceLg, vertical: DevLinkTokens.spaceLg),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                         borderSide:
                             BorderSide(color: borderColor, width: 1.4),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(
-                            color: Color(0xFF8B5CF6), width: 2),
+                        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+                        borderSide: BorderSide(
+                            color: context.cs.primary, width: 2),
                       ),
                     ),
                     items: _frameworks.map((f) {
@@ -372,135 +374,129 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
                         value: f,
                         child: Text(f,
                             style: TextStyle(
-                                fontSize: 14, color: textPrimary)),
+                                fontSize: DevLinkTokens.fontLabel, color: textPrimary)),
                       );
                     }).toList(),
                     onChanged: (v) => setState(() => _selectedFramework = v),
                   ),
-                const SizedBox(height: 20),
+                const SizedBox(height: DevLinkTokens.spaceLg),
 
                 // Price
                 Text(
                   'Price (Optional)',
                   style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w900,
+                      fontSize: DevLinkTokens.fontLabel,
+                      fontWeight: FontWeight.w700,
                       color: textPrimary),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: DevLinkTokens.spaceSm),
                 TextFormField(
                   controller: _priceController,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
                   style: TextStyle(
                       color: textPrimary,
-                      fontSize: 14.5,
+                      fontSize: DevLinkTokens.fontLabel,
                       fontWeight: FontWeight.w600),
                   decoration: InputDecoration(
                     hintText: 'e.g. 500',
                     hintStyle:
-                        TextStyle(color: textSecondary, fontSize: 13.5),
-                    prefixIcon: const Icon(Icons.attach_money_rounded,
-                        color: Color(0xFF10B981), size: 20),
+                        TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontCaption),
+                    prefixIcon: Icon(Icons.attach_money_rounded,
+                        color: context.dl.success, size: DevLinkTokens.iconMd),
                     filled: true,
                     fillColor: inputFill,
                     contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 16),
+                        horizontal: DevLinkTokens.spaceLg, vertical: DevLinkTokens.spaceLg),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                       borderSide: BorderSide(color: borderColor, width: 1.4),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(
-                          color: Color(0xFF8B5CF6), width: 2),
+                      borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+                      borderSide: BorderSide(
+                          color: context.cs.primary, width: 2),
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: DevLinkTokens.spaceLg),
 
                 // Duration
                 Text(
                   'Estimated Duration (Optional)',
                   style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w900,
+                      fontSize: DevLinkTokens.fontLabel,
+                      fontWeight: FontWeight.w700,
                       color: textPrimary),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: DevLinkTokens.spaceSm),
                 TextFormField(
                   controller: _durationController,
                   style: TextStyle(
                       color: textPrimary,
-                      fontSize: 14.5,
+                      fontSize: DevLinkTokens.fontLabel,
                       fontWeight: FontWeight.w600),
                   decoration: InputDecoration(
                     hintText: 'e.g. 2 weeks',
                     hintStyle:
-                        TextStyle(color: textSecondary, fontSize: 13.5),
-                    prefixIcon: const Icon(Icons.schedule_rounded,
-                        color: Color(0xFFF59E0B), size: 20),
+                        TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontCaption),
+                    prefixIcon: Icon(Icons.schedule_rounded,
+                        color: context.dl.warning, size: DevLinkTokens.iconMd),
                     filled: true,
                     fillColor: inputFill,
                     contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 16),
+                        horizontal: DevLinkTokens.spaceLg, vertical: DevLinkTokens.spaceLg),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                       borderSide: BorderSide(color: borderColor, width: 1.4),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(
-                          color: Color(0xFF8B5CF6), width: 2),
+                      borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+                      borderSide: BorderSide(
+                          color: context.cs.primary, width: 2),
                     ),
                   ),
                 ),
-                const SizedBox(height: 30),
+                const SizedBox(height: DevLinkTokens.space2xl),
 
                 // Submit button
                 SizedBox(
                   width: double.infinity,
                   height: 58,
                   child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      gradient: const LinearGradient(
-                          colors: [Color(0xFF8B5CF6), Color(0xFF6D28D9)]),
-                      boxShadow: [
-                        BoxShadow(
-                            color: const Color(0xFF8B5CF6).withOpacity(0.40),
-                            blurRadius: 22,
-                            offset: const Offset(0, 10)),
-                      ],
+                    decoration: BoxDecoration(color: context.cs.primary, 
+                      borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+                      
+                      
                     ),
                     child: ElevatedButton(
                       onPressed: _isSubmitting ? null : _submit,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.transparent,
-                        foregroundColor: Colors.white,
+                        foregroundColor: context.cs.onPrimary,
                         shadowColor: Colors.transparent,
                         disabledBackgroundColor: Colors.transparent,
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16)),
+                            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
                       ),
                       child: _isSubmitting
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 22,
                               height: 22,
                               child: CircularProgressIndicator(
-                                  strokeWidth: 2.5, color: Colors.white),
+                                  strokeWidth: 2.5, color: context.cs.onPrimary),
                             )
                           : const Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.send_rounded, size: 20),
-                                SizedBox(width: 10),
+                                Icon(Icons.send_rounded, size: DevLinkTokens.iconMd),
+                                SizedBox(width: DevLinkTokens.spaceSm),
                                 Text(
                                   'SUBMIT APPLICATION',
                                   style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w900,
-                                      letterSpacing: 1.2),
+                                      fontSize: DevLinkTokens.fontLabel,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0),
                                 ),
                               ],
                             ),

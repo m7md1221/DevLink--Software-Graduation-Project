@@ -4,6 +4,7 @@ import '../../services/engagement_service.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
 import '../../widgets/dl/engagement_widgets.dart';
+import '../../theme/dl_context.dart';
 
 /// The programmer's delivery: Met or Not met with evidence for every requirement not yet accepted.
 class DeliveryFormPage extends StatefulWidget {
@@ -93,7 +94,7 @@ class _DeliveryFormPageState extends State<DeliveryFormPage> {
       backgroundColor: scheme.surface,
       appBar: AppBar(title: Text(revisionsUsed > 0 ? 'Revised delivery' : 'Submit delivery')),
       body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: width < 720 ? 16 : 32, vertical: DevLinkTokens.spaceXl),
+        padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 820),
@@ -167,13 +168,11 @@ class _DeliveryFormPageState extends State<DeliveryFormPage> {
           Wrap(spacing: DevLinkTokens.spaceSm, children: [
             ChoiceChip(
               label: const Text('Met'),
-              avatar: const Icon(Icons.check_rounded, size: 18),
               selected: claim == 'Met',
               onSelected: (_) => setState(() => _draft.claims[id] = 'Met'),
             ),
             ChoiceChip(
               label: const Text('Not met'),
-              avatar: const Icon(Icons.close_rounded, size: 18),
               selected: claim == 'NotMet',
               onSelected: (_) => setState(() => _draft.claims[id] = 'NotMet'),
             ),
