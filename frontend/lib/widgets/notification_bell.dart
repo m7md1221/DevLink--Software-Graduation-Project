@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../models/notification_model.dart';
 import '../services/notification_service.dart';
 import '../pages/Common/engagement_page.dart';
+import '../theme/dl_context.dart';
+import '../theme/devlink_tokens.dart';
 
 class NotificationBell extends StatefulWidget {
   final int userId;
@@ -55,7 +57,7 @@ class _NotificationBellState extends State<NotificationBell> {
       case 'like': return Icons.favorite_rounded;
       case 'comment': return Icons.comment_rounded;
       case 'accepted': return Icons.check_circle_rounded;
-      case 'approved': return Icons.verified_rounded;
+      case 'approved': return Icons.check_circle_outline_rounded;
       case 'engagement': return Icons.work_outline_rounded;
       default: return Icons.notifications_rounded;
     }
@@ -63,11 +65,11 @@ class _NotificationBellState extends State<NotificationBell> {
 
   Color _getIconColor(String type) {
     switch (type) {
-      case 'like': return const Color(0xFFEF4444);
-      case 'comment': return const Color(0xFF3B82F6);
-      case 'accepted': return const Color(0xFF10B981);
-      case 'approved': return const Color(0xFF8B5CF6);
-      default: return const Color(0xFF8B5CF6);
+      case 'like': return context.cs.error;
+      case 'comment': return context.cs.primary;
+      case 'accepted': return context.dl.success;
+      case 'approved': return context.cs.primary;
+      default: return context.cs.primary;
     }
   }
 
@@ -84,10 +86,10 @@ class _NotificationBellState extends State<NotificationBell> {
   @override
   Widget build(BuildContext context) {
     final isDark = widget.isDark;
-    final bgColor = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
-    final subTextColor = isDark ? Colors.white60 : Colors.grey.shade600;
-    final dividerColor = isDark ? Colors.white12 : Colors.grey.shade200;
+    final bgColor = context.cs.surfaceContainerLowest;
+    final textColor = context.cs.onSurface;
+    final subTextColor = context.cs.onSurfaceVariant;
+    final dividerColor = context.cs.outlineVariant;
 
     return MenuAnchor(
       controller: _menuController,
@@ -97,8 +99,8 @@ class _NotificationBellState extends State<NotificationBell> {
         padding: const WidgetStatePropertyAll(EdgeInsets.zero),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(color: isDark ? Colors.white12 : Colors.grey.shade200),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+            side: BorderSide(color: context.cs.outlineVariant),
           ),
         ),
         elevation: const WidgetStatePropertyAll(15),
@@ -106,17 +108,17 @@ class _NotificationBellState extends State<NotificationBell> {
       menuChildren: [
         Container(
           width: 340,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg, vertical: DevLinkTokens.spaceMd),
           decoration: BoxDecoration(border: Border(bottom: BorderSide(color: dividerColor))),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Notifications', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: textColor)),
+              Text('Notifications', style: TextStyle(fontSize: DevLinkTokens.fontBody, fontWeight: FontWeight.w700, color: textColor)),
               if (_unreadCount > 0)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(color: const Color(0xFFEF4444).withOpacity(0.1), borderRadius: BorderRadius.circular(10)),
-                  child: Text('$_unreadCount new', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFFEF4444))),
+                  padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceSm, vertical: DevLinkTokens.space2xs),
+                  decoration: BoxDecoration(color: context.cs.error.withOpacity(0.1), borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
+                  child: Text('$_unreadCount new', style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700, color: context.cs.error)),
                 ),
             ],
           ),
@@ -124,12 +126,12 @@ class _NotificationBellState extends State<NotificationBell> {
         if (_notifications.isEmpty)
           Container(
             width: 340,
-            padding: const EdgeInsets.all(30),
+            padding: const EdgeInsets.all(DevLinkTokens.space2xl),
             child: Column(
               children: [
-                Icon(Icons.notifications_off_rounded, size: 40, color: Colors.grey.withOpacity(0.5)),
-                const SizedBox(height: 10),
-                Text('No notifications yet', style: TextStyle(color: Colors.grey.shade500)),
+                Icon(Icons.notifications_off_rounded, size: DevLinkTokens.iconXl, color: context.cs.onSurfaceVariant.withOpacity(0.5)),
+                const SizedBox(height: DevLinkTokens.spaceSm),
+                Text('No notifications yet', style: TextStyle(color: context.cs.onSurfaceVariant)),
               ],
             ),
           )
@@ -155,7 +157,7 @@ class _NotificationBellState extends State<NotificationBell> {
                       }
                     },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg, vertical: DevLinkTokens.spaceMd),
                       decoration: BoxDecoration(
                         border: Border(bottom: BorderSide(color: dividerColor)),
                         color: notif.isRead ? Colors.transparent : _getIconColor(notif.type).withOpacity(0.05),
@@ -164,26 +166,26 @@ class _NotificationBellState extends State<NotificationBell> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(8),
+                            padding: const EdgeInsets.all(DevLinkTokens.spaceSm),
                             decoration: BoxDecoration(color: _getIconColor(notif.type).withOpacity(0.15), shape: BoxShape.circle),
-                            child: Icon(_getIcon(notif.type), color: _getIconColor(notif.type), size: 18),
+                            child: Icon(_getIcon(notif.type), color: _getIconColor(notif.type), size: DevLinkTokens.iconSm),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: DevLinkTokens.spaceMd),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(notif.title, style: TextStyle(fontWeight: notif.isRead ? FontWeight.w600 : FontWeight.w900, color: textColor, fontSize: 13)),
-                                const SizedBox(height: 4),
-                                Text(notif.message, style: TextStyle(color: subTextColor, fontSize: 12, height: 1.4)),
+                                Text(notif.title, style: TextStyle(fontWeight: notif.isRead ? FontWeight.w600 : FontWeight.w700, color: textColor, fontSize: DevLinkTokens.fontCaption)),
+                                const SizedBox(height: DevLinkTokens.spaceXs),
+                                Text(notif.message, style: TextStyle(color: subTextColor, fontSize: DevLinkTokens.fontMicro, height: 1.4)),
                               ],
                             ),
                           ),
                           if (!notif.isRead)
                             Container(
-                              margin: const EdgeInsets.only(top: 4, left: 8),
+                              margin: const EdgeInsetsDirectional.only(top: DevLinkTokens.spaceXs, start: DevLinkTokens.spaceSm),
                               width: 8, height: 8,
-                              decoration: const BoxDecoration(color: Color(0xFFEF4444), shape: BoxShape.circle),
+                              decoration: BoxDecoration(color: context.cs.error, shape: BoxShape.circle),
                             ),
                         ],
                       ),
@@ -198,6 +200,7 @@ class _NotificationBellState extends State<NotificationBell> {
         return Stack(
           children: [
             IconButton(
+              tooltip: _unreadCount > 0 ? 'Notifications, $_unreadCount unread' : 'Notifications',
               onPressed: () {
                 if (controller.isOpen) {
                   controller.close();
@@ -207,18 +210,17 @@ class _NotificationBellState extends State<NotificationBell> {
                   controller.open();
                 }
               },
-              icon: Icon(
-                Icons.notifications_rounded,
-                color: isDark ? Colors.white : const Color(0xFF1E293B),
-              ),
+              icon: Icon(Icons.notifications_outlined, color: context.cs.onSurfaceVariant),
             ),
             if (_unreadCount > 0)
-              Positioned(
-                right: 8, top: 8,
+              PositionedDirectional(
+                end: DevLinkTokens.spaceXs, top: DevLinkTokens.spaceXs,
                 child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(color: Color(0xFFEF4444), shape: BoxShape.circle),
-                  child: Text('$_unreadCount', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                  constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                  padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceXs),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: context.cs.error, borderRadius: BorderRadius.circular(DevLinkTokens.radiusFull)),
+                  child: Text(_unreadCount > 99 ? '99+' : '$_unreadCount', style: TextStyle(color: context.cs.onError, fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700)),
                 ),
               ),
           ],

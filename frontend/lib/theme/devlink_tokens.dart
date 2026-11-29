@@ -10,13 +10,44 @@ class DevLinkTokens {
   static const String fontLatin = 'IBMPlexSans';
   static const String fontArabic = 'IBMPlexSansArabic';
 
-  // Radius (§4).
+  // Radius (§4). Full is for avatars and round marks only.
   static const double radiusXs = 4;
   static const double radiusSm = 6; // buttons, inputs, chips, notices
   static const double radiusMd = 8; // cards
   static const double radiusLg = 12; // dialogs, sheets
+  static const double radiusFull = 999;
 
-  // Spacing (§4).
+  // Type scale (§3), for the few places that set a size instead of using a TextTheme role.
+  static const double fontMicro = 12; // labelSmall
+  static const double fontCaption = 13; // bodySmall
+  static const double fontLabel = 14; // labelLarge
+  static const double fontBodySmall = 15; // bodyMedium
+  static const double fontBody = 16; // bodyLarge
+  static const double fontTitle = 18; // titleMedium
+  static const double fontTitleLarge = 20; // titleLarge
+  static const double fontHeadline = 24; // headlineSmall
+  static const double fontHeadlineLarge = 28; // headlineLarge
+  static const double fontDisplay = 32; // displaySmall
+  static const double fontDisplayLarge = 44; // displayMedium
+
+  // Icon sizes: one set, aligned with the text it sits beside.
+  static const double iconSm = 16;
+  static const double iconMd = 20;
+  static const double iconLg = 24;
+  static const double iconXl = 32;
+  static const double iconHero = 48;
+
+  // Elevation (§4): flat by default; menus and dialogs keep a small Material lift.
+  static const double elevationNone = 0;
+  static const double elevationMenu = 3;
+  static const double elevationDialog = 6;
+
+  // Motion: short and consistent; zero when the platform asks for reduced motion.
+  static const Duration motionShort = Duration(milliseconds: 150);
+  static const Duration motionMedium = Duration(milliseconds: 250);
+
+  // Spacing (§4). 2xs is a hairline gap inside dense rows.
+  static const double space2xs = 2;
   static const double spaceXs = 4;
   static const double spaceSm = 8;
   static const double spaceMd = 12;

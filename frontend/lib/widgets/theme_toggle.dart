@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/theme_manager.dart';
+import '../theme/dl_context.dart';
+import '../theme/devlink_tokens.dart';
 
 class ThemeToggle extends StatelessWidget {
   final ThemeManager themeManager;
@@ -16,41 +18,16 @@ class ThemeToggle extends StatelessWidget {
     final isDark = themeManager.isDark;
 
     if (compact) {
-      // نسخة صغيرة (44x44) — للأزرار في الـ TopBar
-      return Material(
-        color: isDark ? const Color(0xFF1E293B) : Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        elevation: isDark ? 0 : 2,
-        shadowColor: Colors.black.withOpacity(0.1),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: () => themeManager.toggleTheme(),
-          child: Container(
-            width: 44,
-            height: 44,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: isDark
-                    ? const Color(0xFF334155)
-                    : const Color(0xFFE2E8F0),
-                width: 1.2,
-              ),
-            ),
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 250),
-              child: Icon(
-                isDark
-                    ? Icons.light_mode_rounded
-                    : Icons.dark_mode_rounded,
-                key: ValueKey(isDark),
-                color: isDark
-                    ? const Color(0xFFFBBF24)
-                    : const Color(0xFF6366F1),
-                size: 22,
-              ),
-            ),
+      // A standard 48 dp icon button, labelled for screen readers and on hover.
+      return IconButton(
+        tooltip: isDark ? 'Switch to light theme' : 'Switch to dark theme',
+        onPressed: () => themeManager.toggleTheme(),
+        icon: AnimatedSwitcher(
+          duration: context.motion(DevLinkTokens.motionMedium),
+          child: Icon(
+            isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+            key: ValueKey(isDark),
+            color: context.cs.onSurfaceVariant,
           ),
         ),
       );
@@ -58,23 +35,21 @@ class ThemeToggle extends StatelessWidget {
 
     // نسخة كبيرة مع text
     return Material(
-      color: isDark ? const Color(0xFF1E293B) : Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      elevation: 2,
+      color: context.cs.surfaceContainerLowest,
+      borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+      elevation: DevLinkTokens.elevationMenu,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         onTap: () => themeManager.toggleTheme(),
         child: Container(
           padding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 12,
+            horizontal: DevLinkTokens.spaceLg,
+            vertical: DevLinkTokens.spaceMd,
           ),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             border: Border.all(
-              color: isDark
-                  ? const Color(0xFF334155)
-                  : const Color(0xFFE2E8F0),
+              color: context.cs.outlineVariant,
               width: 1.2,
             ),
           ),
@@ -86,19 +61,19 @@ class ThemeToggle extends StatelessWidget {
                     ? Icons.light_mode_rounded
                     : Icons.dark_mode_rounded,
                 color: isDark
-                    ? const Color(0xFFFBBF24)
-                    : const Color(0xFF6366F1),
+                    ? context.dl.warning
+                    : context.cs.primary,
                 size: 20,
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: DevLinkTokens.spaceSm),
               Text(
                 isDark ? 'Light Mode' : 'Dark Mode',
                 style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w800,
+                  fontSize: DevLinkTokens.fontCaption,
+                  fontWeight: FontWeight.w700,
                   color: isDark
-                      ? const Color(0xFFF1F5F9)
-                      : const Color(0xFF334155),
+                      ? context.cs.onSurface
+                      : context.cs.onSurface,
                 ),
               ),
             ],

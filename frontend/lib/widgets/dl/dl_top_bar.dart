@@ -1,0 +1,100 @@
+import 'package:flutter/material.dart';
+
+import '../../theme/devlink_tokens.dart';
+import '../../theme/dl_context.dart';
+import '../../theme/theme_manager.dart';
+import '../notification_bell.dart';
+import '../theme_toggle.dart';
+
+/// One action in the top bar. Wide screens show the label beside the icon; phones show the icon with a tooltip.
+class DLTopBarAction {
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+
+  const DLTopBarAction({required this.icon, required this.label, required this.onPressed});
+}
+
+/// The app's top bar for signed-in members (§6 Navigation): surface, a 1 dp line, the wordmark at the start,
+/// and actions, notifications, theme and sign-out at the end.
+class DLTopBar extends StatelessWidget implements PreferredSizeWidget {
+  final int userId;
+  final ThemeManager themeManager;
+  final List<DLTopBarAction> actions;
+  final VoidCallback onSignOut;
+
+  const DLTopBar({
+    super.key,
+    required this.userId,
+    required this.themeManager,
+    required this.onSignOut,
+    this.actions = const [],
+  });
+
+  @override
+  Size get preferredSize => const Size.fromHeight(64);
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 900;
+    return AppBar(
+      toolbarHeight: 64,
+      automaticallyImplyLeading: false,
+      titleSpacing: context.gutter,
+      title: const DLWordmark(),
+      actions: [
+        for (final a in actions)
+          wide
+              ? Padding(
+                  padding: const EdgeInsetsDirectional.only(end: DevLinkTokens.spaceXs),
+                  child: TextButton.icon(
+                    onPressed: a.onPressed,
+                    icon: Icon(a.icon, size: DevLinkTokens.iconMd),
+                    label: Text(a.label),
+                    style: TextButton.styleFrom(foregroundColor: context.cs.onSurface),
+                  ),
+                )
+              : IconButton(
+                  tooltip: a.label,
+                  onPressed: a.onPressed,
+                  icon: Icon(a.icon, color: context.cs.onSurfaceVariant),
+                ),
+        NotificationBell(userId: userId, isDark: context.isDarkTheme),
+        ThemeToggle(themeManager: themeManager, compact: true),
+        IconButton(
+          tooltip: 'Sign out',
+          onPressed: onSignOut,
+          icon: Icon(Icons.logout_rounded, color: context.cs.onSurfaceVariant),
+        ),
+        SizedBox(width: context.gutter - DevLinkTokens.spaceSm),
+      ],
+    );
+  }
+}
+
+/// The DevLink mark and name, used in bars and on the welcome screen.
+class DLWordmark extends StatelessWidget {
+  final double size;
+
+  const DLWordmark({super.key, this.size = 32});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'DevLink',
+      header: true,
+      excludeSemantics: true,
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          width: size,
+          height: size,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: context.cs.primary, borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm)),
+          child: Icon(Icons.hub_outlined, size: size * 0.6, color: context.cs.onPrimary),
+        ),
+        const SizedBox(width: DevLinkTokens.spaceSm),
+        Text('DevLink', style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+      ]),
+    );
+  }
+}

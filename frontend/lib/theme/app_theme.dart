@@ -126,11 +126,25 @@ class AppTheme {
         disabledBorder: inputBorder(scheme.outlineVariant, 1),
       ),
 
+      // A selected chip must read as chosen at a glance: tinted fill, 2 dp primary border and a check, not a faint tint.
+      // The label keeps one colour (onSurface reads on both fills), because Chip does not resolve per-state text colours.
       chipTheme: ChipThemeData(
-        backgroundColor: scheme.surfaceContainerHigh,
-        side: BorderSide(color: scheme.outlineVariant),
-        labelStyle: textTheme.bodySmall?.copyWith(color: scheme.onSurface, fontWeight: FontWeight.w500),
+        color: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) return scheme.surfaceContainerHigh;
+          if (states.contains(WidgetState.selected)) return scheme.primaryContainer;
+          return scheme.surfaceContainerLowest;
+        }),
+        side: WidgetStateBorderSide.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) return BorderSide(color: scheme.outlineVariant);
+          if (states.contains(WidgetState.selected)) return BorderSide(color: scheme.primary, width: 2);
+          return BorderSide(color: scheme.outline);
+        }),
+        labelStyle: textTheme.labelLarge!.copyWith(fontWeight: FontWeight.w600, color: scheme.onSurface),
+        checkmarkColor: scheme.primary,
+        iconTheme: IconThemeData(size: DevLinkTokens.iconSm, color: scheme.onSurfaceVariant),
+        padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceSm, vertical: DevLinkTokens.spaceSm),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm)),
+        showCheckmark: true,
       ),
 
       dialogTheme: DialogThemeData(
@@ -186,7 +200,35 @@ class AppTheme {
         labelStyle: buttonLabel,
         unselectedLabelStyle: textTheme.labelLarge,
       ),
-      progressIndicatorTheme: ProgressIndicatorThemeData(color: scheme.primary),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: scheme.primary,
+        linearTrackColor: scheme.surfaceContainerHigh,
+        circularTrackColor: Colors.transparent,
+      ),
+      // Keyboard focus and hover must be visible on every control (§8, 2.4.7).
+      focusColor: scheme.primary.withValues(alpha: 0.16),
+      hoverColor: scheme.onSurface.withValues(alpha: 0.05),
+      highlightColor: scheme.onSurface.withValues(alpha: 0.08),
+      splashColor: scheme.primary.withValues(alpha: 0.10),
+      pageTransitionsTheme: const PageTransitionsTheme(builders: {
+        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.iOS: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.macOS: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+      }),
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor: scheme.surfaceContainerLowest,
+        selectedItemColor: scheme.primary,
+        unselectedItemColor: scheme.onSurfaceVariant,
+        selectedLabelStyle: textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+        unselectedLabelStyle: textTheme.labelMedium,
+        elevation: 0,
+        type: BottomNavigationBarType.fixed,
+      ),
+      switchTheme: SwitchThemeData(
+        trackOutlineColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? Colors.transparent : scheme.outline),
+      ),
       iconTheme: IconThemeData(color: scheme.onSurfaceVariant),
       checkboxTheme: CheckboxThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusXs)),
