@@ -84,7 +84,8 @@ void main() {
     await pumpCard(tester, _post(isProject: true));
     expect(find.text('Booking site for a salon'), findsOneWidget);
     expect(find.textContaining('3 requirements'), findsOneWidget);
-    expect(find.textContaining('\$300–500'), findsOneWidget);
+    // The range keeps word joiners around the dash so it never breaks across lines.
+    expect(find.textContaining('\$300⁠–⁠500'), findsOneWidget);
     expect(find.text('View project'), findsOneWidget);
   });
 
