@@ -1008,8 +1008,8 @@ class _SupportMessageDetailsPageState
                                       const SizedBox(width: DevLinkTokens.spaceSm),
                                       Text(
                                         _didReply
-                                            ? 'REPLY SENT'
-                                            : 'SEND REPLY',
+                                            ? 'Reply sent'
+                                            : 'Send reply',
                                         style: const TextStyle(
                                           fontSize: DevLinkTokens.fontLabel,
                                           fontWeight: FontWeight.w700,

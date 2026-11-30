@@ -301,7 +301,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
                     ),
                     if (!compact)
                       Text(
-                        'ADMINISTRATION PORTAL',
+                        'Administration',
                         style: TextStyle(
                           fontSize: DevLinkTokens.fontMicro,
                           letterSpacing: 0,
@@ -392,7 +392,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
                     ),
                     SizedBox(width: DevLinkTokens.spaceSm),
                     Text(
-                      'ADMIN CONTROL CENTER',
+                      'Admin control center',
                       style: TextStyle(
                         color: context.cs.onPrimary,
                         fontSize: DevLinkTokens.fontMicro,
@@ -667,7 +667,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
             ),
           ),
           Text(
-            'CONTROL PANEL',
+            'Control panel',
             style: TextStyle(
               fontSize: DevLinkTokens.fontMicro,
               letterSpacing: 0,

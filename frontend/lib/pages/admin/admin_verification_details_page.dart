@@ -720,7 +720,7 @@ class _AdminVerificationDetailsPageState
     final icon = _isVerified
         ? Icons.cancel_rounded
         : Icons.verified_rounded;
-    final label = _isVerified ? 'UNVERIFY' : 'VERIFY PROGRAMMER';
+    final label = _isVerified ? 'UNVERIFY' : 'Verify programmer';
     final desc = _isVerified
         ? 'Remove verification badge from this programmer'
         : 'Grant verification badge to this programmer';

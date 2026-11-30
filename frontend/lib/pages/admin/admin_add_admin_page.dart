@@ -255,7 +255,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                             Icon(Icons.done_all_rounded, size: DevLinkTokens.iconMd),
                             SizedBox(width: DevLinkTokens.spaceSm),
                             Text(
-                              'DONE',
+                              'Done',
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: DevLinkTokens.fontLabel,
@@ -985,7 +985,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                     Icon(Icons.person_add_rounded, size: DevLinkTokens.iconMd),
                     SizedBox(width: DevLinkTokens.spaceSm),
                     Text(
-                      'CREATE ADMIN ACCOUNT',
+                      'Create admin account',
                       style: TextStyle(
                         fontSize: DevLinkTokens.fontLabel,
                         fontWeight: FontWeight.w700,

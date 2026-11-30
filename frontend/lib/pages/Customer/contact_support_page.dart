@@ -491,7 +491,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                                         ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: context.cs.onPrimary))
                                         : const Icon(Icons.send_rounded, size: DevLinkTokens.iconMd),
                                     label: Text(
-                                      _isSending ? 'SENDING...' : 'SEND MESSAGE',
+                                      _isSending ? 'SENDING...' : 'Send message',
                                       style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0),
                                     ),
                                   ),

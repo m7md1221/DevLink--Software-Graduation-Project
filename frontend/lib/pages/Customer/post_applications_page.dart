@@ -430,7 +430,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
                           Icon(Icons.check_rounded, size: DevLinkTokens.iconMd),
                           SizedBox(width: DevLinkTokens.spaceSm),
                           Text(
-                            'ACCEPT THIS PROGRAMMER',
+                            'Accept this programmer',
                             style: TextStyle(
                               fontSize: DevLinkTokens.fontCaption,
                               fontWeight: FontWeight.w700,

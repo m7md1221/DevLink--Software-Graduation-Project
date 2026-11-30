@@ -492,7 +492,7 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
                                 Icon(Icons.send_rounded, size: DevLinkTokens.iconMd),
                                 SizedBox(width: DevLinkTokens.spaceSm),
                                 Text(
-                                  'SUBMIT APPLICATION',
+                                  'Submit application',
                                   style: TextStyle(
                                       fontSize: DevLinkTokens.fontLabel,
                                       fontWeight: FontWeight.w700,

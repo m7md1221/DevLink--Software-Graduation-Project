@@ -187,7 +187,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                       ),
                     ),
                     child: const Text(
-                      'GOT IT',
+                      'Got it',
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: DevLinkTokens.fontLabel,

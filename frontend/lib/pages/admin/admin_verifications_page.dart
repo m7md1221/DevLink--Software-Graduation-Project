@@ -405,15 +405,6 @@ class _AdminVerificationsPageState
             color: selected ? color : color.withOpacity(0.25),
             width: 1.5,
           ),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: color.withOpacity(0.35),
-                    blurRadius: 12,
-                    offset: const Offset(0, 6),
-                  ),
-                ]
-              : [],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

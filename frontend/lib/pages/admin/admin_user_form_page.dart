@@ -513,15 +513,6 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
             color: selected ? color : borderColor,
             width: 2,
           ),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: color.withOpacity(0.20),
-                    blurRadius: 14,
-                    offset: const Offset(0, 6),
-                  ),
-                ]
-              : [],
         ),
         child: Column(
           children: [
@@ -589,7 +580,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
                     ),
                     const SizedBox(width: DevLinkTokens.spaceSm),
                     Text(
-                      isEditing ? 'SAVE CHANGES' : 'CREATE USER',
+                      isEditing ? 'Save changes' : 'Create user',
                       style: const TextStyle(
                         fontSize: DevLinkTokens.fontLabel,
                         fontWeight: FontWeight.w700,
