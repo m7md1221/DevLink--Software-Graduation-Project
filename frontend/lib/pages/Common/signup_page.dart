@@ -20,8 +20,7 @@ class SignUpPage extends StatefulWidget {
   State<SignUpPage> createState() => _SignUpPageState();
 }
 
-class _SignUpPageState extends State<SignUpPage>
-    with TickerProviderStateMixin {
+class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _fade;
   late Animation<Offset> _slide;
@@ -138,16 +137,14 @@ class _SignUpPageState extends State<SignUpPage>
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(
-              builder: (_) =>
-                  CustomerProfileSetupPage(userId: userId),
+              builder: (_) => CustomerProfileSetupPage(userId: userId),
             ),
           );
         } else if (userType == 'Programmer') {
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(
-              builder: (_) =>
-                  ProgrammerProfileSetupPage(userId: userId),
+              builder: (_) => ProgrammerProfileSetupPage(userId: userId),
             ),
           );
         }
@@ -163,8 +160,7 @@ class _SignUpPageState extends State<SignUpPage>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(msg),
-        backgroundColor:
-            isError ? context.cs.error : context.dl.success,
+        backgroundColor: isError ? context.cs.error : context.dl.success,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
@@ -205,11 +201,20 @@ class _SignUpPageState extends State<SignUpPage>
           const SizedBox(height: DevLinkTokens.spaceXl),
           Text('Account type', style: context.tt.labelLarge),
           const SizedBox(height: DevLinkTokens.spaceSm),
-          Row(children: [
-            Expanded(child: _typeOption('Customer', 'Post projects', Icons.person_outline_rounded)),
-            const SizedBox(width: DevLinkTokens.spaceMd),
-            Expanded(child: _typeOption('Programmer', 'Find projects', Icons.code_rounded)),
-          ]),
+          // Side by side when there is room; stacked on narrow phones so no word breaks.
+          LayoutBuilder(
+            builder: (context, box) => box.maxWidth < 340
+                ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    _typeOption('Customer', 'Post projects', Icons.person_outline_rounded),
+                    const SizedBox(height: DevLinkTokens.spaceSm),
+                    _typeOption('Programmer', 'Find projects', Icons.code_rounded),
+                  ])
+                : Row(children: [
+                    Expanded(child: _typeOption('Customer', 'Post projects', Icons.person_outline_rounded)),
+                    const SizedBox(width: DevLinkTokens.spaceMd),
+                    Expanded(child: _typeOption('Programmer', 'Find projects', Icons.code_rounded)),
+                  ]),
+          ),
           const SizedBox(height: DevLinkTokens.spaceXl),
           FilledButton(
             onPressed: _isLoading ? null : _onSendCode,
@@ -321,10 +326,11 @@ class _SignUpPageState extends State<SignUpPage>
               const SizedBox(width: DevLinkTokens.spaceSm),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(value, style: context.tt.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w600, color: selected ? context.cs.onPrimaryContainer : context.cs.onSurface)),
-                  Text(subtitle, style: context.tt.bodySmall?.copyWith(
-                      color: selected ? context.cs.onPrimaryContainer : context.cs.onSurfaceVariant)),
+                  Text(value,
+                      style: context.tt.labelLarge
+                          ?.copyWith(fontWeight: FontWeight.w600, color: selected ? context.cs.onPrimaryContainer : context.cs.onSurface)),
+                  Text(subtitle,
+                      style: context.tt.bodySmall?.copyWith(color: selected ? context.cs.onPrimaryContainer : context.cs.onSurfaceVariant)),
                 ]),
               ),
               if (selected) Icon(Icons.check_circle_rounded, size: DevLinkTokens.iconMd, color: context.cs.primary),

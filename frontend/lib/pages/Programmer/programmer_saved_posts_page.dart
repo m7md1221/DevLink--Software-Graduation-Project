@@ -93,7 +93,7 @@ class _ProgrammerSavedPostsPageState extends State<ProgrammerSavedPostsPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Saved Projects',
+                            'Saved projects',
                             style: TextStyle(
                               fontSize: DevLinkTokens.fontTitleLarge,
                               fontWeight: FontWeight.w700,
@@ -163,7 +163,7 @@ class _ProgrammerSavedPostsPageState extends State<ProgrammerSavedPostsPage> {
             ),
             const SizedBox(height: DevLinkTokens.spaceLg),
             Text(
-              'No Saved Posts',
+              'No saved posts',
               style: TextStyle(
                   fontSize: DevLinkTokens.fontTitle,
                   fontWeight: FontWeight.w700,

@@ -82,9 +82,9 @@ class _ToastWidgetState extends State<_ToastWidget> with SingleTickerProviderSta
     final borderColor = widget.isError ? context.cs.error : context.dl.success;
     final icon = widget.isError ? Icons.error_outline_rounded : Icons.check_circle_rounded;
 
-    return Positioned(
+    return PositionedDirectional(
       top: 40,
-      right: 20,
+      end: 20,
       child: SlideTransition(
         position: _slideAnimation,
         child: FadeTransition(

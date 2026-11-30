@@ -92,16 +92,10 @@ class _DashboardPlaceholderPageState
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final bgColor = isDark
-        ? context.cs.inverseSurface
-        : context.dl.successC;
+    final bgColor = context.dl.successC;
     final cardColor = context.cs.surfaceContainerLowest;
-    final textPrimary = isDark
-        ? context.cs.surfaceContainerHigh
-        : context.dl.success;
-    final textSecondary = isDark
-        ? context.cs.outline
-        : context.cs.outline;
+    final textPrimary = context.dl.success;
+    final textSecondary = context.cs.outline;
     final borderColor = isDark
         ? context.cs.outlineVariant
         : primary.withOpacity(0.15);
@@ -111,14 +105,7 @@ class _DashboardPlaceholderPageState
       body: Stack(
         children: [
           
-          Positioned(
-            top: 200,
-            left: -140,
-            child: _glowCircle(
-              300,
-              primary.withOpacity(isDark ? 0.08 : 0.15),
-            ),
-          ),
+          
           
 
           // ===== Content (Responsive + maxWidth) =====
@@ -484,12 +471,8 @@ class _DashboardPlaceholderPageState
     required bool isDesktop,
   }) {
     final cardColor = context.cs.surfaceContainerLowest;
-    final textPrimary = isDark
-        ? context.cs.surfaceContainerHigh
-        : context.dl.success;
-    final textSecondary = isDark
-        ? context.cs.outline
-        : context.cs.outline;
+    final textPrimary = context.dl.success;
+    final textSecondary = context.cs.outline;
 
     return Container(
       padding: EdgeInsets.symmetric(
@@ -548,9 +531,7 @@ class _DashboardPlaceholderPageState
     final city = _profile?['city'] ?? '-';
     final country = _profile?['country'] ?? '-';
 
-    final textPrimary = isDark
-        ? context.cs.surfaceContainerHigh
-        : context.dl.success;
+    final textPrimary = context.dl.success;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -558,7 +539,7 @@ class _DashboardPlaceholderPageState
         Padding(
           padding: const EdgeInsetsDirectional.only(start: DevLinkTokens.spaceXs, bottom: DevLinkTokens.spaceMd),
           child: Text(
-            'Profile Information',
+            'Profile information',
             style: TextStyle(
               fontSize: isDesktop ? DevLinkTokens.fontTitle : DevLinkTokens.fontBody,
               fontWeight: FontWeight.w700,
@@ -569,7 +550,7 @@ class _DashboardPlaceholderPageState
         ),
         _infoCard(
           icon: Icons.phone_rounded,
-          label: 'Phone Number',
+          label: 'Phone number',
           value: phone,
           color: context.cs.primary,
           isDark: isDark,
@@ -607,15 +588,9 @@ class _DashboardPlaceholderPageState
     Widget? trailing,
   }) {
     final cardColor = context.cs.surfaceContainerLowest;
-    final textPrimary = isDark
-        ? context.cs.surfaceContainerHigh
-        : context.dl.success;
-    final textSecondary = isDark
-        ? context.cs.outline
-        : context.cs.outline;
-    final borderColor = isDark
-        ? context.cs.outlineVariant
-        : context.dl.successC;
+    final textPrimary = context.dl.success;
+    final textSecondary = context.cs.outline;
+    final borderColor = context.dl.successC;
 
     return Container(
       padding: EdgeInsets.symmetric(
@@ -709,7 +684,7 @@ class _DashboardPlaceholderPageState
                   ),
                   const SizedBox(width: DevLinkTokens.spaceSm),
                   Text(
-                    'Coming Soon',
+                    'Coming soon',
                     style: TextStyle(
                       fontSize: isDesktop ? DevLinkTokens.fontTitle : DevLinkTokens.fontBody,
                       fontWeight: FontWeight.w700,

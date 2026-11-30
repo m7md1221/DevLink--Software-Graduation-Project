@@ -453,7 +453,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
             ),
             const SizedBox(height: DevLinkTokens.spaceXl),
 
-            _buildLabel('User Type', isDark),
+            _buildLabel('User type', isDark),
             const SizedBox(height: DevLinkTokens.spaceMd),
             Row(
               children: [

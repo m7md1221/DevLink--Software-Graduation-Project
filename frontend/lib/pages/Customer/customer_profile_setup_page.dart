@@ -172,9 +172,7 @@ class _CustomerProfileSetupPageState
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardColor = context.cs.surfaceContainerLowest;
     final textPrimary = context.cs.onSurface;
-    final textSecondary = isDark
-        ? context.cs.outline
-        : context.cs.outline;
+    final textSecondary = context.cs.outline;
 
     final screenWidth = MediaQuery.of(context).size.width;
     final isDesktop = screenWidth > 1100;
@@ -390,7 +388,7 @@ class _CustomerProfileSetupPageState
 
                               Center(
                                 child: Text(
-                                  'Complete Your Profile',
+                                  'Complete your profile',
                                   style: TextStyle(
                                     fontSize: isDesktop ? DevLinkTokens.fontDisplay : DevLinkTokens.fontHeadline,
                                     fontWeight: FontWeight.w700,
@@ -757,12 +755,8 @@ class _CustomerProfileSetupPageState
 
   Widget _buildImagePicker(bool isDark, {required bool isDesktop}) {
     final hasImage = _imageFile != null || _webImageBytes != null;
-    final textSecondary = isDark
-        ? context.cs.outline
-        : context.cs.outline;
-    final textMuted = isDark
-        ? context.cs.outline
-        : context.cs.outline;
+    final textSecondary = context.cs.outline;
+    final textMuted = context.cs.outline;
 
     final imageSize = isDesktop ? 150.0 : 120.0;
     final iconSize = isDesktop ? 62.0 : 50.0;
@@ -782,9 +776,7 @@ class _CustomerProfileSetupPageState
                   border: Border.all(
                     color: hasImage
                         ? accentColor
-                        : (isDark
-                            ? context.cs.outlineVariant
-                            : context.cs.outlineVariant),
+                        : (context.cs.outlineVariant),
                     width: 3,
                   ),
                   
@@ -797,9 +789,9 @@ class _CustomerProfileSetupPageState
                   ),
                 ),
               ),
-              Positioned(
+              PositionedDirectional(
                 bottom: 0,
-                right: 0,
+                end: 0,
                 child: Container(
                   padding: EdgeInsets.all(isDesktop ? DevLinkTokens.spaceSm : DevLinkTokens.spaceSm),
                   decoration: BoxDecoration(
@@ -893,9 +885,7 @@ class _CustomerProfileSetupPageState
     return Icon(
       Icons.person_rounded,
       size: iconSize,
-      color: isDark
-          ? context.cs.onSurfaceVariant
-          : context.cs.onSurfaceVariant,
+      color: context.cs.onSurfaceVariant,
     );
   }
 

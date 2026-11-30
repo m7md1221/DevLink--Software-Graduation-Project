@@ -170,9 +170,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardColor = context.cs.surfaceContainerLowest;
     final textPrimary = context.cs.onSurface;
-    final textSecondary = isDark
-        ? context.cs.outline
-        : context.cs.outline;
+    final textSecondary = context.cs.outline;
 
     showDialog(
       context: context,
@@ -317,9 +315,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final cardColor = context.cs.surfaceContainerLowest;
-    final textPrimary = isDark
-        ? context.cs.surfaceContainerHigh
-        : context.cs.primary;
+    final textPrimary = context.cs.primary;
     final textSecondary = context.cs.onSurfaceVariant;
     final borderColor = context.cs.outlineVariant;
     final iconColor = context.cs.onSurface;
@@ -487,25 +483,25 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
     final tips = [
       {
         'icon': Icons.security_rounded,
-        'title': 'Strong Password',
+        'title': 'Strong password',
         'desc': 'Use 10+ characters with mix of letters, numbers & symbols',
         'color': context.cs.error,
       },
       {
         'icon': Icons.verified_user_rounded,
-        'title': 'Full Access',
+        'title': 'Full access',
         'desc': 'Admins can manage users, posts, and verify programmers',
         'color': context.dl.success,
       },
       {
         'icon': Icons.share_rounded,
-        'title': 'Share Carefully',
+        'title': 'Share carefully',
         'desc': 'Never share admin credentials with untrusted people',
         'color': context.cs.primary,
       },
       {
         'icon': Icons.history_rounded,
-        'title': 'Track Activity',
+        'title': 'Track activity',
         'desc': 'All admin actions are logged for security purposes',
         'color': context.dl.warning,
       },
@@ -541,7 +537,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
               ),
               const SizedBox(width: DevLinkTokens.spaceSm),
               Text(
-                'Security Tips',
+                'Security tips',
                 style: TextStyle(
                   fontSize: DevLinkTokens.fontBodySmall,
                   fontWeight: FontWeight.w700,
@@ -658,7 +654,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
               Row(
                 children: [
                   Text(
-                    'Add New Admin',
+                    'Add new admin',
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontTitleLarge,
                       fontWeight: FontWeight.w700,
@@ -744,7 +740,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
             const SizedBox(height: DevLinkTokens.spaceLg),
             Center(
               child: Text(
-                'Admin Account',
+                'Admin account',
                 style: TextStyle(
                   fontSize: DevLinkTokens.fontTitle,
                   fontWeight: FontWeight.w700,

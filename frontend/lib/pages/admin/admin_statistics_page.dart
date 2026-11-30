@@ -309,7 +309,7 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Total Users Growth', style: TextStyle(fontSize: DevLinkTokens.fontBody, fontWeight: FontWeight.w700, color: textPrimary)),
+          Text('Total users growth', style: TextStyle(fontSize: DevLinkTokens.fontBody, fontWeight: FontWeight.w700, color: textPrimary)),
           Text('Current: ${totalUsers.toInt()} users', style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary)),
           const SizedBox(height: DevLinkTokens.spaceLg),
           AspectRatio(
@@ -385,7 +385,7 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('User Distribution', style: TextStyle(fontSize: DevLinkTokens.fontBody, fontWeight: FontWeight.w700, color: textPrimary)),
+          Text('User distribution', style: TextStyle(fontSize: DevLinkTokens.fontBody, fontWeight: FontWeight.w700, color: textPrimary)),
           const SizedBox(height: DevLinkTokens.spaceLg),
           AspectRatio(
             aspectRatio: 1.5,

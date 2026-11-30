@@ -456,7 +456,7 @@ class _AdminVerificationDetailsPageState
               ),
               const SizedBox(width: DevLinkTokens.spaceSm),
               Text(
-                'Profile Information',
+                'Profile information',
                 style: TextStyle(
                   fontSize: isDesktop ? DevLinkTokens.fontBody : DevLinkTokens.fontLabel,
                   fontWeight: FontWeight.w700,
@@ -611,7 +611,7 @@ class _AdminVerificationDetailsPageState
           if (hasCertificate)
             _documentButton(
               icon: Icons.verified_rounded,
-              label: 'View Certificate',
+              label: 'View certificate',
               color: context.dl.success,
               isDark: isDark,
               onTap: () => _openUrl(

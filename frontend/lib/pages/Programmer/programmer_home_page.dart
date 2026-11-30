@@ -58,19 +58,19 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
   List<Map<String, dynamic>> get _proTips => [
     {
       'icon': Icons.rocket_launch_rounded,
-      'title': 'Apply Fast',
+      'title': 'Apply fast',
       'desc': 'Submit proposals early to increase acceptance chances.',
       'color': context.dl.warning,
     },
     {
       'icon': Icons.star_rounded,
-      'title': 'Build Your Rating',
+      'title': 'Build your rating',
       'desc': 'Deliver quality work to earn 5-star reviews.',
       'color': context.dl.success,
     },
     {
       'icon': Icons.verified_rounded,
-      'title': 'Get Verified',
+      'title': 'Get verified',
       'desc': 'Upload certificates for the verified badge.',
       'color': context.cs.primary,
     },
@@ -362,7 +362,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Find Projects',
+                              'Find projects',
                               style: TextStyle(
                                 fontSize: DevLinkTokens.fontBody,
                                 fontWeight: FontWeight.w700,
@@ -571,7 +571,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                           color: _proTips[_currentTipIndex]['color'] as Color),
                       const SizedBox(width: DevLinkTokens.spaceXs),
                       Text(
-                        'Pro Tip',
+                        'Pro tip',
                         style: TextStyle(
                           fontSize: DevLinkTokens.fontCaption,
                           fontWeight: FontWeight.w700,
@@ -640,7 +640,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                       size: DevLinkTokens.iconSm, color: context.cs.primary),
                   const SizedBox(width: DevLinkTokens.spaceXs),
                   Text(
-                    'Suggested People',
+                    'Suggested people',
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontCaption,
                       fontWeight: FontWeight.w700,

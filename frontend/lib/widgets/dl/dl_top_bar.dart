@@ -41,7 +41,8 @@ class DLTopBar extends StatelessWidget implements PreferredSizeWidget {
       toolbarHeight: 64,
       automaticallyImplyLeading: false,
       titleSpacing: context.gutter,
-      title: const DLWordmark(),
+      // Narrow phones keep the mark only, so the actions never crowd the name.
+      title: DLWordmark(showName: MediaQuery.sizeOf(context).width >= 400),
       actions: [
         for (final a in actions)
           wide
@@ -75,8 +76,9 @@ class DLTopBar extends StatelessWidget implements PreferredSizeWidget {
 /// The DevLink mark and name, used in bars and on the welcome screen.
 class DLWordmark extends StatelessWidget {
   final double size;
+  final bool showName;
 
-  const DLWordmark({super.key, this.size = 32});
+  const DLWordmark({super.key, this.size = 32, this.showName = true});
 
   @override
   Widget build(BuildContext context) {
@@ -92,8 +94,10 @@ class DLWordmark extends StatelessWidget {
           decoration: BoxDecoration(color: context.cs.primary, borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm)),
           child: Icon(Icons.hub_outlined, size: size * 0.6, color: context.cs.onPrimary),
         ),
-        const SizedBox(width: DevLinkTokens.spaceSm),
-        Text('DevLink', style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+        if (showName) ...[
+          const SizedBox(width: DevLinkTokens.spaceSm),
+          Text('DevLink', style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+        ],
       ]),
     );
   }

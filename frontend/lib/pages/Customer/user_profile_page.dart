@@ -10,6 +10,8 @@ import '../../widgets/theme_toggle.dart';
 import 'widgets/post_card.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
+import '../../widgets/dl/dl_components.dart';
+import '../../widgets/dl/dl_widgets.dart';
 
 class UserProfilePage extends StatefulWidget {
   final int userId;
@@ -464,10 +466,10 @@ class _UserProfilePageState extends State<UserProfilePage> {
       child: Column(
         children: [
           Container(
-            height: isMobile ? 100 : 120,
+            height: isMobile ? 72 : 88,
             decoration: BoxDecoration(
               borderRadius: const BorderRadius.vertical(top: Radius.circular(DevLinkTokens.radiusMd)),
-              color: accent,
+              color: context.cs.surfaceContainerHigh,
             ),
           ),
           Padding(
@@ -485,14 +487,11 @@ class _UserProfilePageState extends State<UserProfilePage> {
                       color: cardColor,
                       border: Border.all(color: cardColor, width: 4),
                     ),
-                    child: ClipOval(
-                      child: _profile!.hasImage
-                          ? Image.network(MediaUrl.resolve(_profile!.avatarUrl), fit: BoxFit.cover)
-                          : Icon(
-                              _profile!.userType == 'Programmer' ? Icons.code_rounded : Icons.person_rounded,
-                              color: accent,
-                              size: isMobile ? 36 : 40,
-                            ),
+                    child: DLAvatar(
+                      name: _profile!.nickname,
+                      imageUrl: _profile!.hasImage ? MediaUrl.resolve(_profile!.avatarUrl) : null,
+                      size: isMobile ? 72 : 82,
+                      fallbackIcon: _profile!.userType == 'Programmer' ? Icons.code_rounded : Icons.person_outline_rounded,
                     ),
                   ),
                 ),
@@ -516,8 +515,11 @@ class _UserProfilePageState extends State<UserProfilePage> {
                             ),
                           ),
                           if (_profile!.isVerified == true) ...[
-                            const SizedBox(width: DevLinkTokens.spaceXs),
-                            Icon(Icons.verified_rounded, color: context.dl.success, size: DevLinkTokens.iconSm),
+                            const SizedBox(width: DevLinkTokens.spaceSm),
+                            const Tooltip(
+                              message: 'Identity and selected evidence reviewed by DevLink admins — not a skills guarantee',
+                              child: DLStatusChip(label: 'Verified', icon: Icons.verified_outlined, kind: DLChipKind.info),
+                            ),
                           ],
                         ],
                       ),
@@ -529,17 +531,10 @@ class _UserProfilePageState extends State<UserProfilePage> {
                         style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary),
                       ),
                       const SizedBox(height: DevLinkTokens.spaceSm),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceMd, vertical: DevLinkTokens.spaceXs),
-                        decoration: BoxDecoration(
-                          color: accent.withOpacity(0.12),
-                          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                          border: Border.all(color: accent.withOpacity(0.3)),
-                        ),
-                        child: Text(
-                          _profile!.userType,
-                          style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700, color: accent),
-                        ),
+                      DLStatusChip(
+                        label: _profile!.userType,
+                        icon: _profile!.userType == 'Programmer' ? Icons.code_rounded : Icons.person_outline_rounded,
+                        kind: DLChipKind.neutral,
                       ),
                     ],
                   ),

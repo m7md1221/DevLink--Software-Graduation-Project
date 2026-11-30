@@ -4,8 +4,7 @@ import '../../services/project_service.dart';
 import '../../theme/devlink_tokens.dart';
 
 DevLinkColors _dl(BuildContext context) =>
-    Theme.of(context).extension<DevLinkColors>() ??
-    (Theme.of(context).brightness == Brightness.dark ? DevLinkColors.dark : DevLinkColors.light);
+    Theme.of(context).extension<DevLinkColors>() ?? (Theme.of(context).brightness == Brightness.dark ? DevLinkColors.dark : DevLinkColors.light);
 
 /// The number square used in front of every acceptance criterion.
 class DLNumberChip extends StatelessWidget {
@@ -289,7 +288,8 @@ class DLReadinessPanel extends StatelessWidget {
 String formatBudget(double? min, double? max) {
   String n(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
   if (min == null && max == null) return '—';
-  if (min != null && max != null && min != max) return '\$${n(min)}–${n(max)}';
+  // Word joiners keep a range on one line (§7: values never break or reorder).
+  if (min != null && max != null && min != max) return '\$${n(min)}⁠–⁠${n(max)}';
   return '\$${n((min ?? max)!)}';
 }
 
@@ -352,8 +352,7 @@ class DLAnswerList extends StatelessWidget {
                         chipFor(answers[i].response),
                         if ((answers[i].note ?? '').trim().isNotEmpty) ...[
                           const SizedBox(height: DevLinkTokens.spaceSm),
-                          Text(answers[i].note!.trim(),
-                              style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                          Text(answers[i].note!.trim(), style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
                         ],
                       ],
                     ),

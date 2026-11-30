@@ -54,19 +54,19 @@ class _CustomerHomePageState extends State<CustomerHomePage>
   List<Map<String, dynamic>> get _proTips => [
     {
       'icon': Icons.photo_camera_rounded,
-      'title': 'Complete Your Profile',
+      'title': 'Complete your profile',
       'desc': 'Add a profile photo to get 3x more engagement.',
       'color': context.cs.primary,
     },
     {
       'icon': Icons.bolt_rounded,
-      'title': 'Be Fast',
+      'title': 'Be fast',
       'desc': 'Reply quickly to build trust with clients.',
       'color': context.dl.warning,
     },
     {
       'icon': Icons.verified_rounded,
-      'title': 'Get Verified',
+      'title': 'Get verified',
       'desc': 'Upload certificates for the verified badge.',
       'color': context.dl.success,
     },
@@ -643,7 +643,7 @@ class _CustomerHomePageState extends State<CustomerHomePage>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Your Stats',
+                'Your stats',
                 style: TextStyle(
                   fontSize: DevLinkTokens.fontCaption,
                   fontWeight: FontWeight.w700,
@@ -765,7 +765,7 @@ class _CustomerHomePageState extends State<CustomerHomePage>
                   Icon(Icons.people_alt_rounded, size: DevLinkTokens.iconSm, color: context.cs.primary),
                   const SizedBox(width: DevLinkTokens.spaceXs),
                   Text(
-                    'Suggested People',
+                    'Suggested people',
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontCaption,
                       fontWeight: FontWeight.w700,
@@ -870,7 +870,7 @@ class _CustomerHomePageState extends State<CustomerHomePage>
                       Icon(_proTips[_currentTipIndex]['icon'], size: DevLinkTokens.iconSm, color: _proTips[_currentTipIndex]['color']),
                       const SizedBox(width: DevLinkTokens.spaceXs),
                       Text(
-                        'Pro Tip',
+                        'Pro tip',
                         style: TextStyle(
                           fontSize: DevLinkTokens.fontCaption,
                           fontWeight: FontWeight.w700,

@@ -188,7 +188,7 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
           icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
         ),
         title: Text(
-          'Apply to Post',
+          'Apply to post',
           style: TextStyle(
               color: textPrimary,
               fontWeight: FontWeight.w700,

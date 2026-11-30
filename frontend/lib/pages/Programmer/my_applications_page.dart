@@ -136,15 +136,16 @@ class _MyApplicationsPageState extends State<MyApplicationsPage> {
                 children: [
                   Text(r['projectTitle'] ?? '', style: theme.textTheme.titleMedium),
                   const SizedBox(height: DevLinkTokens.spaceXs),
-                  Text('${coverageLabel(r['coverage'] as Map<String, dynamic>?)} · ${formatBudget(amount, amount)} · ${formatDeadline(r['durationDays'] as int?)}',
+                  Text(
+                      '${coverageLabel(r['coverage'] as Map<String, dynamic>?)} · ${formatBudget(amount, amount)} · ${formatDeadline(r['durationDays'] as int?)}',
                       style: theme.textTheme.bodyMedium),
-                  if (when.isNotEmpty)
-                    Text(when, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                  if (when.isNotEmpty) Text(when, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                  const SizedBox(height: DevLinkTokens.spaceSm),
+                  _chip(r),
                 ],
               ),
             ),
-            const SizedBox(width: DevLinkTokens.spaceMd),
-            _chip(r),
+            const SizedBox(width: DevLinkTokens.spaceSm),
             Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
           ],
         ),

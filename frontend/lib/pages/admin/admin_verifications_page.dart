@@ -115,9 +115,7 @@ class _AdminVerificationsPageState
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final cardColor = context.cs.surfaceContainerLowest;
-    final textPrimary = isDark
-        ? context.cs.surfaceContainerHigh
-        : context.dl.success;
+    final textPrimary = context.dl.success;
     final textSecondary = context.cs.onSurfaceVariant;
     final borderColor = context.cs.outlineVariant;
     final iconColor = context.cs.onSurface;
@@ -245,7 +243,7 @@ class _AdminVerificationsPageState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'User Verification',
+                  'User verification',
                   style: TextStyle(
                     fontSize: isDesktop ? DevLinkTokens.fontHeadline : DevLinkTokens.fontTitleLarge,
                     fontWeight: FontWeight.w700,
@@ -402,7 +400,7 @@ class _AdminVerificationsPageState
           color: selected
               ? color
               : color.withOpacity(isDark ? 0.20 : 0.10),
-          borderRadius: BorderRadius.circular(DevLinkTokens.radiusFull),
+          borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm),
           border: Border.all(
             color: selected ? color : color.withOpacity(0.25),
             width: 1.5,
@@ -745,7 +743,7 @@ class _AdminVerificationsPageState
           ),
           const SizedBox(height: DevLinkTokens.spaceLg),
           Text(
-            'No Programmers Found',
+            'No programmers found',
             style: TextStyle(
               fontSize: DevLinkTokens.fontBody,
               fontWeight: FontWeight.w700,

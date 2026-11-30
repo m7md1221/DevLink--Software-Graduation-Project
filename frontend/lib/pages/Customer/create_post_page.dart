@@ -222,14 +222,9 @@ class _CreatePostPageState extends State<CreatePostPage> {
       // ===== العصر الجديد للـ AppBar =====
       appBar: AppBar(
         elevation: DevLinkTokens.elevationNone,
-        backgroundColor: Colors.transparent,
+        backgroundColor: context.cs.surfaceContainerLowest,
         automaticallyImplyLeading: false,
-        flexibleSpace: Container(
-          decoration: BoxDecoration(color: context.cs.surface, 
-            
-            
-          ),
-        ),
+        
         leading: Padding(
           padding: const EdgeInsets.all(DevLinkTokens.spaceSm),
           child: Material(
@@ -238,7 +233,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
             child: InkWell(
               borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               onTap: () => Navigator.pop(context, false),
-              child: Icon(Icons.arrow_back_rounded, color: context.cs.onPrimary),
+              child: Icon(Icons.arrow_back_rounded, color: context.cs.onSurface),
             ),
           ),
         ),
@@ -250,12 +245,12 @@ class _CreatePostPageState extends State<CreatePostPage> {
                 color: context.cs.surfaceContainerLowest.withOpacity(0.2),
                 borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               ),
-              child: Icon(Icons.edit_note_rounded, color: context.cs.onPrimary, size: DevLinkTokens.iconSm),
+              child: Icon(Icons.edit_note_rounded, color: context.cs.onSurface, size: DevLinkTokens.iconSm),
             ),
             const SizedBox(width: DevLinkTokens.spaceSm),
             Text(
-              'Create Post',
-              style: TextStyle(color: context.cs.onPrimary, fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontTitle),
+              'Create post',
+              style: TextStyle(color: context.cs.onSurface, fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontTitle),
             ),
           ],
         ),
@@ -390,9 +385,9 @@ class _CreatePostPageState extends State<CreatePostPage> {
                                       ? Image.memory(_previewBytes[img.path]!, fit: BoxFit.cover)
                                       : Image.file(File(img.path), fit: BoxFit.cover),
                                 ),
-                                Positioned(
+                                PositionedDirectional(
                                   top: 6,
-                                  right: 6,
+                                  end: 6,
                                   child: InkWell(
                                     onTap: () => _removeImage(i),
                                     child: Container(
@@ -411,7 +406,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                         width: double.infinity,
                         child: _toolButton(
                           icon: Icons.photo_library_rounded,
-                          label: 'Add Photos',
+                          label: 'Add photos',
                           color: context.dl.success,
                           onTap: _pickImages,
                           cardColor: cardColor,
@@ -452,7 +447,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
               Icon(Icons.gpp_maybe_rounded, color: context.cs.error, size: DevLinkTokens.iconMd),
               const SizedBox(width: DevLinkTokens.spaceSm),
               Text(
-                'Community Guidelines',
+                'Community guidelines',
                 style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: context.cs.error),
               ),
             ],

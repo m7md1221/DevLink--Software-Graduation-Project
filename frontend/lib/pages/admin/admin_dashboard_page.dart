@@ -91,9 +91,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
         Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark
-          ? context.cs.surface
-          : context.cs.surface,
+      backgroundColor: context.cs.surface,
       body: Stack(
         children: [
           Positioned.fill(
@@ -226,10 +224,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
         Positioned.fill(
           child: CustomPaint(
             painter: _GridPainter(
-              color: isDark
-                  ? context.cs.surfaceContainerLowest.withOpacity(0.025)
-                  : context.cs.outline
-                      .withOpacity(0.045),
+              color: context.cs.outline.withOpacity(0.045),
             ),
           ),
         ),
@@ -263,14 +258,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
         vertical: DevLinkTokens.spaceMd,
       ),
       decoration: BoxDecoration(
-        color: isDark
-            ? context.cs.surface.withOpacity(0.94)
-            : context.cs.surfaceContainerLowest.withOpacity(0.94),
+        color: context.cs.surfaceContainerLowest.withOpacity(0.94),
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         border: Border.all(
-          color: isDark
-              ? context.cs.surfaceContainerLowest.withOpacity(0.07)
-              : context.cs.outlineVariant,
+          color: context.cs.outlineVariant,
         ),
       ),
       child: LayoutBuilder(
@@ -305,9 +296,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
                         fontSize: DevLinkTokens.fontTitleLarge,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0,
-                        color: isDark
-                            ? context.cs.onPrimary
-                            : context.cs.onSurface,
+                        color: context.cs.onSurface,
                       ),
                     ),
                     if (!compact)
@@ -317,9 +306,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
                           fontSize: DevLinkTokens.fontMicro,
                           letterSpacing: 0,
                           fontWeight: FontWeight.w700,
-                          color: isDark
-                              ? context.cs.onPrimary
-                              : context.cs.onSurfaceVariant,
+                          color: context.cs.onSurfaceVariant,
                         ),
                       ),
                   ],
@@ -365,14 +352,14 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
       padding: EdgeInsets.all(compact ? DevLinkTokens.spaceXl : DevLinkTokens.space2xl),
       decoration: BoxDecoration(color: context.cs.primary, 
         
-        borderRadius: BorderRadius.circular(DevLinkTokens.radiusFull),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         
       ),
       child: Stack(
         children: [
           
-          Positioned(
-            right: compact ? 0 : 30,
+          PositionedDirectional(
+            end: compact ? 0 : 30,
             bottom: -25,
             child: Icon(
               Icons.code_rounded,
@@ -390,7 +377,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
                 ),
                 decoration: BoxDecoration(
                   color: context.cs.surfaceContainerLowest.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusFull),
+                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm),
                   border: Border.all(
                     color: context.cs.surfaceContainerLowest.withOpacity(0.18),
                   ),
@@ -514,9 +501,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
                   fontSize: DevLinkTokens.fontTitleLarge,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0,
-                  color: isDark
-                      ? context.cs.onPrimary
-                      : context.cs.onSurface,
+                  color: context.cs.onSurface,
                 ),
               ),
               const SizedBox(height: DevLinkTokens.spaceXs),
@@ -524,9 +509,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
                 'Everything you need, in one place.',
                 style: TextStyle(
                   fontSize: DevLinkTokens.fontMicro,
-                  color: isDark
-                      ? context.cs.onPrimary
-                      : context.cs.onSurfaceVariant,
+                  color: context.cs.onSurfaceVariant,
                 ),
               ),
             ],
@@ -568,7 +551,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
   List<Widget> _buildCards(bool isDark) {
     return [
       _moduleCard(
-        title: 'User Management',
+        title: 'User management',
         subtitle: 'Manage platform accounts',
         description: 'Users & roles',
         icon: Icons.people_alt_rounded,
@@ -578,7 +561,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
         number: '01',
       ),
       _moduleCard(
-        title: 'Posts Management',
+        title: 'Posts management',
         subtitle: 'Review project requests',
         description: 'Posts & moderation',
         icon: Icons.article_rounded,
@@ -599,7 +582,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
         number: '03',
       ),
       _moduleCard(
-        title: 'Support Center',
+        title: 'Support center',
         subtitle: 'Manage support requests',
         description: 'Tickets & assistance',
         icon: Icons.support_agent_rounded,
@@ -620,7 +603,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
         number: '05',
       ),
       _moduleCard(
-        title: 'Add Administrator',
+        title: 'Add administrator',
         subtitle: 'Create an admin account',
         description: 'Access management',
         icon: Icons.admin_panel_settings_rounded,
@@ -659,14 +642,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
     return Container(
       padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
       decoration: BoxDecoration(
-        color: isDark
-            ? context.cs.surface
-            : context.cs.surfaceContainerLowest.withOpacity(0.85),
+        color: context.cs.surfaceContainerLowest.withOpacity(0.85),
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         border: Border.all(
-          color: isDark
-              ? context.cs.surfaceContainerLowest.withOpacity(0.06)
-              : context.cs.outlineVariant,
+          color: context.cs.outlineVariant,
         ),
       ),
       child: Row(
@@ -683,9 +662,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: DevLinkTokens.fontMicro,
-                color: isDark
-                    ? context.cs.onPrimary
-                    : context.cs.onSurface,
+                color: context.cs.onSurface,
               ),
             ),
           ),
@@ -695,9 +672,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
               fontSize: DevLinkTokens.fontMicro,
               letterSpacing: 0,
               fontWeight: FontWeight.w700,
-              color: isDark
-                  ? context.cs.onPrimary
-                  : context.cs.onSurfaceVariant,
+              color: context.cs.onSurfaceVariant,
             ),
           ),
         ],
@@ -751,16 +726,12 @@ class _ModuleCardState extends State<_ModuleCard> {
           0,
         ),
         decoration: BoxDecoration(
-          color: isDark
-              ? context.cs.surface
-              : context.cs.surfaceContainerLowest,
+          color: context.cs.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           border: Border.all(
             color: _hovered
                 ? color.withOpacity(0.55)
-                : isDark
-                    ? context.cs.surfaceContainerLowest.withOpacity(0.07)
-                    : context.cs.outlineVariant,
+                : context.cs.outlineVariant,
             width: 1.2,
           ),
           
@@ -812,9 +783,7 @@ class _ModuleCardState extends State<_ModuleCard> {
                                 fontSize: horizontal ? DevLinkTokens.fontLabel : DevLinkTokens.fontBody,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0,
-                                color: isDark
-                                    ? context.cs.onPrimary
-                                    : context.cs.onSurface,
+                                color: context.cs.onSurface,
                               ),
                             ),
                             const SizedBox(height: DevLinkTokens.spaceXs),
@@ -825,9 +794,7 @@ class _ModuleCardState extends State<_ModuleCard> {
                               style: TextStyle(
                                 fontSize: DevLinkTokens.fontMicro,
                                 height: 1.4,
-                                color: isDark
-                                    ? context.cs.onPrimary
-                                    : context.cs.onSurfaceVariant,
+                                color: context.cs.onSurfaceVariant,
                               ),
                             ),
                             const SizedBox(height: DevLinkTokens.spaceSm),
@@ -865,9 +832,7 @@ class _ModuleCardState extends State<_ModuleCard> {
                         width: 34,
                         height: 34,
                         decoration: BoxDecoration(
-                          color: isDark
-                              ? context.cs.surfaceContainerLowest.withOpacity(0.04)
-                              : context.cs.surface,
+                          color: context.cs.surface,
                           borderRadius:
                               BorderRadius.circular(DevLinkTokens.radiusMd),
                         ),
@@ -877,9 +842,7 @@ class _ModuleCardState extends State<_ModuleCard> {
                               : Icons.chevron_right_rounded,
                           color: _hovered
                               ? color
-                              : isDark
-                                  ? context.cs.onPrimary
-                                  : context.cs.onSurfaceVariant,
+                              : context.cs.onSurfaceVariant,
                           size: 20,
                         ),
                       ),

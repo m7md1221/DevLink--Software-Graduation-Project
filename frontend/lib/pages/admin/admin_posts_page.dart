@@ -149,7 +149,7 @@ class _AdminPostsPageState extends State<AdminPostsPage>
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
-        title: const Text('Reject Post', style: TextStyle(fontWeight: FontWeight.w700)),
+        title: const Text('Reject post', style: TextStyle(fontWeight: FontWeight.w700)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -268,7 +268,7 @@ class _AdminPostsPageState extends State<AdminPostsPage>
             ),
             const SizedBox(width: DevLinkTokens.spaceSm),
             Text(
-              'Posts Management',
+              'Posts management',
               style: TextStyle(color: textPrimary, fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontTitle),
             ),
           ],
@@ -391,7 +391,7 @@ class _AdminPostsPageState extends State<AdminPostsPage>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Review Guidelines',
+                  'Review guidelines',
                   style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: textPrimary),
                 ),
                 const SizedBox(height: DevLinkTokens.spaceXs),

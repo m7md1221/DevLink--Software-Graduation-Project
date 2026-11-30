@@ -94,7 +94,7 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Find People',
+                    'Find people',
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontHeadline,
                       fontWeight: FontWeight.w700,
@@ -190,11 +190,11 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
         _search(_controller.text);
       },
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
+        duration: context.motion(DevLinkTokens.motionShort),
         padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceMd, vertical: DevLinkTokens.spaceSm),
         decoration: BoxDecoration(
           color: selected ? color : color.withOpacity(isDark ? 0.15 : 0.10),
-          borderRadius: BorderRadius.circular(DevLinkTokens.radiusFull),
+          borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm),
           border: Border.all(
             color: selected ? color : color.withOpacity(0.25),
             width: 1.5,

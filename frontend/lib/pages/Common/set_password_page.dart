@@ -364,9 +364,7 @@ class _SetPasswordPageState extends State<SetPasswordPage>
                                               _obscurePass
                                                   ? Icons.visibility_off_rounded
                                                   : Icons.visibility_rounded,
-                                              color: isDark
-                                                  ? context.cs.onSurfaceVariant
-                                                  : context.cs.onSurfaceVariant,
+                                              color: context.cs.onSurfaceVariant,
                                             ),
                                             onPressed: () => setState(() =>
                                                 _obscurePass = !_obscurePass),
@@ -410,9 +408,7 @@ class _SetPasswordPageState extends State<SetPasswordPage>
                                               _obscureConfirm
                                                   ? Icons.visibility_off_rounded
                                                   : Icons.visibility_rounded,
-                                              color: isDark
-                                                  ? context.cs.onSurfaceVariant
-                                                  : context.cs.onSurfaceVariant,
+                                              color: context.cs.onSurfaceVariant,
                                             ),
                                             onPressed: () => setState(() =>
                                                 _obscureConfirm =
@@ -513,9 +509,7 @@ class _SetPasswordPageState extends State<SetPasswordPage>
     required bool isDesktop,
     Widget? suffix,
   }) {
-    final textMuted = isDark
-        ? context.cs.outline
-        : context.cs.outline;
+    final textMuted = context.cs.outline;
     final inputFill = context.cs.surface;
     final borderColor = isDark
         ? context.cs.outlineVariant

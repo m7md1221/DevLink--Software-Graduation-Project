@@ -80,7 +80,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
       builder: (ctx) => StatefulBuilder(
         builder: (context, setState) {
           return AlertDialog(
-            title: const Text('Add New User', style: TextStyle(fontWeight: FontWeight.w700)),
+            title: const Text('Add new user', style: TextStyle(fontWeight: FontWeight.w700)),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -97,7 +97,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                 const SizedBox(height: DevLinkTokens.spaceSm),
                 DropdownButtonFormField<String>(
                   value: selectedType,
-                  decoration: const InputDecoration(labelText: 'User Type'),
+                  decoration: const InputDecoration(labelText: 'User type'),
                   items: ['Customer', 'Programmer', 'Admin'].map((t) {
                     return DropdownMenuItem(value: t, child: Text(t));
                   }).toList(),
@@ -153,7 +153,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
       builder: (ctx) => StatefulBuilder(
         builder: (context, setState) {
           return AlertDialog(
-            title: const Text('Update User', style: TextStyle(fontWeight: FontWeight.w700)),
+            title: const Text('Update user', style: TextStyle(fontWeight: FontWeight.w700)),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -170,7 +170,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                 const SizedBox(height: DevLinkTokens.spaceSm),
                 DropdownButtonFormField<String>(
                   value: selectedType,
-                  decoration: const InputDecoration(labelText: 'User Type'),
+                  decoration: const InputDecoration(labelText: 'User type'),
                   items: ['Customer', 'Programmer', 'Admin'].map((t) {
                     return DropdownMenuItem(value: t, child: Text(t));
                   }).toList(),
@@ -220,7 +220,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete User', style: TextStyle(fontWeight: FontWeight.w700)),
+        title: const Text('Delete user', style: TextStyle(fontWeight: FontWeight.w700)),
         content: Text('Are you sure you want to delete $email?'),
         actions: [
           TextButton(
@@ -293,7 +293,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
           icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
         ),
         title: Text(
-          'User Management',
+          'User management',
           style: TextStyle(color: textPrimary, fontWeight: FontWeight.w700),
         ),
         actions: [
@@ -392,7 +392,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                                 Icon(Icons.people_outline_rounded, size: DevLinkTokens.iconHero, color: textSecondary),
                                 const SizedBox(height: DevLinkTokens.spaceMd),
                                 Text(
-                                  'No Users Found',
+                                  'No users found',
                                   style: TextStyle(fontSize: DevLinkTokens.fontTitle, fontWeight: FontWeight.w700, color: textPrimary),
                                 ),
                                 const SizedBox(height: DevLinkTokens.spaceXs),
@@ -443,6 +443,8 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                                           children: [
                                             Text(
                                               user['email'] ?? '',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
                                               style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: textPrimary),
                                             ),
                                             const SizedBox(height: DevLinkTokens.space2xs),

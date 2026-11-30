@@ -90,7 +90,7 @@ class _CustomerSupportMessagesPageState
           icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
         ),
         title: Text(
-          'My Messages',
+          'My messages',
           style: TextStyle(
             color: textPrimary,
             fontWeight: FontWeight.w700,
@@ -141,7 +141,7 @@ class _CustomerSupportMessagesPageState
           ),
           const SizedBox(height: DevLinkTokens.spaceLg),
           Text(
-            'No Messages Yet',
+            'No messages yet',
             style: TextStyle(
               fontSize: DevLinkTokens.fontTitle,
               fontWeight: FontWeight.w700,
@@ -290,7 +290,7 @@ class _CustomerSupportMessagesPageState
                       ),
                       const SizedBox(width: DevLinkTokens.spaceXs),
                       Text(
-                        'Your Message',
+                        'Your message',
                         style: TextStyle(
                           fontSize: DevLinkTokens.fontMicro,
                           fontWeight: FontWeight.w700,
@@ -338,7 +338,7 @@ class _CustomerSupportMessagesPageState
                         ),
                         const SizedBox(width: DevLinkTokens.spaceXs),
                         Text(
-                          'Support Team Reply',
+                          'Support team reply',
                           style: TextStyle(
                             fontSize: DevLinkTokens.fontMicro,
                             fontWeight: FontWeight.w700,

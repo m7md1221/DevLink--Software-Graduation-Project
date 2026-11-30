@@ -270,7 +270,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Support Messages',
+                  'Support messages',
                   style: TextStyle(
                     fontSize: isDesktop ? DevLinkTokens.fontHeadline : DevLinkTokens.fontTitleLarge,
                     fontWeight: FontWeight.w700,
@@ -378,7 +378,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
                     color: selected
                         ? color
                         : color.withOpacity(isDark ? 0.15 : 0.10),
-                    borderRadius: BorderRadius.circular(DevLinkTokens.radiusFull),
+                    borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm),
                     border: Border.all(
                       color: selected
                           ? color
@@ -543,7 +543,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
           ),
           const SizedBox(height: DevLinkTokens.spaceLg),
           Text(
-            'No Messages',
+            'No messages',
             style: TextStyle(
               fontSize: DevLinkTokens.fontTitle,
               fontWeight: FontWeight.w700,
@@ -665,7 +665,7 @@ class _SupportMessageDetailsPageState
             ),
           ),
           title: Text(
-            'Message Details',
+            'Message details',
             style: TextStyle(
               color: textPrimary,
               fontWeight: FontWeight.w700,
@@ -864,7 +864,7 @@ class _SupportMessageDetailsPageState
                             ),
                             const SizedBox(width: DevLinkTokens.spaceSm),
                             Text(
-                              'Your Reply',
+                              'Your reply',
                               style: TextStyle(
                                 fontSize: DevLinkTokens.fontLabel,
                                 fontWeight: FontWeight.w700,

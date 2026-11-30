@@ -203,14 +203,9 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
       backgroundColor: bgColor,
       appBar: AppBar(
         elevation: DevLinkTokens.elevationNone,
-        backgroundColor: Colors.transparent,
+        backgroundColor: context.cs.surfaceContainerLowest,
         automaticallyImplyLeading: false,
-        flexibleSpace: Container(
-          decoration: BoxDecoration(color: context.cs.surface, 
-            
-            
-          ),
-        ),
+        
         title: Row(
           children: [
             Container(
@@ -221,15 +216,15 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
               ),
               child: Icon(
                 Icons.support_agent_rounded,
-                color: context.cs.onPrimary,
+                color: context.cs.onSurface,
                 size: DevLinkTokens.iconSm,
               ),
             ),
             const SizedBox(width: DevLinkTokens.spaceSm),
             Text(
-              'Contact Support',
+              'Contact support',
               style: TextStyle(
-                color: context.cs.onPrimary,
+                color: context.cs.onSurface,
                 fontWeight: FontWeight.w700,
                 fontSize: DevLinkTokens.fontBody,
                 letterSpacing: 0,
@@ -259,7 +254,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                         children: [
                           Icon(
                             Icons.message_rounded,
-                            color: context.cs.onPrimary,
+                            color: context.cs.onSurface,
                             size: DevLinkTokens.iconSm,
                           ),
                           if (_unreadRepliesCount > 0)
@@ -284,9 +279,9 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                       ),
                       const SizedBox(width: DevLinkTokens.spaceXs),
                       Text(
-                        'Received Messages',
+                        'Received messages',
                         style: TextStyle(
-                          color: context.cs.onPrimary,
+                          color: context.cs.onSurface,
                           fontWeight: FontWeight.w700,
                           fontSize: DevLinkTokens.fontCaption,
                         ),
@@ -342,7 +337,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                               ),
                               const SizedBox(height: DevLinkTokens.spaceLg),
                               Text(
-                                'Contact Support',
+                                'Contact support',
                                 style: TextStyle(
                                   fontSize: DevLinkTokens.fontTitleLarge,
                                   fontWeight: FontWeight.w700,
@@ -524,51 +519,12 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
         child: Stack(
           children: [
             
-            Positioned(
-              bottom: 50,
-              left: -80,
-              child: _glowCircle(300, context.cs.primary.withOpacity(isDark ? 0.1 : 0.10)),
-            ),
-            Positioned(
-              top: 150,
-              left: 40,
-              child: Opacity(
-                opacity: isDark ? 0.05 : 0.08,
-                child: Icon(Icons.forum_rounded, size: DevLinkTokens.iconHero, color: context.cs.primary),
-              ),
-            ),
-            Positioned(
-              top: 350,
-              right: 60,
-              child: Opacity(
-                opacity: isDark ? 0.05 : 0.08,
-                child: Icon(Icons.question_answer_rounded, size: DevLinkTokens.iconHero, color: context.cs.primary),
-              ),
-            ),
-            Positioned(
-              bottom: 150,
-              right: 150,
-              child: Opacity(
-                opacity: isDark ? 0.05 : 0.08,
-                child: Icon(Icons.support_agent_rounded, size: DevLinkTokens.iconHero, color: context.cs.primary),
-              ),
-            ),
-            Positioned(
-              bottom: 250,
-              left: 100,
-              child: Opacity(
-                opacity: isDark ? 0.05 : 0.08,
-                child: Icon(Icons.email_rounded, size: DevLinkTokens.iconHero, color: context.cs.primary),
-              ),
-            ),
-            Positioned(
-              top: 500,
-              left: 20,
-              child: Opacity(
-                opacity: isDark ? 0.04 : 0.06,
-                child: Icon(Icons.chat_bubble_rounded, size: DevLinkTokens.iconHero, color: context.dl.success),
-              ),
-            ),
+            
+            
+            
+            
+            
+            
           ],
         ),
       ),

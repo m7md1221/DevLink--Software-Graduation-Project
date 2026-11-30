@@ -60,9 +60,7 @@ class ThemeToggle extends StatelessWidget {
                 isDark
                     ? Icons.light_mode_rounded
                     : Icons.dark_mode_rounded,
-                color: isDark
-                    ? context.dl.warning
-                    : context.cs.primary,
+                color: context.cs.primary,
                 size: 20,
               ),
               const SizedBox(width: DevLinkTokens.spaceSm),
@@ -71,9 +69,7 @@ class ThemeToggle extends StatelessWidget {
                 style: TextStyle(
                   fontSize: DevLinkTokens.fontCaption,
                   fontWeight: FontWeight.w700,
-                  color: isDark
-                      ? context.cs.onSurface
-                      : context.cs.onSurface,
+                  color: context.cs.onSurface,
                 ),
               ),
             ],

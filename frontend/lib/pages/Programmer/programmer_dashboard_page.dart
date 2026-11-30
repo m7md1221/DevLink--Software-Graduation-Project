@@ -271,11 +271,11 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
     return Scaffold(
       backgroundColor: bgColor,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: context.cs.surfaceContainerLowest,
         elevation: DevLinkTokens.elevationNone,
         automaticallyImplyLeading: false,
         title: Text(
-          'My Profile',
+          'My profile',
           style: TextStyle(color: textPrimary, fontWeight: FontWeight.w700),
         ),
         actions: [

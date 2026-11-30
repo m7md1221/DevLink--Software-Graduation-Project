@@ -197,7 +197,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
           ),
           const SizedBox(height: DevLinkTokens.spaceLg),
           Text(
-            'No Applications Yet',
+            'No applications yet',
             style: TextStyle(
               fontSize: DevLinkTokens.fontTitle,
               fontWeight: FontWeight.w700,
