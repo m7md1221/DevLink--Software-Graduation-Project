@@ -63,6 +63,11 @@ class NoScrollbarBehavior extends ScrollBehavior {
   }
 }
 
+Route<void> _startRoute(String? name) => MaterialPageRoute(
+      settings: RouteSettings(name: name == '/admin' ? '/admin' : '/'),
+      builder: (_) => AppStartPage(staffSignIn: name == '/admin'),
+    );
+
 class DevLinkApp extends StatefulWidget {
   const DevLinkApp({super.key});
 
@@ -99,7 +104,9 @@ class _DevLinkAppState extends State<DevLinkApp> {
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
         themeMode: themeManager.themeMode,
-        home: const AppStartPage(),
+        // /admin is the staff sign-in; every other address starts at the normal start page.
+        onGenerateInitialRoutes: (name) => [_startRoute(name)],
+        onGenerateRoute: (settings) => _startRoute(settings.name),
       ),
     );
   }

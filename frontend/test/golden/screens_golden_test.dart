@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:devlink/pages/Common/active_work_page.dart';
 import 'package:devlink/pages/Common/engagement_page.dart';
+import 'package:devlink/pages/Common/welcome_page.dart';
 import 'package:devlink/pages/Customer/compare_applicants_page.dart';
 import 'package:devlink/pages/Customer/review_delivery_page.dart';
 import 'package:devlink/pages/Programmer/delivery_form_page.dart';
@@ -24,6 +25,12 @@ Future<void> _loadFonts() async {
     sans.addFont(asset('IBMPlexSans-$w.ttf'));
   }
   await sans.load();
+  final arabic = FontLoader('IBMPlexSansArabic');
+  for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+    final file = File('assets/fonts/IBMPlexSansArabic-$w.ttf');
+    if (file.existsSync()) arabic.addFont(asset('IBMPlexSansArabic-$w.ttf'));
+  }
+  await arabic.load();
   final root = Platform.environment['FLUTTER_ROOT'] ?? '';
   final icons = File('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (icons.existsSync()) {
@@ -193,8 +200,8 @@ void main() {
   tearDown(() => AuthHttp.instance = previous);
 
   Future<void> shoot(WidgetTester tester, Widget page, String name, double width,
-      {bool dark = false, Future<void> Function(WidgetTester)? act}) async {
-    tester.view.physicalSize = Size(width, width < 400 ? 1600 : 1100);
+      {bool dark = false, Future<void> Function(WidgetTester)? act, double? height}) async {
+    tester.view.physicalSize = Size(width, height ?? (width < 400 ? 1600 : 1100));
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
@@ -249,6 +256,8 @@ void main() {
         await t.tap(find.text('Not met').last);
       });
     });
+    testWidgets('welcome at $width', (t) => shoot(t, const WelcomePage(), 'welcome', width, height: width < 400 ? 2560 : 1300));
+    testWidgets('welcome dark at $width', (t) => shoot(t, const WelcomePage(), 'welcome', width, dark: true, height: width < 400 ? 2560 : 1300));
     testWidgets('active work at $width', (t) => shoot(t, const ActiveWorkPage(), 'active-work', width));
   }
 }

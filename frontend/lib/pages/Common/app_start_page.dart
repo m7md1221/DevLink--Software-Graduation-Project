@@ -7,6 +7,7 @@ import '../Programmer/programmer_home_page.dart';
 import '../Programmer/programmer_profile_setup_page.dart';
 import '../admin/admin_dashboard_page.dart';
 import 'account_suspended_page.dart';
+import 'login_page.dart';
 import 'welcome_page.dart';
 
 /// The home screen for a signed-in user, by the role the server reports.
@@ -34,7 +35,10 @@ Widget homeForSignedInUser({
 /// app asks the API for a new one with the HttpOnly refresh cookie. Signed in →
 /// the role's home, or the suspended screen; otherwise the welcome page.
 class AppStartPage extends StatefulWidget {
-  const AppStartPage({super.key});
+  /// Opened from /admin: when nobody is signed in, staff go straight to the admin sign-in.
+  final bool staffSignIn;
+
+  const AppStartPage({super.key, this.staffSignIn = false});
 
   @override
   State<AppStartPage> createState() => _AppStartPageState();
@@ -48,7 +52,7 @@ class _AppStartPageState extends State<AppStartPage> {
   }
 
   Future<void> _restore() async {
-    Widget next = const WelcomePage();
+    Widget next = widget.staffSignIn ? const LoginPage(userType: 'Admin') : const WelcomePage();
 
     final refreshed = await AuthHttp.instance.refresh();
     if (refreshed.ok) {

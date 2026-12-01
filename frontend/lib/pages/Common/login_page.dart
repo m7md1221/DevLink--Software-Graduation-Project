@@ -16,6 +16,7 @@ import '../Programmer/programmer_home_page.dart';
 import '../admin/admin_dashboard_page.dart';
 import 'forgot_password_page.dart';
 import 'signup_page.dart';
+import 'welcome_page.dart';
 import '../../widgets/dl/dl_components.dart';
 import '../../widgets/dl/dl_top_bar.dart';
 import '../../theme/dl_context.dart';
@@ -483,7 +484,10 @@ class _LoginPageState extends State<LoginPage>
         leading: IconButton(
           tooltip: 'Back',
           icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () => Navigator.pop(context),
+          // Opened directly from /admin there is nothing to go back to, so go to the welcome page.
+          onPressed: () => Navigator.canPop(context)
+              ? Navigator.pop(context)
+              : Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const WelcomePage())),
         ),
         title: const DLWordmark(size: DevLinkTokens.iconLg),
         actions: [
