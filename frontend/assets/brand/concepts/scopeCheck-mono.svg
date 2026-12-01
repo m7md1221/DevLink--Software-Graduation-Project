@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="DevLink">
+    <path d="M21 17 H15 V47 H21" fill="none" stroke="#14273A" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M43 17 H49 V47 H43" fill="none" stroke="#14273A" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M23 32.5 L29.5 39 L41.5 25" fill="none" stroke="#14273A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

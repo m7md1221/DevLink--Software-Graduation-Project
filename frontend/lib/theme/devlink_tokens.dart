@@ -149,6 +149,7 @@ class DevLinkColors extends ThemeExtension<DevLinkColors> {
     required this.onWarningC,
     required this.neutralC,
     required this.onNeutralC,
+    required this.brandAccent,
   });
 
   final Color success;
@@ -160,6 +161,9 @@ class DevLinkColors extends ThemeExtension<DevLinkColors> {
   final Color neutralC;
   final Color onNeutralC;
 
+  /// The logo's curve: warm on the light-theme blue tile, deep on the dark-theme light tile.
+  final Color brandAccent;
+
   static const DevLinkColors light = DevLinkColors(
     success: Color(0xFF1A6B45),
     successC: Color(0xFFDDF0E6),
@@ -169,6 +173,7 @@ class DevLinkColors extends ThemeExtension<DevLinkColors> {
     onWarningC: Color(0xFF5C3700),
     neutralC: Color(0xFFE9E7E0),
     onNeutralC: Color(0xFF3C4955),
+    brandAccent: Color(0xFFF2B866),
   );
 
   static const DevLinkColors dark = DevLinkColors(
@@ -180,6 +185,7 @@ class DevLinkColors extends ThemeExtension<DevLinkColors> {
     onWarningC: Color(0xFFF7E0B5),
     neutralC: Color(0xFF263A4B),
     onNeutralC: Color(0xFFCBD6DE),
+    brandAccent: Color(0xFFA0500A),
   );
 
   @override
@@ -192,6 +198,7 @@ class DevLinkColors extends ThemeExtension<DevLinkColors> {
     Color? onWarningC,
     Color? neutralC,
     Color? onNeutralC,
+    Color? brandAccent,
   }) {
     return DevLinkColors(
       success: success ?? this.success,
@@ -202,6 +209,7 @@ class DevLinkColors extends ThemeExtension<DevLinkColors> {
       onWarningC: onWarningC ?? this.onWarningC,
       neutralC: neutralC ?? this.neutralC,
       onNeutralC: onNeutralC ?? this.onNeutralC,
+      brandAccent: brandAccent ?? this.brandAccent,
     );
   }
 
@@ -217,6 +225,7 @@ class DevLinkColors extends ThemeExtension<DevLinkColors> {
       onWarningC: Color.lerp(onWarningC, other.onWarningC, t)!,
       neutralC: Color.lerp(neutralC, other.neutralC, t)!,
       onNeutralC: Color.lerp(onNeutralC, other.onNeutralC, t)!,
+      brandAccent: Color.lerp(brandAccent, other.brandAccent, t)!,
     );
   }
 }

@@ -13,6 +13,7 @@ import 'admin_support_page.dart';
 import 'admin_statistics_page.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
+import '../../widgets/dl/dl_logo.dart';
 
 class AdminDashboardPage extends StatefulWidget {
   final int userId;
@@ -270,20 +271,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
 
           return Row(
             children: [
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(color: context.cs.primary, 
-                  
-                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                  
-                ),
-                child: Icon(
-                  Icons.hub_rounded,
-                  color: context.cs.onPrimary,
-                  size: DevLinkTokens.iconLg,
-                ),
-              ),
+              const DLLogo(size: 46),
               const SizedBox(width: DevLinkTokens.spaceMd),
               Expanded(
                 child: Column(
@@ -650,11 +638,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage>
       ),
       child: Row(
         children: [
-          Icon(
-            Icons.hub_rounded,
-            color: primary,
-            size: DevLinkTokens.iconMd,
-          ),
+          const DLLogo(size: DevLinkTokens.iconMd),
           const SizedBox(width: DevLinkTokens.spaceSm),
           Expanded(
             child: Text(

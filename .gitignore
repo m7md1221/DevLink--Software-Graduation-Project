@@ -54,3 +54,4 @@ tools/secret-scan.local.txt
 
 # Local-only developer files (synthetic test accounts)
 .local/
+frontend/assets/brand/render.html

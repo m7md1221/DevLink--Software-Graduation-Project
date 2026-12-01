@@ -5,6 +5,7 @@ import '../../theme/dl_context.dart';
 import '../../theme/theme_manager.dart';
 import '../notification_bell.dart';
 import '../theme_toggle.dart';
+import 'dl_logo.dart';
 
 /// One action in the top bar. Wide screens show the label beside the icon; phones show the icon with a tooltip.
 class DLTopBarAction {
@@ -73,7 +74,7 @@ class DLTopBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-/// The DevLink mark and name, used in bars and on the welcome screen.
+/// The DevLink lockup: the mark and the name in IBM Plex Sans SemiBold, used in bars and on the welcome screen.
 class DLWordmark extends StatelessWidget {
   final double size;
   final bool showName;
@@ -87,16 +88,10 @@ class DLWordmark extends StatelessWidget {
       header: true,
       excludeSemantics: true,
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(
-          width: size,
-          height: size,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(color: context.cs.primary, borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm)),
-          child: Icon(Icons.hub_outlined, size: size * 0.6, color: context.cs.onPrimary),
-        ),
+        DLLogo(size: size),
         if (showName) ...[
           const SizedBox(width: DevLinkTokens.spaceSm),
-          Text('DevLink', style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          Text('DevLink', style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
         ],
       ]),
     );
