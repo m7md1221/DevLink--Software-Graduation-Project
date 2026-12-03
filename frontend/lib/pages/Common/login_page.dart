@@ -1,15 +1,10 @@
-import 'dart:convert';
 import 'dart:io' show Platform;
-import 'package:devlink/main.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import '../../services/session_manager.dart';
 import '../../services/api_service.dart';
-import '../../services/auth_http.dart' show AuthHttp; // ✅ مهم جداً لحفظ التوكن
+// ✅ مهم جداً لحفظ التوكن
 import '../../widgets/google_sign_in_button.dart';
-import '../../widgets/theme_toggle.dart';
-import '../../theme/theme_manager.dart';
 import '../Customer/customer_home_page.dart';
 import '../Programmer/programmer_profile_setup_page.dart';
 import '../Programmer/programmer_home_page.dart';
@@ -18,7 +13,7 @@ import 'forgot_password_page.dart';
 import 'signup_page.dart';
 import 'welcome_page.dart';
 import '../../widgets/dl/dl_components.dart';
-import '../../widgets/dl/dl_top_bar.dart';
+import '../../widgets/dl/dl_brand.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
 
@@ -34,8 +29,7 @@ class LoginPage extends StatefulWidget {
   State<LoginPage> createState() => _LoginPageState();
 }
 
-class _LoginPageState extends State<LoginPage>
-    with SingleTickerProviderStateMixin {
+class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMixin {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
   final emailFocus = FocusNode();
@@ -44,11 +38,7 @@ class _LoginPageState extends State<LoginPage>
   bool isLoading = false;
   bool hidePassword = true;
 
-  static const double maxWidth = 1200;
-
   late AnimationController _cardController;
-  late Animation<double> _cardFade;
-  late Animation<Offset> _cardSlide;
 
   @override
   void initState() {
@@ -57,21 +47,6 @@ class _LoginPageState extends State<LoginPage>
     _cardController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 700),
-    );
-
-    _cardFade = CurvedAnimation(
-      parent: _cardController,
-      curve: Curves.easeOut,
-    );
-
-    _cardSlide = Tween<Offset>(
-      begin: const Offset(0, 0.15),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _cardController,
-        curve: Curves.easeOutCubic,
-      ),
     );
 
     _cardController.forward();
@@ -145,29 +120,17 @@ class _LoginPageState extends State<LoginPage>
     }
   }
 
-  String get roleSubtitleAr {
-    switch (widget.userType) {
-      case 'Admin':
-        return 'دخول لوحة التحكم وإدارة النظام';
-      case 'Customer':
-        return 'تسجيل الدخول لاستعراض الخدمات وإنشاء الطلبات';
-      case 'Programmer':
-        return 'تسجيل الدخول لإدارة المهام وتسليم المشاريع';
-      default:
-        return 'تسجيل الدخول للمتابعة';
-    }
-  }
-
+  // The UI shows one language at a time; the old Arabic subtitles are kept in docs/i18n/arabic-pending.md.
   String get roleSubtitleEn {
     switch (widget.userType) {
       case 'Admin':
-        return 'Access the control panel & manage the system';
+        return 'Review projects, accounts and support requests.';
       case 'Customer':
-        return 'Sign in to explore services & place orders';
+        return 'Post projects with clear requirements and compare applicants.';
       case 'Programmer':
-        return 'Sign in to manage tasks & deliver projects';
+        return 'Find projects, apply with your plan and deliver against each requirement.';
       default:
-        return 'Sign in to continue to DevLink';
+        return 'Sign in to continue to DevLink.';
     }
   }
 
@@ -186,8 +149,7 @@ class _LoginPageState extends State<LoginPage>
 
   // ✅ التعديل الأساسي: استخدام ApiService.login بدلاً من http.post
   Future<void> login() async {
-    if (emailController.text.trim().isEmpty ||
-        passwordController.text.isEmpty) {
+    if (emailController.text.trim().isEmpty || passwordController.text.isEmpty) {
       showMessage('الرجاء إدخال البريد وكلمة المرور', false);
       return;
     }
@@ -211,9 +173,7 @@ class _LoginPageState extends State<LoginPage>
         final String userType = data['userType'] ?? widget.userType;
         final String email = data['email'] ?? '';
 
-        final bool hasProfile = userType == 'Programmer'
-            ? (data['hasProgrammerProfile'] ?? false)
-            : (data['hasProfile'] ?? false);
+        final bool hasProfile = userType == 'Programmer' ? (data['hasProgrammerProfile'] ?? false) : (data['hasProfile'] ?? false);
 
         await SessionManager.saveUser(
           userId: userId,
@@ -252,9 +212,7 @@ class _LoginPageState extends State<LoginPage>
       final String userType = data['userType'] ?? widget.userType;
       final String email = data['email'] ?? '';
 
-      final bool hasProfile = userType == 'Programmer'
-          ? (data['hasProgrammerProfile'] ?? false)
-          : (data['hasProfile'] ?? false);
+      final bool hasProfile = userType == 'Programmer' ? (data['hasProgrammerProfile'] ?? false) : (data['hasProfile'] ?? false);
 
       await SessionManager.saveUser(
         userId: userId,
@@ -328,7 +286,7 @@ class _LoginPageState extends State<LoginPage>
             Container(
               padding: const EdgeInsets.all(DevLinkTokens.spaceXs),
               decoration: BoxDecoration(
-                color: context.cs.surfaceContainerLowest.withOpacity(0.22),
+                color: context.cs.surfaceContainerLowest.withValues(alpha: 0.22),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -349,8 +307,7 @@ class _LoginPageState extends State<LoginPage>
             ),
           ],
         ),
-        backgroundColor:
-            success ? context.dl.success : context.cs.error,
+        backgroundColor: success ? context.dl.success : context.cs.error,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
@@ -375,8 +332,6 @@ class _LoginPageState extends State<LoginPage>
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    final wide = width >= 900;
     final member = widget.userType == 'Customer' || widget.userType == 'Programmer';
 
     final form = Column(
@@ -457,85 +412,16 @@ class _LoginPageState extends State<LoginPage>
       ],
     );
 
-    final intro = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 48,
-          height: 48,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(color: context.cs.primaryContainer, borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm)),
-          child: Icon(roleIcon, color: context.cs.onPrimaryContainer),
-        ),
-        const SizedBox(height: DevLinkTokens.spaceLg),
-        Semantics(
-          header: true,
-          child: Text('Sign in as ${widget.userType.toLowerCase()}', style: wide ? context.tt.displaySmall : context.tt.headlineSmall),
-        ),
-        const SizedBox(height: DevLinkTokens.spaceSm),
-        Text(roleSubtitleEn, style: context.tt.bodyLarge?.copyWith(color: context.cs.onSurfaceVariant)),
-        const SizedBox(height: DevLinkTokens.spaceXs),
-        Text(roleSubtitleAr, textDirection: TextDirection.rtl, style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
-      ],
-    );
-
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'Back',
-          icon: const Icon(Icons.arrow_back_rounded),
-          // Opened directly from /admin there is nothing to go back to, so go to the welcome page.
-          onPressed: () => Navigator.canPop(context)
-              ? Navigator.pop(context)
-              : Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const WelcomePage())),
-        ),
-        title: const DLWordmark(size: DevLinkTokens.iconLg),
-        actions: [
-          ThemeToggle(themeManager: themeManager, compact: true),
-          SizedBox(width: context.gutter - DevLinkTokens.spaceSm),
-        ],
-      ),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.space2xl),
-            child: FadeTransition(
-              opacity: _cardFade,
-              child: SlideTransition(
-                position: _cardSlide,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1000),
-                  child: AutofillGroup(
-                    child: wide
-                        ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Expanded(child: Padding(padding: const EdgeInsets.only(top: DevLinkTokens.spaceXl), child: intro)),
-                            const SizedBox(width: DevLinkTokens.space3xl),
-                            SizedBox(width: 440, child: _formCard(form)),
-                          ])
-                        : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                            intro,
-                            const SizedBox(height: DevLinkTokens.spaceXl),
-                            _formCard(form),
-                          ]),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+    return DLAuthScaffold(
+      title: 'Sign in as ${widget.userType.toLowerCase()}',
+      subtitle: roleSubtitleEn,
+      // Opened directly from /admin there is nothing to go back to, so go to the welcome page.
+      onBack: () => Navigator.canPop(context)
+          ? Navigator.pop(context)
+          : Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const WelcomePage())),
+      form: AutofillGroup(child: form),
     );
   }
-
-  Widget _formCard(Widget child) => Container(
-        padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
-        decoration: BoxDecoration(
-          color: context.cs.surfaceContainerLowest,
-          border: Border.all(color: context.cs.outlineVariant),
-          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-        ),
-        child: child,
-      );
 
   // Labels sit above fields, never placeholder-only (§6 Inputs).
   Widget _label(String text) => Padding(

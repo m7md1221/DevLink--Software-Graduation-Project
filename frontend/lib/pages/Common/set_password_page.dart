@@ -6,6 +6,8 @@ import '../Programmer/programmer_profile_setup_page.dart';
 import 'login_page.dart'; // تأكد من المسار الصحيح
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
+import '../../widgets/dl/dl_brand.dart';
+import '../../widgets/dl/dl_components.dart';
 
 class SetPasswordPage extends StatefulWidget {
   final String email;
@@ -25,17 +27,12 @@ class SetPasswordPage extends StatefulWidget {
   State<SetPasswordPage> createState() => _SetPasswordPageState();
 }
 
-class _SetPasswordPageState extends State<SetPasswordPage>
-    with TickerProviderStateMixin {
+class _SetPasswordPageState extends State<SetPasswordPage> with TickerProviderStateMixin {
   late AnimationController _controller;
-  late Animation<double> _fade;
-  late Animation<Offset> _slide;
 
   final _formKey = GlobalKey<FormState>();
   final _passController = TextEditingController();
   final _confirmController = TextEditingController();
-
-  static const double maxWidth = 1200;
 
   bool _obscurePass = true;
   bool _obscureConfirm = true;
@@ -48,19 +45,6 @@ class _SetPasswordPageState extends State<SetPasswordPage>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
-    );
-    _fade = CurvedAnimation(
-      parent: _controller,
-      curve: const Interval(0.0, 0.7, curve: Curves.easeOut),
-    );
-    _slide = Tween<Offset>(
-      begin: const Offset(0, 0.15),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.1, 1.0, curve: Curves.easeOutCubic),
-      ),
     );
 
     _controller.forward();
@@ -145,7 +129,6 @@ class _SetPasswordPageState extends State<SetPasswordPage>
   }
 
   void _showSuccessDialog() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardColor = context.cs.surfaceContainerLowest;
     final textPrimary = context.cs.onSurface;
     final textSecondary = context.cs.onSurfaceVariant;
@@ -173,7 +156,7 @@ class _SetPasswordPageState extends State<SetPasswordPage>
                   Container(
                     padding: EdgeInsets.all(isDesktop ? DevLinkTokens.spaceLg : DevLinkTokens.spaceLg),
                     decoration: BoxDecoration(
-                      color: context.dl.success.withOpacity(0.12),
+                      color: context.dl.success.withValues(alpha: 0.12),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -248,8 +231,7 @@ class _SetPasswordPageState extends State<SetPasswordPage>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(msg),
-        backgroundColor:
-            isError ? context.cs.error : context.dl.success,
+        backgroundColor: isError ? context.cs.error : context.dl.success,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
@@ -260,291 +242,69 @@ class _SetPasswordPageState extends State<SetPasswordPage>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    final cardColor = context.cs.surfaceContainerLowest;
-    final textPrimary = context.cs.onSurface;
-
-    return Scaffold(
-      body: Stack(
-        children: [
-          Container(
-            width: double.infinity,
-            height: double.infinity,
-            decoration: BoxDecoration(color: context.cs.surface, 
-              
+    return DLAuthScaffold(
+      title: 'Set your password',
+      subtitle: 'Almost done. Choose a password of at least 8 characters.',
+      form: Form(
+        key: _formKey,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceSm), child: Text('Password', style: context.tt.labelLarge)),
+          TextFormField(
+            controller: _passController,
+            obscureText: _obscurePass,
+            textDirection: TextDirection.ltr,
+            autofillHints: const [AutofillHints.newPassword],
+            decoration: InputDecoration(
+              hintText: 'Enter password',
+              prefixIcon: const Icon(Icons.lock_outline_rounded),
+              suffixIcon: IconButton(
+                tooltip: _obscurePass ? 'Show password' : 'Hide password',
+                onPressed: () => setState(() => _obscurePass = !_obscurePass),
+                icon: Icon(_obscurePass ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+              ),
             ),
+            validator: (v) {
+              if (v == null || v.isEmpty) {
+                return 'Password is required';
+              }
+              if (v.length < 8) {
+                return 'At least 8 characters';
+              }
+              return null;
+            },
           ),
-          
-          
-
-          SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final isDesktop = constraints.maxWidth > 1100;
-                final isTablet = constraints.maxWidth > 700 &&
-                    constraints.maxWidth <= 1100;
-
-                final hPad = isDesktop ? 40.0 : 26.0;
-                final vPad = isDesktop ? 32.0 : 12.0;
-
-                return Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: maxWidth),
-                    child: SingleChildScrollView(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: hPad,
-                        vertical: vPad,
-                      ),
-                      child: FadeTransition(
-                        opacity: _fade,
-                        child: SlideTransition(
-                          position: _slide,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              IconButton(tooltip: 'Back', 
-                                onPressed: () => Navigator.pop(context),
-                                icon: Icon(
-                                  Icons.arrow_back_ios_new_rounded,
-                                  color: context.cs.onPrimary,
-                                ),
-                              ),
-                              const SizedBox(height: DevLinkTokens.spaceSm),
-                              Text(
-                                'Set your password',
-                                style: TextStyle(
-                                  color: context.cs.onPrimary,
-                                  fontSize: isDesktop ? DevLinkTokens.fontDisplay : DevLinkTokens.fontHeadlineLarge,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(height: DevLinkTokens.spaceXs),
-                              Text(
-                                'Almost done. Choose a password of at least 8 characters.',
-                                style: TextStyle(
-                                  color: context.cs.onPrimary.withOpacity(0.8),
-                                  fontSize: isDesktop ? DevLinkTokens.fontBodySmall : DevLinkTokens.fontLabel,
-                                ),
-                              ),
-                              SizedBox(height: isDesktop ? DevLinkTokens.space3xl : DevLinkTokens.space2xl),
-
-                              Container(
-                                padding: EdgeInsets.all(isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceXl),
-                                decoration: BoxDecoration(
-                                  color: cardColor,
-                                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                                  
-                                ),
-                                child: Form(
-                                  key: _formKey,
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Password',
-                                        style: TextStyle(
-                                          color: textPrimary,
-                                          fontWeight: FontWeight.w700,
-                                          fontSize: isDesktop ? DevLinkTokens.fontBodySmall : DevLinkTokens.fontLabel,
-                                        ),
-                                      ),
-                                      const SizedBox(height: DevLinkTokens.spaceSm),
-                                      TextFormField(
-                                        controller: _passController,
-                                        obscureText: _obscurePass,
-                                        decoration: _inputDecoration(
-                                          hint: 'Enter password',
-                                          icon: Icons.lock_outline_rounded,
-                                          isDark: isDark,
-                                          isDesktop: isDesktop,
-                                          suffix: IconButton(tooltip: _obscurePass ? 'Show password' : 'Hide password', 
-                                            icon: Icon(
-                                              _obscurePass
-                                                  ? Icons.visibility_off_rounded
-                                                  : Icons.visibility_rounded,
-                                              color: context.cs.onSurfaceVariant,
-                                            ),
-                                            onPressed: () => setState(() =>
-                                                _obscurePass = !_obscurePass),
-                                          ),
-                                        ),
-                                        style: TextStyle(
-                                          color: textPrimary,
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: isDesktop ? DevLinkTokens.fontBody : DevLinkTokens.fontLabel,
-                                        ),
-                                        validator: (v) {
-                                          if (v == null || v.isEmpty) {
-                                            return 'Password is required';
-                                          }
-                                          if (v.length < 8) {
-                                            return 'At least 8 characters';
-                                          }
-                                          return null;
-                                        },
-                                      ),
-                                      const SizedBox(height: DevLinkTokens.spaceLg),
-                                      Text(
-                                        'Confirm password',
-                                        style: TextStyle(
-                                          color: textPrimary,
-                                          fontWeight: FontWeight.w700,
-                                          fontSize: isDesktop ? DevLinkTokens.fontBodySmall : DevLinkTokens.fontLabel,
-                                        ),
-                                      ),
-                                      const SizedBox(height: DevLinkTokens.spaceSm),
-                                      TextFormField(
-                                        controller: _confirmController,
-                                        obscureText: _obscureConfirm,
-                                        decoration: _inputDecoration(
-                                          hint: 'Re-enter password',
-                                          icon: Icons.lock_outline_rounded,
-                                          isDark: isDark,
-                                          isDesktop: isDesktop,
-                                          suffix: IconButton(tooltip: _obscureConfirm ? 'Show password' : 'Hide password', 
-                                            icon: Icon(
-                                              _obscureConfirm
-                                                  ? Icons.visibility_off_rounded
-                                                  : Icons.visibility_rounded,
-                                              color: context.cs.onSurfaceVariant,
-                                            ),
-                                            onPressed: () => setState(() =>
-                                                _obscureConfirm =
-                                                    !_obscureConfirm),
-                                          ),
-                                        ),
-                                        style: TextStyle(
-                                          color: textPrimary,
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: isDesktop ? DevLinkTokens.fontBody : DevLinkTokens.fontLabel,
-                                        ),
-                                        validator: (v) {
-                                          if (v == null || v.isEmpty) {
-                                            return 'Please confirm your password';
-                                          }
-                                          if (v != _passController.text) {
-                                            return 'Passwords do not match';
-                                          }
-                                          return null;
-                                        },
-                                      ),
-                                      SizedBox(height: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceXl),
-
-                                      SizedBox(
-                                        width: double.infinity,
-                                        height: isDesktop ? 60 : 54,
-                                        child: ElevatedButton(
-                                          onPressed: _isLoading
-                                              ? null
-                                              : _createAccount,
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor:
-                                                context.cs.primary,
-                                            foregroundColor: context.cs.onPrimary,
-                                            elevation: DevLinkTokens.elevationNone,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(DevLinkTokens.radiusMd),
-                                            ),
-                                          ),
-                                          child: _isLoading
-                                              ? SizedBox(
-                                                  width: 22,
-                                                  height: 22,
-                                                  child:
-                                                      CircularProgressIndicator(
-                                                    strokeWidth: 2.5,
-                                                    color: context.cs.onPrimary,
-                                                  ),
-                                                )
-                                              : Text(
-                                                  'Create account',
-                                                  style: TextStyle(
-                                                    fontSize: isDesktop ? DevLinkTokens.fontBody : DevLinkTokens.fontBodySmall,
-                                                    fontWeight:
-                                                        FontWeight.w700,
-                                                    letterSpacing: 0,
-                                                  ),
-                                                ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              SizedBox(height: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceLg),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
+          const SizedBox(height: DevLinkTokens.spaceLg),
+          Padding(padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceSm), child: Text('Confirm password', style: context.tt.labelLarge)),
+          TextFormField(
+            controller: _confirmController,
+            obscureText: _obscureConfirm,
+            textDirection: TextDirection.ltr,
+            autofillHints: const [AutofillHints.newPassword],
+            decoration: InputDecoration(
+              hintText: 'Re-enter password',
+              prefixIcon: const Icon(Icons.lock_outline_rounded),
+              suffixIcon: IconButton(
+                tooltip: _obscureConfirm ? 'Show password' : 'Hide password',
+                onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
+                icon: Icon(_obscureConfirm ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+              ),
             ),
+            validator: (v) {
+              if (v == null || v.isEmpty) {
+                return 'Please confirm your password';
+              }
+              if (v != _passController.text) {
+                return 'Passwords do not match';
+              }
+              return null;
+            },
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _blurCircle(double size, Color color) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color,
-        
-      ),
-    );
-  }
-
-  InputDecoration _inputDecoration({
-    required String hint,
-    required IconData icon,
-    required bool isDark,
-    required bool isDesktop,
-    Widget? suffix,
-  }) {
-    final textMuted = context.cs.outline;
-    final inputFill = context.cs.surface;
-    final borderColor = isDark
-        ? context.cs.outlineVariant
-        : Colors.transparent;
-
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: TextStyle(color: textMuted, fontSize: DevLinkTokens.fontLabel),
-      prefixIcon: Icon(icon, color: context.cs.primary),
-      suffixIcon: suffix,
-      filled: true,
-      fillColor: inputFill,
-      contentPadding: EdgeInsets.symmetric(
-        horizontal: DevLinkTokens.spaceLg,
-        vertical: isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceLg,
-      ),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-        borderSide: BorderSide(color: borderColor),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-        borderSide: BorderSide(color: borderColor),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-        borderSide: BorderSide(color: context.cs.primary, width: 1.8),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-        borderSide: BorderSide(color: context.cs.error, width: 1.5),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-        borderSide: BorderSide(color: context.cs.error, width: 1.8),
+          const SizedBox(height: DevLinkTokens.spaceXl),
+          FilledButton(
+            onPressed: _isLoading ? null : _createAccount,
+            child: DLButtonLabel('Create account', loading: _isLoading),
+          ),
+        ]),
       ),
     );
   }

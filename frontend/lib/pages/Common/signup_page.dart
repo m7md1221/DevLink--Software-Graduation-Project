@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:devlink/main.dart' show themeManager;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../services/api_service.dart';
 import '../../services/session_manager.dart';
@@ -10,8 +9,7 @@ import 'verify_code_page.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_components.dart';
-import '../../widgets/dl/dl_top_bar.dart';
-import '../../widgets/theme_toggle.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -22,14 +20,11 @@ class SignUpPage extends StatefulWidget {
 
 class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
   late AnimationController _controller;
-  late Animation<double> _fade;
-  late Animation<Offset> _slide;
 
   final TextEditingController _emailController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
   // ✅ نفس maxWidth المستخدم في AdminDashboardPage
-  static const double maxWidth = 1200;
 
   String? _selectedUserType;
   bool _isLoading = false;
@@ -41,21 +36,6 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
-    );
-
-    _fade = CurvedAnimation(
-      parent: _controller,
-      curve: const Interval(0.0, 0.7, curve: Curves.easeOut),
-    );
-
-    _slide = Tween<Offset>(
-      begin: const Offset(0, 0.15),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.1, 1.0, curve: Curves.easeOutCubic),
-      ),
     );
 
     _controller.forward();
@@ -172,8 +152,6 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width >= 900;
-
     final form = Form(
       key: _formKey,
       child: Column(
@@ -246,58 +224,10 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
       ),
     );
 
-    final intro = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Semantics(header: true, child: Text('Create your account', style: wide ? context.tt.displaySmall : context.tt.headlineSmall)),
-      const SizedBox(height: DevLinkTokens.spaceSm),
-      Text('We email you a 6-digit code to confirm the address.', style: context.tt.bodyLarge?.copyWith(color: context.cs.onSurfaceVariant)),
-    ]);
-
-    final card = Container(
-      padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
-      decoration: BoxDecoration(
-        color: context.cs.surfaceContainerLowest,
-        border: Border.all(color: context.cs.outlineVariant),
-        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-      ),
-      child: form,
-    );
-
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(tooltip: 'Back', icon: const Icon(Icons.arrow_back_rounded), onPressed: () => Navigator.pop(context)),
-        title: const DLWordmark(size: DevLinkTokens.iconLg),
-        actions: [
-          ThemeToggle(themeManager: themeManager, compact: true),
-          SizedBox(width: context.gutter - DevLinkTokens.spaceSm),
-        ],
-      ),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.space2xl),
-            child: FadeTransition(
-              opacity: _fade,
-              child: SlideTransition(
-                position: _slide,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1000),
-                  child: wide
-                      ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Expanded(child: Padding(padding: const EdgeInsets.only(top: DevLinkTokens.spaceXl), child: intro)),
-                          const SizedBox(width: DevLinkTokens.space3xl),
-                          SizedBox(width: 440, child: card),
-                        ])
-                      : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          intro,
-                          const SizedBox(height: DevLinkTokens.spaceXl),
-                          card,
-                        ]),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+    return DLAuthScaffold(
+      title: 'Create your account',
+      subtitle: 'Post projects with clear requirements, or apply to them as a programmer. We email you a 6-digit code to confirm the address.',
+      form: form,
     );
   }
 
