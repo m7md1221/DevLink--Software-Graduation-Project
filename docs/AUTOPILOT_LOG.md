@@ -9,7 +9,7 @@ Branch `feature/clear-scope`; start commit `37343d0` (2026-12-03). Baselines: Fl
 | Phase | Status | Commits | Notes |
 |---|---|---|---|
 | P1 Tour fixes | done | `60b8a6e`…`b80cbae` | KI-74 partly resolved; KI-75 |
-| P2 Reviews | todo | | |
+| P2 Reviews | done | `cb47ad6`…`8a1df23` | migration `AddEngagementReviews` applied after a verified backup |
 | P3 Messaging | todo | | |
 | P4 KI-69, KI-70 | todo | | |
 | P5 M2.13, M2.14 | todo | | |
@@ -28,3 +28,11 @@ Branch `feature/clear-scope`; start commit `37343d0` (2026-12-03). Baselines: Fl
 - Runtime: homes, profiles, admin dashboard and verifications at 360 and 1280, light and dark (29 captures in `.local/captures/p1/`, 8 JPEGs in `design/after/p1/`). Sign out for all three roles lands on the welcome page (admin: staff sign-in); the latest session row of each is `Revoked`/`Logout`; Back showed no private page.
 - Commits: `60b8a6e`, `0d0f1f5`, `d13127c`, `7bda3bc`, `1119728`, `b80cbae`; pushed. Scans clean.
 - Open: KI-75 (unused weather/location services kept to avoid lockfile changes). The customer home FAB overlaps the last card at 360 (pre-existing, cosmetic).
+
+### P2 Reviews — done (2026-12-04)
+
+- Built: `EngagementReviews` table and migration; `POST /api/Engagements/{id}/reviews` (parties of a completed engagement, once each, rating 1–5 plus a 10–1000 character plain-text comment, `ReviewWrite` limit); double-blind reveal when both are in or 14 days after completion; review block on the engagement page; profiles show the average or "New on DevLink", each review with "criteria met n/m"; applicant comparison uses the visible average; Active work shows "Leave a review".
+- Tests: backend 778/778; Flutter 96/96; analyzer 24; web build OK.
+- DB: verified backup (`devlink-db-2026-12-03`), throwaway migration test, CHECKDB clean, row counts unchanged.
+- Runtime: customer, then programmer reviewed the completed falafel engagement in the browser; hidden, then revealed; profile updated. 6 JPEGs in `design/after/p2/`.
+- Open: none new. Pre-existing: the old `GET Posts/{id}/applications` list still returns applicant emails to the post owner (KI-53); handled in P5.
