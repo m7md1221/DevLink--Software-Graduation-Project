@@ -351,11 +351,17 @@ class DLAuthScaffold extends StatelessWidget {
                       const SizedBox(width: DevLinkTokens.space3xl),
                       SizedBox(width: 460, child: formSide),
                     ])
-                  : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      formSide,
-                      const SizedBox(height: DevLinkTokens.spaceXl),
-                      const DLBrandPanel(compact: true),
-                    ]),
+                  // Stacked on phones and tablets, at a readable form width rather than the full screen.
+                  : Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 560),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          formSide,
+                          const SizedBox(height: DevLinkTokens.spaceXl),
+                          const DLBrandPanel(compact: true),
+                        ]),
+                      ),
+                    ),
             ),
           ),
         ),
