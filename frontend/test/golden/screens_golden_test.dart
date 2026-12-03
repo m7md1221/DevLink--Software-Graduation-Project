@@ -231,7 +231,13 @@ void main() {
         'compare applicants at $width',
         (t) => shoot(t, const CompareApplicantsPage(projectId: 5, projectTitle: 'Booking app for a dental clinic in Nablus', currentUserId: 9),
             'compare', width));
+    testWidgets(
+        'compare applicants dark at $width',
+        (t) => shoot(t, const CompareApplicantsPage(projectId: 5, projectTitle: 'Booking app for a dental clinic in Nablus', currentUserId: 9),
+            'compare', width,
+            dark: true));
     testWidgets('review delivery at $width', (t) => shoot(t, ReviewDeliveryPage(engagement: _engagement()), 'review', width));
+    testWidgets('review delivery dark at $width', (t) => shoot(t, ReviewDeliveryPage(engagement: _engagement()), 'review', width, dark: true));
     testWidgets('delivery form at $width', (t) {
       final e = _engagement(role: 'programmer', status: 'Active', actions: {
         'canDeliver': true
