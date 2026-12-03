@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:devlink/main.dart';
 import 'package:flutter/material.dart';
 import '../../widgets/sign_out_dialog.dart';
@@ -273,26 +272,17 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
                 compact: true,
               ),
               const SizedBox(width: DevLinkTokens.spaceSm),
-              Tooltip(
-                message: 'Logout',
-                child: Material(
-                  color: context.cs.error.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                  child: InkWell(
-                    onTap: _logout,
-                    borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                    child: SizedBox(
-                      width: 44,
-                      height: 44,
-                      child: Icon(
-                        Icons.logout_rounded,
-                        color: context.cs.error,
-                        size: DevLinkTokens.iconMd,
-                      ),
+              compact
+                  ? IconButton(
+                      tooltip: 'Sign out',
+                      onPressed: _logout,
+                      icon: Icon(Icons.logout_rounded, color: context.cs.onSurfaceVariant),
+                    )
+                  : OutlinedButton.icon(
+                      onPressed: _logout,
+                      icon: const Icon(Icons.logout_rounded, size: DevLinkTokens.iconSm),
+                      label: const Text('Sign out'),
                     ),
-                  ),
-                ),
-              ),
             ],
           );
         },
