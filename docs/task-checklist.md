@@ -85,14 +85,16 @@ Spec: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Plan and file lists: [design/IMPLEME
 |---|---|---|---|
 | UI-D | Research, 3 directions, mockups, design system, plan | Owner and partner approval | **done** (approved 2026-11-05) |
 | UI-1 | Foundation: tokens, theme, bundled fonts, localization, contrast test; add `flutter_localizations` and `intl` here, not before | M2.8–M2.11 done; partner commit check | todo |
-| UI-2 | Shared `DL` widgets with golden tests | UI-1 | todo |
-| UI-3 | Batch 1: welcome and shared widgets | With M2.12 F6; partner commit check per screen | todo |
-| UI-4 | Batch 2: account forms | With M2.12 F7–F9, F11, F18; partner commit check per screen | todo |
+| UI-2 | Shared `DL` widgets with golden tests | UI-1 | **done** (design pass 2026-11-30, R1 2026-12-03) |
+| UI-3 | Batch 1: welcome and shared widgets | With M2.12 F6; partner commit check per screen | **done** (welcome redesign 2026-12-01, R1) |
+| UI-4 | Batch 2: account forms | With M2.12 F7–F9, F11, F18; partner commit check per screen | **done** (R1: sign in, sign up, verify, forgot and reset password, /admin) |
 | UI-5 | Batch 3: customer screens, including KI-60 / P-13 | With M2.12 F10, F15, F17; partner commit check per screen | todo |
 | UI-6 | Batch 4: programmer screens | With M2.12 F10, F16; partner commit check per screen | todo |
 | UI-7 | Batch 5: admin screens; hide Add administrator and show that administrators are created via the CLI (UI-9) | With M2.12 F10, F15, F16, F18; partner commit check per screen | todo |
 | UI-8 | Arabic copy: draft, then owner and partner review in one table | Each batch adds its strings | todo |
 | UI-9 | Language switch once 100% of screens are translated, and the final accessibility pass | UI-3 to UI-8 | todo |
+| UI-R1 | Welcome design language across the app, part 1: shared brand widgets, auth screens, copy, fade-through transitions, app shell headers and empty states | Branch merged into `main` first | **done** (2026-12-03) |
+| UI-R2 | Part 2: project, application and engagement screens, profile and setup, support, admin (list in the R1 report) | Owner OK after R1 | todo |
 
 ## Stage 4 — MVP slice (after M2)
 Structured project fields in posts → moderation with visible feedback → programmer access/apply → accept → delivery against criteria → reviews. **Not started**: protected write workflows require M2 first.
