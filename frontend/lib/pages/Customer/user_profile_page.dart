@@ -144,7 +144,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                           ),
                         ),
 
-                        // يمين: Suggested People & Communities
+                        // Right: suggested people
                         SizedBox(
                           width: 280,
                           child: SingleChildScrollView(
@@ -364,31 +364,6 @@ class _UserProfilePageState extends State<UserProfilePage> {
             ],
           ),
         ),
-        const SizedBox(height: DevLinkTokens.spaceLg),
-        Container(
-          padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
-          decoration: BoxDecoration(
-            color: cardColor,
-            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-            border: Border.all(color: borderColor, width: 1.2),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(Icons.groups_rounded, size: DevLinkTokens.iconSm, color: context.dl.warning),
-                  const SizedBox(width: DevLinkTokens.spaceSm),
-                  Text('Communities', style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: textPrimary)),
-                ],
-              ),
-              const SizedBox(height: DevLinkTokens.spaceMd),
-              _communityTile('Flutter Devs', '12K members', context.dl.success, textPrimary, textSecondary),
-              _communityTile('.NET Community', '8K members', context.cs.primary, textPrimary, textSecondary),
-              _communityTile('UI/UX Design', '5K members', context.dl.warning, textPrimary, textSecondary),
-            ],
-          ),
-        ),
       ],
     );
   }
@@ -420,35 +395,6 @@ class _UserProfilePageState extends State<UserProfilePage> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700, color: textPrimary)),
                 Text(p.userType, style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _communityTile(String title, String members, Color color, Color textPrimary, Color textSecondary) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceMd),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
-            child: Icon(Icons.groups_rounded, size: DevLinkTokens.iconSm, color: color),
-          ),
-          const SizedBox(width: DevLinkTokens.spaceSm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700, color: textPrimary)),
-                Text(members, style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary)),
               ],
             ),
           ),

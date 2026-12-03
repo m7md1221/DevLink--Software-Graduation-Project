@@ -6,8 +6,6 @@ import '../../services/post_service.dart';
 import '../../services/media_url.dart';
 import '../../widgets/own_avatar_image.dart';
 import '../../widgets/sign_out_dialog.dart';
-import '../../services/weather_service.dart';
-import '../../services/location_service.dart' if (dart.library.html) '../../services/location_service_web.dart';
 import '../Customer/search_users_page.dart';
 import '../Customer/user_profile_page.dart';
 import '../Customer/widgets/post_card.dart';
@@ -36,41 +34,15 @@ class ProgrammerHomePage extends StatefulWidget {
   State<ProgrammerHomePage> createState() => _ProgrammerHomePageState();
 }
 
-class _ProgrammerHomePageState extends State<ProgrammerHomePage> with WidgetsBindingObserver {
+class _ProgrammerHomePageState extends State<ProgrammerHomePage> {
   int _currentIndex = 0;
   List<PostModel> _posts = [];
   List<UserSearchResult> _suggestedPeople = [];
   bool _isLoading = true;
 
-  WeatherData? _weather;
-  Timer? _clockTimer;
-  DateTime _currentTime = DateTime.now();
-
   // ✅ الألوان صارت أزرق (للمبرمج)
   Color get primary => context.cs.primary;
   Color get primaryDark => context.cs.primary;
-
-  List<Map<String, dynamic>> get _proTips => [
-        {
-          'icon': Icons.rocket_launch_rounded,
-          'title': 'Apply fast',
-          'desc': 'Submit proposals early to increase acceptance chances.',
-          'color': context.dl.warning,
-        },
-        {
-          'icon': Icons.star_rounded,
-          'title': 'Build your rating',
-          'desc': 'Deliver quality work to earn 5-star reviews.',
-          'color': context.dl.success,
-        },
-        {
-          'icon': Icons.verified_rounded,
-          'title': 'Get verified',
-          'desc': 'Upload certificates for the verified badge.',
-          'color': context.cs.primary,
-        },
-      ];
-  int _currentTipIndex = 0;
 
   static double _getFeedWidth(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
@@ -83,28 +55,13 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> with WidgetsBin
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     _loadFeed();
     _loadSuggestedPeople();
-    _loadWeatherFromGps();
-
-    _clockTimer = Timer.periodic(const Duration(minutes: 1), (_) {
-      if (mounted) setState(() => _currentTime = DateTime.now());
-    });
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _clockTimer?.cancel();
     super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      _loadWeatherFromGps();
-    }
   }
 
   Future<void> _loadFeed() async {
@@ -123,39 +80,6 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> with WidgetsBin
     setState(() {
       _suggestedPeople = people.where((p) => p.userId != widget.userId).take(5).toList();
     });
-  }
-
-  Future<void> _loadWeatherFromGps() async {
-    try {
-      final position = await LocationService.getCurrentPosition();
-      if (position == null) {
-        await _loadWeatherFromProfile();
-        return;
-      }
-      final weather = await WeatherService.getWeatherByLocation(
-        position.latitude,
-        position.longitude,
-      );
-      if (weather != null) {
-        if (mounted) setState(() => _weather = weather);
-        return;
-      } else {
-        await _loadWeatherFromProfile();
-      }
-    } catch (e) {
-      await _loadWeatherFromProfile();
-    }
-  }
-
-  Future<void> _loadWeatherFromProfile() async {
-    try {
-      final weather = await WeatherService.getWeather(widget.userId);
-      if (mounted && weather != null) {
-        setState(() => _weather = weather);
-      }
-    } catch (e) {
-      // ignore
-    }
   }
 
   Future<void> _logout() async {
@@ -301,16 +225,12 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> with WidgetsBin
     Color textSecondary,
     Color borderColor,
   ) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isDesktop = screenWidth > 1100;
-
     return ScrollConfiguration(
       behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
       child: RefreshIndicator(
         color: primary,
         onRefresh: () async {
           await _loadFeed();
-          await _loadWeatherFromGps();
         },
         child: DLGridBackdrop(
             child: CustomScrollView(
@@ -365,57 +285,6 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> with WidgetsBin
                 ),
               ),
             ),
-            if (!isDesktop)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, 0, DevLinkTokens.spaceLg, DevLinkTokens.spaceMd),
-                  child: Container(
-                    padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
-                    decoration: BoxDecoration(
-                      color: cardColor,
-                      borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                      border: Border.all(color: borderColor, width: 1.2),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(Icons.location_on_rounded, size: DevLinkTokens.iconSm, color: context.cs.primary),
-                            const SizedBox(width: DevLinkTokens.spaceXs),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  _weather?.city ?? "Loading...",
-                                  style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: textPrimary),
-                                ),
-                                Text(
-                                  _weather?.weatherText ?? "Waiting for GPS...",
-                                  style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        Row(
-                          children: [
-                            Text(
-                              _weather?.weatherIcon ?? "⏳",
-                              style: const TextStyle(fontSize: DevLinkTokens.fontHeadlineLarge),
-                            ),
-                            const SizedBox(width: DevLinkTokens.spaceSm),
-                            Text(
-                              _weather != null ? '${_weather!.temperature.round()}°C' : '--°C',
-                              style: TextStyle(fontSize: DevLinkTokens.fontHeadline, fontWeight: FontWeight.w700, color: primary),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
             if (_isLoading)
               SliverToBoxAdapter(
                 child: Padding(
@@ -515,62 +384,6 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> with WidgetsBin
             ],
           ),
         ),
-        const SizedBox(height: DevLinkTokens.spaceLg),
-        Container(
-          padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
-          decoration: BoxDecoration(
-            color: cardColor,
-            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-            border: Border.all(color: borderColor, width: 1.2),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Icon(_proTips[_currentTipIndex]['icon'] as IconData,
-                          size: DevLinkTokens.iconSm, color: _proTips[_currentTipIndex]['color'] as Color),
-                      const SizedBox(width: DevLinkTokens.spaceXs),
-                      Text(
-                        'Pro tip',
-                        style: TextStyle(
-                          fontSize: DevLinkTokens.fontCaption,
-                          fontWeight: FontWeight.w700,
-                          color: textPrimary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  InkWell(
-                    onTap: () {
-                      setState(() {
-                        _currentTipIndex = (_currentTipIndex + 1) % _proTips.length;
-                      });
-                    },
-                    child: Icon(Icons.refresh_rounded, size: DevLinkTokens.iconSm, color: textSecondary),
-                  ),
-                ],
-              ),
-              const SizedBox(height: DevLinkTokens.spaceMd),
-              Text(
-                _proTips[_currentTipIndex]['title'] as String,
-                style: TextStyle(
-                  fontSize: DevLinkTokens.fontLabel,
-                  fontWeight: FontWeight.w700,
-                  color: _proTips[_currentTipIndex]['color'] as Color,
-                ),
-              ),
-              const SizedBox(height: DevLinkTokens.spaceXs),
-              Text(
-                _proTips[_currentTipIndex]['desc'] as String,
-                style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary, height: 1.5),
-              ),
-            ],
-          ),
-        ),
       ],
     );
   }
@@ -617,72 +430,6 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> with WidgetsBin
                 )
               else
                 ..._suggestedPeople.map((p) => _suggestedPersonTile(p, textPrimary, textSecondary)),
-            ],
-          ),
-        ),
-        const SizedBox(height: DevLinkTokens.spaceLg),
-        Container(
-          padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
-          decoration: BoxDecoration(
-            color: cardColor,
-            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-            border: Border.all(color: borderColor, width: 1.2),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.location_on_rounded, size: DevLinkTokens.iconSm, color: context.cs.primary),
-                      const SizedBox(width: DevLinkTokens.spaceXs),
-                      Text(
-                        _weather?.city ?? "Loading...",
-                        style: TextStyle(fontSize: DevLinkTokens.fontCaption, fontWeight: FontWeight.w700, color: textPrimary),
-                      ),
-                    ],
-                  ),
-                  Text(
-                    _weather?.weatherIcon ?? "⏳",
-                    style: const TextStyle(fontSize: DevLinkTokens.fontHeadline),
-                  ),
-                ],
-              ),
-              const SizedBox(height: DevLinkTokens.spaceMd),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${_currentTime.hour.toString().padLeft(2, '0')}:${_currentTime.minute.toString().padLeft(2, '0')}',
-                        style: TextStyle(fontSize: DevLinkTokens.fontDisplay, fontWeight: FontWeight.w700, color: textPrimary, letterSpacing: 0),
-                      ),
-                      Text(
-                        _weather?.weatherText ?? "Waiting for GPS...",
-                        style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary),
-                      ),
-                    ],
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        _weather != null ? '${_weather!.temperature.round()}°C' : '--°C',
-                        style: TextStyle(fontSize: DevLinkTokens.fontHeadlineLarge, fontWeight: FontWeight.w700, color: primary),
-                      ),
-                      Text(
-                        _weather != null ? '${_weather!.windSpeed.round()} km/h' : '-- km/h',
-                        style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
             ],
           ),
         ),

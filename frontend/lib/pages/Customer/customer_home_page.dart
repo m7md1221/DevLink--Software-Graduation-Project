@@ -6,8 +6,6 @@ import '../../widgets/sign_out_dialog.dart';
 import 'package:devlink/main.dart';
 import '../../models/post_model.dart';
 import '../../services/post_service.dart';
-import '../../services/weather_service.dart';
-import '../../services/location_service.dart' if (dart.library.html) '../../services/location_service_web.dart';
 import 'create_post_page.dart';
 import 'new_project_page.dart';
 import '../../theme/devlink_tokens.dart';
@@ -37,37 +35,11 @@ class CustomerHomePage extends StatefulWidget {
   State<CustomerHomePage> createState() => _CustomerHomePageState();
 }
 
-class _CustomerHomePageState extends State<CustomerHomePage> with WidgetsBindingObserver {
+class _CustomerHomePageState extends State<CustomerHomePage> {
   int _currentIndex = 0;
   List<PostModel> _posts = [];
   List<UserSearchResult> _suggestedPeople = [];
   bool _isLoading = true;
-
-  WeatherData? _weather;
-  Timer? _clockTimer;
-  DateTime _currentTime = DateTime.now();
-
-  List<Map<String, dynamic>> get _proTips => [
-        {
-          'icon': Icons.photo_camera_rounded,
-          'title': 'Complete your profile',
-          'desc': 'Add a profile photo to get 3x more engagement.',
-          'color': context.cs.primary,
-        },
-        {
-          'icon': Icons.bolt_rounded,
-          'title': 'Be fast',
-          'desc': 'Reply quickly to build trust with clients.',
-          'color': context.dl.warning,
-        },
-        {
-          'icon': Icons.verified_rounded,
-          'title': 'Get verified',
-          'desc': 'Upload certificates for the verified badge.',
-          'color': context.dl.success,
-        },
-      ];
-  int _currentTipIndex = 0;
 
   static double _getFeedWidth(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
@@ -80,28 +52,13 @@ class _CustomerHomePageState extends State<CustomerHomePage> with WidgetsBinding
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     _loadFeed();
     _loadSuggestedPeople();
-    _loadWeatherFromGps();
-
-    _clockTimer = Timer.periodic(const Duration(minutes: 1), (_) {
-      if (mounted) setState(() => _currentTime = DateTime.now());
-    });
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _clockTimer?.cancel();
     super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      _loadWeatherFromGps();
-    }
   }
 
   Future<void> _loadFeed() async {
@@ -120,54 +77,6 @@ class _CustomerHomePageState extends State<CustomerHomePage> with WidgetsBinding
     setState(() {
       _suggestedPeople = people.where((p) => p.userId != widget.userId).take(5).toList();
     });
-  }
-
-  // ✅ عدّلنا هذا الجزء: صار يستخدم position.lat و position.lon
-  // أو position.latitude / position.longitude حسب نوع LocationService
-  Future<void> _loadWeatherFromGps() async {
-    try {
-      print("🔄 Starting weather load...");
-
-      final position = await LocationService.getCurrentPosition();
-
-      if (position == null) {
-        print("⚠️ GPS position is null. Falling back to profile.");
-        await _loadWeatherFromProfile();
-        return;
-      }
-
-      // 👇 التعديل الوحيد: lat/lon بدل latitude/longitude (لو LocationService يرجع record)
-      // لو رجعتِ لملفات الخدمة اللي بعتها (Position)، رجّعها latitude/longitude
-      print("✅ GPS: Lat=${position.latitude}, Lon=${position.longitude}");
-
-      final weather = await WeatherService.getWeatherByLocation(
-        position.latitude,
-        position.longitude,
-      );
-
-      if (weather != null) {
-        print("✅ Weather: ${weather.city}, ${weather.temperature}°C");
-        if (mounted) setState(() => _weather = weather);
-        return;
-      } else {
-        print("⚠️ Weather is null. Falling back to profile.");
-        await _loadWeatherFromProfile();
-      }
-    } catch (e) {
-      print("❌ GPS Error: $e");
-      await _loadWeatherFromProfile();
-    }
-  }
-
-  Future<void> _loadWeatherFromProfile() async {
-    try {
-      final weather = await WeatherService.getWeather(widget.userId);
-      if (mounted && weather != null) {
-        setState(() => _weather = weather);
-      }
-    } catch (e) {
-      print("❌ Error loading weather from profile: $e");
-    }
   }
 
   Future<void> _logout() async {
@@ -383,16 +292,12 @@ class _CustomerHomePageState extends State<CustomerHomePage> with WidgetsBinding
     Color textSecondary,
     Color borderColor,
   ) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isDesktop = screenWidth > 1100;
-
     return ScrollConfiguration(
       behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
       child: RefreshIndicator(
         color: context.cs.primary,
         onRefresh: () async {
           await _loadFeed();
-          await _loadWeatherFromGps();
         },
         child: DLGridBackdrop(
             child: CustomScrollView(
@@ -454,57 +359,6 @@ class _CustomerHomePageState extends State<CustomerHomePage> with WidgetsBinding
               ),
             ),
             SliverToBoxAdapter(child: _buildNewProjectCard()),
-            if (!isDesktop)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, 0, DevLinkTokens.spaceLg, DevLinkTokens.spaceMd),
-                  child: Container(
-                    padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
-                    decoration: BoxDecoration(
-                      color: cardColor,
-                      borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                      border: Border.all(color: borderColor, width: 1.2),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(Icons.location_on_rounded, size: DevLinkTokens.iconSm, color: context.cs.primary),
-                            const SizedBox(width: DevLinkTokens.spaceXs),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  _weather?.city ?? "Loading...",
-                                  style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: textPrimary),
-                                ),
-                                Text(
-                                  _weather?.weatherText ?? "Waiting for GPS...",
-                                  style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        Row(
-                          children: [
-                            Text(
-                              _weather?.weatherIcon ?? "⏳",
-                              style: const TextStyle(fontSize: DevLinkTokens.fontHeadlineLarge),
-                            ),
-                            const SizedBox(width: DevLinkTokens.spaceSm),
-                            Text(
-                              _weather != null ? '${_weather!.temperature.round()}°C' : '--°C',
-                              style: TextStyle(fontSize: DevLinkTokens.fontHeadline, fontWeight: FontWeight.w700, color: context.cs.primary),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
             if (_isLoading)
               SliverToBoxAdapter(
                 child: Padding(
@@ -662,9 +516,11 @@ class _CustomerHomePageState extends State<CustomerHomePage> with WidgetsBinding
         onTap: () {
           if (label == 'Search') {
             setState(() => _currentIndex = 1);
-          } else if (label == 'Support')
+          } else if (label == 'Support') {
             setState(() => _currentIndex = 2);
-          else if (label == 'Profile') setState(() => _currentIndex = 3);
+          } else if (label == 'Profile') {
+            setState(() => _currentIndex = 3);
+          }
         },
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg, vertical: DevLinkTokens.spaceMd),
@@ -777,145 +633,6 @@ class _CustomerHomePageState extends State<CustomerHomePage> with WidgetsBinding
                 )
               else
                 ..._suggestedPeople.map((p) => _suggestedPersonTile(p, textPrimary, textSecondary)),
-            ],
-          ),
-        ),
-        const SizedBox(height: DevLinkTokens.spaceLg),
-        Container(
-          padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
-          decoration: BoxDecoration(
-            color: cardColor,
-            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-            border: Border.all(color: borderColor, width: 1.2),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.location_on_rounded, size: DevLinkTokens.iconSm, color: context.cs.primary),
-                      const SizedBox(width: DevLinkTokens.spaceXs),
-                      Text(
-                        _weather?.city ?? "Loading...",
-                        style: TextStyle(fontSize: DevLinkTokens.fontCaption, fontWeight: FontWeight.w700, color: textPrimary),
-                      ),
-                    ],
-                  ),
-                  Text(
-                    _weather?.weatherIcon ?? "⏳",
-                    style: const TextStyle(fontSize: DevLinkTokens.fontHeadline),
-                  ),
-                ],
-              ),
-              const SizedBox(height: DevLinkTokens.spaceMd),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${_currentTime.hour.toString().padLeft(2, '0')}:${_currentTime.minute.toString().padLeft(2, '0')}',
-                        style: TextStyle(fontSize: DevLinkTokens.fontDisplay, fontWeight: FontWeight.w700, color: textPrimary, letterSpacing: 0),
-                      ),
-                      Text(
-                        _weather?.weatherText ?? "Waiting for GPS...",
-                        style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary),
-                      ),
-                    ],
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        _weather != null ? '${_weather!.temperature.round()}°C' : '--°C',
-                        style: TextStyle(fontSize: DevLinkTokens.fontHeadlineLarge, fontWeight: FontWeight.w700, color: context.cs.primary),
-                      ),
-                      Text(
-                        _weather != null ? '${_weather!.windSpeed.round()} km/h' : '-- km/h',
-                        style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: DevLinkTokens.spaceLg),
-        Container(
-          padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
-          decoration: BoxDecoration(
-            color: cardColor,
-            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-            border: Border.all(color: borderColor, width: 1.2),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Icon(_proTips[_currentTipIndex]['icon'], size: DevLinkTokens.iconSm, color: _proTips[_currentTipIndex]['color']),
-                      const SizedBox(width: DevLinkTokens.spaceXs),
-                      Text(
-                        'Pro tip',
-                        style: TextStyle(
-                          fontSize: DevLinkTokens.fontCaption,
-                          fontWeight: FontWeight.w700,
-                          color: textPrimary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  InkWell(
-                    onTap: () {
-                      setState(() {
-                        _currentTipIndex = (_currentTipIndex + 1) % _proTips.length;
-                      });
-                    },
-                    child: Icon(Icons.refresh_rounded, size: DevLinkTokens.iconSm, color: textSecondary),
-                  ),
-                ],
-              ),
-              const SizedBox(height: DevLinkTokens.spaceMd),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 300),
-                transitionBuilder: (child, animation) {
-                  return FadeTransition(opacity: animation, child: child);
-                },
-                child: Container(
-                  key: ValueKey(_currentTipIndex),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _proTips[_currentTipIndex]['title'],
-                        style: TextStyle(
-                          fontSize: DevLinkTokens.fontLabel,
-                          fontWeight: FontWeight.w700,
-                          color: _proTips[_currentTipIndex]['color'],
-                        ),
-                      ),
-                      const SizedBox(height: DevLinkTokens.spaceXs),
-                      Text(
-                        _proTips[_currentTipIndex]['desc'],
-                        style: TextStyle(
-                          fontSize: DevLinkTokens.fontMicro,
-                          color: textSecondary,
-                          height: 1.5,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
             ],
           ),
         ),
