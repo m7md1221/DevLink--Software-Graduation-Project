@@ -326,6 +326,7 @@ namespace Services
             var profiles = await _context.ProgrammerProfiles.AsNoTracking()
                 .Where(p => programmerIds.Contains(p.UserId))
                 .ToDictionaryAsync(p => p.UserId);
+            var reviews = await ReviewService.SummariesAsync(_context, programmerIds, DateTime.UtcNow);
 
             var rows = applications.Select(a =>
             {
@@ -334,7 +335,8 @@ namespace Services
                 {
                     Application = a,
                     Coverage = coverage[a.Id],
-                    Rating = profile?.Rating > 0 ? profile.Rating : (int?)null,
+                    Rating = reviews[a.ProgrammerId].Average,
+                    RatingCount = reviews[a.ProgrammerId].Count,
                     Verified = profile?.IsVerified == true,
                     Name = profile?.Nickname ?? "Programmer",
                     HasImage = profile?.ProfileImage != null
@@ -369,6 +371,7 @@ namespace Services
                 durationDays = r.Application.DurationDays,
                 coverage = CoverageJson(r.Coverage, total),
                 rating = r.Rating,
+                ratingCount = r.RatingCount,
                 isVerified = r.Verified
             }).ToList());
         }
@@ -386,6 +389,7 @@ namespace Services
             var criteria = await _context.AcceptanceCriteria.AsNoTracking().Where(c => c.PostId == projectId).OrderBy(c => c.SortOrder).ToListAsync();
             var profile = await _context.ProgrammerProfiles.AsNoTracking().FirstOrDefaultAsync(p => p.UserId == application.ProgrammerId);
             var coverage = (await CoverageAsync(new[] { application.Id }))[application.Id];
+            var reviews = await ReviewService.SummaryAsync(_context, application.ProgrammerId, DateTime.UtcNow);
 
             return (ProjectResult.Ok, new
             {
@@ -396,7 +400,8 @@ namespace Services
                 programmerName = profile?.Nickname ?? "Programmer",
                 avatarUrl = profile?.ProfileImage != null ? _media.AvatarUrl(application.ProgrammerId) : null,
                 isVerified = profile?.IsVerified == true,
-                rating = profile?.Rating > 0 ? profile.Rating : (int?)null,
+                rating = reviews.Average,
+                ratingCount = reviews.Count,
                 status = application.Status,
                 submittedAt = application.CreatedAt,
                 amount = application.Price,

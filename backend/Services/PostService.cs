@@ -464,6 +464,7 @@ namespace Services
                     hasImage = p.ProfileImage != null,
                     avatarUrl = p.ProfileImage != null ? _media.AvatarUrl(user.Id) : null,
                     postCount = postCount,
+                    reviews = await ReviewService.ProfileAsync(_context, user.Id, DateTime.UtcNow),
                     createdAt = p.CreatedAt
                 };
             }
@@ -489,6 +490,7 @@ namespace Services
                     hasImage = p.ProfileImage != null,
                     avatarUrl = p.ProfileImage != null ? _media.AvatarUrl(user.Id) : null,
                     postCount = postCount,
+                    reviews = await ReviewService.ProfileAsync(_context, user.Id, DateTime.UtcNow),
                     createdAt = p.CreatedAt
                 };
             }

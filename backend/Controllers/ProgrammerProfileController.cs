@@ -64,7 +64,8 @@ namespace Controllers
                 hasImage = profile.ProfileImage != null,
                 avatarUrl = profile.ProfileImage != null ? _media.AvatarUrl(profile.UserId) : null,
                 createdAt = profile.CreatedAt,
-                completedEngagements = await EngagementService.CompletedFor(_context, profile.UserId).ToListAsync()
+                completedEngagements = await EngagementService.CompletedFor(_context, profile.UserId).ToListAsync(),
+                reviews = await ReviewService.ProfileAsync(_context, profile.UserId, DateTime.UtcNow)
             });
         }
 

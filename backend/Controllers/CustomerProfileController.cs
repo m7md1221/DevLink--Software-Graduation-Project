@@ -54,6 +54,7 @@ namespace Controllers
                 phoneNumber = profile.PhoneNumber,
                 hasImage = profile.ProfileImage != null,
                 avatarUrl = profile.ProfileImage != null ? _media.AvatarUrl(profile.UserId) : null,
+                reviews = await ReviewService.ProfileAsync(_context, profile.UserId, DateTime.UtcNow),
                 createdAt = profile.CreatedAt
             });
         }
