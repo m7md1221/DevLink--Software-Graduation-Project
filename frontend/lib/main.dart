@@ -98,6 +98,8 @@ class _DevLinkAppState extends State<DevLinkApp> {
       behavior: const NoScrollbarBehavior(),
       child: MaterialApp(
         title: 'DevLink',
+        // A themed backdrop under every route, so the moment between two pages never flashes white.
+        builder: (context, child) => ColoredBox(color: Theme.of(context).colorScheme.surface, child: child),
         debugShowCheckedModeBanner: false,
         navigatorKey: navigatorKey,
         scaffoldMessengerKey: scaffoldMessengerKey,
