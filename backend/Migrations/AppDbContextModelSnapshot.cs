@@ -412,6 +412,46 @@ namespace DotnetAPI.Migrations
                     b.ToTable("EngagementEvents", (string)null);
                 });
 
+            modelBuilder.Entity("DataBase.Models.EngagementReview", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EngagementId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RevieweeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReviewerId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RevieweeId");
+
+                    b.HasIndex("ReviewerId");
+
+                    b.HasIndex("EngagementId", "ReviewerId")
+                        .IsUnique();
+
+                    b.ToTable("EngagementReviews", (string)null);
+                });
+
             modelBuilder.Entity("DataBase.Models.Notification", b =>
                 {
                     b.Property<int>("Id")
@@ -1329,6 +1369,32 @@ namespace DotnetAPI.Migrations
                     b.Navigation("Engagement");
                 });
 
+            modelBuilder.Entity("DataBase.Models.EngagementReview", b =>
+                {
+                    b.HasOne("DataBase.Models.Engagement", "Engagement")
+                        .WithMany("Reviews")
+                        .HasForeignKey("EngagementId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_EngagementReviews_Engagements");
+
+                    b.HasOne("DataBase.User", null)
+                        .WithMany()
+                        .HasForeignKey("RevieweeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_EngagementReviews_Users_Reviewee");
+
+                    b.HasOne("DataBase.User", null)
+                        .WithMany()
+                        .HasForeignKey("ReviewerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_EngagementReviews_Users_Reviewer");
+
+                    b.Navigation("Engagement");
+                });
+
             modelBuilder.Entity("DataBase.Models.Notification", b =>
                 {
                     b.HasOne("DataBase.User", "User")
@@ -1508,6 +1574,8 @@ namespace DotnetAPI.Migrations
                     b.Navigation("Deliveries");
 
                     b.Navigation("Events");
+
+                    b.Navigation("Reviews");
                 });
 
             modelBuilder.Entity("DataBase.Models.EngagementDelivery", b =>

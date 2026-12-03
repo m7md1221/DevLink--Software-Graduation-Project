@@ -10,6 +10,7 @@ namespace DataBase
         public DbSet<EngagementDelivery> EngagementDeliveries { get; set; }
         public DbSet<EngagementDeliveryItem> EngagementDeliveryItems { get; set; }
         public DbSet<EngagementEvent> EngagementEvents { get; set; }
+        public DbSet<EngagementReview> EngagementReviews { get; set; }
 
         private static void ConfigureEngagements(ModelBuilder modelBuilder)
         {
@@ -55,6 +56,17 @@ namespace DataBase
             evt.HasIndex(e => e.EngagementId);
             evt.HasOne(e => e.Engagement).WithMany(e => e.Events).HasForeignKey(e => e.EngagementId)
                 .OnDelete(DeleteBehavior.Cascade).HasConstraintName("FK_EngagementEvents_Engagements");
+
+            var review = modelBuilder.Entity<EngagementReview>();
+            review.ToTable("EngagementReviews");
+            review.HasIndex(r => new { r.EngagementId, r.ReviewerId }).IsUnique();
+            review.HasIndex(r => r.RevieweeId);
+            review.HasOne(r => r.Engagement).WithMany(e => e.Reviews).HasForeignKey(r => r.EngagementId)
+                .OnDelete(DeleteBehavior.Cascade).HasConstraintName("FK_EngagementReviews_Engagements");
+            review.HasOne<User>().WithMany().HasForeignKey(r => r.ReviewerId)
+                .OnDelete(DeleteBehavior.NoAction).HasConstraintName("FK_EngagementReviews_Users_Reviewer");
+            review.HasOne<User>().WithMany().HasForeignKey(r => r.RevieweeId)
+                .OnDelete(DeleteBehavior.NoAction).HasConstraintName("FK_EngagementReviews_Users_Reviewee");
         }
     }
 }

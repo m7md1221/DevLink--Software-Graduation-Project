@@ -96,6 +96,31 @@ namespace DataBase.Models
         public ICollection<EngagementCriterion> Criteria { get; set; } = new List<EngagementCriterion>();
         public ICollection<EngagementDelivery> Deliveries { get; set; } = new List<EngagementDelivery>();
         public ICollection<EngagementEvent> Events { get; set; } = new List<EngagementEvent>();
+        public ICollection<EngagementReview> Reviews { get; set; } = new List<EngagementReview>();
+    }
+
+    /// <summary>One side's review of a completed engagement, hidden from the other side until both have reviewed or the window ends.</summary>
+    public class EngagementReview
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public int EngagementId { get; set; }
+
+        [ForeignKey(nameof(EngagementId))]
+        public Engagement? Engagement { get; set; }
+
+        public int ReviewerId { get; set; }
+
+        public int RevieweeId { get; set; }
+
+        public int Rating { get; set; }
+
+        [Required]
+        [MaxLength(1000)]
+        public string Comment { get; set; } = "";
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 
     public class EngagementCriterion

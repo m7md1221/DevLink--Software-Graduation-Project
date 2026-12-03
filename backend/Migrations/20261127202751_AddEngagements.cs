@@ -101,7 +101,7 @@ ELSE IF NOT EXISTS (SELECT 1 FROM sys.columns
             return $"(name = N'{c.Name}' AND {type} AND is_nullable = {nullable})";
         }
 
-        private static void Table(MigrationBuilder migrationBuilder, string table, (string Name, string Type, bool Null)[] columns, string key, bool identity)
+        internal static void Table(MigrationBuilder migrationBuilder, string table, (string Name, string Type, bool Null)[] columns, string key, bool identity)
         {
             var definitions = string.Join(",\n        ", columns.Select(c =>
                 $"[{c.Name}] {c.Type}{(identity && c.Name == "Id" ? " IDENTITY(1,1)" : "")} {(c.Null ? "NULL" : "NOT NULL")}"));
@@ -119,7 +119,7 @@ ELSE IF (SELECT COUNT(*) FROM sys.columns WHERE object_id = OBJECT_ID(N'dbo.{tab
     THROW 50132, '{table} exists but its columns differ from the model.', 1;");
         }
 
-        private static void ForeignKey(MigrationBuilder migrationBuilder, string table, string name, string column, string principal, bool cascade)
+        internal static void ForeignKey(MigrationBuilder migrationBuilder, string table, string name, string column, string principal, bool cascade)
         {
             var action = cascade ? 1 : 0;
             var onDelete = cascade ? " ON DELETE CASCADE" : "";
@@ -138,7 +138,7 @@ ELSE IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys fk
     THROW 50133, '{name} exists but differs from the model.', 1;");
         }
 
-        private static void Index(MigrationBuilder migrationBuilder, string table, string name, string columns, bool unique)
+        internal static void Index(MigrationBuilder migrationBuilder, string table, string name, string columns, bool unique)
         {
             var keyColumns = columns.Replace("[", "").Replace("]", "").Replace(" ", "");
             migrationBuilder.Sql($@"
