@@ -3,26 +3,22 @@ import 'package:flutter/material.dart';
 import '../../widgets/own_avatar_image.dart';
 import '../../services/media_url.dart';
 import '../../widgets/sign_out_dialog.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:devlink/main.dart';
 import '../../models/post_model.dart';
 import '../../services/post_service.dart';
 import '../../services/weather_service.dart';
-import '../../services/location_service.dart'
-    if (dart.library.html) '../../services/location_service_web.dart';
-import '../../widgets/theme_toggle.dart';
-import '../../widgets/notification_bell.dart';
-import '../../theme/theme_manager.dart';
+import '../../services/location_service.dart' if (dart.library.html) '../../services/location_service_web.dart';
 import 'create_post_page.dart';
 import 'new_project_page.dart';
 import '../../theme/devlink_tokens.dart';
-import 'widgets/post_card.dart' hide PostService;
+import 'widgets/post_card.dart';
 import 'user_profile_page.dart';
 import 'search_users_page.dart';
 import 'contact_support_page.dart';
 import '../Common/active_work_page.dart';
 import '../../theme/dl_context.dart';
 import '../../widgets/dl/dl_top_bar.dart';
+import '../../widgets/dl/dl_components.dart';
 
 class CustomerHomePage extends StatefulWidget {
   final int userId;
@@ -40,8 +36,7 @@ class CustomerHomePage extends StatefulWidget {
   State<CustomerHomePage> createState() => _CustomerHomePageState();
 }
 
-class _CustomerHomePageState extends State<CustomerHomePage>
-    with WidgetsBindingObserver {
+class _CustomerHomePageState extends State<CustomerHomePage> with WidgetsBindingObserver {
   int _currentIndex = 0;
   List<PostModel> _posts = [];
   List<UserSearchResult> _suggestedPeople = [];
@@ -52,25 +47,25 @@ class _CustomerHomePageState extends State<CustomerHomePage>
   DateTime _currentTime = DateTime.now();
 
   List<Map<String, dynamic>> get _proTips => [
-    {
-      'icon': Icons.photo_camera_rounded,
-      'title': 'Complete your profile',
-      'desc': 'Add a profile photo to get 3x more engagement.',
-      'color': context.cs.primary,
-    },
-    {
-      'icon': Icons.bolt_rounded,
-      'title': 'Be fast',
-      'desc': 'Reply quickly to build trust with clients.',
-      'color': context.dl.warning,
-    },
-    {
-      'icon': Icons.verified_rounded,
-      'title': 'Get verified',
-      'desc': 'Upload certificates for the verified badge.',
-      'color': context.dl.success,
-    },
-  ];
+        {
+          'icon': Icons.photo_camera_rounded,
+          'title': 'Complete your profile',
+          'desc': 'Add a profile photo to get 3x more engagement.',
+          'color': context.cs.primary,
+        },
+        {
+          'icon': Icons.bolt_rounded,
+          'title': 'Be fast',
+          'desc': 'Reply quickly to build trust with clients.',
+          'color': context.dl.warning,
+        },
+        {
+          'icon': Icons.verified_rounded,
+          'title': 'Get verified',
+          'desc': 'Upload certificates for the verified badge.',
+          'color': context.dl.success,
+        },
+      ];
   int _currentTipIndex = 0;
 
   static double _getFeedWidth(BuildContext context) {
@@ -122,10 +117,7 @@ class _CustomerHomePageState extends State<CustomerHomePage>
     final people = await PostService.searchUsers(query: 'a');
     if (!mounted) return;
     setState(() {
-      _suggestedPeople = people
-          .where((p) => p.userId != widget.userId)
-          .take(5)
-          .toList();
+      _suggestedPeople = people.where((p) => p.userId != widget.userId).take(5).toList();
     });
   }
 
@@ -261,7 +253,6 @@ class _CustomerHomePageState extends State<CustomerHomePage>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = context.cs.surface;
     final cardColor = context.cs.surfaceContainerLowest;
     final borderColor = context.cs.outlineVariant;
@@ -356,7 +347,8 @@ class _CustomerHomePageState extends State<CustomerHomePage>
               SizedBox(
                 width: 260,
                 child: SingleChildScrollView(
-                  padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceSm, DevLinkTokens.space3xl),
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                      DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceSm, DevLinkTokens.space3xl),
                   child: _buildLeftSidebar(isDark, cardColor, textPrimary, textSecondary, borderColor),
                 ),
               ),
@@ -372,7 +364,8 @@ class _CustomerHomePageState extends State<CustomerHomePage>
               SizedBox(
                 width: 300,
                 child: SingleChildScrollView(
-                  padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceSm, DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.space3xl),
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                      DevLinkTokens.spaceSm, DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.space3xl),
                   child: _buildRightSidebar(isDark, cardColor, textPrimary, textSecondary, borderColor),
                 ),
               ),
@@ -405,7 +398,8 @@ class _CustomerHomePageState extends State<CustomerHomePage>
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceMd),
+                padding:
+                    const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceMd),
                 child: Material(
                   color: cardColor,
                   borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
@@ -425,7 +419,7 @@ class _CustomerHomePageState extends State<CustomerHomePage>
                             height: 40,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: context.cs.primary.withOpacity(0.12),
+                              color: context.cs.primary.withValues(alpha: 0.12),
                             ),
                             child: ClipOval(
                               child: OwnAvatarImage(
@@ -457,9 +451,7 @@ class _CustomerHomePageState extends State<CustomerHomePage>
                 ),
               ),
             ),
-
             SliverToBoxAdapter(child: _buildNewProjectCard()),
-
             if (!isDesktop)
               SliverToBoxAdapter(
                 child: Padding(
@@ -511,11 +503,10 @@ class _CustomerHomePageState extends State<CustomerHomePage>
                   ),
                 ),
               ),
-
             if (_isLoading)
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: DevLinkTokens.space3xl),
+                  padding: const EdgeInsets.symmetric(vertical: DevLinkTokens.space3xl),
                   child: Center(child: CircularProgressIndicator(color: context.cs.primary)),
                 ),
               )
@@ -599,7 +590,7 @@ class _CustomerHomePageState extends State<CustomerHomePage>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceSm, vertical: DevLinkTokens.spaceXs),
                 decoration: BoxDecoration(
-                  color: context.dl.success.withOpacity(0.12),
+                  color: context.dl.success.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                 ),
                 child: Text(
@@ -667,8 +658,10 @@ class _CustomerHomePageState extends State<CustomerHomePage>
       color: Colors.transparent,
       child: InkWell(
         onTap: () {
-          if (label == 'Search') setState(() => _currentIndex = 1);
-          else if (label == 'Support') setState(() => _currentIndex = 2);
+          if (label == 'Search') {
+            setState(() => _currentIndex = 1);
+          } else if (label == 'Support')
+            setState(() => _currentIndex = 2);
           else if (label == 'Profile') setState(() => _currentIndex = 3);
         },
         child: Padding(
@@ -713,7 +706,7 @@ class _CustomerHomePageState extends State<CustomerHomePage>
         Container(
           padding: const EdgeInsets.all(DevLinkTokens.spaceXs),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.12),
+            color: color.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           ),
           child: Icon(icon, size: DevLinkTokens.iconSm, color: color),
@@ -944,7 +937,7 @@ class _CustomerHomePageState extends State<CustomerHomePage>
               height: 36,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: accent.withOpacity(0.12),
+                color: accent.withValues(alpha: 0.12),
                 border: Border.all(color: accent, width: 1.5),
               ),
               child: ClipOval(
@@ -998,29 +991,12 @@ class _CustomerHomePageState extends State<CustomerHomePage>
   }
 
   Widget _emptyFeed(Color textPrimary, Color textSecondary) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: DevLinkTokens.space3xl, horizontal: DevLinkTokens.spaceLg),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
-            decoration: BoxDecoration(
-              color: context.cs.primary.withOpacity(0.10),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(Icons.article_outlined, size: DevLinkTokens.iconHero, color: context.cs.primary),
-          ),
-          const SizedBox(height: DevLinkTokens.spaceLg),
-          Text(
-            'No posts yet',
-            style: TextStyle(fontSize: DevLinkTokens.fontTitle, fontWeight: FontWeight.w700, color: textPrimary),
-          ),
-          const SizedBox(height: DevLinkTokens.spaceXs),
-          Text(
-            'Be the first to share something!',
-            style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textSecondary),
-          ),
-        ],
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: DevLinkTokens.spaceXl),
+      child: DLEmptyState(
+        icon: Icons.article_outlined,
+        title: 'No posts yet',
+        message: 'Projects and posts from people on DevLink appear here. Start one with New project.',
       ),
     );
   }

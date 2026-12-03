@@ -8,6 +8,7 @@ import '../Common/application_details_page.dart';
 import '../Common/engagement_page.dart';
 import '../../theme/dl_context.dart';
 import '../../widgets/dl/dl_components.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 /// The programmer's applications to customer projects, with their answers one tap away.
 class MyApplicationsPage extends StatefulWidget {
@@ -59,7 +60,6 @@ class _MyApplicationsPageState extends State<MyApplicationsPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final width = MediaQuery.sizeOf(context).width;
 
     return Scaffold(
       backgroundColor: scheme.surface,
@@ -67,37 +67,42 @@ class _MyApplicationsPageState extends State<MyApplicationsPage> {
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
           children: [
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 900),
-                child: _loading
-                    ? const DLSkeletonList(rows: 3)
-                    : _error != null
-                        ? DLErrorState(message: _error!, onRetry: _load)
-                        : _rows.isEmpty
-                            ? const DLEmptyState(
-                                icon: Icons.assignment_outlined,
-                                title: 'No applications yet',
-                                message: 'Projects you apply to appear here with your answers.',
-                              )
-                            : Container(
-                                decoration: BoxDecoration(
-                                  color: scheme.surfaceContainerLowest,
-                                  border: Border.all(color: scheme.outlineVariant),
-                                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                                ),
-                                child: Column(
-                                  children: [
-                                    for (var i = 0; i < _rows.length; i++) ...[
-                                      if (i > 0) Divider(height: 1, color: scheme.outlineVariant),
-                                      _row(theme, _rows[i]),
-                                    ],
-                                  ],
-                                ),
-                              ),
-              ),
+            const DLPageHeader(title: 'My applications', subtitle: 'Projects you applied to, with your answer to each requirement.'),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
+              child: Column(children: [
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 900),
+                    child: _loading
+                        ? const DLSkeletonList(rows: 3)
+                        : _error != null
+                            ? DLErrorState(message: _error!, onRetry: _load)
+                            : _rows.isEmpty
+                                ? const DLEmptyState(
+                                    icon: Icons.assignment_outlined,
+                                    title: 'No applications yet',
+                                    message: 'Projects you apply to appear here with your answers.',
+                                  )
+                                : Container(
+                                    decoration: BoxDecoration(
+                                      color: scheme.surfaceContainerLowest,
+                                      border: Border.all(color: scheme.outlineVariant),
+                                      borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        for (var i = 0; i < _rows.length; i++) ...[
+                                          if (i > 0) Divider(height: 1, color: scheme.outlineVariant),
+                                          _row(theme, _rows[i]),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                  ),
+                ),
+              ]),
             ),
           ],
         ),

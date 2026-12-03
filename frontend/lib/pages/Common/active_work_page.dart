@@ -7,6 +7,7 @@ import '../../widgets/dl/engagement_widgets.dart';
 import 'engagement_page.dart';
 import '../../theme/dl_context.dart';
 import '../../widgets/dl/dl_components.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 /// The caller's engagements for either role: open ones first.
 class ActiveWorkPage extends StatefulWidget {
@@ -48,7 +49,6 @@ class _ActiveWorkPageState extends State<ActiveWorkPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final width = MediaQuery.sizeOf(context).width;
 
     Widget body;
     if (_loading) {
@@ -83,8 +83,13 @@ class _ActiveWorkPageState extends State<ActiveWorkPage> {
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
-          children: [Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 900), child: body))],
+          children: [
+            const DLPageHeader(title: 'Active work', subtitle: 'Engagements you are part of. Open one to deliver, review or follow its timeline.'),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
+              child: Column(children: [Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 900), child: body))]),
+            ),
+          ],
         ),
       ),
     );
