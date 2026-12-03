@@ -163,6 +163,10 @@ class _DLEntranceState extends State<DLEntrance> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
+    if (widget.delay == Duration.zero) {
+      _c.forward();
+      return;
+    }
     Future.delayed(widget.delay, () {
       if (mounted) _c.forward();
     });
@@ -464,5 +468,57 @@ class DLPageHeader extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// The blueprint grid at the top of a page, fading out downwards so it never sits behind body text.
+class DLGridFade extends StatelessWidget {
+  final double height;
+
+  const DLGridFade({super.key, this.height = 220});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: height,
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (rect) => LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [context.cs.surface, context.cs.surface.withValues(alpha: 0)],
+        ).createShader(rect),
+        child: const DLBlueprintGrid(child: SizedBox.expand()),
+      ),
+    );
+  }
+}
+
+/// Page content with the fading grid behind its top and the shared entrance motion.
+class DLPageFrame extends StatelessWidget {
+  final Widget child;
+
+  const DLPageFrame({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(children: [
+      const Positioned(top: 0, left: 0, right: 0, child: ExcludeSemantics(child: DLGridFade())),
+      DLEntrance(child: child),
+    ]);
+  }
+}
+
+/// The fading grid behind a page that already has its own scrolling and motion.
+class DLGridBackdrop extends StatelessWidget {
+  final Widget child;
+  const DLGridBackdrop({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(children: [
+      const Positioned(top: 0, left: 0, right: 0, child: IgnorePointer(child: ExcludeSemantics(child: DLGridFade()))),
+      child,
+    ]);
   }
 }

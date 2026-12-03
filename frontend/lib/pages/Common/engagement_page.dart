@@ -7,6 +7,7 @@ import '../../widgets/dl/engagement_widgets.dart';
 import '../Customer/review_delivery_page.dart';
 import '../Programmer/delivery_form_page.dart';
 import '../../theme/dl_context.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 /// One engagement for either party: the requirements checklist, progress, timeline and the caller's actions.
 class EngagementPage extends StatefulWidget {
@@ -228,42 +229,45 @@ class _EngagementPageState extends State<EngagementPage> {
 
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1200),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(e['projectTitle'] ?? '', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
-              const SizedBox(height: DevLinkTokens.spaceSm),
-              Wrap(
-                spacing: DevLinkTokens.spaceMd,
-                runSpacing: DevLinkTokens.spaceSm,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(heading, style: width < 720 ? theme.textTheme.headlineSmall : theme.textTheme.displaySmall),
-                  engagementStatusChip(e['status'] as String?, role: role, revisionsUsed: revisionsUsed),
-                ],
-              ),
-              const SizedBox(height: DevLinkTokens.spaceXs),
-              Text('Started ${formatWhen(e['createdAt'] as String?)}', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
-              const SizedBox(height: DevLinkTokens.spaceXl),
-              if (wide)
-                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(child: main),
-                  const SizedBox(width: DevLinkTokens.space2xl),
-                  SizedBox(width: 340, child: summary),
-                ])
-              else ...[
-                summary,
-                const SizedBox(height: DevLinkTokens.spaceXl),
-                main,
-              ],
-            ],
-          ),
-        ),
-      ),
+      child: DLPageFrame(
+          child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1200),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(e['projectTitle'] ?? '', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
+                      const SizedBox(height: DevLinkTokens.spaceSm),
+                      Wrap(
+                        spacing: DevLinkTokens.spaceMd,
+                        runSpacing: DevLinkTokens.spaceSm,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(heading, style: width < 720 ? theme.textTheme.headlineSmall : theme.textTheme.displaySmall),
+                          engagementStatusChip(e['status'] as String?, role: role, revisionsUsed: revisionsUsed),
+                        ],
+                      ),
+                      const SizedBox(height: DevLinkTokens.spaceXs),
+                      Text('Started ${formatWhen(e['createdAt'] as String?)}',
+                          style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                      const SizedBox(height: DevLinkTokens.spaceXl),
+                      if (wide)
+                        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Expanded(child: main),
+                          const SizedBox(width: DevLinkTokens.space2xl),
+                          SizedBox(width: 340, child: summary),
+                        ])
+                      else ...[
+                        summary,
+                        const SizedBox(height: DevLinkTokens.spaceXl),
+                        main,
+                      ],
+                    ],
+                  ),
+                ),
+              ))),
     );
   }
 

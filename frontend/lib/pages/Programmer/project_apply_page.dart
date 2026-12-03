@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../services/project_service.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 /// Structured application to a customer project: an answer per requirement, the offer, then a review.
 class ProjectApplyPage extends StatefulWidget {
@@ -146,35 +147,40 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: isPhone ? DevLinkTokens.spaceLg : DevLinkTokens.spaceXl, vertical: DevLinkTokens.spaceXl),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 760),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(widget.project['title'] ?? '', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
-                        const SizedBox(height: DevLinkTokens.spaceXs),
-                        Text('Step ${_step + 1} of ${_steps.length}', style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
-                        Text(_steps[_step], style: theme.textTheme.headlineSmall),
-                        const SizedBox(height: DevLinkTokens.spaceXl),
-                        if (_banner != null) ...[
-                          Semantics(
-                            liveRegion: true,
-                            child: Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(DevLinkTokens.spaceMd),
-                              decoration: BoxDecoration(color: scheme.errorContainer, borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm)),
-                              child: Text(_banner!, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onErrorContainer)),
+                child: DLPageFrame(
+                    child: Padding(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: isPhone ? DevLinkTokens.spaceLg : DevLinkTokens.spaceXl, vertical: DevLinkTokens.spaceXl),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 760),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(widget.project['title'] ?? '', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                                const SizedBox(height: DevLinkTokens.spaceXs),
+                                Text('Step ${_step + 1} of ${_steps.length}',
+                                    style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                                Text(_steps[_step], style: theme.textTheme.headlineSmall),
+                                const SizedBox(height: DevLinkTokens.spaceXl),
+                                if (_banner != null) ...[
+                                  Semantics(
+                                    liveRegion: true,
+                                    child: Container(
+                                      width: double.infinity,
+                                      padding: const EdgeInsets.all(DevLinkTokens.spaceMd),
+                                      decoration:
+                                          BoxDecoration(color: scheme.errorContainer, borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm)),
+                                      child: Text(_banner!, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onErrorContainer)),
+                                    ),
+                                  ),
+                                  const SizedBox(height: DevLinkTokens.spaceLg),
+                                ],
+                                [_answersStep, _offerStep, _reviewStep][_step](theme),
+                              ],
                             ),
                           ),
-                          const SizedBox(height: DevLinkTokens.spaceLg),
-                        ],
-                        [_answersStep, _offerStep, _reviewStep][_step](theme),
-                      ],
-                    ),
-                  ),
-                ),
+                        ))),
               ),
             ),
             Container(

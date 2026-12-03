@@ -18,6 +18,7 @@ import '../Common/active_work_page.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_top_bar.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class ProgrammerHomePage extends StatefulWidget {
   final int userId;
@@ -311,7 +312,8 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> with WidgetsBin
           await _loadFeed();
           await _loadWeatherFromGps();
         },
-        child: CustomScrollView(
+        child: DLGridBackdrop(
+            child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
           slivers: [
             SliverToBoxAdapter(
@@ -442,7 +444,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> with WidgetsBin
                 ),
               ),
           ],
-        ),
+        )),
       ),
     );
   }

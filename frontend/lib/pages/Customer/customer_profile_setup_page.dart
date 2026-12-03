@@ -9,6 +9,7 @@ import '../../services/session_manager.dart';
 import 'customer_home_page.dart'; // ✅ التوجيه لصفحة البوستات
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class CustomerProfileSetupPage extends StatefulWidget {
   final int userId;
@@ -313,7 +314,8 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
                 return Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: maxWidth),
-                    child: SingleChildScrollView(
+                    child: DLGridBackdrop(
+                        child: SingleChildScrollView(
                       padding: EdgeInsetsDirectional.fromSTEB(
                         hPad,
                         vTop,
@@ -674,7 +676,7 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
                           ),
                         ),
                       ),
-                    ),
+                    )),
                   ),
                 );
               },

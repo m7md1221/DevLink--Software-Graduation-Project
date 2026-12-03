@@ -10,6 +10,7 @@ import '../../services/session_manager.dart';
 import 'programmer_home_page.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class ProgrammerProfileSetupPage extends StatefulWidget {
   final int userId;
@@ -414,7 +415,8 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                 return Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: maxWidth),
-                    child: SingleChildScrollView(
+                    child: DLGridBackdrop(
+                        child: SingleChildScrollView(
                       padding: EdgeInsetsDirectional.fromSTEB(
                         hPad,
                         vTop,
@@ -913,7 +915,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                           ),
                         ),
                       ),
-                    ),
+                    )),
                   ),
                 );
               },

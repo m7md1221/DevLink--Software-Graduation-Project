@@ -7,6 +7,7 @@ import '../../services/project_service.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
 import '../Common/project_details_page.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 /// Guided brief for customers: basics, problem and users, acceptance criteria, then budget and review.
 class NewProjectPage extends StatefulWidget {
@@ -205,21 +206,24 @@ class _NewProjectPageState extends State<NewProjectPage> {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: isPhone ? DevLinkTokens.spaceLg : DevLinkTokens.spaceXl, vertical: DevLinkTokens.spaceXl),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 760),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _stepHeader(theme),
-                        const SizedBox(height: DevLinkTokens.spaceXl),
-                        if (_banner != null) ...[_bannerBox(theme), const SizedBox(height: DevLinkTokens.spaceLg)],
-                        [_basics, _problemStep, _criteriaStep, _reviewStep][_step](theme),
-                      ],
-                    ),
-                  ),
-                ),
+                child: DLPageFrame(
+                    child: Padding(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: isPhone ? DevLinkTokens.spaceLg : DevLinkTokens.spaceXl, vertical: DevLinkTokens.spaceXl),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 760),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _stepHeader(theme),
+                                const SizedBox(height: DevLinkTokens.spaceXl),
+                                if (_banner != null) ...[_bannerBox(theme), const SizedBox(height: DevLinkTokens.spaceLg)],
+                                [_basics, _problemStep, _criteriaStep, _reviewStep][_step](theme),
+                              ],
+                            ),
+                          ),
+                        ))),
               ),
             ),
             _bottomBar(theme, isPhone),

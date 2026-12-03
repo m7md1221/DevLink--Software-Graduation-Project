@@ -5,6 +5,7 @@ import '../../services/project_service.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
 import '../../theme/dl_context.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 /// One application with every requirement and its answer. The owner may accept it from here.
 class ApplicationDetailsPage extends StatefulWidget {
@@ -180,50 +181,53 @@ class _ApplicationDetailsPageState extends State<ApplicationDetailsPage> {
     );
 
     return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1200),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(a['projectTitle'] ?? '', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
-              const SizedBox(height: DevLinkTokens.spaceSm),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Wrap(
-                      spacing: DevLinkTokens.spaceMd,
-                      runSpacing: DevLinkTokens.spaceSm,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(isMine ? 'Your application' : (a['programmerName'] ?? 'Programmer'),
-                            style: (width < 720 ? theme.textTheme.headlineSmall : theme.textTheme.displaySmall)),
-                        // Shown only when the server says the programmer is verified.
-                        if (a['isVerified'] == true) const DLStatusChip(label: 'Verified', icon: Icons.verified_outlined, kind: DLChipKind.info),
+      child: DLPageFrame(
+          child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1200),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(a['projectTitle'] ?? '', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
+                      const SizedBox(height: DevLinkTokens.spaceSm),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Wrap(
+                              spacing: DevLinkTokens.spaceMd,
+                              runSpacing: DevLinkTokens.spaceSm,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(isMine ? 'Your application' : (a['programmerName'] ?? 'Programmer'),
+                                    style: (width < 720 ? theme.textTheme.headlineSmall : theme.textTheme.displaySmall)),
+                                // Shown only when the server says the programmer is verified.
+                                if (a['isVerified'] == true)
+                                  const DLStatusChip(label: 'Verified', icon: Icons.verified_outlined, kind: DLChipKind.info),
+                              ],
+                            ),
+                          ),
+                          statusChip,
+                        ],
+                      ),
+                      const SizedBox(height: DevLinkTokens.spaceXl),
+                      if (wide)
+                        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Expanded(child: main),
+                          const SizedBox(width: DevLinkTokens.space2xl),
+                          SizedBox(width: 320, child: summary),
+                        ])
+                      else ...[
+                        summary,
+                        const SizedBox(height: DevLinkTokens.spaceXl),
+                        main,
                       ],
-                    ),
+                    ],
                   ),
-                  statusChip,
-                ],
-              ),
-              const SizedBox(height: DevLinkTokens.spaceXl),
-              if (wide)
-                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(child: main),
-                  const SizedBox(width: DevLinkTokens.space2xl),
-                  SizedBox(width: 320, child: summary),
-                ])
-              else ...[
-                summary,
-                const SizedBox(height: DevLinkTokens.spaceXl),
-                main,
-              ],
-            ],
-          ),
-        ),
-      ),
+                ),
+              ))),
     );
   }
 }

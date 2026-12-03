@@ -5,6 +5,7 @@ import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
 import '../../widgets/dl/engagement_widgets.dart';
 import '../../theme/dl_context.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 /// The customer's review: accept each delivered requirement or ask for a revision with a note.
 class ReviewDeliveryPage extends StatefulWidget {
@@ -111,48 +112,51 @@ class _ReviewDeliveryPageState extends State<ReviewDeliveryPage> {
       backgroundColor: scheme.surface,
       appBar: AppBar(title: const Text('Review delivery')),
       body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 820),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(widget.engagement['projectTitle'] ?? '', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
-                const SizedBox(height: DevLinkTokens.spaceSm),
-                Text('Delivery ${latest?['round'] ?? ''} from ${widget.engagement['programmerName'] ?? 'the programmer'}',
-                    style: theme.textTheme.headlineSmall),
-                const SizedBox(height: DevLinkTokens.spaceXs),
-                Text(
-                    _canRevise
-                        ? 'Accept each requirement or ask for a revision. Revision rounds used: $used of $max.'
-                        : 'No revision rounds are left. Accept the remaining requirements, or request cancellation from the engagement page.',
-                    style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
-                if (latest != null) ...[
-                  const SizedBox(height: DevLinkTokens.spaceLg),
-                  DLCard(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text("Programmer's note", style: theme.textTheme.labelLarge),
-                      const SizedBox(height: DevLinkTokens.spaceXs),
-                      Text(latest['note'] ?? '', style: theme.textTheme.bodyLarge),
-                    ]),
+        child: DLPageFrame(
+            child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 820),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(widget.engagement['projectTitle'] ?? '', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
+                        const SizedBox(height: DevLinkTokens.spaceSm),
+                        Text('Delivery ${latest?['round'] ?? ''} from ${widget.engagement['programmerName'] ?? 'the programmer'}',
+                            style: theme.textTheme.headlineSmall),
+                        const SizedBox(height: DevLinkTokens.spaceXs),
+                        Text(
+                            _canRevise
+                                ? 'Accept each requirement or ask for a revision. Revision rounds used: $used of $max.'
+                                : 'No revision rounds are left. Accept the remaining requirements, or request cancellation from the engagement page.',
+                            style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                        if (latest != null) ...[
+                          const SizedBox(height: DevLinkTokens.spaceLg),
+                          DLCard(
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text("Programmer's note", style: theme.textTheme.labelLarge),
+                              const SizedBox(height: DevLinkTokens.spaceXs),
+                              Text(latest['note'] ?? '', style: theme.textTheme.bodyLarge),
+                            ]),
+                          ),
+                        ],
+                        const SizedBox(height: DevLinkTokens.spaceXl),
+                        for (final c in _items) ...[_card(theme, c), const SizedBox(height: DevLinkTokens.spaceLg)],
+                        if (_error != null && _errorCriterion == null) ...[
+                          Text(_error!, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.error)),
+                          const SizedBox(height: DevLinkTokens.spaceMd),
+                        ],
+                        FilledButton(
+                          onPressed: _sending ? null : _submit,
+                          child: _sending
+                              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                              : const Text('Send review'),
+                        ),
+                      ],
+                    ),
                   ),
-                ],
-                const SizedBox(height: DevLinkTokens.spaceXl),
-                for (final c in _items) ...[_card(theme, c), const SizedBox(height: DevLinkTokens.spaceLg)],
-                if (_error != null && _errorCriterion == null) ...[
-                  Text(_error!, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.error)),
-                  const SizedBox(height: DevLinkTokens.spaceMd),
-                ],
-                FilledButton(
-                  onPressed: _sending ? null : _submit,
-                  child:
-                      _sending ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Send review'),
-                ),
-              ],
-            ),
-          ),
-        ),
+                ))),
       ),
     );
   }

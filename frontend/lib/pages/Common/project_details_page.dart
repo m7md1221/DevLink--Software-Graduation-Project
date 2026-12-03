@@ -10,6 +10,7 @@ import '../Customer/new_project_page.dart';
 import '../Programmer/project_apply_page.dart';
 import 'application_details_page.dart';
 import 'engagement_page.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 /// A customer project with its numbered acceptance criteria.
 class ProjectDetailsPage extends StatefulWidget {
@@ -198,33 +199,35 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
     final side = _summaryCard(theme);
 
     return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: gutter, vertical: DevLinkTokens.spaceXl),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1200),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              header,
-              const SizedBox(height: DevLinkTokens.spaceXl),
-              if (wide)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: main),
-                    const SizedBox(width: DevLinkTokens.space2xl),
-                    SizedBox(width: 320, child: side),
-                  ],
-                )
-              else ...[
-                side,
-                const SizedBox(height: DevLinkTokens.spaceXl),
-                main,
-              ],
-            ],
-          ),
-        ),
-      ),
+      child: DLPageFrame(
+          child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: gutter, vertical: DevLinkTokens.spaceXl),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1200),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      header,
+                      const SizedBox(height: DevLinkTokens.spaceXl),
+                      if (wide)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: main),
+                            const SizedBox(width: DevLinkTokens.space2xl),
+                            SizedBox(width: 320, child: side),
+                          ],
+                        )
+                      else ...[
+                        side,
+                        const SizedBox(height: DevLinkTokens.spaceXl),
+                        main,
+                      ],
+                    ],
+                  ),
+                ),
+              ))),
     );
   }
 

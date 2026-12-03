@@ -5,6 +5,7 @@ import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
 import '../../widgets/dl/engagement_widgets.dart';
 import '../../theme/dl_context.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 /// The programmer's delivery: Met or Not met with evidence for every requirement not yet accepted.
 class DeliveryFormPage extends StatefulWidget {
@@ -93,50 +94,52 @@ class _DeliveryFormPageState extends State<DeliveryFormPage> {
       backgroundColor: scheme.surface,
       appBar: AppBar(title: Text(revisionsUsed > 0 ? 'Revised delivery' : 'Submit delivery')),
       body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 820),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(widget.engagement['projectTitle'] ?? '', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
-                const SizedBox(height: DevLinkTokens.spaceSm),
-                Text('Show how you met each requirement', style: theme.textTheme.headlineSmall),
-                const SizedBox(height: DevLinkTokens.spaceXs),
-                Text(
-                    revisionsUsed > 0
-                        ? 'Answer the requirements that still need work. Accepted ones stay accepted.'
-                        : 'Answer every requirement. Add a note or a link the customer can check.',
-                    style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
-                const SizedBox(height: DevLinkTokens.spaceXl),
-                for (final c in _open) ...[_card(theme, c), const SizedBox(height: DevLinkTokens.spaceLg)],
-                DLCard(
-                  child: TextField(
-                    controller: _noteController,
-                    maxLength: 1000,
-                    maxLines: 4,
-                    decoration: const InputDecoration(
-                      labelText: 'Overall note',
-                      hintText: 'What you delivered, where to try it, and anything the customer should know.',
+        child: DLPageFrame(
+            child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 820),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(widget.engagement['projectTitle'] ?? '', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
+                        const SizedBox(height: DevLinkTokens.spaceSm),
+                        Text('Show how you met each requirement', style: theme.textTheme.headlineSmall),
+                        const SizedBox(height: DevLinkTokens.spaceXs),
+                        Text(
+                            revisionsUsed > 0
+                                ? 'Answer the requirements that still need work. Accepted ones stay accepted.'
+                                : 'Answer every requirement. Add a note or a link the customer can check.',
+                            style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                        const SizedBox(height: DevLinkTokens.spaceXl),
+                        for (final c in _open) ...[_card(theme, c), const SizedBox(height: DevLinkTokens.spaceLg)],
+                        DLCard(
+                          child: TextField(
+                            controller: _noteController,
+                            maxLength: 1000,
+                            maxLines: 4,
+                            decoration: const InputDecoration(
+                              labelText: 'Overall note',
+                              hintText: 'What you delivered, where to try it, and anything the customer should know.',
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: DevLinkTokens.spaceLg),
+                        if (_error != null && _errorCriterion == null) ...[
+                          Text(_error!, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.error)),
+                          const SizedBox(height: DevLinkTokens.spaceMd),
+                        ],
+                        FilledButton(
+                          onPressed: _sending ? null : _submit,
+                          child: _sending
+                              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                              : const Text('Submit delivery'),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                const SizedBox(height: DevLinkTokens.spaceLg),
-                if (_error != null && _errorCriterion == null) ...[
-                  Text(_error!, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.error)),
-                  const SizedBox(height: DevLinkTokens.spaceMd),
-                ],
-                FilledButton(
-                  onPressed: _sending ? null : _submit,
-                  child: _sending
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Text('Submit delivery'),
-                ),
-              ],
-            ),
-          ),
-        ),
+                ))),
       ),
     );
   }

@@ -7,6 +7,7 @@ import '../../widgets/dl/dl_widgets.dart';
 import '../Common/application_details_page.dart';
 import '../../theme/dl_context.dart';
 import '../../widgets/dl/dl_components.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 /// The owner's applicants side by side. Sorting is the customer's choice; there is no ranking.
 class CompareApplicantsPage extends StatefulWidget {
@@ -129,27 +130,31 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
           children: [
-            Text(widget.projectTitle, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
-            const SizedBox(height: DevLinkTokens.spaceSm),
-            Text('${_rows.length} ${_rows.length == 1 ? 'applicant' : 'applicants'}', style: theme.textTheme.headlineSmall),
-            const SizedBox(height: DevLinkTokens.spaceXs),
-            Text('Sort by any column. DevLink does not rank applicants. Tap a row to read the full application.',
-                style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
-            const SizedBox(height: DevLinkTokens.spaceLg),
-            if (_loading && _rows.isEmpty)
-              const DLSkeletonList(rows: 3, rowHeight: 56)
-            else if (_error != null)
-              DLErrorState(message: _error!, onRetry: _load)
-            else if (_rows.isEmpty)
-              const DLEmptyState(
-                icon: Icons.people_outline_rounded,
-                title: 'No applications yet',
-                message: 'Programmers who apply appear here with their answer to each requirement.',
-              )
-            else
-              _table(theme),
+            DLPageFrame(
+                child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      Text(widget.projectTitle, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
+                      const SizedBox(height: DevLinkTokens.spaceSm),
+                      Text('${_rows.length} ${_rows.length == 1 ? 'applicant' : 'applicants'}', style: theme.textTheme.headlineSmall),
+                      const SizedBox(height: DevLinkTokens.spaceXs),
+                      Text('Sort by any column. DevLink does not rank applicants. Tap a row to read the full application.',
+                          style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                      const SizedBox(height: DevLinkTokens.spaceLg),
+                      if (_loading && _rows.isEmpty)
+                        const DLSkeletonList(rows: 3, rowHeight: 56)
+                      else if (_error != null)
+                        DLErrorState(message: _error!, onRetry: _load)
+                      else if (_rows.isEmpty)
+                        const DLEmptyState(
+                          icon: Icons.people_outline_rounded,
+                          title: 'No applications yet',
+                          message: 'Programmers who apply appear here with their answer to each requirement.',
+                        )
+                      else
+                        _table(theme),
+                    ])))
           ],
         ),
       ),

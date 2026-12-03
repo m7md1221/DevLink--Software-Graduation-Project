@@ -11,6 +11,7 @@ import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_components.dart';
 import '../../widgets/dl/dl_widgets.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class UserProfilePage extends StatefulWidget {
   final int userId;
@@ -166,7 +167,8 @@ class _UserProfilePageState extends State<UserProfilePage> {
     return RefreshIndicator(
       color: accent,
       onRefresh: _load,
-      child: CustomScrollView(
+      child: DLGridBackdrop(
+          child: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
             child: Column(
@@ -234,7 +236,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
               ),
             ),
         ],
-      ),
+      )),
     );
   }
 
