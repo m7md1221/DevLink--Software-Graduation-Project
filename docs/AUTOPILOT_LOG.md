@@ -8,7 +8,7 @@ Branch `feature/clear-scope`; start commit `37343d0` (2026-12-03). Baselines: Fl
 
 | Phase | Status | Commits | Notes |
 |---|---|---|---|
-| P1 Tour fixes | in progress | | |
+| P1 Tour fixes | done | `60b8a6e`…`b80cbae` | KI-74 partly resolved; KI-75 |
 | P2 Reviews | todo | | |
 | P3 Messaging | todo | | |
 | P4 KI-69, KI-70 | todo | | |
@@ -20,3 +20,11 @@ Branch `feature/clear-scope`; start commit `37343d0` (2026-12-03). Baselines: Fl
 | P10 Final pass | todo | | |
 
 ## Entries
+
+### P1 Tour fixes — done (2026-12-03)
+
+- Built: admin Sign out button; programmer "My profile" redesign; admin verification accents; welcome footer spacing at 360; weather/clock/GPS and "Pro tip" cards removed from both homes, fake Communities card removed from the profile page.
+- Tests: backend 762/762; Flutter 93/93; analyzer 24 issues (baseline 34, 0 errors); web build OK.
+- Runtime: homes, profiles, admin dashboard and verifications at 360 and 1280, light and dark (29 captures in `.local/captures/p1/`, 8 JPEGs in `design/after/p1/`). Sign out for all three roles lands on the welcome page (admin: staff sign-in); the latest session row of each is `Revoked`/`Logout`; Back showed no private page.
+- Commits: `60b8a6e`, `0d0f1f5`, `d13127c`, `7bda3bc`, `1119728`, `b80cbae`; pushed. Scans clean.
+- Open: KI-75 (unused weather/location services kept to avoid lockfile changes). The customer home FAB overlaps the last card at 360 (pre-existing, cosmetic).
