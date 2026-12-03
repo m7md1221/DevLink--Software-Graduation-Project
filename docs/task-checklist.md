@@ -70,7 +70,7 @@ Design: [M2_AUTH_DESIGN.md](M2_AUTH_DESIGN.md) revision 3, **approved 2026-11-03
 | M3.1 | Week 3: structured project brief with numbered acceptance criteria and a readiness check | M2.14; partner review of `Post*` changes | todo |
 | M3.2 | Week 4: applications answer each criterion; applicant comparison | M3.1 | todo |
 | M3.3 | Week 5: engagement with agreed-scope snapshot; delivery against criteria, revision, accept | M3.2 | todo |
-| M3.4 | Week 6: reviews with "criteria met n/m"; one message thread per engagement | M3.3 | reviews **done** (2026-12-04, autopilot P2); messages in P3 |
+| M3.4 | Week 6: reviews with "criteria met n/m"; one message thread per engagement | M3.3 | reviews **done** (2026-12-04, autopilot P2); messages **done** (2026-12-04, autopilot P3) |
 | W7 | Arabic for the key demo screens, demo data, polish | M3.4 | todo |
 | W8 | Testing, report, presentation, buffer | — | todo |
 
