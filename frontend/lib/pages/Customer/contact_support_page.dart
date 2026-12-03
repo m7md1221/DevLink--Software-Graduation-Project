@@ -20,7 +20,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
   final _messageController = TextEditingController();
 
   bool _isSending = false;
-  String _userName = 'User';
+  final String _userName = 'User';
   String _userEmail = '';
   int _unreadRepliesCount = 0;
 
@@ -72,7 +72,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
         builder: (_) => CustomerSupportMessagesPage(userId: widget.userId),
       ),
     );
-    
+
     // أول ما نرجع من صفحة الرسائل، بنحدث العداد عشان لو اتقرت تختفي
     if (mounted) {
       _checkUnreadReplies();
@@ -115,7 +115,6 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
   }
 
   void _showSuccessDialog() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardColor = context.cs.surfaceContainerLowest;
     final textPrimary = context.cs.onSurface;
     final textSecondary = context.cs.onSurfaceVariant;
@@ -136,7 +135,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                 Container(
                   padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
                   decoration: BoxDecoration(
-                    color: context.dl.success.withOpacity(0.12),
+                    color: context.dl.success.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -205,13 +204,12 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
         elevation: DevLinkTokens.elevationNone,
         backgroundColor: context.cs.surfaceContainerLowest,
         automaticallyImplyLeading: false,
-        
         title: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(DevLinkTokens.spaceXs),
               decoration: BoxDecoration(
-                color: context.cs.surfaceContainerLowest.withOpacity(0.2),
+                color: context.cs.surfaceContainerLowest.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               ),
               child: Icon(
@@ -242,9 +240,9 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceMd, vertical: DevLinkTokens.spaceSm),
                   decoration: BoxDecoration(
-                    color: context.cs.surfaceContainerLowest.withOpacity(0.15),
+                    color: context.cs.surfaceContainerLowest.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                    border: Border.all(color: context.cs.surfaceContainerLowest.withOpacity(0.2)),
+                    border: Border.all(color: context.cs.surfaceContainerLowest.withValues(alpha: 0.2)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -319,14 +317,13 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                             color: cardColor,
                             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                             border: Border.all(color: borderColor, width: 1.2),
-                            
                           ),
                           child: Column(
                             children: [
                               Container(
                                 padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
                                 decoration: BoxDecoration(
-                                  color: context.cs.primary.withOpacity(0.12),
+                                  color: context.cs.primary.withValues(alpha: 0.12),
                                   shape: BoxShape.circle,
                                 ),
                                 child: Icon(
@@ -452,7 +449,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                                     hintText: 'Describe your issue in detail...',
                                     hintStyle: TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontCaption),
                                     prefixIcon: Padding(
-                                      padding: EdgeInsets.only(bottom: DevLinkTokens.space3xl),
+                                      padding: const EdgeInsets.only(bottom: DevLinkTokens.space3xl),
                                       child: Icon(Icons.message_rounded, color: context.cs.primary, size: DevLinkTokens.iconMd),
                                     ),
                                     filled: true,
@@ -488,7 +485,8 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                                       ),
                                     ),
                                     icon: _isSending
-                                        ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: context.cs.onPrimary))
+                                        ? SizedBox(
+                                            width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: context.cs.onPrimary))
                                         : const Icon(Icons.send_rounded, size: DevLinkTokens.iconMd),
                                     label: Text(
                                       _isSending ? 'SENDING...' : 'Send message',
@@ -514,30 +512,11 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
   }
 
   Widget _buildBackgroundDecorations(bool isDark) {
-    return Positioned.fill(
+    return const Positioned.fill(
       child: IgnorePointer(
         child: Stack(
-          children: [
-            
-            
-            
-            
-            
-            
-            
-          ],
+          children: [],
         ),
-      ),
-    );
-  }
-
-  Widget _glowCircle(double size, Color color) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color,
       ),
     );
   }

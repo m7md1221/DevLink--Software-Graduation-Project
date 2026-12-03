@@ -1,7 +1,6 @@
 import 'package:devlink/main.dart';
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
-import '../../theme/theme_manager.dart';
 import '../../widgets/theme_toggle.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
@@ -13,8 +12,7 @@ class AdminAddAdminPage extends StatefulWidget {
   State<AdminAddAdminPage> createState() => _AdminAddAdminPageState();
 }
 
-class _AdminAddAdminPageState extends State<AdminAddAdminPage>
-    with TickerProviderStateMixin {
+class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProviderStateMixin {
   Color get primary => context.cs.primary;
   Color get primaryDark => context.cs.primary;
   Color get accentAmber => context.dl.warning;
@@ -167,7 +165,6 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
   }
 
   void _showSuccessDialog() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardColor = context.cs.surfaceContainerLowest;
     final textPrimary = context.cs.onSurface;
     final textSecondary = context.cs.outline;
@@ -195,10 +192,9 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                 children: [
                   Container(
                     padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
-                    decoration: BoxDecoration(color: context.cs.primary, 
-                      
+                    decoration: BoxDecoration(
+                      color: context.cs.primary,
                       shape: BoxShape.circle,
-                      
                     ),
                     child: Icon(
                       Icons.check_rounded,
@@ -231,10 +227,9 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                     width: double.infinity,
                     height: 52,
                     child: Container(
-                      decoration: BoxDecoration(color: context.cs.primary, 
+                      decoration: BoxDecoration(
+                        color: context.cs.primary,
                         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                        
-                        
                       ),
                       child: ElevatedButton(
                         onPressed: () {
@@ -282,9 +277,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
         content: Row(
           children: [
             Icon(
-              isError
-                  ? Icons.error_outline_rounded
-                  : Icons.check_circle_outline_rounded,
+              isError ? Icons.error_outline_rounded : Icons.check_circle_outline_rounded,
               color: context.cs.onPrimary,
               size: DevLinkTokens.iconMd,
             ),
@@ -327,14 +320,12 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
           Container(
             width: double.infinity,
             height: double.infinity,
-            decoration: BoxDecoration(color: context.cs.surface, 
-              
+            decoration: BoxDecoration(
+              color: context.cs.surface,
             ),
           ),
 
           // ===== Glow Circles =====
-          
-          
 
           // ===== Content =====
           SafeArea(
@@ -516,7 +507,6 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
           color: borderColor,
           width: 1.2,
         ),
-        
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -526,7 +516,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
               Container(
                 padding: const EdgeInsets.all(DevLinkTokens.spaceSm),
                 decoration: BoxDecoration(
-                  color: primary.withOpacity(0.12),
+                  color: primary.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                 ),
                 child: Icon(
@@ -548,7 +538,6 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
             ],
           ),
           const SizedBox(height: DevLinkTokens.spaceLg),
-
           ...tips.asMap().entries.map((entry) {
             final index = entry.key;
             final tip = entry.value;
@@ -562,7 +551,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                   Container(
                     padding: const EdgeInsets.all(DevLinkTokens.spaceSm),
                     decoration: BoxDecoration(
-                      color: (tip['color'] as Color).withOpacity(0.12),
+                      color: (tip['color'] as Color).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                     ),
                     child: Icon(
@@ -623,7 +612,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
           color: cardColor,
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           elevation: isDark ? 0 : 2,
-          shadowColor: primary.withOpacity(0.2),
+          shadowColor: primary.withValues(alpha: 0.2),
           child: InkWell(
             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             onTap: () => Navigator.pop(context),
@@ -666,7 +655,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                   Container(
                     padding: const EdgeInsets.all(DevLinkTokens.spaceXs),
                     decoration: BoxDecoration(
-                      color: primary.withOpacity(0.15),
+                      color: primary.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                     ),
                     child: Icon(
@@ -711,7 +700,6 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-        
       ),
       child: Form(
         key: _formKey,
@@ -722,13 +710,11 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
               child: Container(
                 padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
                 decoration: BoxDecoration(
-                  
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: primary.withOpacity(0.3),
+                    color: primary.withValues(alpha: 0.3),
                     width: 2,
                   ),
-                  
                 ),
                 child: Icon(
                   Icons.admin_panel_settings_rounded,
@@ -820,16 +806,14 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                 hint: 'At least 6 characters',
                 icon: Icons.lock_outline_rounded,
                 isDark: isDark,
-                suffix: IconButton(tooltip: _obscurePass ? 'Show password' : 'Hide password', 
+                suffix: IconButton(
+                  tooltip: _obscurePass ? 'Show password' : 'Hide password',
                   icon: Icon(
-                    _obscurePass
-                        ? Icons.visibility_off_rounded
-                        : Icons.visibility_rounded,
+                    _obscurePass ? Icons.visibility_off_rounded : Icons.visibility_rounded,
                     color: textSecondary,
                     size: 20,
                   ),
-                  onPressed: () =>
-                      setState(() => _obscurePass = !_obscurePass),
+                  onPressed: () => setState(() => _obscurePass = !_obscurePass),
                 ),
               ),
               validator: (v) {
@@ -864,9 +848,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                                     end: index < 3 ? DevLinkTokens.spaceXs : 0,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: isActive
-                                        ? _strengthColor()
-                                        : (context.cs.outlineVariant),
+                                    color: isActive ? _strengthColor() : (context.cs.outlineVariant),
                                     borderRadius: BorderRadius.circular(DevLinkTokens.radiusXs),
                                   ),
                                 ),
@@ -917,11 +899,10 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                 hint: 'Re-enter password',
                 icon: Icons.lock_outline_rounded,
                 isDark: isDark,
-                suffix: IconButton(tooltip: _obscureConfirm ? 'Show password' : 'Hide password', 
+                suffix: IconButton(
+                  tooltip: _obscureConfirm ? 'Show password' : 'Hide password',
                   icon: Icon(
-                    _obscureConfirm
-                        ? Icons.visibility_off_rounded
-                        : Icons.visibility_rounded,
+                    _obscureConfirm ? Icons.visibility_off_rounded : Icons.visibility_rounded,
                     color: textSecondary,
                     size: 20,
                   ),
@@ -954,10 +935,9 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
       width: double.infinity,
       height: 58,
       child: Container(
-        decoration: BoxDecoration(color: context.cs.primary, 
+        decoration: BoxDecoration(
+          color: context.cs.primary,
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-          
-          
         ),
         child: ElevatedButton(
           onPressed: _isLoading ? null : _save,
@@ -1087,17 +1067,6 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
           color: context.cs.error,
           width: 2,
         ),
-      ),
-    );
-  }
-
-  Widget _glow(double size, Color color) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color,
       ),
     );
   }

@@ -143,7 +143,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: textSecondary.withOpacity(0.4),
+                color: textSecondary.withValues(alpha: 0.4),
                 borderRadius: BorderRadius.circular(DevLinkTokens.radiusXs),
               ),
             ),
@@ -169,9 +169,9 @@ class _CommentsSheetState extends State<CommentsSheet> {
                     ),
                   ),
                   const Spacer(),
-                  IconButton(tooltip: 'Close', 
-                    onPressed: () =>
-                        Navigator.pop(context, _addedSomething),
+                  IconButton(
+                    tooltip: 'Close',
+                    onPressed: () => Navigator.pop(context, _addedSomething),
                     icon: Icon(
                       Icons.close_rounded,
                       color: textSecondary,
@@ -194,10 +194,8 @@ class _CommentsSheetState extends State<CommentsSheet> {
                           controller: _scrollController,
                           padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
                           itemCount: _comments.length,
-                          separatorBuilder: (_, __) =>
-                              const SizedBox(height: DevLinkTokens.spaceMd),
-                          itemBuilder: (_, i) =>
-                              _commentTile(_comments[i], isDark),
+                          separatorBuilder: (_, __) => const SizedBox(height: DevLinkTokens.spaceMd),
+                          itemBuilder: (_, i) => _commentTile(_comments[i], isDark),
                         ),
             ),
             Divider(height: 1, color: borderColor),
@@ -295,7 +293,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
           Icon(
             Icons.chat_bubble_outline_rounded,
             size: DevLinkTokens.iconHero,
-            color: textSecondary.withOpacity(0.4),
+            color: textSecondary.withValues(alpha: 0.4),
           ),
           const SizedBox(height: DevLinkTokens.spaceMd),
           Text(
@@ -326,9 +324,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
 
     final isMine = c.userId == widget.currentUserId;
     final isProg = c.authorType == 'Programmer';
-    final accent = isProg
-        ? context.cs.primary
-        : context.dl.success;
+    final accent = isProg ? context.cs.primary : context.dl.success;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -338,7 +334,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
           height: 36,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: accent.withOpacity(0.12),
+            color: accent.withValues(alpha: 0.12),
             border: Border.all(color: accent, width: 1.5),
           ),
           child: ClipOval(

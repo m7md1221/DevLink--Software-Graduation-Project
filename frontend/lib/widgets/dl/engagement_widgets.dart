@@ -113,7 +113,9 @@ class DLTimeline extends StatelessWidget {
                   child: Column(children: [
                     Icon(_icon(events[i]['type'] as String?), size: DevLinkTokens.iconMd, color: scheme.primary),
                     if (i < events.length - 1)
-                      Expanded(child: Container(width: 2, margin: const EdgeInsets.symmetric(vertical: DevLinkTokens.spaceXs), color: scheme.outlineVariant)),
+                      Expanded(
+                          child:
+                              Container(width: 2, margin: const EdgeInsets.symmetric(vertical: DevLinkTokens.spaceXs), color: scheme.outlineVariant)),
                   ]),
                 ),
                 const SizedBox(width: DevLinkTokens.spaceSm),

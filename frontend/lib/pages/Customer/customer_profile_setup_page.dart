@@ -19,13 +19,10 @@ class CustomerProfileSetupPage extends StatefulWidget {
   });
 
   @override
-  State<CustomerProfileSetupPage> createState() =>
-      _CustomerProfileSetupPageState();
+  State<CustomerProfileSetupPage> createState() => _CustomerProfileSetupPageState();
 }
 
-class _CustomerProfileSetupPageState
-    extends State<CustomerProfileSetupPage>
-    with SingleTickerProviderStateMixin {
+class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final _nicknameController = TextEditingController();
   final _phoneController = TextEditingController();
@@ -140,9 +137,7 @@ class _CustomerProfileSetupPageState
     FocusScope.of(context).unfocus();
     setState(() => _isLoading = true);
 
-    final phoneToSend = _fullPhone.isNotEmpty
-        ? _fullPhone
-        : _phoneController.text.trim();
+    final phoneToSend = _fullPhone.isNotEmpty ? _fullPhone : _phoneController.text.trim();
 
     final result = await ApiService.createCustomerProfile(
       userId: widget.userId,
@@ -169,7 +164,6 @@ class _CustomerProfileSetupPageState
   }
 
   void _showSuccessDialog() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardColor = context.cs.surfaceContainerLowest;
     final textPrimary = context.cs.onSurface;
     final textSecondary = context.cs.outline;
@@ -197,7 +191,7 @@ class _CustomerProfileSetupPageState
                   Container(
                     padding: EdgeInsets.all(isDesktop ? DevLinkTokens.spaceLg : DevLinkTokens.spaceLg),
                     decoration: BoxDecoration(
-                      color: accentColor.withOpacity(0.12),
+                      color: accentColor.withValues(alpha: 0.12),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -281,8 +275,7 @@ class _CustomerProfileSetupPageState
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(msg),
-        backgroundColor:
-            isError ? context.cs.error : accentColor,
+        backgroundColor: isError ? context.cs.error : accentColor,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
@@ -308,15 +301,10 @@ class _CustomerProfileSetupPageState
       backgroundColor: bgColor,
       body: Stack(
         children: [
-          
-          
-
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final isDesktop = constraints.maxWidth > 1100;
-                final isTablet = constraints.maxWidth > 700 &&
-                    constraints.maxWidth <= 1100;
 
                 final hPad = isDesktop ? 40.0 : 24.0;
                 final vTop = isDesktop ? 32.0 : 12.0;
@@ -350,8 +338,7 @@ class _CustomerProfileSetupPageState
                                     height: 44,
                                     alignment: Alignment.center,
                                     decoration: BoxDecoration(
-                                      borderRadius:
-                                          BorderRadius.circular(DevLinkTokens.radiusMd),
+                                      borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                                       border: Border.all(
                                         color: borderColor,
                                         width: 1.2,
@@ -366,15 +353,13 @@ class _CustomerProfileSetupPageState
                                 ),
                               ),
                               SizedBox(height: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceXl),
-
                               Center(
                                 child: Container(
                                   padding: EdgeInsets.all(
                                     isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceLg,
                                   ),
                                   decoration: BoxDecoration(
-                                    color:
-                                        accentColor.withOpacity(0.12),
+                                    color: accentColor.withValues(alpha: 0.12),
                                     shape: BoxShape.circle,
                                   ),
                                   child: Icon(
@@ -385,7 +370,6 @@ class _CustomerProfileSetupPageState
                                 ),
                               ),
                               SizedBox(height: isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceLg),
-
                               Center(
                                 child: Text(
                                   'Complete your profile',
@@ -416,7 +400,6 @@ class _CustomerProfileSetupPageState
                                 ),
                               ),
                               SizedBox(height: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.space2xl),
-
                               Container(
                                 padding: EdgeInsets.all(
                                   isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceXl,
@@ -428,13 +411,11 @@ class _CustomerProfileSetupPageState
                                     color: borderColor,
                                     width: 1.2,
                                   ),
-                                  
                                 ),
                                 child: Form(
                                   key: _formKey,
                                   child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Center(
                                         child: _buildImagePicker(
@@ -445,7 +426,6 @@ class _CustomerProfileSetupPageState
                                       SizedBox(
                                         height: isDesktop ? 32 : 28,
                                       ),
-
                                       _buildLabel('Nickname', isDark),
                                       const SizedBox(height: DevLinkTokens.spaceSm),
                                       TextFormField(
@@ -463,8 +443,7 @@ class _CustomerProfileSetupPageState
                                           isDesktop: isDesktop,
                                         ),
                                         validator: (v) {
-                                          if (v == null ||
-                                              v.trim().isEmpty) {
+                                          if (v == null || v.trim().isEmpty) {
                                             return 'Nickname is required';
                                           }
                                           if (v.trim().length < 3) {
@@ -477,7 +456,6 @@ class _CustomerProfileSetupPageState
                                         },
                                       ),
                                       const SizedBox(height: DevLinkTokens.spaceLg),
-
                                       _buildLabel(
                                         'Phone Number',
                                         isDark,
@@ -507,72 +485,53 @@ class _CustomerProfileSetupPageState
                                           counterText: '',
                                           filled: true,
                                           fillColor: inputFill,
-                                          contentPadding:
-                                              EdgeInsets.symmetric(
+                                          contentPadding: EdgeInsets.symmetric(
                                             horizontal: DevLinkTokens.spaceLg,
-                                            vertical:
-                                                isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceLg,
+                                            vertical: isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceLg,
                                           ),
-                                          enabledBorder:
-                                              OutlineInputBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(DevLinkTokens.radiusMd),
+                                          enabledBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                                             borderSide: BorderSide(
                                               color: borderColor,
                                               width: 1.4,
                                             ),
                                           ),
-                                          focusedBorder:
-                                              OutlineInputBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(DevLinkTokens.radiusMd),
+                                          focusedBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                                             borderSide: BorderSide(
                                               color: accentColor,
                                               width: 2,
                                             ),
                                           ),
                                           errorBorder: OutlineInputBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(DevLinkTokens.radiusMd),
-                                            borderSide:
-                                                BorderSide(
+                                            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+                                            borderSide: BorderSide(
                                               color: context.cs.error,
                                               width: 1.4,
                                             ),
                                           ),
-                                          focusedErrorBorder:
-                                              OutlineInputBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(DevLinkTokens.radiusMd),
-                                            borderSide:
-                                                BorderSide(
+                                          focusedErrorBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+                                            borderSide: BorderSide(
                                               color: context.cs.error,
                                               width: 2,
                                             ),
                                           ),
                                         ),
                                         onChanged: (phone) {
-                                          _fullPhone =
-                                              phone.completeNumber;
+                                          _fullPhone = phone.completeNumber;
                                         },
                                         validator: (phone) {
-                                          if (phone == null ||
-                                              phone.number
-                                                  .trim()
-                                                  .isEmpty) {
+                                          if (phone == null || phone.number.trim().isEmpty) {
                                             return 'Phone is required';
                                           }
-                                          if (phone.number
-                                                  .trim()
-                                                  .length <
-                                              7) {
+                                          if (phone.number.trim().length < 7) {
                                             return 'Enter a valid phone number';
                                           }
                                           return null;
                                         },
                                       ),
                                       const SizedBox(height: DevLinkTokens.spaceLg),
-
                                       _buildLabel('Country', isDark),
                                       const SizedBox(height: DevLinkTokens.spaceSm),
                                       TextFormField(
@@ -585,14 +544,12 @@ class _CustomerProfileSetupPageState
                                         ),
                                         decoration: _inputDecoration(
                                           hint: 'e.g. Palestine',
-                                          icon:
-                                              Icons.public_outlined,
+                                          icon: Icons.public_outlined,
                                           isDark: isDark,
                                           isDesktop: isDesktop,
                                         ),
                                         validator: (v) {
-                                          if (v == null ||
-                                              v.trim().isEmpty) {
+                                          if (v == null || v.trim().isEmpty) {
                                             return 'Country is required';
                                           }
                                           if (v.trim().length < 2) {
@@ -605,7 +562,6 @@ class _CustomerProfileSetupPageState
                                         },
                                       ),
                                       const SizedBox(height: DevLinkTokens.spaceLg),
-
                                       _buildLabel(
                                         'City / Village',
                                         isDark,
@@ -621,14 +577,12 @@ class _CustomerProfileSetupPageState
                                         ),
                                         decoration: _inputDecoration(
                                           hint: 'e.g. Nablus, Safleet',
-                                          icon: Icons
-                                              .location_city_outlined,
+                                          icon: Icons.location_city_outlined,
                                           isDark: isDark,
                                           isDesktop: isDesktop,
                                         ),
                                         validator: (v) {
-                                          if (v == null ||
-                                              v.trim().isEmpty) {
+                                          if (v == null || v.trim().isEmpty) {
                                             return 'City or village is required';
                                           }
                                           if (v.trim().length < 2) {
@@ -643,68 +597,47 @@ class _CustomerProfileSetupPageState
                                       SizedBox(
                                         height: isDesktop ? 36 : 30,
                                       ),
-
                                       SizedBox(
                                         width: double.infinity,
                                         height: isDesktop ? 62 : 58,
                                         child: Container(
-                                          decoration: BoxDecoration(color: context.cs.primary, 
-                                            borderRadius:
-                                                BorderRadius.circular(DevLinkTokens.radiusMd),
-                                            
-                                            
+                                          decoration: BoxDecoration(
+                                            color: context.cs.primary,
+                                            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                                           ),
                                           child: ElevatedButton(
-                                            onPressed: _isLoading
-                                                ? null
-                                                : _save,
-                                            style: ElevatedButton
-                                                .styleFrom(
-                                              backgroundColor:
-                                                  Colors.transparent,
-                                              foregroundColor:
-                                                  context.cs.onPrimary,
-                                              shadowColor:
-                                                  Colors.transparent,
-                                              disabledBackgroundColor:
-                                                  Colors.transparent,
-                                              shape:
-                                                  RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius
-                                                        .circular(DevLinkTokens.radiusMd),
+                                            onPressed: _isLoading ? null : _save,
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor: Colors.transparent,
+                                              foregroundColor: context.cs.onPrimary,
+                                              shadowColor: Colors.transparent,
+                                              disabledBackgroundColor: Colors.transparent,
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                                               ),
                                             ),
                                             child: _isLoading
                                                 ? SizedBox(
                                                     width: 22,
                                                     height: 22,
-                                                    child:
-                                                        CircularProgressIndicator(
+                                                    child: CircularProgressIndicator(
                                                       strokeWidth: 2.5,
-                                                      color:
-                                                          context.cs.onPrimary,
+                                                      color: context.cs.onPrimary,
                                                     ),
                                                   )
                                                 : Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .center,
+                                                    mainAxisAlignment: MainAxisAlignment.center,
                                                     children: [
                                                       const Icon(
-                                                        Icons
-                                                            .check_circle_rounded,
+                                                        Icons.check_circle_rounded,
                                                         size: 18,
                                                       ),
                                                       const SizedBox(width: DevLinkTokens.spaceSm),
                                                       Text(
                                                         'SAVE & CONTINUE',
-                                                        style:
-                                                            TextStyle(
+                                                        style: TextStyle(
                                                           fontSize: isDesktop ? DevLinkTokens.fontBodySmall : DevLinkTokens.fontLabel,
-                                                          fontWeight:
-                                                              FontWeight
-                                                                  .w900,
+                                                          fontWeight: FontWeight.w900,
                                                           letterSpacing: 0,
                                                         ),
                                                       ),
@@ -719,8 +652,7 @@ class _CustomerProfileSetupPageState
                               ),
                               SizedBox(height: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceXl),
                               Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.center,
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(
                                     Icons.lock_outline_rounded,
@@ -774,12 +706,9 @@ class _CustomerProfileSetupPageState
                   shape: BoxShape.circle,
                   color: context.cs.surface,
                   border: Border.all(
-                    color: hasImage
-                        ? accentColor
-                        : (context.cs.outlineVariant),
+                    color: hasImage ? accentColor : (context.cs.outlineVariant),
                     width: 3,
                   ),
-                  
                 ),
                 child: ClipOval(
                   child: _buildImageContent(
@@ -801,7 +730,6 @@ class _CustomerProfileSetupPageState
                       color: context.cs.surfaceContainerLowest,
                       width: 2.5,
                     ),
-                    
                   ),
                   child: _isPickingImage
                       ? SizedBox(
@@ -886,17 +814,6 @@ class _CustomerProfileSetupPageState
       Icons.person_rounded,
       size: iconSize,
       color: context.cs.onSurfaceVariant,
-    );
-  }
-
-  Widget _glowCircle(double size, Color color) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color,
-      ),
     );
   }
 

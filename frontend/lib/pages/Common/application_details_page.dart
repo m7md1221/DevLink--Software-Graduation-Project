@@ -72,8 +72,8 @@ class _ApplicationDetailsPageState extends State<ApplicationDetailsPage> {
     );
     if (confirmed != true) return;
     setState(() => _accepting = true);
-    final result = await PostService.acceptApplication(
-        postId: widget.projectId, applicationId: widget.applicationId, requesterId: widget.currentUserId);
+    final result =
+        await PostService.acceptApplication(postId: widget.projectId, applicationId: widget.applicationId, requesterId: widget.currentUserId);
     if (!mounted) return;
     setState(() => _accepting = false);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(result['message'] ?? '')));
@@ -201,8 +201,7 @@ class _ApplicationDetailsPageState extends State<ApplicationDetailsPage> {
                         Text(isMine ? 'Your application' : (a['programmerName'] ?? 'Programmer'),
                             style: (width < 720 ? theme.textTheme.headlineSmall : theme.textTheme.displaySmall)),
                         // Shown only when the server says the programmer is verified.
-                        if (a['isVerified'] == true)
-                          const DLStatusChip(label: 'Verified', icon: Icons.verified_outlined, kind: DLChipKind.info),
+                        if (a['isVerified'] == true) const DLStatusChip(label: 'Verified', icon: Icons.verified_outlined, kind: DLChipKind.info),
                       ],
                     ),
                   ),

@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:devlink/main.dart';
 import '../../models/post_model.dart';
 import '../../services/post_service.dart';
@@ -8,11 +7,7 @@ import '../../services/media_url.dart';
 import '../../widgets/own_avatar_image.dart';
 import '../../widgets/sign_out_dialog.dart';
 import '../../services/weather_service.dart';
-import '../../services/location_service.dart'
-    if (dart.library.html) '../../services/location_service_web.dart';
-import '../../widgets/theme_toggle.dart';
-import '../../widgets/notification_bell.dart';
-import '../../theme/theme_manager.dart';
+import '../../services/location_service.dart' if (dart.library.html) '../../services/location_service_web.dart';
 import '../Customer/search_users_page.dart';
 import '../Customer/user_profile_page.dart';
 import '../Customer/widgets/post_card.dart';
@@ -40,8 +35,7 @@ class ProgrammerHomePage extends StatefulWidget {
   State<ProgrammerHomePage> createState() => _ProgrammerHomePageState();
 }
 
-class _ProgrammerHomePageState extends State<ProgrammerHomePage>
-    with WidgetsBindingObserver {
+class _ProgrammerHomePageState extends State<ProgrammerHomePage> with WidgetsBindingObserver {
   int _currentIndex = 0;
   List<PostModel> _posts = [];
   List<UserSearchResult> _suggestedPeople = [];
@@ -56,25 +50,25 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
   Color get primaryDark => context.cs.primary;
 
   List<Map<String, dynamic>> get _proTips => [
-    {
-      'icon': Icons.rocket_launch_rounded,
-      'title': 'Apply fast',
-      'desc': 'Submit proposals early to increase acceptance chances.',
-      'color': context.dl.warning,
-    },
-    {
-      'icon': Icons.star_rounded,
-      'title': 'Build your rating',
-      'desc': 'Deliver quality work to earn 5-star reviews.',
-      'color': context.dl.success,
-    },
-    {
-      'icon': Icons.verified_rounded,
-      'title': 'Get verified',
-      'desc': 'Upload certificates for the verified badge.',
-      'color': context.cs.primary,
-    },
-  ];
+        {
+          'icon': Icons.rocket_launch_rounded,
+          'title': 'Apply fast',
+          'desc': 'Submit proposals early to increase acceptance chances.',
+          'color': context.dl.warning,
+        },
+        {
+          'icon': Icons.star_rounded,
+          'title': 'Build your rating',
+          'desc': 'Deliver quality work to earn 5-star reviews.',
+          'color': context.dl.success,
+        },
+        {
+          'icon': Icons.verified_rounded,
+          'title': 'Get verified',
+          'desc': 'Upload certificates for the verified badge.',
+          'color': context.cs.primary,
+        },
+      ];
   int _currentTipIndex = 0;
 
   static double _getFeedWidth(BuildContext context) {
@@ -126,8 +120,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
     final people = await PostService.searchUsers(query: 'a');
     if (!mounted) return;
     setState(() {
-      _suggestedPeople =
-          people.where((p) => p.userId != widget.userId).take(5).toList();
+      _suggestedPeople = people.where((p) => p.userId != widget.userId).take(5).toList();
     });
   }
 
@@ -185,18 +178,14 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor =
-        context.cs.surface;
+    final bgColor = context.cs.surface;
     final cardColor = context.cs.surfaceContainerLowest;
-    final borderColor =
-        context.cs.outlineVariant;
+    final borderColor = context.cs.outlineVariant;
 
     final pages = [
       _buildFeedTab(),
       SearchUsersPage(currentUserId: widget.userId),
-      ProgrammerSavedPostsPage(
-          userId: widget.userId, authorType: widget.authorType),
+      ProgrammerSavedPostsPage(userId: widget.userId, authorType: widget.authorType),
       ProgrammerDashboardPage(userId: widget.userId),
     ];
 
@@ -241,20 +230,15 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
             type: BottomNavigationBarType.fixed,
             backgroundColor: cardColor,
             selectedItemColor: primary,
-            unselectedItemColor:
-                context.cs.onSurfaceVariant,
+            unselectedItemColor: context.cs.onSurfaceVariant,
             selectedFontSize: DevLinkTokens.fontMicro,
             unselectedFontSize: DevLinkTokens.fontMicro,
             elevation: DevLinkTokens.elevationNone,
             items: const [
-              BottomNavigationBarItem(
-                  icon: Icon(Icons.home_rounded), label: 'Home'),
-              BottomNavigationBarItem(
-                  icon: Icon(Icons.search_rounded), label: 'Search'),
-              BottomNavigationBarItem(
-                  icon: Icon(Icons.bookmark_rounded), label: 'Saved'),
-              BottomNavigationBarItem(
-                  icon: Icon(Icons.person_rounded), label: 'Profile'),
+              BottomNavigationBarItem(icon: Icon(Icons.home_rounded), label: 'Home'),
+              BottomNavigationBarItem(icon: Icon(Icons.search_rounded), label: 'Search'),
+              BottomNavigationBarItem(icon: Icon(Icons.bookmark_rounded), label: 'Saved'),
+              BottomNavigationBarItem(icon: Icon(Icons.person_rounded), label: 'Profile'),
             ],
           ),
         ),
@@ -265,12 +249,9 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
   Widget _buildFeedTab() {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardColor = context.cs.surfaceContainerLowest;
-    final textPrimary =
-        context.cs.onSurface;
-    final textSecondary =
-        context.cs.onSurfaceVariant;
-    final borderColor =
-        context.cs.outlineVariant;
+    final textPrimary = context.cs.onSurface;
+    final textSecondary = context.cs.onSurfaceVariant;
+    final borderColor = context.cs.outlineVariant;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -284,17 +265,16 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
               SizedBox(
                 width: 260,
                 child: SingleChildScrollView(
-                  padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceSm, DevLinkTokens.space3xl),
-                  child: _buildLeftSidebar(
-                      isDark, cardColor, textPrimary, textSecondary, borderColor),
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                      DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceSm, DevLinkTokens.space3xl),
+                  child: _buildLeftSidebar(isDark, cardColor, textPrimary, textSecondary, borderColor),
                 ),
               ),
             Expanded(
               child: Center(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: feedWidth),
-                  child: _buildFeedContent(
-                      isDark, cardColor, textPrimary, textSecondary, borderColor),
+                  child: _buildFeedContent(isDark, cardColor, textPrimary, textSecondary, borderColor),
                 ),
               ),
             ),
@@ -302,9 +282,9 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
               SizedBox(
                 width: 300,
                 child: SingleChildScrollView(
-                  padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceSm, DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.space3xl),
-                  child: _buildRightSidebar(
-                      isDark, cardColor, textPrimary, textSecondary, borderColor),
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                      DevLinkTokens.spaceSm, DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.space3xl),
+                  child: _buildRightSidebar(isDark, cardColor, textPrimary, textSecondary, borderColor),
                 ),
               ),
           ],
@@ -332,29 +312,27 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
           await _loadWeatherFromGps();
         },
         child: CustomScrollView(
-          physics:
-              const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+          physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceMd),
+                padding:
+                    const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceMd),
                 child: Container(
                   padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
-                  decoration: BoxDecoration(color: context.cs.primary, 
-                    
+                  decoration: BoxDecoration(
+                    color: context.cs.primary,
                     borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                    
                   ),
                   child: Row(
                     children: [
                       Container(
                         padding: const EdgeInsets.all(DevLinkTokens.spaceMd),
                         decoration: BoxDecoration(
-                          color: context.cs.surfaceContainerLowest.withOpacity(0.2),
+                          color: context.cs.surfaceContainerLowest.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                         ),
-                        child: Icon(Icons.work_rounded,
-                            color: context.cs.onPrimary, size: DevLinkTokens.iconLg),
+                        child: Icon(Icons.work_rounded, color: context.cs.onPrimary, size: DevLinkTokens.iconLg),
                       ),
                       const SizedBox(width: DevLinkTokens.spaceMd),
                       Expanded(
@@ -369,7 +347,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                                 color: context.cs.onPrimary,
                               ),
                             ),
-                            SizedBox(height: DevLinkTokens.space2xs),
+                            const SizedBox(height: DevLinkTokens.space2xs),
                             Text(
                               'Browse open projects and submit proposals',
                               style: TextStyle(
@@ -385,7 +363,6 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                 ),
               ),
             ),
-
             if (!isDesktop)
               SliverToBoxAdapter(
                 child: Padding(
@@ -402,23 +379,18 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                       children: [
                         Row(
                           children: [
-                            Icon(Icons.location_on_rounded,
-                                size: DevLinkTokens.iconSm, color: context.cs.primary),
+                            Icon(Icons.location_on_rounded, size: DevLinkTokens.iconSm, color: context.cs.primary),
                             const SizedBox(width: DevLinkTokens.spaceXs),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   _weather?.city ?? "Loading...",
-                                  style: TextStyle(
-                                      fontSize: DevLinkTokens.fontLabel,
-                                      fontWeight: FontWeight.w700,
-                                      color: textPrimary),
+                                  style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: textPrimary),
                                 ),
                                 Text(
                                   _weather?.weatherText ?? "Waiting for GPS...",
-                                  style: TextStyle(
-                                      fontSize: DevLinkTokens.fontMicro, color: textSecondary),
+                                  style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary),
                                 ),
                               ],
                             ),
@@ -432,13 +404,8 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                             ),
                             const SizedBox(width: DevLinkTokens.spaceSm),
                             Text(
-                              _weather != null
-                                  ? '${_weather!.temperature.round()}°C'
-                                  : '--°C',
-                              style: TextStyle(
-                                  fontSize: DevLinkTokens.fontHeadline,
-                                  fontWeight: FontWeight.w700,
-                                  color: primary),
+                              _weather != null ? '${_weather!.temperature.round()}°C' : '--°C',
+                              style: TextStyle(fontSize: DevLinkTokens.fontHeadline, fontWeight: FontWeight.w700, color: primary),
                             ),
                           ],
                         ),
@@ -447,13 +414,11 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                   ),
                 ),
               ),
-
             if (_isLoading)
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: DevLinkTokens.space3xl),
-                  child: Center(
-                      child: CircularProgressIndicator(color: context.cs.primary)),
+                  padding: const EdgeInsets.symmetric(vertical: DevLinkTokens.space3xl),
+                  child: Center(child: CircularProgressIndicator(color: context.cs.primary)),
                 ),
               )
             else if (_posts.isEmpty)
@@ -494,10 +459,9 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
       children: [
         Container(
           padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
-          decoration: BoxDecoration(color: context.cs.primary, 
-            
+          decoration: BoxDecoration(
+            color: context.cs.primary,
             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-            
           ),
           child: Column(
             children: [
@@ -532,10 +496,9 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
               ),
               const SizedBox(height: DevLinkTokens.spaceXs),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceSm, vertical: DevLinkTokens.spaceXs),
+                padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceSm, vertical: DevLinkTokens.spaceXs),
                 decoration: BoxDecoration(
-                  color: context.cs.surfaceContainerLowest.withOpacity(0.2),
+                  color: context.cs.surfaceContainerLowest.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                 ),
                 child: Text(
@@ -567,8 +530,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                   Row(
                     children: [
                       Icon(_proTips[_currentTipIndex]['icon'] as IconData,
-                          size: DevLinkTokens.iconSm,
-                          color: _proTips[_currentTipIndex]['color'] as Color),
+                          size: DevLinkTokens.iconSm, color: _proTips[_currentTipIndex]['color'] as Color),
                       const SizedBox(width: DevLinkTokens.spaceXs),
                       Text(
                         'Pro tip',
@@ -583,12 +545,10 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                   InkWell(
                     onTap: () {
                       setState(() {
-                        _currentTipIndex =
-                            (_currentTipIndex + 1) % _proTips.length;
+                        _currentTipIndex = (_currentTipIndex + 1) % _proTips.length;
                       });
                     },
-                    child: Icon(Icons.refresh_rounded,
-                        size: DevLinkTokens.iconSm, color: textSecondary),
+                    child: Icon(Icons.refresh_rounded, size: DevLinkTokens.iconSm, color: textSecondary),
                   ),
                 ],
               ),
@@ -604,8 +564,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
               const SizedBox(height: DevLinkTokens.spaceXs),
               Text(
                 _proTips[_currentTipIndex]['desc'] as String,
-                style: TextStyle(
-                    fontSize: DevLinkTokens.fontMicro, color: textSecondary, height: 1.5),
+                style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary, height: 1.5),
               ),
             ],
           ),
@@ -636,8 +595,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
             children: [
               Row(
                 children: [
-                  Icon(Icons.people_alt_rounded,
-                      size: DevLinkTokens.iconSm, color: context.cs.primary),
+                  Icon(Icons.people_alt_rounded, size: DevLinkTokens.iconSm, color: context.cs.primary),
                   const SizedBox(width: DevLinkTokens.spaceXs),
                   Text(
                     'Suggested people',
@@ -656,8 +614,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                   style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary),
                 )
               else
-                ..._suggestedPeople.map(
-                    (p) => _suggestedPersonTile(p, textPrimary, textSecondary)),
+                ..._suggestedPeople.map((p) => _suggestedPersonTile(p, textPrimary, textSecondary)),
             ],
           ),
         ),
@@ -677,15 +634,11 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.location_on_rounded,
-                          size: DevLinkTokens.iconSm, color: context.cs.primary),
+                      Icon(Icons.location_on_rounded, size: DevLinkTokens.iconSm, color: context.cs.primary),
                       const SizedBox(width: DevLinkTokens.spaceXs),
                       Text(
                         _weather?.city ?? "Loading...",
-                        style: TextStyle(
-                            fontSize: DevLinkTokens.fontCaption,
-                            fontWeight: FontWeight.w700,
-                            color: textPrimary),
+                        style: TextStyle(fontSize: DevLinkTokens.fontCaption, fontWeight: FontWeight.w700, color: textPrimary),
                       ),
                     ],
                   ),
@@ -705,16 +658,11 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                     children: [
                       Text(
                         '${_currentTime.hour.toString().padLeft(2, '0')}:${_currentTime.minute.toString().padLeft(2, '0')}',
-                        style: TextStyle(
-                            fontSize: DevLinkTokens.fontDisplay,
-                            fontWeight: FontWeight.w700,
-                            color: textPrimary,
-                            letterSpacing: 0),
+                        style: TextStyle(fontSize: DevLinkTokens.fontDisplay, fontWeight: FontWeight.w700, color: textPrimary, letterSpacing: 0),
                       ),
                       Text(
                         _weather?.weatherText ?? "Waiting for GPS...",
-                        style:
-                            TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary),
+                        style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary),
                       ),
                     ],
                   ),
@@ -722,20 +670,12 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        _weather != null
-                            ? '${_weather!.temperature.round()}°C'
-                            : '--°C',
-                        style: TextStyle(
-                            fontSize: DevLinkTokens.fontHeadlineLarge,
-                            fontWeight: FontWeight.w700,
-                            color: primary),
+                        _weather != null ? '${_weather!.temperature.round()}°C' : '--°C',
+                        style: TextStyle(fontSize: DevLinkTokens.fontHeadlineLarge, fontWeight: FontWeight.w700, color: primary),
                       ),
                       Text(
-                        _weather != null
-                            ? '${_weather!.windSpeed.round()} km/h'
-                            : '-- km/h',
-                        style:
-                            TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary),
+                        _weather != null ? '${_weather!.windSpeed.round()} km/h' : '-- km/h',
+                        style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary),
                       ),
                     ],
                   ),
@@ -748,11 +688,9 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
     );
   }
 
-  Widget _suggestedPersonTile(
-      UserSearchResult p, Color textPrimary, Color textSecondary) {
+  Widget _suggestedPersonTile(UserSearchResult p, Color textPrimary, Color textSecondary) {
     final isProg = p.userType == 'Programmer';
-    final accent =
-        isProg ? context.cs.primary : context.dl.success;
+    final accent = isProg ? context.cs.primary : context.dl.success;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceMd),
@@ -766,7 +704,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
               height: 36,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: accent.withOpacity(0.12),
+                color: accent.withValues(alpha: 0.12),
                 border: Border.all(color: accent, width: 1.5),
               ),
               child: ClipOval(
@@ -796,17 +734,11 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
                     p.nickname,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        fontSize: DevLinkTokens.fontMicro,
-                        fontWeight: FontWeight.w700,
-                        color: textPrimary),
+                    style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700, color: textPrimary),
                   ),
                   Text(
                     p.userType,
-                    style: TextStyle(
-                        fontSize: DevLinkTokens.fontMicro,
-                        color: accent,
-                        fontWeight: FontWeight.w700),
+                    style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: accent, fontWeight: FontWeight.w700),
                   ),
                 ],
               ),
@@ -825,19 +757,15 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage>
           Container(
             padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
             decoration: BoxDecoration(
-              color: context.cs.primary.withOpacity(0.10),
+              color: context.cs.primary.withValues(alpha: 0.10),
               shape: BoxShape.circle,
             ),
-            child: Icon(Icons.work_outline_rounded,
-                size: DevLinkTokens.iconHero, color: context.cs.primary),
+            child: Icon(Icons.work_outline_rounded, size: DevLinkTokens.iconHero, color: context.cs.primary),
           ),
           const SizedBox(height: DevLinkTokens.spaceLg),
           Text(
             'No projects yet',
-            style: TextStyle(
-                fontSize: DevLinkTokens.fontTitle,
-                fontWeight: FontWeight.w700,
-                color: textPrimary),
+            style: TextStyle(fontSize: DevLinkTokens.fontTitle, fontWeight: FontWeight.w700, color: textPrimary),
           ),
           const SizedBox(height: DevLinkTokens.spaceXs),
           Text(

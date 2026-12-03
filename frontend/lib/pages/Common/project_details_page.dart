@@ -53,8 +53,7 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
     });
   }
 
-  List<String> get _criteria =>
-      ((_project?['criteria'] as List?) ?? []).map((c) => (c as Map)['text'] as String? ?? '').toList();
+  List<String> get _criteria => ((_project?['criteria'] as List?) ?? []).map((c) => (c as Map)['text'] as String? ?? '').toList();
 
   ProjectDraft _asDraft() {
     final p = _project!;
@@ -74,8 +73,7 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
     final isMine = p['isMine'] == true;
     final status = p['status'] as String? ?? '';
     if (p['engagementId'] is int) {
-      await Navigator.push(
-          context, MaterialPageRoute(builder: (_) => EngagementPage(engagementId: p['engagementId'] as int)));
+      await Navigator.push(context, MaterialPageRoute(builder: (_) => EngagementPage(engagementId: p['engagementId'] as int)));
       if (mounted) _load();
     } else if (isMine && (status == 'Pending' || status == 'Rejected')) {
       await Navigator.push(
@@ -317,8 +315,8 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
                 radius: 18,
                 backgroundColor: scheme.primaryContainer,
                 foregroundImage: avatar.isEmpty ? null : NetworkImage(avatar),
-                child: Text(name.isEmpty ? '?' : name[0].toUpperCase(),
-                    style: theme.textTheme.labelLarge?.copyWith(color: scheme.onPrimaryContainer)),
+                child:
+                    Text(name.isEmpty ? '?' : name[0].toUpperCase(), style: theme.textTheme.labelLarge?.copyWith(color: scheme.onPrimaryContainer)),
               ),
               const SizedBox(width: DevLinkTokens.spaceMd),
               Expanded(
@@ -326,8 +324,7 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(name, style: theme.textTheme.titleMedium),
-                    Text(isMine ? 'Your project' : 'Customer',
-                        style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                    Text(isMine ? 'Your project' : 'Customer', style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                   ],
                 ),
               ),

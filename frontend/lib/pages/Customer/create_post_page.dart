@@ -28,7 +28,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
   final _controller = TextEditingController();
   final _picker = ImagePicker();
 
-  List<XFile> _images = [];
+  final List<XFile> _images = [];
   final Map<String, Uint8List> _previewBytes = {};
 
   bool _isPosting = false;
@@ -43,7 +43,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
     if (_images.length >= 10) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Maximum 10 images'),
+          content: const Text('Maximum 10 images'),
           backgroundColor: context.dl.warning,
           behavior: SnackBarBehavior.floating,
         ),
@@ -83,7 +83,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
     if (text.isEmpty && _images.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Add text or an image'),
+          content: const Text('Add text or an image'),
           backgroundColor: context.dl.warning,
           behavior: SnackBarBehavior.floating,
         ),
@@ -119,7 +119,6 @@ class _CreatePostPageState extends State<CreatePostPage> {
   }
 
   void _showSuccessDialog() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardColor = context.cs.surfaceContainerLowest;
     final textPrimary = context.cs.onSurface;
     final textSecondary = context.cs.onSurfaceVariant;
@@ -139,10 +138,9 @@ class _CreatePostPageState extends State<CreatePostPage> {
               children: [
                 Container(
                   padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
-                  decoration: BoxDecoration(color: context.cs.primary, 
-                    
+                  decoration: BoxDecoration(
+                    color: context.cs.primary,
                     shape: BoxShape.circle,
-                    
                   ),
                   child: Icon(
                     Icons.schedule_send_rounded,
@@ -224,11 +222,10 @@ class _CreatePostPageState extends State<CreatePostPage> {
         elevation: DevLinkTokens.elevationNone,
         backgroundColor: context.cs.surfaceContainerLowest,
         automaticallyImplyLeading: false,
-        
         leading: Padding(
           padding: const EdgeInsets.all(DevLinkTokens.spaceSm),
           child: Material(
-            color: context.cs.surfaceContainerLowest.withOpacity(0.2),
+            color: context.cs.surfaceContainerLowest.withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             child: InkWell(
               borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
@@ -242,7 +239,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
             Container(
               padding: const EdgeInsets.all(DevLinkTokens.spaceXs),
               decoration: BoxDecoration(
-                color: context.cs.surfaceContainerLowest.withOpacity(0.2),
+                color: context.cs.surfaceContainerLowest.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               ),
               child: Icon(Icons.edit_note_rounded, color: context.cs.onSurface, size: DevLinkTokens.iconSm),
@@ -292,7 +289,6 @@ class _CreatePostPageState extends State<CreatePostPage> {
                     color: cardColor,
                     borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                     border: Border.all(color: borderColor, width: 1.2),
-                    
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -304,7 +300,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                             height: 44,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: (widget.authorType == 'Programmer' ? context.cs.primary : context.dl.success).withOpacity(0.12),
+                              color: (widget.authorType == 'Programmer' ? context.cs.primary : context.dl.success).withValues(alpha: 0.12),
                             ),
                             child: ClipOval(
                               child: OwnAvatarImage(
@@ -392,7 +388,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                                     onTap: () => _removeImage(i),
                                     child: Container(
                                       padding: const EdgeInsets.all(DevLinkTokens.spaceXs),
-                                      decoration: BoxDecoration(color: context.cs.shadow.withOpacity(0.6), shape: BoxShape.circle),
+                                      decoration: BoxDecoration(color: context.cs.shadow.withValues(alpha: 0.6), shape: BoxShape.circle),
                                       child: Icon(Icons.close_rounded, color: context.cs.onPrimary, size: DevLinkTokens.iconSm),
                                     ),
                                   ),
@@ -435,9 +431,9 @@ class _CreatePostPageState extends State<CreatePostPage> {
     return Container(
       padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
       decoration: BoxDecoration(
-        color: context.cs.error.withOpacity(isDark ? 0.08 : 0.04),
+        color: context.cs.error.withValues(alpha: isDark ? 0.08 : 0.04),
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-        border: Border.all(color: context.cs.error.withOpacity(0.25), width: 1.2),
+        border: Border.all(color: context.cs.error.withValues(alpha: 0.25), width: 1.2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -501,7 +497,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
     required Color cardColor,
   }) {
     return Material(
-      color: color.withOpacity(0.08),
+      color: color.withValues(alpha: 0.08),
       borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
       child: InkWell(
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),

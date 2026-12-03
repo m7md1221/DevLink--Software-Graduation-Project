@@ -163,7 +163,9 @@ class _NewProjectPageState extends State<NewProjectPage> {
     if (result.ok) {
       final id = _editing ? widget.projectId! : result.body['id'] as int;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_editing ? 'Changes saved. Your project is back in review.' : 'Project submitted. We review projects within 2 working days.')),
+        SnackBar(
+            content:
+                Text(_editing ? 'Changes saved. Your project is back in review.' : 'Project submitted. We review projects within 2 working days.')),
       );
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => ProjectDetailsPage(projectId: id, currentUserId: widget.userId, currentUserType: 'Customer')),
@@ -475,13 +477,25 @@ class _NewProjectPageState extends State<NewProjectPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: _field(theme: theme, label: 'Budget from', controller: _budgetMin, errorKey: 'budgetMin',
-                  keyboard: const TextInputType.numberWithOptions(decimal: true), formatters: digits, prefix: '\$ '),
+              child: _field(
+                  theme: theme,
+                  label: 'Budget from',
+                  controller: _budgetMin,
+                  errorKey: 'budgetMin',
+                  keyboard: const TextInputType.numberWithOptions(decimal: true),
+                  formatters: digits,
+                  prefix: '\$ '),
             ),
             const SizedBox(width: DevLinkTokens.spaceMd),
             Expanded(
-              child: _field(theme: theme, label: 'Budget up to', controller: _budgetMax, errorKey: 'budgetMax',
-                  keyboard: const TextInputType.numberWithOptions(decimal: true), formatters: digits, prefix: '\$ '),
+              child: _field(
+                  theme: theme,
+                  label: 'Budget up to',
+                  controller: _budgetMax,
+                  errorKey: 'budgetMax',
+                  keyboard: const TextInputType.numberWithOptions(decimal: true),
+                  formatters: digits,
+                  prefix: '\$ '),
             ),
           ],
         ),
@@ -510,8 +524,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
             ? Text('No requirements yet.', style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSurfaceVariant))
             : DLCriteriaList(criteria: criteria),
         const SizedBox(height: DevLinkTokens.spaceLg),
-        Text('${formatBudget(draft.budgetMin, draft.budgetMax)} · ${formatDeadline(draft.deadlineDays)}',
-            style: theme.textTheme.titleMedium),
+        Text('${formatBudget(draft.budgetMin, draft.budgetMax)} · ${formatDeadline(draft.deadlineDays)}', style: theme.textTheme.titleMedium),
       ],
     );
   }

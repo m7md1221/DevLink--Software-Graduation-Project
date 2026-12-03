@@ -49,7 +49,7 @@ class _ToastWidgetState extends State<_ToastWidget> with SingleTickerProviderSta
 
     _slideAnimation = Tween<Offset>(
       begin: const Offset(1.5, 0), // يبدأ من برا الشاشة (اليمين)
-      end: const Offset(0, 0),    // ينزل للنص
+      end: const Offset(0, 0), // ينزل للنص
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
 
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
@@ -74,8 +74,6 @@ class _ToastWidgetState extends State<_ToastWidget> with SingleTickerProviderSta
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    
     // الألوان بناءً على الحالة
     final bgColor = context.cs.surfaceContainerLowest;
     final textColor = context.cs.onSurface;
@@ -97,8 +95,7 @@ class _ToastWidgetState extends State<_ToastWidget> with SingleTickerProviderSta
               decoration: BoxDecoration(
                 color: bgColor,
                 borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                border: Border.all(color: borderColor.withOpacity(0.5), width: 1.5),
-                
+                border: Border.all(color: borderColor.withValues(alpha: 0.5), width: 1.5),
               ),
               child: Row(
                 children: [

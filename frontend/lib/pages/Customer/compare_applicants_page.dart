@@ -122,7 +122,6 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final width = MediaQuery.sizeOf(context).width;
 
     return Scaffold(
       backgroundColor: scheme.surface,

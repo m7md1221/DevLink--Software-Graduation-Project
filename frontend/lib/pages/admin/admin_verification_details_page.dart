@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../services/media_url.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../services/api_service.dart';
-import '../../theme/theme_manager.dart';
 import '../../widgets/theme_toggle.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
@@ -17,12 +16,10 @@ class AdminVerificationDetailsPage extends StatefulWidget {
   });
 
   @override
-  State<AdminVerificationDetailsPage> createState() =>
-      _AdminVerificationDetailsPageState();
+  State<AdminVerificationDetailsPage> createState() => _AdminVerificationDetailsPageState();
 }
 
-class _AdminVerificationDetailsPageState
-    extends State<AdminVerificationDetailsPage> {
+class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsPage> {
   Color get primary => context.cs.primary;
   Color get accentGreen => context.dl.success;
   Color get accentAmber => context.dl.warning;
@@ -60,9 +57,7 @@ class _AdminVerificationDetailsPageState
   Future<void> _toggleVerification() async {
     setState(() => _isLoading = true);
 
-    final result = _isVerified
-        ? await ApiService.unverifyProgrammer(userId)
-        : await ApiService.verifyProgrammer(userId);
+    final result = _isVerified ? await ApiService.unverifyProgrammer(userId) : await ApiService.verifyProgrammer(userId);
 
     if (!mounted) return;
     setState(() => _isLoading = false);
@@ -121,12 +116,10 @@ class _AdminVerificationDetailsPageState
           Container(
             width: double.infinity,
             height: double.infinity,
-            decoration: BoxDecoration(color: context.cs.surface, 
-              
+            decoration: BoxDecoration(
+              color: context.cs.surface,
             ),
           ),
-
-          
 
           // ===== Content (Responsive + maxWidth) =====
           SafeArea(
@@ -134,8 +127,6 @@ class _AdminVerificationDetailsPageState
               builder: (context, constraints) {
                 // ✅ نفس breakpoints الداشبورد
                 final isDesktop = constraints.maxWidth > 1100;
-                final isTablet = constraints.maxWidth > 700 &&
-                    constraints.maxWidth <= 1100;
 
                 final hPad = isDesktop ? 40.0 : 20.0;
                 final vTop = isDesktop ? 24.0 : 12.0;
@@ -312,7 +303,6 @@ class _AdminVerificationDetailsPageState
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-        
       ),
       child: Row(
         children: [
@@ -322,7 +312,6 @@ class _AdminVerificationDetailsPageState
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(color: statusColor, width: 3),
-              
             ),
             child: ClipOval(
               child: hasImage
@@ -330,7 +319,7 @@ class _AdminVerificationDetailsPageState
                       MediaUrl.resolve(widget.programmer['avatarUrl'] as String?),
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => Container(
-                        color: statusColor.withOpacity(0.12),
+                        color: statusColor.withValues(alpha: 0.12),
                         child: Icon(
                           Icons.person_rounded,
                           color: statusColor,
@@ -339,7 +328,7 @@ class _AdminVerificationDetailsPageState
                       ),
                     )
                   : Container(
-                      color: statusColor.withOpacity(0.12),
+                      color: statusColor.withValues(alpha: 0.12),
                       child: Icon(
                         Icons.person_rounded,
                         color: statusColor,
@@ -382,10 +371,10 @@ class _AdminVerificationDetailsPageState
                     vertical: DevLinkTokens.spaceXs,
                   ),
                   decoration: BoxDecoration(
-                    color: statusColor.withOpacity(0.12),
+                    color: statusColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                     border: Border.all(
-                      color: statusColor.withOpacity(0.3),
+                      color: statusColor.withValues(alpha: 0.3),
                       width: 1,
                     ),
                   ),
@@ -393,9 +382,7 @@ class _AdminVerificationDetailsPageState
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        _isVerified
-                            ? Icons.verified_rounded
-                            : Icons.pending_rounded,
+                        _isVerified ? Icons.verified_rounded : Icons.pending_rounded,
                         size: DevLinkTokens.iconSm,
                         color: statusColor,
                       ),
@@ -442,7 +429,6 @@ class _AdminVerificationDetailsPageState
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-        
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -519,7 +505,7 @@ class _AdminVerificationDetailsPageState
           Container(
             padding: const EdgeInsets.all(DevLinkTokens.spaceSm),
             decoration: BoxDecoration(
-              color: primary.withOpacity(isDark ? 0.20 : 0.10),
+              color: primary.withValues(alpha: isDark ? 0.20 : 0.10),
               borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             ),
             child: Icon(
@@ -571,7 +557,6 @@ class _AdminVerificationDetailsPageState
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-        
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -668,10 +653,10 @@ class _AdminVerificationDetailsPageState
             vertical: DevLinkTokens.spaceMd,
           ),
           decoration: BoxDecoration(
-            color: color.withOpacity(isDark ? 0.15 : 0.08),
+            color: color.withValues(alpha: isDark ? 0.15 : 0.08),
             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             border: Border.all(
-              color: color.withOpacity(isDark ? 0.4 : 0.25),
+              color: color.withValues(alpha: isDark ? 0.4 : 0.25),
               width: 1.5,
             ),
           ),
@@ -680,7 +665,7 @@ class _AdminVerificationDetailsPageState
               Container(
                 padding: const EdgeInsets.all(DevLinkTokens.spaceSm),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.15),
+                  color: color.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                 ),
                 child: Icon(icon, color: color, size: DevLinkTokens.iconSm),
@@ -717,23 +702,19 @@ class _AdminVerificationDetailsPageState
     required bool isDesktop,
   }) {
     final color = _isVerified ? accentRed : accentGreen;
-    final icon = _isVerified
-        ? Icons.cancel_rounded
-        : Icons.verified_rounded;
+    final icon = _isVerified ? Icons.cancel_rounded : Icons.verified_rounded;
     final label = _isVerified ? 'UNVERIFY' : 'Verify programmer';
-    final desc = _isVerified
-        ? 'Remove verification badge from this programmer'
-        : 'Grant verification badge to this programmer';
+    final desc = _isVerified ? 'Remove verification badge from this programmer' : 'Grant verification badge to this programmer';
 
     return Column(
       children: [
         Container(
           padding: EdgeInsets.all(isDesktop ? DevLinkTokens.spaceLg : DevLinkTokens.spaceMd),
           decoration: BoxDecoration(
-            color: color.withOpacity(isDark ? 0.12 : 0.08),
+            color: color.withValues(alpha: isDark ? 0.12 : 0.08),
             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             border: Border.all(
-              color: color.withOpacity(isDark ? 0.3 : 0.25),
+              color: color.withValues(alpha: isDark ? 0.3 : 0.25),
               width: 1.5,
             ),
           ),
@@ -764,10 +745,9 @@ class _AdminVerificationDetailsPageState
           width: double.infinity,
           height: isDesktop ? 62 : 58,
           child: Container(
-            decoration: BoxDecoration(color: context.cs.primary, 
+            decoration: BoxDecoration(
+              color: context.cs.primary,
               borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-              
-              
             ),
             child: ElevatedButton(
               onPressed: _isLoading ? null : _toggleVerification,
@@ -808,17 +788,6 @@ class _AdminVerificationDetailsPageState
           ),
         ),
       ],
-    );
-  }
-
-  Widget _glow(double size, Color color) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color,
-      ),
     );
   }
 }

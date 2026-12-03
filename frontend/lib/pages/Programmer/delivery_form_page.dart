@@ -87,7 +87,6 @@ class _DeliveryFormPageState extends State<DeliveryFormPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final width = MediaQuery.sizeOf(context).width;
     final revisionsUsed = widget.engagement['revisionsUsed'] as int? ?? 0;
 
     return Scaffold(

@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'dart:typed_data';
-import 'package:devlink/main.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:file_selector/file_selector.dart';
@@ -20,8 +19,7 @@ class ProgrammerDashboardPage extends StatefulWidget {
   });
 
   @override
-  State<ProgrammerDashboardPage> createState() =>
-      _ProgrammerDashboardPageState();
+  State<ProgrammerDashboardPage> createState() => _ProgrammerDashboardPageState();
 }
 
 class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
@@ -158,8 +156,7 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
     if (_isPickingCert || _isUploadingCert) return;
     setState(() => _isPickingCert = true);
     try {
-      const XTypeGroup certGroup =
-          XTypeGroup(label: 'Certificate', extensions: ['pdf', 'jpg', 'jpeg', 'png']);
+      const XTypeGroup certGroup = XTypeGroup(label: 'Certificate', extensions: ['pdf', 'jpg', 'jpeg', 'png']);
       final XFile? file = await openFile(acceptedTypeGroups: [certGroup]);
       if (file == null) {
         if (mounted) setState(() => _isPickingCert = false);
@@ -210,8 +207,7 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
   }
 
   Future<void> _deleteCertificate() async {
-    final confirmed = await _confirmDelete(
-        'Delete Certificate?', 'Your verification will be removed.');
+    final confirmed = await _confirmDelete('Delete Certificate?', 'Your verification will be removed.');
     if (confirmed != true) return;
     setState(() => _isUploadingCert = true);
     final result = await ApiService.deleteProgrammerCertificate(widget.userId);
@@ -226,7 +222,6 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
   }
 
   Future<bool?> _confirmDelete(String title, String message) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardColor = context.cs.surfaceContainerLowest;
     return showDialog<bool>(
       context: context,
@@ -242,9 +237,7 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(
-                backgroundColor: context.cs.error,
-                foregroundColor: context.cs.onPrimary),
+            style: ElevatedButton.styleFrom(backgroundColor: context.cs.error, foregroundColor: context.cs.onPrimary),
             child: const Text('Delete', style: TextStyle(fontWeight: FontWeight.w700)),
           ),
         ],
@@ -279,7 +272,8 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
           style: TextStyle(color: textPrimary, fontWeight: FontWeight.w700),
         ),
         actions: [
-          IconButton(tooltip: 'Sign out', 
+          IconButton(
+            tooltip: 'Sign out',
             onPressed: _logout,
             icon: Icon(Icons.logout_rounded, color: context.cs.error),
           ),
@@ -294,10 +288,9 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
               children: [
                 Container(
                   padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
-                  decoration: BoxDecoration(color: context.cs.primary, 
-                    
+                  decoration: BoxDecoration(
+                    color: context.cs.primary,
                     borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                    
                   ),
                   child: Row(
                     children: [
@@ -313,13 +306,9 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
                               ? Image.network(
                                   MediaUrl.resolve(_profile?['avatarUrl'] as String?),
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => Icon(
-                                      Icons.person_rounded,
-                                      size: DevLinkTokens.iconXl,
-                                      color: context.cs.onPrimary),
+                                  errorBuilder: (_, __, ___) => Icon(Icons.person_rounded, size: DevLinkTokens.iconXl, color: context.cs.onPrimary),
                                 )
-                              : Icon(Icons.person_rounded,
-                                  size: DevLinkTokens.iconXl, color: context.cs.onPrimary),
+                              : Icon(Icons.person_rounded, size: DevLinkTokens.iconXl, color: context.cs.onPrimary),
                         ),
                       ),
                       const SizedBox(width: DevLinkTokens.spaceLg),
@@ -329,36 +318,28 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
                           children: [
                             Text(
                               _profile?['nickname'] ?? 'User',
-                              style: TextStyle(
-                                  fontSize: DevLinkTokens.fontTitleLarge,
-                                  fontWeight: FontWeight.w700,
-                                  color: context.cs.onPrimary),
+                              style: TextStyle(fontSize: DevLinkTokens.fontTitleLarge, fontWeight: FontWeight.w700, color: context.cs.onPrimary),
                             ),
                             Text(
                               _profile?['specialty'] ?? 'Specialty',
-                              style: TextStyle(
-                                  fontSize: DevLinkTokens.fontLabel, color: context.cs.onPrimary),
+                              style: TextStyle(fontSize: DevLinkTokens.fontLabel, color: context.cs.onPrimary),
                             ),
                             const SizedBox(height: DevLinkTokens.spaceSm),
                             if (_profile?['isVerified'] == true)
                               Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: DevLinkTokens.spaceSm, vertical: DevLinkTokens.spaceXs),
+                                padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceSm, vertical: DevLinkTokens.spaceXs),
                                 decoration: BoxDecoration(
-                                  color: context.cs.surfaceContainerLowest.withOpacity(0.2),
+                                  color: context.cs.surfaceContainerLowest.withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.verified_rounded,
-                                        color: context.dl.success, size: DevLinkTokens.iconSm),
-                                    SizedBox(width: DevLinkTokens.spaceXs),
+                                    Icon(Icons.verified_rounded, color: context.dl.success, size: DevLinkTokens.iconSm),
+                                    const SizedBox(width: DevLinkTokens.spaceXs),
                                     Text('Verified',
-                                        style: TextStyle(
-                                            color: context.cs.onPrimary,
-                                            fontSize: DevLinkTokens.fontMicro,
-                                            fontWeight: FontWeight.w700)),
+                                        style:
+                                            TextStyle(color: context.cs.onPrimary, fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700)),
                                   ],
                                 ),
                               ),
@@ -376,7 +357,8 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
                   const SizedBox(height: DevLinkTokens.spaceMd),
                   InkWell(
                     onTap: () => _openUrl(_profile!['linkedInUrl'], 'LinkedIn'),
-                    child: _buildInfoCard('LinkedIn', _profile!['linkedInUrl'], Icons.link_rounded, textPrimary, cardColor, borderColor, isLink: true),
+                    child:
+                        _buildInfoCard('LinkedIn', _profile!['linkedInUrl'], Icons.link_rounded, textPrimary, cardColor, borderColor, isLink: true),
                   ),
                 ],
                 const SizedBox(height: DevLinkTokens.spaceXl),
@@ -390,11 +372,7 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Documents',
-                          style: TextStyle(
-                              fontSize: DevLinkTokens.fontBody,
-                              fontWeight: FontWeight.w700,
-                              color: textPrimary)),
+                      Text('Documents', style: TextStyle(fontSize: DevLinkTokens.fontBody, fontWeight: FontWeight.w700, color: textPrimary)),
                       const SizedBox(height: DevLinkTokens.spaceLg),
                       _buildDocRow(
                         title: 'CV',
@@ -450,8 +428,10 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textPrimary.withOpacity(0.6))),
-                Text(value, style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: isLink ? context.cs.primary : textPrimary)),
+                Text(title, style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textPrimary.withValues(alpha: 0.6))),
+                Text(value,
+                    style:
+                        TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: isLink ? context.cs.primary : textPrimary)),
               ],
             ),
           ),
@@ -477,15 +457,15 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
       padding: const EdgeInsets.symmetric(vertical: DevLinkTokens.spaceSm),
       child: Row(
         children: [
-          Icon(hasFile ? Icons.check_circle_rounded : Icons.upload_file_rounded,
-              color: hasFile ? context.dl.success : textSecondary),
+          Icon(hasFile ? Icons.check_circle_rounded : Icons.upload_file_rounded, color: hasFile ? context.dl.success : textSecondary),
           const SizedBox(width: DevLinkTokens.spaceMd),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title, style: TextStyle(fontWeight: FontWeight.w700, color: textPrimary)),
-                Text(hasFile ? fileName : 'No file uploaded', style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(hasFile ? fileName : 'No file uploaded',
+                    style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
               ],
             ),
           ),
@@ -494,12 +474,12 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
           else ...[
             if (hasFile)
               IconButton(tooltip: 'View', onPressed: onView, icon: Icon(Icons.visibility, color: context.cs.primary, size: DevLinkTokens.iconMd)),
-            IconButton(tooltip: 'Refresh', 
+            IconButton(
+                tooltip: 'Refresh',
                 onPressed: onUpload,
                 icon: Icon(hasFile ? Icons.refresh : Icons.upload, color: context.dl.warning, size: DevLinkTokens.iconMd)),
             if (hasFile)
-              IconButton(tooltip: 'Delete', 
-                  onPressed: onDelete, icon: Icon(Icons.delete, color: context.cs.error, size: DevLinkTokens.iconMd)),
+              IconButton(tooltip: 'Delete', onPressed: onDelete, icon: Icon(Icons.delete, color: context.cs.error, size: DevLinkTokens.iconMd)),
           ]
         ],
       ),

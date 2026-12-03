@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../services/media_url.dart';
 import '../../widgets/sign_out_dialog.dart';
 import '../../services/api_service.dart';
-import '../../theme/theme_manager.dart';
 import '../../widgets/theme_toggle.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
@@ -17,13 +16,10 @@ class DashboardPlaceholderPage extends StatefulWidget {
   });
 
   @override
-  State<DashboardPlaceholderPage> createState() =>
-      _DashboardPlaceholderPageState();
+  State<DashboardPlaceholderPage> createState() => _DashboardPlaceholderPageState();
 }
 
-class _DashboardPlaceholderPageState
-    extends State<DashboardPlaceholderPage>
-    with SingleTickerProviderStateMixin {
+class _DashboardPlaceholderPageState extends State<DashboardPlaceholderPage> with SingleTickerProviderStateMixin {
   Map<String, dynamic>? _profile;
   bool _isLoading = true;
 
@@ -96,26 +92,18 @@ class _DashboardPlaceholderPageState
     final cardColor = context.cs.surfaceContainerLowest;
     final textPrimary = context.dl.success;
     final textSecondary = context.cs.outline;
-    final borderColor = isDark
-        ? context.cs.outlineVariant
-        : primary.withOpacity(0.15);
+    final borderColor = isDark ? context.cs.outlineVariant : primary.withValues(alpha: 0.15);
 
     return Scaffold(
       backgroundColor: bgColor,
       body: Stack(
         children: [
-          
-          
-          
-
           // ===== Content (Responsive + maxWidth) =====
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
                 // ✅ نفس breakpoints الداشبورد
                 final isDesktop = constraints.maxWidth > 1100;
-                final isTablet = constraints.maxWidth > 700 &&
-                    constraints.maxWidth <= 1100;
 
                 final hPad = isDesktop ? 40.0 : 20.0;
                 final vTop = isDesktop ? 32.0 : 12.0;
@@ -233,7 +221,7 @@ class _DashboardPlaceholderPageState
               color: cardColor,
               borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               elevation: isDark ? 0 : 2,
-              shadowColor: primary.withOpacity(0.2),
+              shadowColor: primary.withValues(alpha: 0.2),
               child: InkWell(
                 borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                 onTap: _logout,
@@ -270,7 +258,6 @@ class _DashboardPlaceholderPageState
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-        
       ),
       child: Center(
         child: CircularProgressIndicator(color: primary),
@@ -291,16 +278,12 @@ class _DashboardPlaceholderPageState
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceXl),
-      decoration: BoxDecoration(color: context.cs.surfaceContainerLowest, 
-        
+      decoration: BoxDecoration(
+        color: context.cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-        
       ),
       child: Stack(
         children: [
-          
-          
-
           Row(
             children: [
               Stack(
@@ -309,10 +292,9 @@ class _DashboardPlaceholderPageState
                     width: avatarSize,
                     height: avatarSize,
                     padding: const EdgeInsets.all(DevLinkTokens.spaceXs),
-                    decoration: BoxDecoration(color: context.cs.primary, 
+                    decoration: BoxDecoration(
+                      color: context.cs.primary,
                       shape: BoxShape.circle,
-                      
-                      
                     ),
                     child: ClipOval(
                       child: hasImage
@@ -320,7 +302,7 @@ class _DashboardPlaceholderPageState
                               MediaUrl.resolve(_profile?['avatarUrl'] as String?),
                               fit: BoxFit.cover,
                               errorBuilder: (_, __, ___) => Container(
-                                color: context.cs.surfaceContainerLowest.withOpacity(0.2),
+                                color: context.cs.surfaceContainerLowest.withValues(alpha: 0.2),
                                 child: Icon(
                                   Icons.person_rounded,
                                   size: isDesktop ? DevLinkTokens.iconHero : DevLinkTokens.iconXl,
@@ -329,7 +311,7 @@ class _DashboardPlaceholderPageState
                               ),
                             )
                           : Container(
-                              color: context.cs.surfaceContainerLowest.withOpacity(0.2),
+                              color: context.cs.surfaceContainerLowest.withValues(alpha: 0.2),
                               child: Icon(
                                 Icons.person_rounded,
                                 size: isDesktop ? DevLinkTokens.iconHero : DevLinkTokens.iconXl,
@@ -341,7 +323,6 @@ class _DashboardPlaceholderPageState
                 ],
               ),
               SizedBox(width: isDesktop ? DevLinkTokens.spaceLg : DevLinkTokens.spaceLg),
-
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -364,7 +345,7 @@ class _DashboardPlaceholderPageState
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: isDesktop ? DevLinkTokens.fontLabel : DevLinkTokens.fontCaption,
-                        color: context.cs.onPrimary.withOpacity(0.85),
+                        color: context.cs.onPrimary.withValues(alpha: 0.85),
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -375,10 +356,10 @@ class _DashboardPlaceholderPageState
                         vertical: DevLinkTokens.spaceXs,
                       ),
                       decoration: BoxDecoration(
-                        color: context.cs.surfaceContainerLowest.withOpacity(0.22),
+                        color: context.cs.surfaceContainerLowest.withValues(alpha: 0.22),
                         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                         border: Border.all(
-                          color: context.cs.surfaceContainerLowest.withOpacity(0.3),
+                          color: context.cs.surfaceContainerLowest.withValues(alpha: 0.3),
                         ),
                       ),
                       child: Row(
@@ -389,7 +370,7 @@ class _DashboardPlaceholderPageState
                             size: DevLinkTokens.iconSm,
                             color: context.cs.onPrimary,
                           ),
-                          SizedBox(width: DevLinkTokens.spaceXs),
+                          const SizedBox(width: DevLinkTokens.spaceXs),
                           Text(
                             'Customer',
                             style: TextStyle(
@@ -425,9 +406,7 @@ class _DashboardPlaceholderPageState
         Expanded(
           child: _statCard(
             icon: Icons.phone_rounded,
-            value: phone.length > 10
-                ? '${phone.substring(0, 10)}...'
-                : phone,
+            value: phone.length > 10 ? '${phone.substring(0, 10)}...' : phone,
             label: 'Phone',
             color: context.cs.primary,
             isDark: isDark,
@@ -449,9 +428,7 @@ class _DashboardPlaceholderPageState
         Expanded(
           child: _statCard(
             icon: Icons.public_rounded,
-            value: country.length > 8
-                ? '${country.substring(0, 8)}...'
-                : country,
+            value: country.length > 8 ? '${country.substring(0, 8)}...' : country,
             label: 'Country',
             color: context.dl.success,
             isDark: isDark,
@@ -483,17 +460,16 @@ class _DashboardPlaceholderPageState
         color: cardColor,
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         border: Border.all(
-          color: color.withOpacity(isDark ? 0.3 : 0.15),
+          color: color.withValues(alpha: isDark ? 0.3 : 0.15),
           width: 1.5,
         ),
-        
       ),
       child: Column(
         children: [
           Container(
             padding: EdgeInsets.all(isDesktop ? DevLinkTokens.spaceSm : DevLinkTokens.spaceSm),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.12),
+              color: color.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
             child: Icon(icon, color: color, size: isDesktop ? DevLinkTokens.iconMd : DevLinkTokens.iconSm),
@@ -604,14 +580,13 @@ class _DashboardPlaceholderPageState
           color: borderColor,
           width: 1.2,
         ),
-        
       ),
       child: Row(
         children: [
           Container(
             padding: EdgeInsets.all(isDesktop ? DevLinkTokens.spaceMd : DevLinkTokens.spaceSm),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.12),
+              color: color.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             ),
             child: Icon(icon, color: color, size: isDesktop ? DevLinkTokens.iconMd : DevLinkTokens.iconSm),
@@ -657,14 +632,12 @@ class _DashboardPlaceholderPageState
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceXl),
-      decoration: BoxDecoration(color: context.cs.primary, 
-        
+      decoration: BoxDecoration(
+        color: context.cs.primary,
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-        
       ),
       child: Stack(
         children: [
-          
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -673,7 +646,7 @@ class _DashboardPlaceholderPageState
                   Container(
                     padding: EdgeInsets.all(isDesktop ? DevLinkTokens.spaceSm : DevLinkTokens.spaceSm),
                     decoration: BoxDecoration(
-                      color: context.cs.surfaceContainerLowest.withOpacity(0.20),
+                      color: context.cs.surfaceContainerLowest.withValues(alpha: 0.20),
                       borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                     ),
                     child: Icon(
@@ -714,14 +687,4 @@ class _DashboardPlaceholderPageState
   // ============================================================
   // HELPERS
   // ============================================================
-  Widget _glowCircle(double size, Color color) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color,
-      ),
-    );
-  }
 }

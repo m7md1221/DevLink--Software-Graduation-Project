@@ -32,8 +32,7 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
   bool _submitting = false;
   String? _banner;
 
-  List<Map<String, dynamic>> get _criteria =>
-      ((widget.project['criteria'] as List?) ?? []).cast<Map<String, dynamic>>();
+  List<Map<String, dynamic>> get _criteria => ((widget.project['criteria'] as List?) ?? []).cast<Map<String, dynamic>>();
 
   String? get _requiredFramework => widget.project['framework'] as String?;
 
@@ -240,7 +239,9 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
             children: [
               DLNumberChip(c['order'] as int),
               const SizedBox(width: DevLinkTokens.spaceMd),
-              Expanded(child: Padding(padding: const EdgeInsets.only(top: DevLinkTokens.spaceXs), child: Text(c['text'] ?? '', style: theme.textTheme.bodyLarge))),
+              Expanded(
+                  child: Padding(
+                      padding: const EdgeInsets.only(top: DevLinkTokens.spaceXs), child: Text(c['text'] ?? '', style: theme.textTheme.bodyLarge))),
             ],
           ),
           const SizedBox(height: DevLinkTokens.spaceMd),
@@ -290,7 +291,13 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
     final outside = amount != null && min != null && max != null && (amount < min || amount > max);
 
     Widget field(String label, TextEditingController controller, String key,
-            {String? helper, String? prefix, String? suffix, int maxLines = 1, int? maxLength, List<TextInputFormatter>? formatters, TextInputType? keyboard}) =>
+            {String? helper,
+            String? prefix,
+            String? suffix,
+            int maxLines = 1,
+            int? maxLength,
+            List<TextInputFormatter>? formatters,
+            TextInputType? keyboard}) =>
         Padding(
           padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceLg),
           child: Column(

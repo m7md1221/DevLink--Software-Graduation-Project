@@ -51,10 +51,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor:
-            Theme.of(context).brightness == Brightness.dark
-                ? context.cs.surfaceContainerLowest
-                : context.cs.surfaceContainerLowest,
+        backgroundColor: Theme.of(context).brightness == Brightness.dark ? context.cs.surfaceContainerLowest : context.cs.surfaceContainerLowest,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         ),
@@ -111,7 +108,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
     if (result['success'] == true) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Application accepted!'),
+          content: const Text('Application accepted!'),
           backgroundColor: context.dl.success,
           behavior: SnackBarBehavior.floating,
         ),
@@ -141,7 +138,8 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
       appBar: AppBar(
         backgroundColor: cardColor,
         elevation: DevLinkTokens.elevationNone,
-        leading: IconButton(tooltip: 'Back', 
+        leading: IconButton(
+          tooltip: 'Back',
           onPressed: () => Navigator.pop(context),
           icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
         ),
@@ -186,7 +184,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
           Container(
             padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
             decoration: BoxDecoration(
-              color: context.cs.primary.withOpacity(0.10),
+              color: context.cs.primary.withValues(alpha: 0.10),
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -253,9 +251,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
         color: cardColor,
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         border: Border.all(
-          color: app.status == 'Pending'
-              ? borderColor
-              : statusColor.withOpacity(0.4),
+          color: app.status == 'Pending' ? borderColor : statusColor.withValues(alpha: 0.4),
           width: app.status == 'Pending' ? 1.2 : 1.8,
         ),
       ),
@@ -269,7 +265,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
                 height: 50,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: context.cs.primary.withOpacity(0.12),
+                  color: context.cs.primary.withValues(alpha: 0.12),
                   border: Border.all(
                     color: context.cs.primary,
                     width: 2,
@@ -314,7 +310,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
                         ),
                         if (app.programmerIsVerified)
                           Padding(
-                            padding: EdgeInsetsDirectional.only(start: DevLinkTokens.spaceXs),
+                            padding: const EdgeInsetsDirectional.only(start: DevLinkTokens.spaceXs),
                             child: Icon(
                               Icons.verified_rounded,
                               size: DevLinkTokens.iconSm,
@@ -342,7 +338,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
                   vertical: DevLinkTokens.spaceXs,
                 ),
                 decoration: BoxDecoration(
-                  color: statusColor.withOpacity(0.12),
+                  color: statusColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                 ),
                 child: Row(
@@ -455,7 +451,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceSm, vertical: DevLinkTokens.spaceXs),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
       ),
       child: Row(

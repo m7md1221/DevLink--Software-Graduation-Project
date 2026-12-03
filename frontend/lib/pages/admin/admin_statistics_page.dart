@@ -52,7 +52,7 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
               child: pw.Row(
                 mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                 children: [
-                  pw.Text('DevLink Statistics', style: pw.TextStyle(fontSize: DevLinkTokens.fontHeadline, fontWeight: pw.FontWeight.bold)),
+                  pw.Text('DevLink Statistics', style: const pw.TextStyle(fontSize: DevLinkTokens.fontHeadline, fontWeight: pw.FontWeight.bold)),
                   pw.Text(DateTime.now().toString().split(' ')[0]),
                 ],
               ),
@@ -67,11 +67,11 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
               ),
               child: pw.Text(
                 'CONFIDENTIAL: This data is private and only for the admin. Do not share with anyone.',
-                style: pw.TextStyle(fontSize: DevLinkTokens.fontMicro, color: PdfColors.red, fontWeight: pw.FontWeight.bold),
+                style: const pw.TextStyle(fontSize: DevLinkTokens.fontMicro, color: PdfColors.red, fontWeight: pw.FontWeight.bold),
               ),
             ),
             pw.SizedBox(height: DevLinkTokens.spaceXl),
-            pw.Text('Overview', style: pw.TextStyle(fontSize: DevLinkTokens.fontTitle, fontWeight: pw.FontWeight.bold)),
+            pw.Text('Overview', style: const pw.TextStyle(fontSize: DevLinkTokens.fontTitle, fontWeight: pw.FontWeight.bold)),
             pw.SizedBox(height: DevLinkTokens.spaceMd),
             pw.TableHelper.fromTextArray(
               headers: ['Metric', 'Value'],
@@ -85,7 +85,7 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
                 ['Support Messages', '${_stats!['supportMessages'] ?? 0}'],
                 ['Unread Messages', '${_stats!['unreadSupportMessages'] ?? 0}'],
               ],
-              headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.white),
+              headerStyle: const pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.white),
               headerDecoration: const pw.BoxDecoration(color: PdfColors.blue),
             ),
           ],
@@ -103,7 +103,7 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('✅ PDF Ready'),
+            content: const Text('✅ PDF Ready'),
             backgroundColor: context.dl.success,
             behavior: SnackBarBehavior.floating,
           ),
@@ -137,7 +137,8 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
       appBar: AppBar(
         backgroundColor: cardColor,
         elevation: DevLinkTokens.elevationNone,
-        leading: IconButton(tooltip: 'Back', 
+        leading: IconButton(
+          tooltip: 'Back',
           onPressed: () => Navigator.pop(context),
           icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
         ),
@@ -146,7 +147,7 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
             Container(
               padding: const EdgeInsets.all(DevLinkTokens.spaceXs),
               decoration: BoxDecoration(
-                color: context.cs.tertiary.withOpacity(0.15),
+                color: context.cs.tertiary.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               ),
               child: Icon(Icons.insights_rounded, color: context.cs.tertiary, size: DevLinkTokens.iconSm),
@@ -185,9 +186,9 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
                             margin: const EdgeInsets.only(bottom: DevLinkTokens.spaceLg),
                             padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
                             decoration: BoxDecoration(
-                              color: context.cs.error.withOpacity(isDark ? 0.10 : 0.05),
+                              color: context.cs.error.withValues(alpha: isDark ? 0.10 : 0.05),
                               borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                              border: Border.all(color: context.cs.error.withOpacity(0.3), width: 1.2),
+                              border: Border.all(color: context.cs.error.withValues(alpha: 0.3), width: 1.2),
                             ),
                             child: Row(
                               children: [
@@ -207,19 +208,29 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
                           LayoutBuilder(
                             builder: (context, constraints) {
                               final isWide = constraints.maxWidth > 800;
-                              
-                              final cardWidth = isWide 
-                                  ? (constraints.maxWidth - 36) / 4 
-                                  : (constraints.maxWidth - 12) / 2;
+
+                              final cardWidth = isWide ? (constraints.maxWidth - 36) / 4 : (constraints.maxWidth - 12) / 2;
 
                               return Wrap(
                                 spacing: 12,
                                 runSpacing: 12,
                                 children: [
-                                  SizedBox(width: cardWidth, child: _statCard('Total Users', '${_stats!['totalUsers'] ?? 0}', Icons.people_alt_rounded, context.cs.primary, cardColor, textPrimary, textSecondary, borderColor)),
-                                  SizedBox(width: cardWidth, child: _statCard('Customers', '${_stats!['customers'] ?? 0}', Icons.person_rounded, context.dl.success, cardColor, textPrimary, textSecondary, borderColor)),
-                                  SizedBox(width: cardWidth, child: _statCard('Programmers', '${_stats!['programmers'] ?? 0}', Icons.code_rounded, context.cs.primary, cardColor, textPrimary, textSecondary, borderColor)),
-                                  SizedBox(width: cardWidth, child: _statCard('Posts', '${_stats!['posts'] ?? 0}', Icons.article_rounded, context.dl.warning, cardColor, textPrimary, textSecondary, borderColor)),
+                                  SizedBox(
+                                      width: cardWidth,
+                                      child: _statCard('Total Users', '${_stats!['totalUsers'] ?? 0}', Icons.people_alt_rounded, context.cs.primary,
+                                          cardColor, textPrimary, textSecondary, borderColor)),
+                                  SizedBox(
+                                      width: cardWidth,
+                                      child: _statCard('Customers', '${_stats!['customers'] ?? 0}', Icons.person_rounded, context.dl.success,
+                                          cardColor, textPrimary, textSecondary, borderColor)),
+                                  SizedBox(
+                                      width: cardWidth,
+                                      child: _statCard('Programmers', '${_stats!['programmers'] ?? 0}', Icons.code_rounded, context.cs.primary,
+                                          cardColor, textPrimary, textSecondary, borderColor)),
+                                  SizedBox(
+                                      width: cardWidth,
+                                      child: _statCard('Posts', '${_stats!['posts'] ?? 0}', Icons.article_rounded, context.dl.warning, cardColor,
+                                          textPrimary, textSecondary, borderColor)),
                                 ],
                               );
                             },
@@ -259,35 +270,35 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
     );
   }
 
-  Widget _statCard(String title, String value, IconData icon, Color color, Color cardColor, Color textPrimary, Color textSecondary, Color borderColor) {
+  Widget _statCard(
+      String title, String value, IconData icon, Color color, Color cardColor, Color textPrimary, Color textSecondary, Color borderColor) {
     return Container(
       padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         border: Border.all(color: borderColor, width: 1.2),
-        
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            padding: const EdgeInsets.all(DevLinkTokens.spaceSm), 
-            decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
+            padding: const EdgeInsets.all(DevLinkTokens.spaceSm),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
             child: Icon(icon, color: color, size: DevLinkTokens.iconMd),
           ),
           const SizedBox(height: DevLinkTokens.spaceMd),
           Text(
-            value, 
+            value,
             style: TextStyle(fontSize: DevLinkTokens.fontTitleLarge, fontWeight: FontWeight.w700, color: textPrimary),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: DevLinkTokens.space2xs),
           Text(
-            title, 
-            style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w600, color: textSecondary), 
+            title,
+            style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w600, color: textSecondary),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -329,7 +340,8 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
                     sideTitles: SideTitles(
                       showTitles: true,
                       reservedSize: 30,
-                      getTitlesWidget: (value, meta) => Text(value.toInt().toString(), style: TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontMicro)),
+                      getTitlesWidget: (value, meta) =>
+                          Text(value.toInt().toString(), style: TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontMicro)),
                     ),
                   ),
                   bottomTitles: AxisTitles(
@@ -338,7 +350,8 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
                       getTitlesWidget: (value, meta) {
                         const days = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
                         if (value.toInt() < days.length) {
-                          return Text(days[value.toInt()], style: TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700));
+                          return Text(days[value.toInt()],
+                              style: TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700));
                         }
                         return const Text('');
                       },
@@ -359,7 +372,7 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
                     isCurved: true,
                     color: context.cs.primary,
                     barWidth: 3,
-                    belowBarData: BarAreaData(show: true, color: context.cs.primary.withOpacity(0.2)),
+                    belowBarData: BarAreaData(show: true, color: context.cs.primary.withValues(alpha: 0.2)),
                     dotData: const FlDotData(show: true),
                   ),
                 ],

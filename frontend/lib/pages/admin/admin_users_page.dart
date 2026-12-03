@@ -96,7 +96,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                 ),
                 const SizedBox(height: DevLinkTokens.spaceSm),
                 DropdownButtonFormField<String>(
-                  value: selectedType,
+                  initialValue: selectedType,
                   decoration: const InputDecoration(labelText: 'User type'),
                   items: ['Customer', 'Programmer', 'Admin'].map((t) {
                     return DropdownMenuItem(value: t, child: Text(t));
@@ -169,7 +169,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                 ),
                 const SizedBox(height: DevLinkTokens.spaceSm),
                 DropdownButtonFormField<String>(
-                  value: selectedType,
+                  initialValue: selectedType,
                   decoration: const InputDecoration(labelText: 'User type'),
                   items: ['Customer', 'Programmer', 'Admin'].map((t) {
                     return DropdownMenuItem(value: t, child: Text(t));
@@ -276,7 +276,6 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = context.cs.surface;
     final cardColor = context.cs.surfaceContainerLowest;
     final textPrimary = context.cs.onSurface;
@@ -288,7 +287,8 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
       appBar: AppBar(
         backgroundColor: cardColor,
         elevation: DevLinkTokens.elevationNone,
-        leading: IconButton(tooltip: 'Back', 
+        leading: IconButton(
+          tooltip: 'Back',
           onPressed: () => Navigator.pop(context),
           icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
         ),
@@ -297,11 +297,13 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
           style: TextStyle(color: textPrimary, fontWeight: FontWeight.w700),
         ),
         actions: [
-          IconButton(tooltip: 'Refresh', 
+          IconButton(
+            tooltip: 'Refresh',
             onPressed: _loadUsers,
             icon: Icon(Icons.refresh_rounded, color: textPrimary),
           ),
-          IconButton(tooltip: 'Add user', 
+          IconButton(
+            tooltip: 'Add user',
             onPressed: _showAddUserDialog,
             icon: Icon(Icons.add_rounded, color: context.cs.primary),
           ),
@@ -360,9 +362,9 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg, vertical: DevLinkTokens.spaceSm),
                               decoration: BoxDecoration(
-                                color: selected ? color : color.withOpacity(0.1),
+                                color: selected ? color : color.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                                border: Border.all(color: color.withOpacity(0.3)),
+                                border: Border.all(color: color.withValues(alpha: 0.3)),
                               ),
                               child: Text(
                                 f,
@@ -380,7 +382,6 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                   ],
                 ),
               ),
-
               Expanded(
                 child: _isLoading
                     ? const Center(child: CircularProgressIndicator())
@@ -431,7 +432,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                                         height: 46,
                                         decoration: BoxDecoration(
                                           shape: BoxShape.circle,
-                                          color: typeColor.withOpacity(0.12),
+                                          color: typeColor.withValues(alpha: 0.12),
                                           border: Border.all(color: typeColor, width: 2),
                                         ),
                                         child: Icon(_getTypeIcon(type), color: typeColor, size: DevLinkTokens.iconMd),
@@ -458,7 +459,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceSm, vertical: DevLinkTokens.spaceXs),
                                         decoration: BoxDecoration(
-                                          color: typeColor.withOpacity(0.12),
+                                          color: typeColor.withValues(alpha: 0.12),
                                           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                                         ),
                                         child: Text(
@@ -467,11 +468,13 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                                         ),
                                       ),
                                       const SizedBox(width: DevLinkTokens.spaceSm),
-                                      IconButton(tooltip: 'Edit', 
+                                      IconButton(
+                                        tooltip: 'Edit',
                                         icon: Icon(Icons.edit_rounded, color: context.cs.primary, size: DevLinkTokens.iconMd),
                                         onPressed: () => _showUpdateUserDialog(user),
                                       ),
-                                      IconButton(tooltip: 'Delete', 
+                                      IconButton(
+                                        tooltip: 'Delete',
                                         icon: Icon(Icons.delete_rounded, color: context.cs.error, size: DevLinkTokens.iconMd),
                                         onPressed: () => _deleteUser(user),
                                       ),

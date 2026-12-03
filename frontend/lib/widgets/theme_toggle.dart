@@ -57,9 +57,7 @@ class ThemeToggle extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                isDark
-                    ? Icons.light_mode_rounded
-                    : Icons.dark_mode_rounded,
+                isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
                 color: context.cs.primary,
                 size: 20,
               ),

@@ -102,7 +102,6 @@ class _ReviewDeliveryPageState extends State<ReviewDeliveryPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final width = MediaQuery.sizeOf(context).width;
     final deliveries = ((widget.engagement['deliveries'] as List?) ?? []).cast<Map<String, dynamic>>();
     final latest = deliveries.isEmpty ? null : deliveries.last;
     final used = widget.engagement['revisionsUsed'] as int? ?? 0;
@@ -208,7 +207,7 @@ class _ReviewDeliveryPageState extends State<ReviewDeliveryPage> {
               controller: _noteFor(id),
               maxLength: 500,
               maxLines: 2,
-              decoration: InputDecoration(labelText: 'What needs to change'),
+              decoration: const InputDecoration(labelText: 'What needs to change'),
             ),
           ],
           if (decision == 'Accept' && notMet)
