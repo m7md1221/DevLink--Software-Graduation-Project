@@ -79,7 +79,7 @@ class _ActiveWorkPageState extends State<ActiveWorkPage> {
 
     return Scaffold(
       backgroundColor: scheme.surface,
-      appBar: AppBar(title: const Text('Active work')),
+      appBar: AppBar(), // The page header below carries the title.
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(

@@ -197,7 +197,8 @@ class DLBand extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: EdgeInsetsDirectional.fromSTEB(context.gutter, top, context.gutter, bottom),
-        child: Center(child: ConstrainedBox(constraints: BoxConstraints(maxWidth: maxWidth), child: child)),
+        // Fills the width up to maxWidth, so a short header lines up with the content below it.
+        child: Center(child: ConstrainedBox(constraints: BoxConstraints(maxWidth: maxWidth), child: SizedBox(width: double.infinity, child: child))),
       );
 }
 

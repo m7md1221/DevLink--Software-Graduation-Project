@@ -63,7 +63,7 @@ class _MyApplicationsPageState extends State<MyApplicationsPage> {
 
     return Scaffold(
       backgroundColor: scheme.surface,
-      appBar: AppBar(title: const Text('My applications')),
+      appBar: AppBar(), // The page header below carries the title.
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
