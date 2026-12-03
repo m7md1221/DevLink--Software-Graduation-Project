@@ -9,6 +9,10 @@ import '../../widgets/sign_out_dialog.dart';
 import '../../services/api_service.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
+import '../../widgets/dl/dl_brand.dart';
+import '../../widgets/dl/dl_components.dart';
+import '../../widgets/dl/dl_widgets.dart';
+import '../../widgets/dl/engagement_widgets.dart';
 
 class ProgrammerDashboardPage extends StatefulWidget {
   final int userId;
@@ -247,163 +251,132 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = context.cs.surface;
-    final cardColor = context.cs.surfaceContainerLowest;
-    final textPrimary = context.cs.onSurface;
-    final textSecondary = context.cs.onSurfaceVariant;
-    final borderColor = context.cs.outlineVariant;
-
     if (_isLoading) {
       return Scaffold(
-        backgroundColor: bgColor,
-        body: Center(child: CircularProgressIndicator(color: primary)),
+        backgroundColor: context.cs.surface,
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
 
+    final name = (_profile?['nickname'] as String?)?.trim();
+    final specialty = (_profile?['specialty'] as String?)?.trim();
+    final linkedIn = (_profile?['linkedInUrl'] as String?)?.trim() ?? '';
+
     return Scaffold(
-      backgroundColor: bgColor,
-      appBar: AppBar(
-        backgroundColor: context.cs.surfaceContainerLowest,
-        elevation: DevLinkTokens.elevationNone,
-        automaticallyImplyLeading: false,
-        title: Text(
-          'My profile',
-          style: TextStyle(color: textPrimary, fontWeight: FontWeight.w700),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Sign out',
-            onPressed: _logout,
-            icon: Icon(Icons.logout_rounded, color: context.cs.error),
-          ),
-        ],
-      ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 750),
+      backgroundColor: context.cs.surface,
+      body: SafeArea(
+        child: DLGridBackdrop(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
-                  decoration: BoxDecoration(
-                    color: context.cs.primary,
-                    borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                  ),
-                  child: Row(
+            padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 820),
+                child: DLEntrance(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Container(
-                        width: 80,
-                        height: 80,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: context.cs.surfaceContainerLowest, width: 3),
-                        ),
-                        child: ClipOval(
-                          child: _profile?['hasImage'] == true
-                              ? Image.network(
-                                  MediaUrl.resolve(_profile?['avatarUrl'] as String?),
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => Icon(Icons.person_rounded, size: DevLinkTokens.iconXl, color: context.cs.onPrimary),
-                                )
-                              : Icon(Icons.person_rounded, size: DevLinkTokens.iconXl, color: context.cs.onPrimary),
-                        ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Semantics(header: true, child: Text('My profile', style: context.tt.headlineSmall)),
+                              const SizedBox(height: DevLinkTokens.spaceXs),
+                              Text('What customers see next to your applications.',
+                                  style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
+                            ]),
+                          ),
+                          const SizedBox(width: DevLinkTokens.spaceMd),
+                          OutlinedButton.icon(
+                            onPressed: _logout,
+                            icon: const Icon(Icons.logout_rounded, size: DevLinkTokens.iconSm),
+                            label: const Text('Sign out'),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: DevLinkTokens.spaceLg),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      const SizedBox(height: DevLinkTokens.spaceXl),
+                      DLCard(
+                        child: Row(
                           children: [
-                            Text(
-                              _profile?['nickname'] ?? 'User',
-                              style: TextStyle(fontSize: DevLinkTokens.fontTitleLarge, fontWeight: FontWeight.w700, color: context.cs.onPrimary),
+                            DLAvatar(
+                              name: name,
+                              imageUrl: _profile?['hasImage'] == true ? MediaUrl.resolve(_profile?['avatarUrl'] as String?) : null,
+                              size: 72,
                             ),
-                            Text(
-                              _profile?['specialty'] ?? 'Specialty',
-                              style: TextStyle(fontSize: DevLinkTokens.fontLabel, color: context.cs.onPrimary),
-                            ),
-                            const SizedBox(height: DevLinkTokens.spaceSm),
-                            if (_profile?['isVerified'] == true)
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceSm, vertical: DevLinkTokens.spaceXs),
-                                decoration: BoxDecoration(
-                                  color: context.cs.surfaceContainerLowest.withValues(alpha: 0.2),
-                                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(Icons.verified_rounded, color: context.dl.success, size: DevLinkTokens.iconSm),
-                                    const SizedBox(width: DevLinkTokens.spaceXs),
-                                    Text('Verified',
-                                        style:
-                                            TextStyle(color: context.cs.onPrimary, fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700)),
-                                  ],
-                                ),
+                            const SizedBox(width: DevLinkTokens.spaceLg),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(name?.isNotEmpty == true ? name! : 'Your name', style: context.tt.titleLarge),
+                                  const SizedBox(height: DevLinkTokens.spaceXs),
+                                  Text(specialty?.isNotEmpty == true ? specialty! : 'Add your specialty',
+                                      style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
+                                  const SizedBox(height: DevLinkTokens.spaceSm),
+                                  _profile?['isVerified'] == true
+                                      ? const DLStatusChip(label: 'Verified', icon: Icons.verified_rounded, kind: DLChipKind.success)
+                                      : const DLStatusChip(label: 'Not verified yet', icon: Icons.hourglass_empty_rounded, kind: DLChipKind.neutral),
+                                ],
                               ),
+                            ),
                           ],
                         ),
-                      )
-                    ],
-                  ),
-                ),
-                const SizedBox(height: DevLinkTokens.spaceXl),
-                _buildInfoCard('Phone', _profile?['phoneNumber'] ?? '-', Icons.phone_rounded, textPrimary, cardColor, borderColor),
-                _buildInfoCard('City', _profile?['city'] ?? '-', Icons.location_city_rounded, textPrimary, cardColor, borderColor),
-                _buildInfoCard('University', _profile?['university'] ?? '-', Icons.school_rounded, textPrimary, cardColor, borderColor),
-                if (_profile?['linkedInUrl'] != null && _profile!['linkedInUrl'].toString().isNotEmpty) ...[
-                  const SizedBox(height: DevLinkTokens.spaceMd),
-                  InkWell(
-                    onTap: () => _openUrl(_profile!['linkedInUrl'], 'LinkedIn'),
-                    child:
-                        _buildInfoCard('LinkedIn', _profile!['linkedInUrl'], Icons.link_rounded, textPrimary, cardColor, borderColor, isLink: true),
-                  ),
-                ],
-                const SizedBox(height: DevLinkTokens.spaceXl),
-                Container(
-                  padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
-                  decoration: BoxDecoration(
-                    color: cardColor,
-                    borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                    border: Border.all(color: borderColor, width: 1.2),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Documents', style: TextStyle(fontSize: DevLinkTokens.fontBody, fontWeight: FontWeight.w700, color: textPrimary)),
-                      const SizedBox(height: DevLinkTokens.spaceLg),
-                      _buildDocRow(
-                        title: 'CV',
-                        hasFile: _profile?['hasCV'] == true,
-                        fileName: _profile?['cvName'] ?? 'cv.pdf',
-                        isLoading: _isUploadingCv || _isPickingCv,
-                        onView: () => _openUrl(ApiService.getProgrammerCvUrl(widget.userId), 'CV'),
-                        onUpload: _pickCv,
-                        onDelete: _deleteCv,
-                        isDark: isDark,
-                        textPrimary: textPrimary,
-                        textSecondary: textSecondary,
                       ),
-                      const Divider(),
-                      _buildDocRow(
-                        title: 'Certificate',
-                        hasFile: _profile?['hasCertificate'] == true,
-                        fileName: _profile?['certificateName'] ?? 'certificate.pdf',
-                        isLoading: _isUploadingCert || _isPickingCert,
-                        onView: () => _openUrl(ApiService.getProgrammerCertificateUrl(widget.userId), 'Certificate'),
-                        onUpload: _pickCertificate,
-                        onDelete: _deleteCertificate,
-                        isDark: isDark,
-                        textPrimary: textPrimary,
-                        textSecondary: textSecondary,
+                      const SizedBox(height: DevLinkTokens.spaceXl),
+                      const DLSectionHeader('Details'),
+                      DLCard(
+                        child: Column(
+                          children: [
+                            DLSummaryRow('Phone', _text('phoneNumber')),
+                            const Divider(height: 1),
+                            DLSummaryRow('City', _text('city')),
+                            const Divider(height: 1),
+                            DLSummaryRow('University', _text('university')),
+                            if (linkedIn.isNotEmpty) ...[
+                              const Divider(height: 1),
+                              Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: TextButton.icon(
+                                  onPressed: () => _openUrl(linkedIn, 'LinkedIn'),
+                                  icon: const Icon(Icons.open_in_new_rounded, size: DevLinkTokens.iconSm),
+                                  label: const Text('Open LinkedIn profile'),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: DevLinkTokens.spaceXl),
+                      const DLSectionHeader('Documents', subtitle: 'An admin checks these to verify your profile.'),
+                      DLCard(
+                        child: Column(
+                          children: [
+                            _buildDocRow(
+                              title: 'CV',
+                              hasFile: _profile?['hasCV'] == true,
+                              fileName: _profile?['cvName'] ?? 'cv.pdf',
+                              isLoading: _isUploadingCv || _isPickingCv,
+                              onView: () => _openUrl(ApiService.getProgrammerCvUrl(widget.userId), 'CV'),
+                              onUpload: _pickCv,
+                              onDelete: _deleteCv,
+                            ),
+                            const Divider(height: 1),
+                            _buildDocRow(
+                              title: 'Certificate',
+                              hasFile: _profile?['hasCertificate'] == true,
+                              fileName: _profile?['certificateName'] ?? 'certificate.pdf',
+                              isLoading: _isUploadingCert || _isPickingCert,
+                              onView: () => _openUrl(ApiService.getProgrammerCertificateUrl(widget.userId), 'Certificate'),
+                              onUpload: _pickCertificate,
+                              onDelete: _deleteCertificate,
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: DevLinkTokens.space2xl),
-              ],
+              ),
             ),
           ),
         ),
@@ -411,34 +384,9 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
     );
   }
 
-  Widget _buildInfoCard(String title, String value, IconData icon, Color textPrimary, Color cardColor, Color borderColor, {bool isLink = false}) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: DevLinkTokens.spaceMd),
-      padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
-      decoration: BoxDecoration(
-        color: cardColor,
-        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-        border: Border.all(color: borderColor),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: context.cs.primary, size: DevLinkTokens.iconMd),
-          const SizedBox(width: DevLinkTokens.spaceMd),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textPrimary.withValues(alpha: 0.6))),
-                Text(value,
-                    style:
-                        TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: isLink ? context.cs.primary : textPrimary)),
-              ],
-            ),
-          ),
-          if (isLink) Icon(Icons.open_in_new_rounded, size: DevLinkTokens.iconSm, color: context.cs.primary),
-        ],
-      ),
-    );
+  String _text(String key) {
+    final v = (_profile?[key] as String?)?.trim() ?? '';
+    return v.isEmpty ? '—' : v;
   }
 
   Widget _buildDocRow({
@@ -449,38 +397,40 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
     required VoidCallback onView,
     required VoidCallback onUpload,
     required VoidCallback onDelete,
-    required bool isDark,
-    required Color textPrimary,
-    required Color textSecondary,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: DevLinkTokens.spaceSm),
+      padding: const EdgeInsets.symmetric(vertical: DevLinkTokens.spaceMd),
       child: Row(
         children: [
-          Icon(hasFile ? Icons.check_circle_rounded : Icons.upload_file_rounded, color: hasFile ? context.dl.success : textSecondary),
+          Icon(hasFile ? Icons.check_circle_rounded : Icons.description_outlined,
+              color: hasFile ? context.dl.success : context.cs.onSurfaceVariant, size: DevLinkTokens.iconLg),
           const SizedBox(width: DevLinkTokens.spaceMd),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: TextStyle(fontWeight: FontWeight.w700, color: textPrimary)),
+                Text(title, style: context.tt.titleSmall),
                 Text(hasFile ? fileName : 'No file uploaded',
-                    style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    style: context.tt.bodySmall?.copyWith(color: context.cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis),
               ],
             ),
           ),
           if (isLoading)
             const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-          else ...[
-            if (hasFile)
-              IconButton(tooltip: 'View', onPressed: onView, icon: Icon(Icons.visibility, color: context.cs.primary, size: DevLinkTokens.iconMd)),
-            IconButton(
-                tooltip: 'Refresh',
-                onPressed: onUpload,
-                icon: Icon(hasFile ? Icons.refresh : Icons.upload, color: context.dl.warning, size: DevLinkTokens.iconMd)),
-            if (hasFile)
-              IconButton(tooltip: 'Delete', onPressed: onDelete, icon: Icon(Icons.delete, color: context.cs.error, size: DevLinkTokens.iconMd)),
-          ]
+          else
+            Wrap(
+              spacing: DevLinkTokens.spaceXs,
+              children: [
+                if (hasFile) TextButton(onPressed: onView, child: const Text('View')),
+                TextButton(onPressed: onUpload, child: Text(hasFile ? 'Replace' : 'Upload')),
+                if (hasFile)
+                  IconButton(
+                    tooltip: 'Delete $title',
+                    onPressed: onDelete,
+                    icon: Icon(Icons.delete_outline_rounded, color: context.cs.error, size: DevLinkTokens.iconMd),
+                  ),
+              ],
+            ),
         ],
       ),
     );
