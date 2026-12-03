@@ -483,6 +483,7 @@ namespace Services
                 .ToListAsync();
             var names = await NamesAsync(rows.SelectMany(e => new[] { e.CustomerId, e.ProgrammerId }).Distinct().ToArray());
             var now = DateTime.UtcNow;
+            var unread = await MessageService.UnreadCountsAsync(_context, callerId);
 
             return rows
                 .OrderBy(e => IsClosed(e) ? 1 : 0)
@@ -511,6 +512,7 @@ namespace Services
                         deadlineAt = e.DeadlineAt,
                         cancellationPending = !IsClosed(e) && e.CancellationRequestedBy != null,
                         reviewPending,
+                        unreadMessages = unread.GetValueOrDefault(e.Id),
                         needsMyAction = needsMe || reviewPending,
                         updatedAt = e.UpdatedAt ?? e.CreatedAt
                     };

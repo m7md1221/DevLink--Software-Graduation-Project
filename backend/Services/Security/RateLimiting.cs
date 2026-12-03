@@ -21,6 +21,8 @@ namespace Services.Security
         public const string GoogleLogin = "auth-google";
         public const string PasswordChange = "auth-password-change";
         public const string ReviewWrite = "review-write";
+        public const string MessageWrite = "message-write";
+        public const string MessageRead = "message-read";
 
         // name → (config key, default permits, default window)
         public static readonly IReadOnlyDictionary<string, (string Key, int Permits, TimeSpan Window)> Defaults =
@@ -32,7 +34,9 @@ namespace Services.Security
                 [PasswordSet] = ("PasswordSet", 10, TimeSpan.FromHours(1)),
                 [GoogleLogin] = ("GoogleLogin", 20, TimeSpan.FromMinutes(1)),
                 [PasswordChange] = ("PasswordChange", 10, TimeSpan.FromMinutes(15)),
-                [ReviewWrite] = ("ReviewWrite", 10, TimeSpan.FromMinutes(15))
+                [ReviewWrite] = ("ReviewWrite", 10, TimeSpan.FromMinutes(15)),
+                [MessageWrite] = ("MessageWrite", 20, TimeSpan.FromMinutes(1)),
+                [MessageRead] = ("MessageRead", 120, TimeSpan.FromMinutes(1))
             };
     }
 

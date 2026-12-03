@@ -13,12 +13,14 @@ namespace Controllers
     {
         private readonly EngagementService _engagements;
         private readonly ReviewService _reviews;
+        private readonly MessageService _messages;
         private readonly ICurrentUser _currentUser;
 
-        public EngagementsController(EngagementService engagements, ReviewService reviews, ICurrentUser currentUser)
+        public EngagementsController(EngagementService engagements, ReviewService reviews, MessageService messages, ICurrentUser currentUser)
         {
             _engagements = engagements;
             _reviews = reviews;
+            _messages = messages;
             _currentUser = currentUser;
         }
 
@@ -58,6 +60,25 @@ namespace Controllers
         [EnableRateLimiting(RateLimitPolicies.ReviewWrite)]
         public async Task<IActionResult> SubmitReview(int id, [FromBody] EngagementReviewInput input) =>
             Reply(await _reviews.Submit(id, CallerId, input));
+
+        // One plain-text thread per engagement, for its two parties only. Clients poll with ?after=<last id>.
+        [HttpGet("{id}/messages")]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
+        public async Task<IActionResult> Messages(int id, [FromQuery] int? after) => Reply(await _messages.List(id, CallerId, after));
+
+        [HttpPost("{id}/messages")]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
+        [EnableRateLimiting(RateLimitPolicies.MessageWrite)]
+        public async Task<IActionResult> SendMessage(int id, [FromBody] MessageInput input) => Reply(await _messages.Send(id, CallerId, input));
+
+        [HttpPost("{id}/messages/read")]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
+        [EnableRateLimiting(RateLimitPolicies.MessageRead)]
+        public async Task<IActionResult> MarkMessagesRead(int id, [FromBody] MessageReadInput input) => Reply(await _messages.MarkRead(id, CallerId, input));
+
+        [HttpGet("messages/unread")]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
+        public async Task<IActionResult> UnreadMessages() => Ok(await _messages.Unread(CallerId));
 
         [HttpPost("{id}/cancellation")]
         [Authorize(Policy = AuthPolicies.MemberOnly)]

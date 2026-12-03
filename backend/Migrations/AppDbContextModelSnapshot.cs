@@ -412,6 +412,58 @@ namespace DotnetAPI.Migrations
                     b.ToTable("EngagementEvents", (string)null);
                 });
 
+            modelBuilder.Entity("DataBase.Models.EngagementMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EngagementId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SenderId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SenderId");
+
+                    b.HasIndex("EngagementId", "Id");
+
+                    b.ToTable("EngagementMessages", (string)null);
+                });
+
+            modelBuilder.Entity("DataBase.Models.EngagementMessageRead", b =>
+                {
+                    b.Property<int>("EngagementId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LastReadMessageId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("EngagementId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("EngagementMessageReads", (string)null);
+                });
+
             modelBuilder.Entity("DataBase.Models.EngagementReview", b =>
                 {
                     b.Property<int>("Id")
@@ -1369,6 +1421,42 @@ namespace DotnetAPI.Migrations
                     b.Navigation("Engagement");
                 });
 
+            modelBuilder.Entity("DataBase.Models.EngagementMessage", b =>
+                {
+                    b.HasOne("DataBase.Models.Engagement", "Engagement")
+                        .WithMany("Messages")
+                        .HasForeignKey("EngagementId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_EngagementMessages_Engagements");
+
+                    b.HasOne("DataBase.User", null)
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_EngagementMessages_Users_Sender");
+
+                    b.Navigation("Engagement");
+                });
+
+            modelBuilder.Entity("DataBase.Models.EngagementMessageRead", b =>
+                {
+                    b.HasOne("DataBase.Models.Engagement", null)
+                        .WithMany()
+                        .HasForeignKey("EngagementId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_EngagementMessageReads_Engagements");
+
+                    b.HasOne("DataBase.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_EngagementMessageReads_Users");
+                });
+
             modelBuilder.Entity("DataBase.Models.EngagementReview", b =>
                 {
                     b.HasOne("DataBase.Models.Engagement", "Engagement")
@@ -1574,6 +1662,8 @@ namespace DotnetAPI.Migrations
                     b.Navigation("Deliveries");
 
                     b.Navigation("Events");
+
+                    b.Navigation("Messages");
 
                     b.Navigation("Reviews");
                 });

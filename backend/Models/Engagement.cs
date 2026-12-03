@@ -97,6 +97,39 @@ namespace DataBase.Models
         public ICollection<EngagementDelivery> Deliveries { get; set; } = new List<EngagementDelivery>();
         public ICollection<EngagementEvent> Events { get; set; } = new List<EngagementEvent>();
         public ICollection<EngagementReview> Reviews { get; set; } = new List<EngagementReview>();
+        public ICollection<EngagementMessage> Messages { get; set; } = new List<EngagementMessage>();
+    }
+
+    /// <summary>A plain-text message between the two parties of an engagement.</summary>
+    public class EngagementMessage
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public int EngagementId { get; set; }
+
+        [ForeignKey(nameof(EngagementId))]
+        public Engagement? Engagement { get; set; }
+
+        public int SenderId { get; set; }
+
+        [Required]
+        [MaxLength(2000)]
+        public string Body { get; set; } = "";
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    }
+
+    /// <summary>The newest message a party has seen in an engagement. Kept apart from the engagement so reading never changes its row version.</summary>
+    public class EngagementMessageRead
+    {
+        public int EngagementId { get; set; }
+
+        public int UserId { get; set; }
+
+        public int LastReadMessageId { get; set; }
+
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
     }
 
     /// <summary>One side's review of a completed engagement, hidden from the other side until both have reviewed or the window ends.</summary>

@@ -11,6 +11,8 @@ namespace DataBase
         public DbSet<EngagementDeliveryItem> EngagementDeliveryItems { get; set; }
         public DbSet<EngagementEvent> EngagementEvents { get; set; }
         public DbSet<EngagementReview> EngagementReviews { get; set; }
+        public DbSet<EngagementMessage> EngagementMessages { get; set; }
+        public DbSet<EngagementMessageRead> EngagementMessageReads { get; set; }
 
         private static void ConfigureEngagements(ModelBuilder modelBuilder)
         {
@@ -67,6 +69,22 @@ namespace DataBase
                 .OnDelete(DeleteBehavior.NoAction).HasConstraintName("FK_EngagementReviews_Users_Reviewer");
             review.HasOne<User>().WithMany().HasForeignKey(r => r.RevieweeId)
                 .OnDelete(DeleteBehavior.NoAction).HasConstraintName("FK_EngagementReviews_Users_Reviewee");
+
+            var message = modelBuilder.Entity<EngagementMessage>();
+            message.ToTable("EngagementMessages");
+            message.HasIndex(m => new { m.EngagementId, m.Id });
+            message.HasOne(m => m.Engagement).WithMany(e => e.Messages).HasForeignKey(m => m.EngagementId)
+                .OnDelete(DeleteBehavior.Cascade).HasConstraintName("FK_EngagementMessages_Engagements");
+            message.HasOne<User>().WithMany().HasForeignKey(m => m.SenderId)
+                .OnDelete(DeleteBehavior.NoAction).HasConstraintName("FK_EngagementMessages_Users_Sender");
+
+            var read = modelBuilder.Entity<EngagementMessageRead>();
+            read.ToTable("EngagementMessageReads");
+            read.HasKey(r => new { r.EngagementId, r.UserId });
+            read.HasOne<Engagement>().WithMany().HasForeignKey(r => r.EngagementId)
+                .OnDelete(DeleteBehavior.Cascade).HasConstraintName("FK_EngagementMessageReads_Engagements");
+            read.HasOne<User>().WithMany().HasForeignKey(r => r.UserId)
+                .OnDelete(DeleteBehavior.NoAction).HasConstraintName("FK_EngagementMessageReads_Users");
         }
     }
 }
