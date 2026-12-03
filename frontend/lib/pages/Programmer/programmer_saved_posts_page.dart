@@ -6,6 +6,7 @@ import '../Customer/user_profile_page.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_components.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class ProgrammerSavedPostsPage extends StatefulWidget {
   final int userId;
@@ -114,7 +115,8 @@ class _ProgrammerSavedPostsPageState extends State<ProgrammerSavedPostsPage> {
                           : RefreshIndicator(
                               color: primary,
                               onRefresh: _load,
-                              child: ListView.builder(
+                              child: DLGridBackdrop(
+                                  child: ListView.builder(
                                 padding: const EdgeInsetsDirectional.fromSTEB(
                                     DevLinkTokens.spaceLg, DevLinkTokens.spaceSm, DevLinkTokens.spaceLg, DevLinkTokens.space2xl),
                                 itemCount: _savedPosts.length,
@@ -125,7 +127,7 @@ class _ProgrammerSavedPostsPageState extends State<ProgrammerSavedPostsPage> {
                                   onChanged: _load,
                                   onOpenProfile: () => _openProfile(_savedPosts[i].userId),
                                 ),
-                              ),
+                              )),
                             ),
                 ),
               ],

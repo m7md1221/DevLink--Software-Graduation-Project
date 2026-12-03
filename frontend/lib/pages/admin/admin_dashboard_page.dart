@@ -12,6 +12,7 @@ import 'admin_statistics_page.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_logo.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class AdminDashboardPage extends StatefulWidget {
   final int userId;
@@ -108,7 +109,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
                         constraints: const BoxConstraints(
                           maxWidth: 1440,
                         ),
-                        child: CustomScrollView(
+                        child: DLGridBackdrop(
+                            child: CustomScrollView(
                           physics: const BouncingScrollPhysics(),
                           slivers: [
                             SliverToBoxAdapter(
@@ -192,7 +194,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
                               ),
                             ),
                           ],
-                        ),
+                        )),
                       ),
                     );
                   },

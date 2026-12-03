@@ -4,6 +4,7 @@ import '../../services/support_service.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_components.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class CustomerSupportMessagesPage extends StatefulWidget {
   final int userId;
@@ -107,7 +108,8 @@ class _CustomerSupportMessagesPageState extends State<CustomerSupportMessagesPag
               : RefreshIndicator(
                   color: context.cs.primary,
                   onRefresh: _load,
-                  child: ListView.builder(
+                  child: DLGridBackdrop(
+                      child: ListView.builder(
                     padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
                     itemCount: _messages.length,
                     itemBuilder: (_, i) => _messageCard(
@@ -117,7 +119,7 @@ class _CustomerSupportMessagesPageState extends State<CustomerSupportMessagesPag
                       textPrimary,
                       textSecondary,
                     ),
-                  ),
+                  )),
                 ),
     );
   }

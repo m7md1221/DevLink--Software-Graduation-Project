@@ -4,6 +4,7 @@ import '../../services/session_manager.dart';
 import 'customer_support_messages_page.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class ContactSupportPage extends StatefulWidget {
   final int userId;
@@ -303,7 +304,8 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                 onRefresh: _checkUnreadReplies, // سحب للتحديث
                 child: ScrollConfiguration(
                   behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
-                  child: SingleChildScrollView(
+                  child: DLGridBackdrop(
+                      child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
                     padding: EdgeInsets.symmetric(
                       horizontal: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceLg,
@@ -501,7 +503,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                         const SizedBox(height: DevLinkTokens.space2xl),
                       ],
                     ),
-                  ),
+                  )),
                 ),
               ),
             ),

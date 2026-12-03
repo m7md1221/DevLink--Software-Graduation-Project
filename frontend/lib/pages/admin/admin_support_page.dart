@@ -3,6 +3,7 @@ import '../../models/support_message_model.dart';
 import '../../services/support_service.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class AdminSupportPage extends StatefulWidget {
   const AdminSupportPage({super.key});
@@ -192,7 +193,8 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
                               : RefreshIndicator(
                                   color: context.cs.primary,
                                   onRefresh: _load,
-                                  child: ListView.builder(
+                                  child: DLGridBackdrop(
+                                      child: ListView.builder(
                                     padding: EdgeInsetsDirectional.fromSTEB(
                                       hPad,
                                       DevLinkTokens.spaceSm,
@@ -208,7 +210,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
                                       textSecondary,
                                       borderColor,
                                     ),
-                                  ),
+                                  )),
                                 ),
                     ),
                   ],

@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../services/post_service.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class CreatePostPage extends StatefulWidget {
   final int userId;
@@ -271,7 +272,8 @@ class _CreatePostPageState extends State<CreatePostPage> {
         ],
       ),
       // ===== Body =====
-      body: SingleChildScrollView(
+      body: DLGridBackdrop(
+          child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg, vertical: DevLinkTokens.spaceXl),
         child: Center(
           child: ConstrainedBox(
@@ -422,7 +424,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
             ),
           ),
         ),
-      ),
+      )),
     );
   }
 

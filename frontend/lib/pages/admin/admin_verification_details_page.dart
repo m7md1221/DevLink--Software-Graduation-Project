@@ -6,6 +6,7 @@ import '../../services/api_service.dart';
 import '../../widgets/theme_toggle.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class AdminVerificationDetailsPage extends StatefulWidget {
   final Map<String, dynamic> programmer;
@@ -135,7 +136,8 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
                 return Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: maxWidth),
-                    child: SingleChildScrollView(
+                    child: DLGridBackdrop(
+                        child: SingleChildScrollView(
                       padding: EdgeInsetsDirectional.fromSTEB(hPad, vTop, hPad, vBottom),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -194,7 +196,7 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
                           ),
                         ],
                       ),
-                    ),
+                    )),
                   ),
                 );
               },

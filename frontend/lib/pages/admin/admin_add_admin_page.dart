@@ -4,6 +4,7 @@ import '../../services/api_service.dart';
 import '../../widgets/theme_toggle.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class AdminAddAdminPage extends StatefulWidget {
   const AdminAddAdminPage({super.key});
@@ -336,7 +337,8 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
                 return Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: maxWidth),
-                    child: SingleChildScrollView(
+                    child: DLGridBackdrop(
+                        child: SingleChildScrollView(
                       padding: EdgeInsets.symmetric(
                         horizontal: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceLg,
                         vertical: isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceMd,
@@ -450,7 +452,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
                           ],
                         ),
                       ),
-                    ),
+                    )),
                   ),
                 );
               },

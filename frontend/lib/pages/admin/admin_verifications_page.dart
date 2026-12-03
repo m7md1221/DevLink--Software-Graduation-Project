@@ -6,6 +6,7 @@ import '../../widgets/theme_toggle.dart';
 import 'admin_verification_details_page.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class AdminVerificationsPage extends StatefulWidget {
   const AdminVerificationsPage({super.key});
@@ -447,7 +448,8 @@ class _AdminVerificationsPageState extends State<AdminVerificationsPage> {
     return RefreshIndicator(
       color: accentGreen,
       onRefresh: _loadProgrammers,
-      child: ListView.builder(
+      child: DLGridBackdrop(
+          child: ListView.builder(
         padding: EdgeInsetsDirectional.fromSTEB(hPad, DevLinkTokens.spaceSm, hPad, bottomPad),
         itemCount: _filtered.length,
         itemBuilder: (context, i) {
@@ -460,7 +462,7 @@ class _AdminVerificationsPageState extends State<AdminVerificationsPage> {
             isDesktop: isDesktop,
           );
         },
-      ),
+      )),
     );
   }
 

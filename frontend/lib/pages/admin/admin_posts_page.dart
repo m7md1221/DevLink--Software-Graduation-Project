@@ -5,6 +5,7 @@ import '../../services/post_service.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
 import '../../theme/dl_context.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 /// Title, brief and numbered criteria of a customer project, so the admin reviews what programmers will see.
 class _ProjectReview extends StatelessWidget {
@@ -341,7 +342,8 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
                               : RefreshIndicator(
                                   color: context.dl.warning,
                                   onRefresh: _load,
-                                  child: ListView.builder(
+                                  child: DLGridBackdrop(
+                                      child: ListView.builder(
                                     padding:
                                         const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, 0, DevLinkTokens.spaceLg, DevLinkTokens.space2xl),
                                     itemCount: _pendingPosts.length,
@@ -353,7 +355,7 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
                                       textSecondary,
                                       borderColor,
                                     ),
-                                  ),
+                                  )),
                                 ),
                         ),
                       ],

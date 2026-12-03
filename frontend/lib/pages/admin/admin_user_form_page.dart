@@ -4,6 +4,7 @@ import '../../services/api_service.dart';
 import '../../widgets/theme_toggle.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class AdminUserFormPage extends StatefulWidget {
   final Map<String, dynamic>? user;
@@ -170,7 +171,8 @@ class _AdminUserFormPageState extends State<AdminUserFormPage> with SingleTicker
                 return Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: maxWidth),
-                    child: SingleChildScrollView(
+                    child: DLGridBackdrop(
+                        child: SingleChildScrollView(
                       padding: EdgeInsets.symmetric(
                         horizontal: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceLg,
                         vertical: isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceMd,
@@ -241,7 +243,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage> with SingleTicker
                           ],
                         ),
                       ),
-                    ),
+                    )),
                   ),
                 );
               },

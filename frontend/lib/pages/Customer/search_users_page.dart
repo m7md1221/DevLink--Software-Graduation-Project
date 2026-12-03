@@ -7,6 +7,7 @@ import 'user_profile_page.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_components.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class SearchUsersPage extends StatefulWidget {
   final int currentUserId;
@@ -161,7 +162,8 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
                       ? _empty('Start typing to search', Icons.search_rounded, textSecondary)
                       : _results.isEmpty
                           ? _empty('No results found', Icons.person_off_rounded, textSecondary)
-                          : ListView.builder(
+                          : DLGridBackdrop(
+                              child: ListView.builder(
                               padding: const EdgeInsetsDirectional.fromSTEB(
                                   DevLinkTokens.spaceLg, DevLinkTokens.spaceSm, DevLinkTokens.spaceLg, DevLinkTokens.space3xl),
                               itemCount: _results.length,
@@ -172,7 +174,7 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
                                 textSecondary,
                                 borderColor,
                               ),
-                            ),
+                            )),
             ),
           ],
         ),

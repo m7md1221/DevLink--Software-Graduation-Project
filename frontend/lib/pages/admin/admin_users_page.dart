@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class AdminUsersPage extends StatefulWidget {
   const AdminUsersPage({super.key});
@@ -407,7 +408,8 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                         : RefreshIndicator(
                             color: context.cs.primary,
                             onRefresh: _loadUsers,
-                            child: ListView.builder(
+                            child: DLGridBackdrop(
+                                child: ListView.builder(
                               padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, 0, DevLinkTokens.spaceLg, DevLinkTokens.space2xl),
                               itemCount: _filteredUsers.length,
                               itemBuilder: (_, i) {
@@ -482,7 +484,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                                   ),
                                 );
                               },
-                            ),
+                            )),
                           ),
               ),
             ],

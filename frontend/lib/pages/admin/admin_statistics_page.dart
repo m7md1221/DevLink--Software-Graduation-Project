@@ -6,6 +6,7 @@ import 'package:printing/printing.dart';
 import '../../services/api_service.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class AdminStatisticsPage extends StatefulWidget {
   const AdminStatisticsPage({super.key});
@@ -176,7 +177,8 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
               ? const Center(child: CircularProgressIndicator())
               : _stats == null
                   ? Center(child: Text('Failed to load statistics', style: TextStyle(color: textSecondary)))
-                  : SingleChildScrollView(
+                  : DLGridBackdrop(
+                      child: SingleChildScrollView(
                       padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -264,7 +266,7 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
                           ),
                         ],
                       ),
-                    ),
+                    )),
         ),
       ),
     );
