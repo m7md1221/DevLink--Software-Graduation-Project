@@ -126,7 +126,9 @@ class _ActiveWorkPageState extends State<ActiveWorkPage> {
                   const SizedBox(height: DevLinkTokens.spaceSm),
                   Wrap(spacing: DevLinkTokens.spaceSm, runSpacing: DevLinkTokens.spaceXs, children: [
                     engagementStatusChip(r['status'] as String?, role: role, revisionsUsed: r['revisionsUsed'] as int? ?? 0),
-                    if (r['needsMyAction'] == true)
+                    if (r['reviewPending'] == true)
+                      const DLStatusChip(label: 'Leave a review', icon: Icons.star_outline_rounded, kind: DLChipKind.info)
+                    else if (r['needsMyAction'] == true)
                       const DLStatusChip(label: 'Your turn', icon: Icons.priority_high_rounded, kind: DLChipKind.warning),
                   ]),
                 ],

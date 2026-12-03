@@ -1,4 +1,5 @@
 import '../services/server_time.dart';
+
 class PostImage {
   final int id;
   final String url;
@@ -93,9 +94,7 @@ class PostModel {
       isLikedByMe: json['isLikedByMe'] == true,
       isMine: json['isMine'] == true,
       isSaved: json['isSaved'] == true,
-      images: (json['images'] as List? ?? [])
-          .map((e) => PostImage.fromJson(e))
-          .toList(),
+      images: (json['images'] as List? ?? []).map((e) => PostImage.fromJson(e)).toList(),
       isProject: json['isProject'] == true,
       title: json['title'],
       problemStatement: json['problemStatement'],
@@ -104,9 +103,7 @@ class PostModel {
       budgetMax: (json['budgetMax'] as num?)?.toDouble(),
       deadlineDays: json['deadlineDays'] as int?,
       criteriaCount: json['criteriaCount'] ?? 0,
-      criteria: (json['criteria'] as List? ?? [])
-          .map((e) => ProjectCriterion.fromJson(e))
-          .toList(),
+      criteria: (json['criteria'] as List? ?? []).map((e) => ProjectCriterion.fromJson(e)).toList(),
     );
   }
 }
@@ -117,8 +114,7 @@ class ProjectCriterion {
 
   const ProjectCriterion({required this.order, required this.text});
 
-  factory ProjectCriterion.fromJson(Map<String, dynamic> json) =>
-      ProjectCriterion(order: json['order'] ?? 0, text: json['text'] ?? '');
+  factory ProjectCriterion.fromJson(Map<String, dynamic> json) => ProjectCriterion(order: json['order'] ?? 0, text: json['text'] ?? '');
 }
 
 class CommentModel {
@@ -206,6 +202,9 @@ class UserPublicProfile {
   final int postCount;
   final DateTime? createdAt;
 
+  /// Visible reviews about this person: average, count and the newest reviews.
+  final Map<String, dynamic>? reviews;
+
   UserPublicProfile({
     required this.userId,
     required this.email,
@@ -223,6 +222,7 @@ class UserPublicProfile {
     this.avatarUrl,
     required this.postCount,
     this.createdAt,
+    this.reviews,
   });
 
   factory UserPublicProfile.fromJson(Map<String, dynamic> json) {
@@ -243,6 +243,7 @@ class UserPublicProfile {
       avatarUrl: json['avatarUrl'],
       postCount: json['postCount'] ?? 0,
       createdAt: parseServerTime(json['createdAt'] ?? ''),
+      reviews: (json['reviews'] as Map?)?.cast<String, dynamic>(),
     );
   }
 }

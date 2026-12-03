@@ -203,7 +203,7 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
                       DataCell(Text(coverageLabel(r['coverage'] as Map<String, dynamic>?))),
                       DataCell(Text(formatBudget((r['amount'] as num?)?.toDouble(), (r['amount'] as num?)?.toDouble()))),
                       DataCell(Text(formatDeadline(r['durationDays'] as int?))),
-                      DataCell(Text(r['rating'] == null ? '—' : '${r['rating']}/5')),
+                      DataCell(Text(r['rating'] == null ? 'New' : '${(r['rating'] as num).toStringAsFixed(1)}/5 (${r['ratingCount'] ?? 0})')),
                       DataCell(r['isVerified'] == true
                           ? const DLStatusChip(label: 'Verified', icon: Icons.verified_outlined, kind: DLChipKind.info)
                           : Text('—', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant))),

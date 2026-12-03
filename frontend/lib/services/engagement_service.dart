@@ -78,6 +78,9 @@ class EngagementService {
   static Future<ProjectResponse> review(int id, ReviewDraft draft, Iterable<int> criterionIds) =>
       _send(http.post(_uri('/$id/review'), headers: _json, body: jsonEncode(draft.toJson(criterionIds))));
 
+  static Future<ProjectResponse> submitReview(int id, {required int rating, required String comment}) =>
+      _send(http.post(_uri('/$id/reviews'), headers: _json, body: jsonEncode({'rating': rating, 'comment': comment.trim()})));
+
   static Future<ProjectResponse> requestCancellation(int id, String reason) =>
       _send(http.post(_uri('/$id/cancellation'), headers: _json, body: jsonEncode({'reason': reason.trim()})));
 
@@ -100,3 +103,7 @@ String acceptedLabel(int accepted, int total) => '$accepted/$total accepted';
 
 /// "Criteria met 5/6".
 String criteriaMetLabel(int met, int total) => 'Criteria met $met/$total';
+
+/// "4.5 from 3 reviews", or "New on DevLink" before the first visible review.
+String ratingLabel(num? average, int count) =>
+    average == null || count == 0 ? 'New on DevLink' : '${average.toStringAsFixed(1)} from $count review${count == 1 ? '' : 's'}';

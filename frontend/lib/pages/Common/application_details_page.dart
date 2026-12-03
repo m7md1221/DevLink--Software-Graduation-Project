@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../services/engagement_service.dart' show ratingLabel;
 import '../../services/post_service.dart';
 import '../../services/project_service.dart';
 import '../../theme/devlink_tokens.dart';
@@ -148,7 +149,7 @@ class _ApplicationDetailsPageState extends State<ApplicationDetailsPage> {
           const DLDashedDivider(),
           DLSummaryRow('Requirements', coverageLabel(a['coverage'] as Map<String, dynamic>?)),
           const DLDashedDivider(),
-          DLSummaryRow('Rating', a['rating'] == null ? 'No reviews yet' : '${a['rating']}/5'),
+          DLSummaryRow('Rating', ratingLabel(a['rating'] as num?, a['ratingCount'] as int? ?? 0)),
           const SizedBox(height: DevLinkTokens.spaceLg),
           if (canAccept)
             FilledButton(

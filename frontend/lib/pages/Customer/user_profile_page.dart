@@ -4,6 +4,7 @@ import '../../services/media_url.dart';
 import '../../models/post_model.dart';
 import '../../services/post_service.dart';
 import '../../services/engagement_service.dart';
+import '../../widgets/dl/review_widgets.dart';
 import '../../widgets/dl/engagement_widgets.dart';
 import '../../widgets/theme_toggle.dart';
 import 'widgets/post_card.dart';
@@ -184,6 +185,13 @@ class _UserProfilePageState extends State<UserProfilePage> {
                   padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg),
                   child: _buildLocationRow(cardColor, textPrimary, textSecondary, borderColor),
                 ),
+                if (_profile!.userType != 'Admin') ...[
+                  const SizedBox(height: DevLinkTokens.spaceLg),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg),
+                    child: DLProfileReviews(reviews: _profile!.reviews),
+                  ),
+                ],
                 if (_completed.isNotEmpty) ...[
                   const SizedBox(height: DevLinkTokens.spaceLg),
                   Padding(

@@ -13,6 +13,7 @@ import '../../widgets/dl/dl_brand.dart';
 import '../../widgets/dl/dl_components.dart';
 import '../../widgets/dl/dl_widgets.dart';
 import '../../widgets/dl/engagement_widgets.dart';
+import '../../widgets/dl/review_widgets.dart';
 
 class ProgrammerDashboardPage extends StatefulWidget {
   final int userId;
@@ -346,6 +347,8 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
                           ],
                         ),
                       ),
+                      const SizedBox(height: DevLinkTokens.spaceXl),
+                      DLProfileReviews(reviews: (_profile?['reviews'] as Map?)?.cast<String, dynamic>()),
                       const SizedBox(height: DevLinkTokens.spaceXl),
                       const DLSectionHeader('Documents', subtitle: 'An admin checks these to verify your profile.'),
                       DLCard(

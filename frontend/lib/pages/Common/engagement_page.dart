@@ -4,6 +4,7 @@ import '../../services/engagement_service.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
 import '../../widgets/dl/engagement_widgets.dart';
+import '../../widgets/dl/review_widgets.dart';
 import '../Customer/review_delivery_page.dart';
 import '../Programmer/delivery_form_page.dart';
 import '../../theme/dl_context.dart';
@@ -220,6 +221,18 @@ class _EngagementPageState extends State<EngagementPage> {
             ],
           ]),
         ),
+        if ((e['reviews'] as Map?)?.cast<String, dynamic>() case final reviews?) ...[
+          const SizedBox(height: DevLinkTokens.spaceXl),
+          Text('Reviews', style: theme.textTheme.titleMedium),
+          const SizedBox(height: DevLinkTokens.spaceMd),
+          DLEngagementReviews(
+            engagementId: widget.engagementId,
+            reviews: reviews,
+            role: role,
+            otherName: '$other',
+            onChanged: _load,
+          ),
+        ],
         const SizedBox(height: DevLinkTokens.spaceXl),
         Text('Timeline', style: theme.textTheme.titleMedium),
         const SizedBox(height: DevLinkTokens.spaceMd),
