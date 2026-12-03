@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Services;
 using Services.Auth;
+using Services.Security;
 
 namespace Controllers
 {
@@ -10,11 +12,13 @@ namespace Controllers
     public class EngagementsController : ControllerBase
     {
         private readonly EngagementService _engagements;
+        private readonly ReviewService _reviews;
         private readonly ICurrentUser _currentUser;
 
-        public EngagementsController(EngagementService engagements, ICurrentUser currentUser)
+        public EngagementsController(EngagementService engagements, ReviewService reviews, ICurrentUser currentUser)
         {
             _engagements = engagements;
+            _reviews = reviews;
             _currentUser = currentUser;
         }
 
@@ -47,6 +51,13 @@ namespace Controllers
         [Authorize(Policy = AuthPolicies.CustomerOnly)]
         public async Task<IActionResult> Review(int id, [FromBody] ReviewInput input) =>
             Reply(await _engagements.Review(id, CallerId, input));
+
+        // Each party reviews a completed engagement once; the two reviews show together.
+        [HttpPost("{id}/reviews")]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
+        [EnableRateLimiting(RateLimitPolicies.ReviewWrite)]
+        public async Task<IActionResult> SubmitReview(int id, [FromBody] EngagementReviewInput input) =>
+            Reply(await _reviews.Submit(id, CallerId, input));
 
         [HttpPost("{id}/cancellation")]
         [Authorize(Policy = AuthPolicies.MemberOnly)]

@@ -53,6 +53,7 @@ builder.Services.AddDevLinkGoogle();
 builder.Services.AddScoped<PostService>();
 builder.Services.AddScoped<ProjectService>();
 builder.Services.AddScoped<EngagementService>();
+builder.Services.AddScoped<ReviewService>();
 
 // ============================================================
 // Security foundation (M2.2): CORS allowlist, log-level guard,

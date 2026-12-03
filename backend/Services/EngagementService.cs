@@ -380,6 +380,7 @@ namespace Services
                 .Include(x => x.Criteria)
                 .Include(x => x.Deliveries).ThenInclude(d => d.Items)
                 .Include(x => x.Events)
+                .Include(x => x.Reviews)
                 .AsSplitQuery()
                 .FirstOrDefaultAsync(x => x.Id == id);
             if (e == null) return EngagementOutcome.NotFound;
@@ -418,6 +419,7 @@ namespace Services
                 criteriaTotal = e.CriteriaTotal,
                 criteriaAccepted = accepted,
                 criteriaMet = e.CriteriaMet,
+                reviews = ReviewService.Section(e, callerId, IsParty(e, callerId), id => NameOf(id), DateTime.UtcNow),
                 cancellation = e.CancellationRequestedBy == null && e.Status != EngagementStatuses.Cancelled ? null : new
                 {
                     requestedBy = e.CancellationRequestedBy,
@@ -475,9 +477,12 @@ namespace Services
         {
             var rows = await _context.Engagements.AsNoTracking()
                 .Include(e => e.Criteria)
+                .Include(e => e.Reviews)
+                .AsSplitQuery()
                 .Where(e => e.CustomerId == callerId || e.ProgrammerId == callerId)
                 .ToListAsync();
             var names = await NamesAsync(rows.SelectMany(e => new[] { e.CustomerId, e.ProgrammerId }).Distinct().ToArray());
+            var now = DateTime.UtcNow;
 
             return rows
                 .OrderBy(e => IsClosed(e) ? 1 : 0)
@@ -489,6 +494,7 @@ namespace Services
                     var needsMe = (role == "programmer" && e.Status == EngagementStatuses.Active) ||
                                   (role == "customer" && e.Status == EngagementStatuses.Delivered) ||
                                   (!IsClosed(e) && e.CancellationRequestedBy != null && e.CancellationRequestedBy != callerId);
+                    var reviewPending = ReviewService.Pending(e, callerId, now);
                     return (object)new
                     {
                         id = e.Id,
@@ -504,7 +510,8 @@ namespace Services
                         agreedAmount = e.AgreedAmount,
                         deadlineAt = e.DeadlineAt,
                         cancellationPending = !IsClosed(e) && e.CancellationRequestedBy != null,
-                        needsMyAction = needsMe,
+                        reviewPending,
+                        needsMyAction = needsMe || reviewPending,
                         updatedAt = e.UpdatedAt ?? e.CreatedAt
                     };
                 }).ToList();
