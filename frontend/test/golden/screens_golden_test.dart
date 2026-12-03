@@ -6,6 +6,10 @@ import 'dart:io';
 import 'package:devlink/pages/Common/active_work_page.dart';
 import 'package:devlink/pages/Common/engagement_page.dart';
 import 'package:devlink/pages/Common/welcome_page.dart';
+import 'package:devlink/pages/Common/forgot_password_page.dart';
+import 'package:devlink/pages/Common/login_page.dart';
+import 'package:devlink/pages/Common/signup_page.dart';
+import 'package:devlink/pages/Common/verify_code_page.dart';
 import 'package:devlink/pages/Customer/compare_applicants_page.dart';
 import 'package:devlink/pages/Customer/review_delivery_page.dart';
 import 'package:devlink/pages/Programmer/delivery_form_page.dart';
@@ -258,6 +262,17 @@ void main() {
     });
     testWidgets('welcome at $width', (t) => shoot(t, const WelcomePage(), 'welcome', width, height: width < 400 ? 2560 : 1300));
     testWidgets('welcome dark at $width', (t) => shoot(t, const WelcomePage(), 'welcome', width, dark: true, height: width < 400 ? 2560 : 1300));
+    // Auth screens share one layout: two columns from 1024 px, stacked below.
+    for (final dark in [false, true]) {
+      final d = dark ? ' dark' : '';
+      final h = width < 400 ? 1500.0 : 900.0;
+      testWidgets('sign in$d at $width', (t) => shoot(t, const LoginPage(userType: 'Customer'), 'auth-sign-in', width, dark: dark, height: h));
+      testWidgets('sign up$d at $width', (t) => shoot(t, const SignUpPage(), 'auth-sign-up', width, dark: dark, height: h + 100));
+      testWidgets('verify email$d at $width',
+          (t) => shoot(t, const VerifyCodePage(email: 'synthetic.user@example.test', userType: 'Customer', expiresInMinutes: 10), 'auth-verify', width, dark: dark, height: h));
+      testWidgets('forgot password$d at $width',
+          (t) => shoot(t, const ForgotPasswordPage(userType: 'Customer'), 'auth-forgot', width, dark: dark, height: h));
+    }
     testWidgets('active work at $width', (t) => shoot(t, const ActiveWorkPage(), 'active-work', width));
   }
 }
