@@ -224,9 +224,34 @@ Remove-Item Env:DEVLINK_ADMIN_PASSWORD
    tab is opened, or after each save/unsave.
 2. **The programmer's own email is shown as their display name.** Login, app start and profile setup pass the email as
    `authorName` to `ProgrammerHomePage`, which shows it as the user's name. Show the profile nickname instead.
-3. **Analyzer warning in `customer_home_page.dart`:** it imports `post_card.dart` with `hide PostService`, but
+3. **Done (R1, 2026-12-03).** ~~Analyzer warning in `customer_home_page.dart`:~~ it imported `post_card.dart` with `hide PostService`, but
    `post_card.dart` doesn't export `PostService` (`undefined_hidden_name`). Remove the `hide`.
 4. **KI-69: CV and certificate links in the new dashboard.** `programmer_dashboard_page.dart` (and
    `admin_verification_details_page.dart`) open `ApiService.getProgrammerCvUrl` / `getProgrammerCertificateUrl`
    directly in a browser tab. A tab sends no token, so the API answers 401. Use the single-use link routes instead:
    `POST /api/ProgrammerProfile/{userId}/cv/link` and `/certificate/link` return a short-lived URL to open.
+
+---
+
+## Update after the Clear Scope merge (2026-12-01)
+
+`main` was fast-forwarded to `cc697d8` (projects with requirements, structured applications, engagements, the design pass and the new brand). Rollback point: tag `before-clear-scope-ff-2026-12-01` (`f37d905`, `main` before the merge).
+
+**Three new migrations.** Each is idempotent: it creates only what is missing and stops with an error if an existing object differs.
+
+| Migration | Adds |
+|---|---|
+| `20261124160531_AddClearScope` | Project fields on `Posts` (title, problem statement, target users, budget, deadline) and the `AcceptanceCriteria` table |
+| `20261124165425_AddStructuredApplications` | `PostApplications.DurationDays` and the `ApplicationCriterionResponses` table |
+| `20261127202751_AddEngagements` | `Posts.CompletedAt` and five tables: `Engagements`, `EngagementCriteria`, `EngagementDeliveries`, `EngagementDeliveryItems`, `EngagementEvents` |
+
+**Steps**
+
+1. `git checkout main && git pull`.
+2. Back up your database first (section 2), and keep the `.bak` with its SHA-256.
+3. From `backend/`: `dotnet ef database update` (EF tools 9.0.0). It applies only the three migrations above.
+4. Check: `dotnet ef migrations has-pending-model-changes` reports none, and the seven tables exist.
+
+**Verified before the merge (2026-12-03, throwaway database):** all migrations from an empty database; down to `AddSavedPostsAndFramework` (your previous last migration), which removes the seven tables; then up again; no pending model changes. Each migration was also checked on its own when it was written (see the decision log).
+
+**To roll back** (only if needed): `dotnet ef database update AddSavedPostsAndFramework`, then `git checkout before-clear-scope-ff-2026-12-01`. Data in the new tables is lost, so restore from your backup instead if you have used the new features.
