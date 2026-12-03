@@ -140,7 +140,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
     } catch (e) {
       if (!mounted) return;
       setState(() => _isPickingImage = false);
-      _showSnack('تعذّر اختيار الصورة: $e', isError: true);
+      _showSnack("We couldn't open that photo. Try another file.", isError: true);
     }
   }
 
@@ -181,7 +181,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
     } catch (e) {
       if (!mounted) return;
       setState(() => _isPickingCv = false);
-      _showSnack('تعذّر اختيار الـ CV: $e', isError: true);
+      _showSnack("We couldn't open that CV. Try another file.", isError: true);
     }
   }
 
@@ -222,7 +222,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
     } catch (e) {
       if (!mounted) return;
       setState(() => _isPickingCert = false);
-      _showSnack('تعذّر اختيار الشهادة: $e', isError: true);
+      _showSnack("We couldn't open that certificate. Try another file.", isError: true);
     }
   }
 

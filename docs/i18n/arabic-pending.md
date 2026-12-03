@@ -13,12 +13,12 @@
 | Sign in, programmer subtitle | Find projects, apply with your plan and deliver against each requirement. | تسجيل الدخول لإدارة المهام وتسليم المشاريع | Old wording; translate the new subtitle. |
 | Sign in, fallback subtitle | Sign in to continue to DevLink. | تسجيل الدخول للمتابعة | |
 
-## Still in Arabic in the English UI (kept: error messages are unchanged in R1)
+## Error messages replaced with English in R2 (KI-72)
 
-| Where | Arabic | English to use when the switch exists |
+| Where | Arabic (removed) | English shown now |
 |---|---|---|
 | Sign in, empty fields | الرجاء إدخال البريد وكلمة المرور | Enter your email and password. |
 | Sign in, server unreachable | تعذّر الاتصال بالخادم | We couldn't reach DevLink. Check your connection and try again. |
-| Profile setup, photo picker error | تعذّر اختيار الصورة: $e | We couldn't open that photo. Try another file. |
+| Profile setup, photo picker error | تعذّر اختيار الصورة: $e | We couldn't open that photo. Try another file. (the raw exception text is no longer shown) |
 | Programmer setup, CV picker error | تعذّر اختيار الـ CV: $e | We couldn't open that CV. Try another file. |
 | Programmer setup, certificate picker error | تعذّر اختيار الشهادة: $e | We couldn't open that certificate. Try another file. |

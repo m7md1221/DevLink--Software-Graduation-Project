@@ -120,7 +120,7 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
     } catch (e) {
       if (!mounted) return;
       setState(() => _isPickingImage = false);
-      _showSnack('تعذّر اختيار الصورة: $e', isError: true);
+      _showSnack("We couldn't open that photo. Try another file.", isError: true);
     }
   }
 

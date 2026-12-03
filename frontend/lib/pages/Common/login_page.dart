@@ -150,7 +150,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
   // ✅ التعديل الأساسي: استخدام ApiService.login بدلاً من http.post
   Future<void> login() async {
     if (emailController.text.trim().isEmpty || passwordController.text.isEmpty) {
-      showMessage('الرجاء إدخال البريد وكلمة المرور', false);
+      showMessage('Enter your email and password.', false);
       return;
     }
 
@@ -190,7 +190,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
     } catch (e) {
       if (!mounted) return;
       setState(() => isLoading = false);
-      showMessage('تعذّر الاتصال بالخادم', false);
+      showMessage("We couldn't reach DevLink. Check your connection and try again.", false);
     }
   }
 
