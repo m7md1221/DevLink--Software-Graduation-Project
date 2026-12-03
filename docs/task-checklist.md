@@ -95,6 +95,7 @@ Spec: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Plan and file lists: [design/IMPLEME
 | UI-9 | Language switch once 100% of screens are translated, and the final accessibility pass | UI-3 to UI-8 | todo |
 | UI-R1 | Welcome design language across the app, part 1: shared brand widgets, auth screens, copy, fade-through transitions, app shell headers and empty states | Branch merged into `main` first | **done** (2026-12-03) |
 | UI-R2 | Part 2: project, application and engagement screens, profile and setup, support, admin (list in the R1 report) | Owner OK after R1 | **done** (2026-12-03; R2b screens not captured live, KI-74) |
+| UI-P1 | Tour fixes: visible sign out for every role (server session revoked, Back shows no private page), programmer "My profile" in the new design, admin verification accents, welcome footer spacing at 360, weather/clock/tip and fake Communities cards removed | Autopilot P1 | **done** (2026-12-03) |
 
 ## Stage 4 — MVP slice (after M2)
 Structured project fields in posts → moderation with visible feedback → programmer access/apply → accept → delivery against criteria → reviews. **Not started**: protected write workflows require M2 first.
