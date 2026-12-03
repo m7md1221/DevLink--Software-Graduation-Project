@@ -135,7 +135,7 @@ class DLAvatar extends StatelessWidget {
 class DLEmptyState extends StatelessWidget {
   final IconData icon;
   final String title;
-  final String message;
+  final String? message;
   final String? actionLabel;
   final VoidCallback? onAction;
 
@@ -143,7 +143,7 @@ class DLEmptyState extends StatelessWidget {
     super.key,
     required this.icon,
     required this.title,
-    required this.message,
+    this.message,
     this.actionLabel,
     this.onAction,
   });
@@ -162,8 +162,10 @@ class DLEmptyState extends StatelessWidget {
         Icon(icon, size: DevLinkTokens.iconXl, color: context.cs.onSurfaceVariant),
         const SizedBox(height: DevLinkTokens.spaceMd),
         Semantics(header: true, child: Text(title, textAlign: TextAlign.center, style: context.tt.titleMedium)),
-        const SizedBox(height: DevLinkTokens.spaceXs),
-        Text(message, textAlign: TextAlign.center, style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
+        if (message != null) ...[
+          const SizedBox(height: DevLinkTokens.spaceXs),
+          Text(message!, textAlign: TextAlign.center, style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
+        ],
         if (actionLabel != null && onAction != null) ...[
           const SizedBox(height: DevLinkTokens.spaceLg),
           OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
@@ -216,8 +218,7 @@ class DLSkeletonList extends StatefulWidget {
 }
 
 class _DLSkeletonListState extends State<DLSkeletonList> with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))
-    ..repeat(reverse: true);
+  late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat(reverse: true);
 
   @override
   void dispose() {
@@ -250,11 +251,15 @@ class _DLSkeletonListState extends State<DLSkeletonList> with SingleTickerProvid
             border: Border.all(color: context.cs.outlineVariant),
             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-            bar(0.6, 12),
-            const SizedBox(height: DevLinkTokens.spaceSm),
-            bar(0.35, 10),
-          ]),
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                bar(0.6, 12),
+                const SizedBox(height: DevLinkTokens.spaceSm),
+                bar(0.35, 10),
+              ]),
         ),
     ]);
     return Semantics(

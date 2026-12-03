@@ -2,6 +2,7 @@ import 'package:devlink/main.dart';
 import 'package:flutter/material.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../theme/dl_context.dart';
+import '../../widgets/dl/dl_brand.dart';
 import '../../widgets/dl/dl_components.dart';
 import '../../widgets/dl/dl_top_bar.dart';
 import '../../widgets/dl/dl_widgets.dart';
@@ -38,7 +39,7 @@ class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStat
     showDialog(
       context: context,
       barrierDismissible: false,
-      barrierColor: context.cs.shadow.withOpacity(0.7),
+      barrierColor: context.cs.shadow.withValues(alpha: 0.7),
       builder: (dialogContext) => _LoadingOverlay(userType: userType),
     );
 
@@ -48,27 +49,7 @@ class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStat
       Navigator.of(context).pop();
       Navigator.push(
         context,
-        PageRouteBuilder(
-          transitionDuration: const Duration(milliseconds: 600),
-          pageBuilder: (context, animation, secondaryAnimation) => LoginPage(userType: userType),
-          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            return FadeTransition(
-              opacity: animation,
-              child: SlideTransition(
-                position: Tween<Offset>(
-                  begin: const Offset(0.05, 0),
-                  end: Offset.zero,
-                ).animate(
-                  CurvedAnimation(
-                    parent: animation,
-                    curve: Curves.easeOutCubic,
-                  ),
-                ),
-                child: child,
-              ),
-            );
-          },
-        ),
+        MaterialPageRoute(builder: (_) => LoginPage(userType: userType)),
       );
     }
   }
@@ -76,27 +57,7 @@ class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStat
   void openSignUp(BuildContext context) {
     Navigator.push(
       context,
-      PageRouteBuilder(
-        transitionDuration: const Duration(milliseconds: 600),
-        pageBuilder: (context, animation, secondaryAnimation) => const SignUpPage(),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(
-            opacity: animation,
-            child: SlideTransition(
-              position: Tween<Offset>(
-                begin: const Offset(0, 0.05),
-                end: Offset.zero,
-              ).animate(
-                CurvedAnimation(
-                  parent: animation,
-                  curve: Curves.easeOutCubic,
-                ),
-              ),
-              child: child,
-            ),
-          );
-        },
-      ),
+      MaterialPageRoute(builder: (_) => const SignUpPage()),
     );
   }
 
@@ -110,7 +71,7 @@ class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStat
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             _bar(context),
             _hero(context),
-            _section(context, _howItWorks(context)),
+            DLBand(child: _howItWorks(context)),
             _trustStrip(context),
             _footer(context),
           ]),
@@ -119,22 +80,15 @@ class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStat
     );
   }
 
-  // Centres content at the shared maximum width with the page gutter.
-  Widget _section(BuildContext context, Widget child, {double top = DevLinkTokens.space3xl, double bottom = DevLinkTokens.space3xl}) => Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(context.gutter, top, context.gutter, bottom),
-        child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1200), child: child)),
-      );
-
   Widget _bar(BuildContext context) => Container(
         decoration: BoxDecoration(
           color: context.cs.surfaceContainerLowest,
           border: Border(bottom: BorderSide(color: context.cs.outlineVariant)),
         ),
-        child: _section(
-          context,
+        child: DLBand(
           top: DevLinkTokens.spaceSm,
           bottom: DevLinkTokens.spaceSm,
-          Row(children: [
+          child: Row(children: [
             const DLWordmark(),
             const Spacer(),
             TextButton(onPressed: () => openLoginWithLoading(context, _role), child: const Text('Sign in')),
@@ -157,12 +111,11 @@ class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStat
       ),
     );
     return Stack(children: [
-      Positioned.fill(child: CustomPaint(painter: _BlueprintGrid(context.cs.outlineVariant))),
-      _section(
-        context,
+      const Positioned.fill(child: DLBlueprintGrid()),
+      DLBand(
         top: wide ? DevLinkTokens.space3xl + DevLinkTokens.spaceXl : DevLinkTokens.space2xl,
         bottom: wide ? DevLinkTokens.space3xl + DevLinkTokens.spaceXl : DevLinkTokens.space3xl,
-        wide
+        child: wide
             ? Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                 Expanded(flex: 6, child: copy),
                 const SizedBox(width: DevLinkTokens.space3xl),
@@ -203,9 +156,6 @@ class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStat
           style: context.tt.bodyLarge?.copyWith(color: context.cs.onSurfaceVariant, fontSize: DevLinkTokens.fontTitle, height: 1.5),
         ),
       ),
-      const SizedBox(height: DevLinkTokens.spaceXs),
-      Text('منصتك الأولى للربط بين المبرمجين وأصحاب المشاريع',
-          textDirection: TextDirection.rtl, style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
       const SizedBox(height: DevLinkTokens.spaceXl),
       Text('I am a', style: context.tt.labelLarge),
       const SizedBox(height: DevLinkTokens.spaceSm),
@@ -242,7 +192,7 @@ class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStat
       (Icons.fact_check_outlined, 'Review the delivery', 'Accept the work requirement by requirement, or ask for a revision with a note.'),
     ];
     final cards = [
-      for (var i = 0; i < steps.length; i++) _StepCard(number: i + 1, icon: steps[i].$1, title: steps[i].$2, body: steps[i].$3),
+      for (var i = 0; i < steps.length; i++) DLStepTile(label: 'Step ${i + 1}', icon: steps[i].$1, title: steps[i].$2, body: steps[i].$3),
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Semantics(header: true, child: Text('How it works', style: context.tt.headlineSmall)),
@@ -279,11 +229,10 @@ class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStat
         color: context.cs.surfaceContainerHigh,
         border: Border.symmetric(horizontal: BorderSide(color: context.cs.outlineVariant)),
       ),
-      child: _section(
-        context,
+      child: DLBand(
         top: DevLinkTokens.spaceXl,
         bottom: DevLinkTokens.spaceXl,
-        Wrap(
+        child: Wrap(
           alignment: WrapAlignment.spaceBetween,
           spacing: DevLinkTokens.space2xl,
           runSpacing: DevLinkTokens.spaceMd,
@@ -300,76 +249,12 @@ class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStat
     );
   }
 
-  Widget _footer(BuildContext context) {
-    final muted = context.tt.bodySmall?.copyWith(color: context.cs.onSurfaceVariant);
-    return _section(
-      context,
-      top: DevLinkTokens.spaceXl,
-      bottom: DevLinkTokens.spaceXl,
-      Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: DevLinkTokens.spaceLg,
-        runSpacing: DevLinkTokens.spaceSm,
-        children: [
-          Row(mainAxisSize: MainAxisSize.min, children: [
-            const DLWordmark(size: 24),
-            const SizedBox(width: DevLinkTokens.spaceMd),
-            Text('© ${DateTime.now().year} DevLink', style: muted),
-          ]),
-          Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
-            TextButton(onPressed: () => openSignUp(context), child: const Text('Create an account')),
-            TextButton(onPressed: () => openLoginWithLoading(context, _role), child: const Text('Sign in')),
-            // Discreet on purpose: staff accounts are created by other admins, never from this page.
-            TextButton(
-              onPressed: () => openLoginWithLoading(context, 'Admin'),
-              style: TextButton.styleFrom(foregroundColor: context.cs.onSurfaceVariant),
-              child: const Text('Staff sign in'),
-            ),
-          ]),
-        ],
-      ),
-    );
-  }
-}
-
-/// One step of "How it works".
-class _StepCard extends StatelessWidget {
-  final int number;
-  final IconData icon;
-  final String title;
-  final String body;
-
-  const _StepCard({required this.number, required this.icon, required this.title, required this.body});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
-      decoration: BoxDecoration(
-        color: context.cs.surfaceContainerLowest,
-        border: Border.all(color: context.cs.outlineVariant),
-        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Container(
-            width: 44,
-            height: 44,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(color: context.cs.primaryContainer, borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm)),
-            child: Icon(icon, color: context.cs.onPrimaryContainer),
-          ),
-          const Spacer(),
-          Text('Step $number', style: context.tt.labelLarge?.copyWith(color: context.cs.onSurfaceVariant)),
-        ]),
-        const SizedBox(height: DevLinkTokens.spaceLg),
-        Text(title, style: context.tt.titleMedium),
-        const SizedBox(height: DevLinkTokens.spaceSm),
-        Text(body, style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
-      ]),
-    );
-  }
+  Widget _footer(BuildContext context) => DLSiteFooter(links: [
+        DLFooterLink('Create an account', () => openSignUp(context)),
+        DLFooterLink('Sign in', () => openLoginWithLoading(context, _role)),
+        // Discreet on purpose: staff accounts are created by other admins, never from this page.
+        DLFooterLink('Staff sign in', () => openLoginWithLoading(context, 'Admin'), subtle: true),
+      ]);
 }
 
 /// The hero visual: an example project card, built from the app's own components.
@@ -384,17 +269,7 @@ class _ProjectPreview extends StatelessWidget {
       ('Two patients cannot book the same slot at once.', true),
       ('Patients get an SMS reminder the day before their visit.', false),
     ];
-    final card = Container(
-      padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
-      decoration: BoxDecoration(
-        color: context.cs.surfaceContainerLowest,
-        border: Border.all(color: context.cs.outlineVariant),
-        borderRadius: BorderRadius.circular(DevLinkTokens.radiusLg),
-        // The one place with depth: a soft lift so the example reads as an object, not a page section.
-        boxShadow: [
-          BoxShadow(color: context.cs.shadow.withValues(alpha: context.isDarkTheme ? 0.35 : 0.08), blurRadius: 32, offset: const Offset(0, 16)),
-        ],
-      ),
+    final card = DLDepthCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(child: Text('Booking app for a dental clinic', style: context.tt.titleMedium)),
@@ -436,60 +311,8 @@ class _ProjectPreview extends StatelessWidget {
         ]),
       ]),
     );
-    return Semantics(
-      label: 'Example project: 3 of 4 requirements accepted',
-      excludeSemantics: true,
-      child: Padding(
-        // Room for the sheet behind the card.
-        padding: const EdgeInsetsDirectional.only(end: DevLinkTokens.spaceLg, bottom: DevLinkTokens.spaceLg),
-        child: Stack(clipBehavior: Clip.none, children: [
-          PositionedDirectional(
-            start: DevLinkTokens.spaceLg,
-            top: DevLinkTokens.spaceLg,
-            end: -DevLinkTokens.spaceLg,
-            bottom: -DevLinkTokens.spaceLg,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: context.cs.surfaceContainerHigh,
-                border: Border.all(color: context.cs.outlineVariant),
-                borderRadius: BorderRadius.circular(DevLinkTokens.radiusLg),
-              ),
-            ),
-          ),
-          card,
-        ]),
-      ),
-    );
+    return Semantics(label: 'Example project: 3 of 4 requirements accepted', excludeSemantics: true, child: card);
   }
-}
-
-/// A faint blueprint grid behind the hero, in the line token so it follows the theme.
-class _BlueprintGrid extends CustomPainter {
-  final Color line;
-
-  _BlueprintGrid(this.line);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const step = DevLinkTokens.space2xl;
-    final minor = Paint()
-      ..color = line.withValues(alpha: 0.28)
-      ..strokeWidth = 1;
-    final major = Paint()
-      ..color = line.withValues(alpha: 0.5)
-      ..strokeWidth = 1;
-    var i = 0;
-    for (double x = 0; x <= size.width; x += step, i++) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), i % 4 == 0 ? major : minor);
-    }
-    i = 0;
-    for (double y = 0; y <= size.height; y += step, i++) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), i % 4 == 0 ? major : minor);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_BlueprintGrid old) => old.line != line;
 }
 
 class _LoadingOverlay extends StatelessWidget {
