@@ -10,7 +10,7 @@ Branch `feature/clear-scope`; start commit `37343d0` (2026-12-03). Baselines: Fl
 |---|---|---|---|
 | P1 Tour fixes | done | `60b8a6e`…`b80cbae` | KI-74 partly resolved; KI-75 |
 | P2 Reviews | done | `cb47ad6`…`8a1df23` | migration `AddEngagementReviews` applied after a verified backup |
-| P3 Messaging | todo | | |
+| P3 Messaging | done | `9eb33e7`…`c9ba271` | migration `AddEngagementMessages` applied after a verified backup; KI-76 |
 | P4 KI-69, KI-70 | todo | | |
 | P5 M2.13, M2.14 | todo | | |
 | P6 Standout research | todo | | |
@@ -36,3 +36,13 @@ Branch `feature/clear-scope`; start commit `37343d0` (2026-12-03). Baselines: Fl
 - DB: verified backup (`devlink-db-2026-12-03`), throwaway migration test, CHECKDB clean, row counts unchanged.
 - Runtime: customer, then programmer reviewed the completed falafel engagement in the browser; hidden, then revealed; profile updated. 6 JPEGs in `design/after/p2/`.
 - Open: none new. Pre-existing: the old `GET Posts/{id}/applications` list still returns applicant emails to the post owner (KI-53); handled in P5.
+
+### P3 Messaging — done (2026-12-04)
+
+- Resumed after a crash of the previous session; its uncommitted P3 code was reviewed and kept. Two fixes on top: the thread no longer starts overlapping polls and keeps messages in id order; the send button now has readable contrast in both themes.
+- Built: `EngagementMessages` and `EngagementMessageReads` tables and migration; `GET/POST /api/Engagements/{id}/messages`, `POST …/messages/read`, `GET /api/Engagements/messages/unread` (parties only, plain text 1–2000 characters, markup refused, `MessageWrite`/`MessageRead` limits); thread on the engagement page (5 s polling), unread badge on the Active work icon in both homes (30 s), "n new messages" chip in Active work. Cancelled engagements keep history but take no new messages.
+- Tests: backend 790/790; Flutter 99/99 (engagement goldens updated for the new section); analyzer 24; web build OK.
+- DB: verified backup (`devlink-db-2026-12-04`, SHA-256 matches inside and outside the container), throwaway up/down/up/idempotent test, CHECKDB clean before and after, row counts unchanged.
+- Runtime: customer (light) sent a message on the carpentry engagement, HTML was refused with a clear error; programmer (dark) saw "1 unread message" on the home badge and "1 new message" in Active work, read it, replied, and the badge cleared; the customer's open page showed the reply through polling. 5 JPEGs in `design/after/p3/`.
+- Environment: Flutter must run from `C:/flutter-3.47.9`; the 3.38.7 on PATH re-resolves and rewrites `pubspec.lock` and the plugin registrants. That happened once in this session and was restored; the lockfile is unchanged. The old `.local/captures/STOP` (2026-12-03, before P1) was renamed to `STOP.resolved-2026-12-04`, since P1 and P2 signed in fine afterwards.
+- Open: KI-76 (polling, no edit/delete). Seeded engagement 5 shows dental-clinic requirements on a carpentry project (P9 rebuilds the seed).
