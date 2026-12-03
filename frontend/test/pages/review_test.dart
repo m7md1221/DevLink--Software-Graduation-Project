@@ -87,13 +87,13 @@ void main() {
     expect(find.text('Choose a rating from 1 to 5.'), findsOneWidget);
 
     await tester.tap(find.byTooltip('4 stars'));
-    await tester.enterText(find.byType(TextField), 'Short');
+    await tester.enterText(find.widgetWithText(TextField, 'Comment'), 'Short');
     await tester.tap(find.widgetWithText(FilledButton, 'Submit review'));
     await tester.pump();
     expect(find.text('Write a comment of 10–1000 characters.'), findsOneWidget);
     expect(sent, isEmpty);
 
-    await tester.enterText(find.byType(TextField), 'Clear notes and on time.');
+    await tester.enterText(find.widgetWithText(TextField, 'Comment'), 'Clear notes and on time.');
     await tester.tap(find.widgetWithText(FilledButton, 'Submit review'));
     await tester.pumpAndSettle();
     expect(sent.single, {'rating': 4, 'comment': 'Clear notes and on time.'});
