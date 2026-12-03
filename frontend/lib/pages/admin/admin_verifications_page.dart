@@ -111,7 +111,7 @@ class _AdminVerificationsPageState extends State<AdminVerificationsPage> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final cardColor = context.cs.surfaceContainerLowest;
-    final textPrimary = context.dl.success;
+    final textPrimary = context.cs.onSurface;
     final textSecondary = context.cs.onSurfaceVariant;
     final borderColor = context.cs.outlineVariant;
     final iconColor = context.cs.onSurface;
@@ -303,7 +303,7 @@ class _AdminVerificationsPageState extends State<AdminVerificationsPage> {
               ),
               prefixIcon: Icon(
                 Icons.search_rounded,
-                color: context.dl.success,
+                color: context.cs.primary,
                 size: DevLinkTokens.iconMd,
               ),
               suffixIcon: _searchQuery.isNotEmpty
@@ -337,7 +337,7 @@ class _AdminVerificationsPageState extends State<AdminVerificationsPage> {
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                 borderSide: BorderSide(
-                  color: context.dl.success,
+                  color: context.cs.primary,
                   width: 1.8,
                 ),
               ),
@@ -433,7 +433,7 @@ class _AdminVerificationsPageState extends State<AdminVerificationsPage> {
   }) {
     if (_isLoading) {
       return Center(
-        child: CircularProgressIndicator(color: context.dl.success),
+        child: CircularProgressIndicator(color: context.cs.primary),
       );
     }
 
@@ -446,7 +446,7 @@ class _AdminVerificationsPageState extends State<AdminVerificationsPage> {
     final bottomPad = isDesktop ? 60.0 : 30.0;
 
     return RefreshIndicator(
-      color: accentGreen,
+      color: context.cs.primary,
       onRefresh: _loadProgrammers,
       child: DLGridBackdrop(
           child: ListView.builder(
@@ -710,13 +710,13 @@ class _AdminVerificationsPageState extends State<AdminVerificationsPage> {
           Container(
             padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
             decoration: BoxDecoration(
-              color: accentGreen.withValues(alpha: 0.10),
+              color: context.cs.primary.withValues(alpha: 0.10),
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.verified_user_outlined,
               size: DevLinkTokens.iconHero,
-              color: accentGreen,
+              color: context.cs.primary,
             ),
           ),
           const SizedBox(height: DevLinkTokens.spaceLg),
