@@ -237,7 +237,7 @@ class DLSiteFooter extends StatelessWidget {
             const SizedBox(width: DevLinkTokens.spaceMd),
             Text('© ${DateTime.now().year} DevLink', style: context.tt.bodySmall),
           ]),
-          Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
+          Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: DevLinkTokens.spaceSm, runSpacing: DevLinkTokens.spaceXs, children: [
             for (final l in links)
               TextButton(
                 onPressed: l.onPressed,
