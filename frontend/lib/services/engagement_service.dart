@@ -81,6 +81,20 @@ class EngagementService {
   static Future<ProjectResponse> submitReview(int id, {required int rating, required String comment}) =>
       _send(http.post(_uri('/$id/reviews'), headers: _json, body: jsonEncode({'rating': rating, 'comment': comment.trim()})));
 
+  static Future<ProjectResponse> messages(int id, {int? after}) => _send(http.get(_uri('/$id/messages${after == null ? '' : '?after=$after'}')));
+
+  static Future<ProjectResponse> sendMessage(int id, String body) =>
+      _send(http.post(_uri('/$id/messages'), headers: _json, body: jsonEncode({'body': body.trim()})));
+
+  static Future<ProjectResponse> markMessagesRead(int id, int lastSeenId) =>
+      _send(http.post(_uri('/$id/messages/read'), headers: _json, body: jsonEncode({'lastSeenId': lastSeenId})));
+
+  /// Unread messages across all of the caller's engagements; 0 when it can't be loaded.
+  static Future<int> unreadMessages() async {
+    final result = await _send(http.get(_uri('/messages/unread')));
+    return result.ok ? (result.body['total'] as int? ?? 0) : 0;
+  }
+
   static Future<ProjectResponse> requestCancellation(int id, String reason) =>
       _send(http.post(_uri('/$id/cancellation'), headers: _json, body: jsonEncode({'reason': reason.trim()})));
 

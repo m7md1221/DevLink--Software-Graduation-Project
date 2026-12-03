@@ -126,6 +126,11 @@ class _ActiveWorkPageState extends State<ActiveWorkPage> {
                   const SizedBox(height: DevLinkTokens.spaceSm),
                   Wrap(spacing: DevLinkTokens.spaceSm, runSpacing: DevLinkTokens.spaceXs, children: [
                     engagementStatusChip(r['status'] as String?, role: role, revisionsUsed: r['revisionsUsed'] as int? ?? 0),
+                    if ((r['unreadMessages'] as int? ?? 0) > 0)
+                      DLStatusChip(
+                          label: r['unreadMessages'] == 1 ? '1 new message' : '${r['unreadMessages']} new messages',
+                          icon: Icons.chat_bubble_outline_rounded,
+                          kind: DLChipKind.info),
                     if (r['reviewPending'] == true)
                       const DLStatusChip(label: 'Leave a review', icon: Icons.star_outline_rounded, kind: DLChipKind.info)
                     else if (r['needsMyAction'] == true)

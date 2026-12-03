@@ -190,6 +190,7 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
                 DLTopBarAction(
                   icon: Icons.work_outline_rounded,
                   label: 'Active work',
+                  messageBadge: true,
                   onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ActiveWorkPage())),
                 ),
               ],

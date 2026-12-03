@@ -125,6 +125,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> {
                 DLTopBarAction(
                   icon: Icons.work_outline_rounded,
                   label: 'Active work',
+                  messageBadge: true,
                   onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ActiveWorkPage())),
                 ),
                 DLTopBarAction(

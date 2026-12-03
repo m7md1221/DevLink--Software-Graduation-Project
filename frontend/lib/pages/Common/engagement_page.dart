@@ -4,6 +4,7 @@ import '../../services/engagement_service.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
 import '../../widgets/dl/engagement_widgets.dart';
+import '../../widgets/dl/message_widgets.dart';
 import '../../widgets/dl/review_widgets.dart';
 import '../Customer/review_delivery_page.dart';
 import '../Programmer/delivery_form_page.dart';
@@ -221,6 +222,12 @@ class _EngagementPageState extends State<EngagementPage> {
             ],
           ]),
         ),
+        if (role != 'admin') ...[
+          const SizedBox(height: DevLinkTokens.spaceXl),
+          Text('Messages', style: theme.textTheme.titleMedium),
+          const SizedBox(height: DevLinkTokens.spaceMd),
+          DLMessageThread(engagementId: widget.engagementId, otherName: '$other'),
+        ],
         if ((e['reviews'] as Map?)?.cast<String, dynamic>() case final reviews?) ...[
           const SizedBox(height: DevLinkTokens.spaceXl),
           Text('Reviews', style: theme.textTheme.titleMedium),

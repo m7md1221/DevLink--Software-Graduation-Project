@@ -1,0 +1,246 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../../services/engagement_service.dart';
+import '../../theme/devlink_tokens.dart';
+import '../../theme/dl_context.dart';
+import 'engagement_widgets.dart';
+
+/// The engagement's message thread for its two parties. Polls for new messages while it is on screen.
+class DLMessageThread extends StatefulWidget {
+  final int engagementId;
+  final String otherName;
+  final Duration pollEvery;
+
+  const DLMessageThread({super.key, required this.engagementId, required this.otherName, this.pollEvery = const Duration(seconds: 5)});
+
+  @override
+  State<DLMessageThread> createState() => _DLMessageThreadState();
+}
+
+class _DLMessageThreadState extends State<DLMessageThread> {
+  final _input = TextEditingController();
+  final _scroll = ScrollController();
+  final List<Map<String, dynamic>> _messages = [];
+  Timer? _timer;
+  bool _loading = true;
+  bool _sending = false;
+  bool _polling = false;
+  bool _canSend = true;
+  int _maxLength = 2000;
+  int _markedRead = 0;
+  String? _error;
+
+  int get _lastId => _messages.isEmpty ? 0 : _messages.last['id'] as int? ?? 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetch(initial: true);
+    _timer = Timer.periodic(widget.pollEvery, (_) => _fetch());
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _input.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  Future<void> _fetch({bool initial = false}) async {
+    if (_polling) return;
+    _polling = true;
+    final result = await EngagementService.messages(widget.engagementId, after: initial ? null : _lastId);
+    _polling = false;
+    if (!mounted) return;
+    if (!result.ok) {
+      setState(() {
+        _loading = false;
+        if (initial) _error = result.message;
+      });
+      return;
+    }
+    final fresh = ((result.body['messages'] as List?) ?? []).cast<Map<String, dynamic>>();
+    final known = _messages.map((m) => m['id']).toSet();
+    setState(() {
+      _loading = false;
+      _error = null;
+      _canSend = result.body['canSend'] != false;
+      _maxLength = result.body['maxLength'] as int? ?? _maxLength;
+      _messages.addAll(fresh.where((m) => !known.contains(m['id'])));
+      // A send can finish while a poll is in flight, so keep the thread in id order.
+      _messages.sort((x, y) => (x['id'] as int? ?? 0).compareTo(y['id'] as int? ?? 0));
+    });
+    if (fresh.isNotEmpty) _scrollToEnd();
+    _markRead();
+  }
+
+  void _markRead() {
+    final last = _lastId;
+    if (last <= _markedRead) return;
+    _markedRead = last;
+    EngagementService.markMessagesRead(widget.engagementId, last);
+  }
+
+  void _scrollToEnd() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
+    });
+  }
+
+  Future<void> _send() async {
+    final text = _input.text.trim();
+    if (text.isEmpty || _sending) return;
+    setState(() {
+      _sending = true;
+      _error = null;
+    });
+    final result = await EngagementService.sendMessage(widget.engagementId, text);
+    if (!mounted) return;
+    setState(() {
+      _sending = false;
+      if (result.ok) {
+        _input.clear();
+        if (!_messages.any((m) => m['id'] == result.body['id'])) _messages.add(result.body);
+      } else {
+        _error = result.message;
+      }
+    });
+    if (result.ok) {
+      _scrollToEnd();
+      _markRead();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = context.tt.bodySmall?.copyWith(color: context.cs.onSurfaceVariant);
+    return DLCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Only you and ${widget.otherName} see these messages. Plain text only.', style: muted),
+          const SizedBox(height: DevLinkTokens.spaceMd),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 360),
+            child: _loading
+                ? const Padding(padding: EdgeInsets.all(DevLinkTokens.spaceLg), child: Center(child: CircularProgressIndicator()))
+                : _messages.isEmpty
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(vertical: DevLinkTokens.spaceLg),
+                        child: Text('No messages yet. Ask about a requirement or share an update.', style: muted, textAlign: TextAlign.center),
+                      )
+                    : ListView.builder(
+                        controller: _scroll,
+                        shrinkWrap: true,
+                        itemCount: _messages.length,
+                        itemBuilder: (_, i) => _bubble(_messages[i]),
+                      ),
+          ),
+          const SizedBox(height: DevLinkTokens.spaceMd),
+          if (_canSend)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _input,
+                    enabled: !_sending,
+                    maxLength: _maxLength,
+                    minLines: 1,
+                    maxLines: 4,
+                    textInputAction: TextInputAction.newline,
+                    decoration: InputDecoration(labelText: 'Message', errorText: _error, counterText: ''),
+                  ),
+                ),
+                const SizedBox(width: DevLinkTokens.spaceSm),
+                IconButton.filled(
+                  tooltip: 'Send message',
+                  onPressed: _sending ? null : _send,
+                  style: IconButton.styleFrom(backgroundColor: context.cs.primary, foregroundColor: context.cs.onPrimary),
+                  icon: Icon(Icons.send_rounded, color: _sending ? null : context.cs.onPrimary),
+                ),
+              ],
+            )
+          else
+            Text('This engagement was cancelled, so it takes no new messages.', style: muted),
+        ],
+      ),
+    );
+  }
+
+  Widget _bubble(Map<String, dynamic> m) {
+    final mine = m['mine'] == true;
+    final scheme = context.cs;
+    return Align(
+      alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: Container(
+          margin: const EdgeInsets.symmetric(vertical: DevLinkTokens.spaceXs),
+          padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceMd, vertical: DevLinkTokens.spaceSm),
+          decoration: BoxDecoration(
+            color: mine ? scheme.primaryContainer : scheme.surfaceContainerHigh,
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(m['body'] as String? ?? '', style: context.tt.bodyMedium?.copyWith(color: mine ? scheme.onPrimaryContainer : scheme.onSurface)),
+              const SizedBox(height: DevLinkTokens.space2xs),
+              Text('${mine ? 'You' : widget.otherName} · ${formatWhen(m['createdAt'] as String?)}',
+                  style: context.tt.labelSmall?.copyWith(color: mine ? scheme.onPrimaryContainer : scheme.onSurfaceVariant)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Wraps an icon with the number of unread engagement messages, refreshed every 30 seconds.
+class DLUnreadMessagesBadge extends StatefulWidget {
+  final Widget child;
+
+  const DLUnreadMessagesBadge({super.key, required this.child});
+
+  @override
+  State<DLUnreadMessagesBadge> createState() => _DLUnreadMessagesBadgeState();
+}
+
+class _DLUnreadMessagesBadgeState extends State<DLUnreadMessagesBadge> {
+  Timer? _timer;
+  int _count = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+    _timer = Timer.periodic(const Duration(seconds: 30), (_) => _load());
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final count = await EngagementService.unreadMessages();
+    if (mounted && count != _count) setState(() => _count = count);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      value: _count > 0 ? '$_count unread ${_count == 1 ? 'message' : 'messages'}' : null,
+      child: Badge(
+        isLabelVisible: _count > 0,
+        label: Text(_count > 99 ? '99+' : '$_count'),
+        child: widget.child,
+      ),
+    );
+  }
+}
