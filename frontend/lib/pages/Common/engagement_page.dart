@@ -6,6 +6,7 @@ import '../../widgets/dl/dl_widgets.dart';
 import '../../widgets/dl/engagement_widgets.dart';
 import '../../widgets/dl/message_widgets.dart';
 import '../../widgets/dl/review_widgets.dart';
+import '../../widgets/dl/scope_change_widgets.dart';
 import '../Customer/review_delivery_page.dart';
 import '../Programmer/delivery_form_page.dart';
 import '../../theme/dl_context.dart';
@@ -212,7 +213,8 @@ class _EngagementPageState extends State<EngagementPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (_cancellationBanner(theme, e, actions) case final banner?) ...[banner, const SizedBox(height: DevLinkTokens.spaceXl)],
-        Text('Requirements', style: theme.textTheme.titleMedium),
+        Text((e['scopeVersion'] as int? ?? 1) > 1 ? 'Requirements (version ${e['scopeVersion']})' : 'Requirements',
+            style: theme.textTheme.titleMedium),
         const SizedBox(height: DevLinkTokens.spaceMd),
         DLCard(
           child: Column(children: [
@@ -221,6 +223,16 @@ class _EngagementPageState extends State<EngagementPage> {
               _criterion(theme, criteria[i]),
             ],
           ]),
+        ),
+        const SizedBox(height: DevLinkTokens.spaceXl),
+        Text('Scope changes', style: theme.textTheme.titleMedium),
+        const SizedBox(height: DevLinkTokens.spaceMd),
+        // Keyed on the engagement's state so it reloads after a delivery, review or cancellation.
+        DLScopeChanges(
+          key: ValueKey('${e['status']}-${e['scopeVersion']}-${timeline.length}'),
+          engagementId: widget.engagementId,
+          criteria: criteria,
+          onChanged: _load,
         ),
         if (role != 'admin') ...[
           const SizedBox(height: DevLinkTokens.spaceXl),

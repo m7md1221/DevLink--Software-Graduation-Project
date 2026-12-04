@@ -95,6 +95,16 @@ class EngagementService {
     return result.ok ? (result.body['total'] as int? ?? 0) : 0;
   }
 
+  static Future<ProjectResponse> scopeChanges(int id) => _send(http.get(_uri('/$id/changes')));
+
+  /// [change] carries kind (Add, Edit, Remove or Terms), criterionId, text, newAmount, extraDays and reason.
+  static Future<ProjectResponse> proposeScopeChange(int id, Map<String, dynamic> change) =>
+      _send(http.post(_uri('/$id/changes'), headers: _json, body: jsonEncode(change)));
+
+  /// [action] is accept, decline or withdraw.
+  static Future<ProjectResponse> answerScopeChange(int id, int changeId, String action) =>
+      _send(http.post(_uri('/$id/changes/$changeId/$action'), headers: _json, body: '{}'));
+
   static Future<ProjectResponse> requestCancellation(int id, String reason) =>
       _send(http.post(_uri('/$id/cancellation'), headers: _json, body: jsonEncode({'reason': reason.trim()})));
 
