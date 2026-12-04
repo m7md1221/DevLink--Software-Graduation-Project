@@ -84,3 +84,12 @@ Branch `feature/clear-scope`; start commit `37343d0` (2026-12-03). Baselines: Fl
 - Tests: Flutter 110/110 (4 new, one checks every template against the readiness rules in both languages); analyzer 24; web build OK. Backend unchanged (700/700 from P7.1).
 - Runtime: customer, light and dark, 360 and 1280: template picked, title and the five requirements filled, no project submitted. One sign-in per run, each first time.
 - Screens: P7 keeps at most 8 in `docs/design/after/p7/` (6 used); P7.3 and P7.4 add one each, the rest stay in `.local/`.
+
+### P7.3 Scope change requests — done (2026-12-04)
+
+- Built: `EngagementChangeRequests` table and `ScopeChangeService`; routes `GET/POST Engagements/{id}/changes` and `POST …/changes/{changeId}/{accept,decline,withdraw}` (parties only, admins read only, rate-limited writes). Add, edit or remove one requirement, or terms only, each optionally with a new amount and extra days; one pending change at a time; the other party decides; each accepted change raises the scope version. Removed requirements get status `Removed` (kept for history, skipped by delivery and criteria met).
+- UI: "Scope changes" section on the engagement page (version, history with old wording, Accept/Decline/Withdraw) and a "Propose a scope change" dialog; requirements heading shows the version once it is above 1.
+- DB: backup `DevLink_pre_AddEngagementChangeRequests_2026-12-04.bak` (RESTORE VERIFYONLY ok, SHA-256 matches inside and outside the container), CHECKDB clean before and after, throwaway up/down/up/re-run test, row counts unchanged; API restarted.
+- Tests: backend 707/707 (7 new; route count pin raised from 102 to 107; test settings raise the new limit); Flutter 114/114 (4 new; the four engagement goldens updated after a visual check); analyzer 24; web build OK.
+- Runtime: programmer proposed "gallery with twelve photos, +3 days" (dark); customer accepted (light): version 2, 5 requirements, deadline 12/12 → 15/12. Fixed during the check: the amount and extra-days fields were cut off at 360 and are now stacked on phones. The scope change on the carpentry engagement stays in the dev data as a demo.
+- Note: running `docker exec` from Git Bash needs `MSYS_NO_PATHCONV=1` for container paths.
