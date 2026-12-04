@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/language.dart';
 import '../theme/theme_manager.dart';
 import '../theme/dl_context.dart';
 import '../theme/devlink_tokens.dart';
@@ -19,18 +20,21 @@ class ThemeToggle extends StatelessWidget {
 
     if (compact) {
       // A standard 48 dp icon button, labelled for screen readers and on hover.
-      return IconButton(
-        tooltip: isDark ? 'Switch to light theme' : 'Switch to dark theme',
-        onPressed: () => themeManager.toggleTheme(),
-        icon: AnimatedSwitcher(
-          duration: context.motion(DevLinkTokens.motionMedium),
-          child: Icon(
-            isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-            key: ValueKey(isDark),
-            color: context.cs.onSurfaceVariant,
+      return Row(mainAxisSize: MainAxisSize.min, children: [
+        const LanguageToggle(),
+        IconButton(
+          tooltip: isDark ? tr('Switch to light theme') : tr('Switch to dark theme'),
+          onPressed: () => themeManager.toggleTheme(),
+          icon: AnimatedSwitcher(
+            duration: context.motion(DevLinkTokens.motionMedium),
+            child: Icon(
+              isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+              key: ValueKey(isDark),
+              color: context.cs.onSurfaceVariant,
+            ),
           ),
         ),
-      );
+      ]);
     }
 
     // نسخة كبيرة مع text
@@ -63,7 +67,7 @@ class ThemeToggle extends StatelessWidget {
               ),
               const SizedBox(width: DevLinkTokens.spaceSm),
               Text(
-                isDark ? 'Light Mode' : 'Dark Mode',
+                isDark ? tr('Light Mode') : tr('Dark Mode'),
                 style: TextStyle(
                   fontSize: DevLinkTokens.fontCaption,
                   fontWeight: FontWeight.w700,
@@ -73,6 +77,25 @@ class ThemeToggle extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Switches between English and Arabic. The label is always written in the language it switches to.
+class LanguageToggle extends StatelessWidget {
+  const LanguageToggle({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final arabic = languageManager.isArabic;
+    return TextButton(
+      onPressed: languageManager.toggle,
+      style: TextButton.styleFrom(minimumSize: const Size(48, 48), foregroundColor: context.cs.onSurfaceVariant),
+      child: Text(
+        arabic ? 'English' : 'العربية',
+        semanticsLabel: arabic ? 'Switch to English' : 'التبديل إلى العربية',
+        style: const TextStyle(fontWeight: FontWeight.w700),
       ),
     );
   }
