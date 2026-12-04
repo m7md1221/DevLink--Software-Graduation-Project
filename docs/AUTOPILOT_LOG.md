@@ -69,3 +69,10 @@ Branch `feature/clear-scope`; start commit `37343d0` (2026-12-03). Baselines: Fl
 - Wrote `docs/STANDOUT_FEATURES.md`: Upwork, Fiverr, Freelancer.com, Toptal, Mostaql and Khamsat compared on how work is agreed and accepted and how reputation is shown; six candidates ranked by user value, uniqueness and effort; sources listed (forum and review sources marked anecdotal).
 - Picked for P7, in order: P7.1 track record (no migration), P7.2 project templates (no migration), P7.3 scope change requests (one migration), P7.4 verified portfolio (opt-in, small migration). Deferred: completion certificate, requirement Q&A.
 - `docs/research/STANDOUT_INPUT.md` still missing (NEEDS_YOU #2); to be merged when it arrives.
+
+### P7.1 Track record — done (2026-12-04)
+
+- Built: `TrackRecordService` (counts from completed engagements: completed, first-round acceptances, on time out of those with a deadline, requirements accepted), returned as `trackRecord` on the programmer profile (own and public), the applicant list (with a `record` sort key) and application details. No migration.
+- UI: "Track record" card on the programmer profile; a "Track record" row on application details; a compact line under the rating in the comparison table (no eighth column, which overflowed at 1280). `DLSummaryRow` now wraps long values instead of squeezing the label (found in the 360 check).
+- Tests: backend 700/700 (4 new); Flutter 106/106 (4 new, goldens unchanged); analyzer 24 (baseline); web build OK.
+- Runtime: programmer profile 1280 and home 360 dark; customer compare 1280 and application details 360 light. Each role signed in on its first attempt. Shots in `docs/design/after/p7/`.
