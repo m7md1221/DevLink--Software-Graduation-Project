@@ -62,3 +62,9 @@ flutter:
           weight: 600
         - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
           weight: 700
+    # The web engine fetches Roboto from fonts.gstatic.com as its default font unless the app
+    # bundles a family with that name (KI-70). Copied from the Flutter SDK's material_fonts,
+    # Apache License 2.0 (assets/fonts/Roboto-LICENSE.txt). The UI itself uses Plex.
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
