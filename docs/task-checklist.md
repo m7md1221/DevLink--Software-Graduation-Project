@@ -73,6 +73,7 @@ Design: [M2_AUTH_DESIGN.md](M2_AUTH_DESIGN.md) revision 3, **approved 2026-11-03
 | M3.4 | Week 6: reviews with "criteria met n/m"; one message thread per engagement | M3.3 | reviews **done** (2026-12-04, autopilot P2); messages **done** (2026-12-04, autopilot P3) |
 | P7.1 | Standout: programmer track record on profiles and applicants ([STANDOUT_FEATURES.md](STANDOUT_FEATURES.md)) | M3.4 | **done** (2026-12-04, autopilot P7.1) |
 | P7.2 | Standout: project templates in the new-project wizard | M3.1 | **done** (2026-12-04, autopilot P7.2) |
+| P7.3 | Standout: scope change requests with versioned requirements | M3.3 | **done** (2026-12-04, autopilot P7.3) |
 | W7 | Arabic for the key demo screens, demo data, polish | M3.4 | todo |
 | W8 | Testing, report, presentation, buffer | — | todo |
 

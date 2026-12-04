@@ -28,3 +28,7 @@
 The Arabic text of all five templates is already written in `frontend/lib/data/project_templates.dart`
 (`ProjectTemplate.ar`). The wizard calls `template.text('en')` for now; P8 passes the app language instead.
 The UI strings around the picker ("Start from a template (optional)", the hint and "Template added…") still need Arabic.
+
+## Scope changes (P7.3)
+
+All strings in `frontend/lib/widgets/dl/scope_change_widgets.dart` (section, statuses, dialog) and the server's timeline and notification texts for scope changes ("Scope version N agreed by both parties: …") still need Arabic. Amounts and day counts follow the bidi rule (isolated LTR).
