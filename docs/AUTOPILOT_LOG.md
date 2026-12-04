@@ -1,5 +1,36 @@
 # Autopilot log
 
+## Summary (2026-12-05)
+
+**Done:** all ten phases on `feature/clear-scope` (nothing merged into `main`).
+- P1 tour fixes
+- P2 double-blind reviews
+- P3 engagement messages
+- P4 private document links and an offline web build
+- P5 development fallback removed, plus the role checklist
+- P6 standout research
+- P7 four standout features: track record, project templates, scope change requests, verified portfolio
+- P8 English/Arabic switch with right-to-left layout
+- P9 coherent demo data (`tools/seed-demo.sql`)
+- P10 final regression, video tours and [FINAL_REPORT.md](FINAL_REPORT.md)
+
+The last run passed every test: backend 711/711, Flutter 121/121, analyzer 21 (24 at the start). Five migrations were applied to the dev database, each after a verified backup.
+
+**Not done:**
+- Arabic is incomplete (KI-78), and all of it needs a native speaker's review.
+- Admin screens were not checked in the browser after P4, and the admin video is from 2026-12-03.
+- The programmer tour skips the apply form's third step.
+- No push messaging (KI-76) and no payments.
+
+**Needs you:** [NEEDS_YOU.md](NEEDS_YOU.md):
+- #1 FFmpeg for MP4
+- #3 one admin sign-in, then clear `.local/captures/STOP-admin`
+- #5 the customer's say on portfolio entries
+- #6 Arabic as default and `flutter_localizations`
+- #7 confirm the demo data as the customer
+
+**Last pushed commit:** `bf4842b` (this summary follows in the next commit). The API runs on http://localhost:5133 and the web app on http://localhost:5200. Both were left running.
+
 Instructions: [AUTOPILOT.md](AUTOPILOT.md). Decisions for the owner: [NEEDS_YOU.md](NEEDS_YOU.md).
 
 Branch `feature/clear-scope`; start commit `37343d0` (2026-12-03). Baselines: Flutter analyzer 34 issues, 93 Flutter tests.
