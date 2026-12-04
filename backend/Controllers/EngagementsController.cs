@@ -15,14 +15,16 @@ namespace Controllers
         private readonly ReviewService _reviews;
         private readonly MessageService _messages;
         private readonly ScopeChangeService _changes;
+        private readonly PortfolioService _portfolio;
         private readonly ICurrentUser _currentUser;
 
-        public EngagementsController(EngagementService engagements, ReviewService reviews, MessageService messages, ScopeChangeService changes, ICurrentUser currentUser)
+        public EngagementsController(EngagementService engagements, ReviewService reviews, MessageService messages, ScopeChangeService changes, PortfolioService portfolio, ICurrentUser currentUser)
         {
             _engagements = engagements;
             _reviews = reviews;
             _messages = messages;
             _changes = changes;
+            _portfolio = portfolio;
             _currentUser = currentUser;
         }
 
@@ -110,6 +112,18 @@ namespace Controllers
         [EnableRateLimiting(RateLimitPolicies.ScopeChangeWrite)]
         public async Task<IActionResult> WithdrawScopeChange(int id, int changeId) =>
             Reply(await _changes.Withdraw(id, changeId, CallerId));
+
+        // Verified portfolio: the programmer of a completed engagement shows or hides it on their profile.
+        [HttpPut("{id}/portfolio")]
+        [Authorize(Policy = AuthPolicies.ProgrammerOnly)]
+        [EnableRateLimiting(RateLimitPolicies.PortfolioWrite)]
+        public async Task<IActionResult> ShowInPortfolio(int id, [FromBody] PortfolioInput input) =>
+            Reply(await _portfolio.Show(id, CallerId, input));
+
+        [HttpDelete("{id}/portfolio")]
+        [Authorize(Policy = AuthPolicies.ProgrammerOnly)]
+        [EnableRateLimiting(RateLimitPolicies.PortfolioWrite)]
+        public async Task<IActionResult> HideFromPortfolio(int id) => Reply(await _portfolio.Hide(id, CallerId));
 
         [HttpPost("{id}/cancellation")]
         [Authorize(Policy = AuthPolicies.MemberOnly)]

@@ -492,6 +492,7 @@ namespace Services
                     postCount = postCount,
                     reviews = await ReviewService.ProfileAsync(_context, user.Id, DateTime.UtcNow),
                     trackRecord = (await TrackRecordService.ForAsync(_context, user.Id)).Dto(),
+                    portfolio = await PortfolioService.ForAsync(_context, user.Id),
                     createdAt = p.CreatedAt
                 };
             }

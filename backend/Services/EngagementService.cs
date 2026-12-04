@@ -419,6 +419,7 @@ namespace Services
                 criteriaTotal = e.CriteriaTotal,
                 criteriaAccepted = accepted,
                 criteriaMet = e.CriteriaMet,
+                portfolio = await PortfolioService.StateAsync(_context, e, callerId),
                 scopeVersion = 1 + await _context.EngagementChangeRequests.CountAsync(c => c.EngagementId == e.Id && c.Status == ScopeChangeStatuses.Accepted),
                 reviews = ReviewService.Section(e, callerId, IsParty(e, callerId), id => NameOf(id), DateTime.UtcNow),
                 cancellation = e.CancellationRequestedBy == null && e.Status != EngagementStatuses.Cancelled ? null : new

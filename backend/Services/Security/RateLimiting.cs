@@ -24,6 +24,7 @@ namespace Services.Security
         public const string MessageWrite = "message-write";
         public const string MessageRead = "message-read";
         public const string ScopeChangeWrite = "scope-change-write";
+        public const string PortfolioWrite = "portfolio-write";
 
         // name → (config key, default permits, default window)
         public static readonly IReadOnlyDictionary<string, (string Key, int Permits, TimeSpan Window)> Defaults =
@@ -38,7 +39,8 @@ namespace Services.Security
                 [ReviewWrite] = ("ReviewWrite", 10, TimeSpan.FromMinutes(15)),
                 [MessageWrite] = ("MessageWrite", 20, TimeSpan.FromMinutes(1)),
                 [MessageRead] = ("MessageRead", 120, TimeSpan.FromMinutes(1)),
-                [ScopeChangeWrite] = ("ScopeChangeWrite", 20, TimeSpan.FromMinutes(15))
+                [ScopeChangeWrite] = ("ScopeChangeWrite", 20, TimeSpan.FromMinutes(15)),
+                [PortfolioWrite] = ("PortfolioWrite", 30, TimeSpan.FromMinutes(15))
             };
     }
 
