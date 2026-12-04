@@ -65,7 +65,8 @@ namespace Controllers
                 avatarUrl = profile.ProfileImage != null ? _media.AvatarUrl(profile.UserId) : null,
                 createdAt = profile.CreatedAt,
                 completedEngagements = await EngagementService.CompletedFor(_context, profile.UserId).ToListAsync(),
-                reviews = await ReviewService.ProfileAsync(_context, profile.UserId, DateTime.UtcNow)
+                reviews = await ReviewService.ProfileAsync(_context, profile.UserId, DateTime.UtcNow),
+                trackRecord = (await TrackRecordService.ForAsync(_context, profile.UserId)).Dto()
             });
         }
 

@@ -491,6 +491,7 @@ namespace Services
                     avatarUrl = p.ProfileImage != null ? _media.AvatarUrl(user.Id) : null,
                     postCount = postCount,
                     reviews = await ReviewService.ProfileAsync(_context, user.Id, DateTime.UtcNow),
+                    trackRecord = (await TrackRecordService.ForAsync(_context, user.Id)).Dto(),
                     createdAt = p.CreatedAt
                 };
             }

@@ -327,6 +327,7 @@ namespace Services
                 .Where(p => programmerIds.Contains(p.UserId))
                 .ToDictionaryAsync(p => p.UserId);
             var reviews = await ReviewService.SummariesAsync(_context, programmerIds, DateTime.UtcNow);
+            var records = await TrackRecordService.ForAsync(_context, programmerIds);
 
             var rows = applications.Select(a =>
             {
@@ -337,6 +338,7 @@ namespace Services
                     Coverage = coverage[a.Id],
                     Rating = reviews[a.ProgrammerId].Average,
                     RatingCount = reviews[a.ProgrammerId].Count,
+                    TrackRecord = records[a.ProgrammerId],
                     Verified = profile?.IsVerified == true,
                     Name = profile?.Nickname ?? "Programmer",
                     HasImage = profile?.ProfileImage != null
@@ -354,6 +356,9 @@ namespace Services
                 "amount" => descending ? rows.OrderByDescending(r => r.Application.Price ?? decimal.MaxValue) : rows.OrderBy(r => r.Application.Price ?? decimal.MaxValue),
                 "duration" => descending ? rows.OrderByDescending(r => r.Application.DurationDays ?? int.MaxValue) : rows.OrderBy(r => r.Application.DurationDays ?? int.MaxValue),
                 "rating" => ascending ? rows.OrderBy(r => r.Rating ?? -1) : rows.OrderByDescending(r => r.Rating ?? -1),
+                "record" => ascending
+                    ? rows.OrderBy(r => r.TrackRecord.Completed).ThenBy(r => r.TrackRecord.FirstRound)
+                    : rows.OrderByDescending(r => r.TrackRecord.Completed).ThenByDescending(r => r.TrackRecord.FirstRound),
                 "verified" => ascending ? rows.OrderBy(r => r.Verified) : rows.OrderByDescending(r => r.Verified),
                 _ => descending ? rows.OrderByDescending(r => r.Application.CreatedAt) : rows.OrderBy(r => r.Application.CreatedAt)
             };
@@ -372,6 +377,7 @@ namespace Services
                 coverage = CoverageJson(r.Coverage, total),
                 rating = r.Rating,
                 ratingCount = r.RatingCount,
+                trackRecord = r.TrackRecord.Dto(),
                 isVerified = r.Verified
             }).ToList());
         }
@@ -402,6 +408,7 @@ namespace Services
                 isVerified = profile?.IsVerified == true,
                 rating = reviews.Average,
                 ratingCount = reviews.Count,
+                trackRecord = (await TrackRecordService.ForAsync(_context, application.ProgrammerId)).Dto(),
                 status = application.Status,
                 submittedAt = application.CreatedAt,
                 amount = application.Price,
