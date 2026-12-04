@@ -55,6 +55,7 @@ builder.Services.AddScoped<ProjectService>();
 builder.Services.AddScoped<EngagementService>();
 builder.Services.AddScoped<ReviewService>();
 builder.Services.AddScoped<MessageService>();
+builder.Services.AddScoped<ScopeChangeService>();
 
 // ============================================================
 // Security foundation (M2.2): CORS allowlist, log-level guard,

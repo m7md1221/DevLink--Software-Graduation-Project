@@ -162,7 +162,7 @@ namespace Services
                 return EngagementOutcome.Invalid($"Add an overall note of {DeliveryNoteMin}–{DeliveryNoteMax} characters.");
 
             var items = input.Items ?? new List<DeliveryItemInput>();
-            var byId = e.Criteria.ToDictionary(c => c.Id);
+            var byId = e.Criteria.Where(c => c.Status != EngagementCriterionStatuses.Removed).ToDictionary(c => c.Id);
             if (items.Any(i => !byId.ContainsKey(i.CriterionId))) return EngagementOutcome.Invalid("An answer refers to a requirement that isn't in this engagement.");
             if (items.GroupBy(i => i.CriterionId).Any(g => g.Count() > 1)) return EngagementOutcome.Invalid("Answer each requirement once.");
 
@@ -173,7 +173,7 @@ namespace Services
             }
 
             // Every requirement not yet accepted needs an answer; on the first delivery that is all of them.
-            var open = e.Criteria.Where(c => c.Status != EngagementCriterionStatuses.Accepted).OrderBy(c => c.SortOrder).ToList();
+            var open = e.Criteria.Where(c => c.Status is not (EngagementCriterionStatuses.Accepted or EngagementCriterionStatuses.Removed)).OrderBy(c => c.SortOrder).ToList();
             foreach (var c in open)
             {
                 var item = items.FirstOrDefault(i => i.CriterionId == c.Id);
@@ -262,7 +262,7 @@ namespace Services
                 e.Status = EngagementStatuses.Completed;
                 e.CompletedAt = now;
                 // A waived requirement was accepted without being met.
-                e.CriteriaMet = e.Criteria.Count(c => !c.Waived);
+                e.CriteriaMet = e.Criteria.Count(c => !c.Waived && c.Status != EngagementCriterionStatuses.Removed);
                 var post = await _context.Posts.FirstOrDefaultAsync(p => p.Id == e.PostId);
                 if (post != null) post.CompletedAt = now;
 
@@ -419,6 +419,7 @@ namespace Services
                 criteriaTotal = e.CriteriaTotal,
                 criteriaAccepted = accepted,
                 criteriaMet = e.CriteriaMet,
+                scopeVersion = 1 + await _context.EngagementChangeRequests.CountAsync(c => c.EngagementId == e.Id && c.Status == ScopeChangeStatuses.Accepted),
                 reviews = ReviewService.Section(e, callerId, IsParty(e, callerId), id => NameOf(id), DateTime.UtcNow),
                 cancellation = e.CancellationRequestedBy == null && e.Status != EngagementStatuses.Cancelled ? null : new
                 {
@@ -427,7 +428,8 @@ namespace Services
                     reason = e.CancellationReason,
                     requestedAt = e.CancellationRequestedAt
                 },
-                criteria = e.Criteria.OrderBy(c => c.SortOrder).Select(c =>
+                // Removed requirements stay in the scope change history, not in the working list.
+                criteria = e.Criteria.Where(c => c.Status != EngagementCriterionStatuses.Removed).OrderBy(c => c.SortOrder).Select(c =>
                 {
                     var latest = deliveries.SelectMany(d => d.Items.Select(i => (d.Round, i))).Where(x => x.i.CriterionId == c.Id)
                         .OrderByDescending(x => x.Round).Select(x => x.i).FirstOrDefault();

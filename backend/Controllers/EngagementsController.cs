@@ -14,13 +14,15 @@ namespace Controllers
         private readonly EngagementService _engagements;
         private readonly ReviewService _reviews;
         private readonly MessageService _messages;
+        private readonly ScopeChangeService _changes;
         private readonly ICurrentUser _currentUser;
 
-        public EngagementsController(EngagementService engagements, ReviewService reviews, MessageService messages, ICurrentUser currentUser)
+        public EngagementsController(EngagementService engagements, ReviewService reviews, MessageService messages, ScopeChangeService changes, ICurrentUser currentUser)
         {
             _engagements = engagements;
             _reviews = reviews;
             _messages = messages;
+            _changes = changes;
             _currentUser = currentUser;
         }
 
@@ -79,6 +81,35 @@ namespace Controllers
         [HttpGet("messages/unread")]
         [Authorize(Policy = AuthPolicies.MemberOnly)]
         public async Task<IActionResult> UnreadMessages() => Ok(await _messages.Unread(CallerId));
+
+        // Scope changes: either party proposes, the other accepts or declines; parties (and admins, for reading) only.
+        [HttpGet("{id}/changes")]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
+        public async Task<IActionResult> ScopeChanges(int id) => Reply(await _changes.List(id, CallerId, _currentUser.IsAdmin));
+
+        [HttpPost("{id}/changes")]
+        [Authorize(Policy = AuthPolicies.NonAdmin)]
+        [EnableRateLimiting(RateLimitPolicies.ScopeChangeWrite)]
+        public async Task<IActionResult> ProposeScopeChange(int id, [FromBody] ScopeChangeInput input) =>
+            Reply(await _changes.Propose(id, CallerId, input));
+
+        [HttpPost("{id}/changes/{changeId}/accept")]
+        [Authorize(Policy = AuthPolicies.NonAdmin)]
+        [EnableRateLimiting(RateLimitPolicies.ScopeChangeWrite)]
+        public async Task<IActionResult> AcceptScopeChange(int id, int changeId) =>
+            Reply(await _changes.Decide(id, changeId, CallerId, accept: true));
+
+        [HttpPost("{id}/changes/{changeId}/decline")]
+        [Authorize(Policy = AuthPolicies.NonAdmin)]
+        [EnableRateLimiting(RateLimitPolicies.ScopeChangeWrite)]
+        public async Task<IActionResult> DeclineScopeChange(int id, int changeId) =>
+            Reply(await _changes.Decide(id, changeId, CallerId, accept: false));
+
+        [HttpPost("{id}/changes/{changeId}/withdraw")]
+        [Authorize(Policy = AuthPolicies.NonAdmin)]
+        [EnableRateLimiting(RateLimitPolicies.ScopeChangeWrite)]
+        public async Task<IActionResult> WithdrawScopeChange(int id, int changeId) =>
+            Reply(await _changes.Withdraw(id, changeId, CallerId));
 
         [HttpPost("{id}/cancellation")]
         [Authorize(Policy = AuthPolicies.MemberOnly)]
