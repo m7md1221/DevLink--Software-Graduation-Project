@@ -8,6 +8,7 @@ import '../Common/application_details_page.dart';
 import '../../theme/dl_context.dart';
 import '../../widgets/dl/dl_components.dart';
 import '../../widgets/dl/dl_brand.dart';
+import '../../widgets/dl/track_record_widgets.dart';
 
 /// The owner's applicants side by side. Sorting is the customer's choice; there is no ranking.
 class CompareApplicantsPage extends StatefulWidget {
@@ -161,6 +162,21 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
     );
   }
 
+  // The review average, with the track record underneath once the programmer has completed projects.
+  Widget _ratingCell(Map<String, dynamic> r) {
+    final rating = r['rating'] == null ? 'New' : '${(r['rating'] as num).toStringAsFixed(1)}/5 (${r['ratingCount'] ?? 0})';
+    final record = (r['trackRecord'] as Map?)?.cast<String, dynamic>();
+    if (((record?['completed'] as num?) ?? 0) == 0) return Text(rating);
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text(rating),
+        Text(trackRecordLabel(record, compact: true), style: context.tt.bodySmall?.copyWith(color: context.cs.onSurfaceVariant)),
+      ],
+    );
+  }
+
   Widget _table(ThemeData theme) {
     final scheme = theme.colorScheme;
     return Container(
@@ -203,7 +219,7 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
                       DataCell(Text(coverageLabel(r['coverage'] as Map<String, dynamic>?))),
                       DataCell(Text(formatBudget((r['amount'] as num?)?.toDouble(), (r['amount'] as num?)?.toDouble()))),
                       DataCell(Text(formatDeadline(r['durationDays'] as int?))),
-                      DataCell(Text(r['rating'] == null ? 'New' : '${(r['rating'] as num).toStringAsFixed(1)}/5 (${r['ratingCount'] ?? 0})')),
+                      DataCell(_ratingCell(r)),
                       DataCell(r['isVerified'] == true
                           ? const DLStatusChip(label: 'Verified', icon: Icons.verified_outlined, kind: DLChipKind.info)
                           : Text('—', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant))),
