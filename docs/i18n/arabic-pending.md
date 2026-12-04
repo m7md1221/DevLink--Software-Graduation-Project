@@ -22,3 +22,9 @@
 | Profile setup, photo picker error | تعذّر اختيار الصورة: $e | We couldn't open that photo. Try another file. (the raw exception text is no longer shown) |
 | Programmer setup, CV picker error | تعذّر اختيار الـ CV: $e | We couldn't open that CV. Try another file. |
 | Programmer setup, certificate picker error | تعذّر اختيار الشهادة: $e | We couldn't open that certificate. Try another file. |
+
+## Project templates (P7.2)
+
+The Arabic text of all five templates is already written in `frontend/lib/data/project_templates.dart`
+(`ProjectTemplate.ar`). The wizard calls `template.text('en')` for now; P8 passes the app language instead.
+The UI strings around the picker ("Start from a template (optional)", the hint and "Template added…") still need Arabic.
