@@ -4,6 +4,7 @@ import '../../services/media_url.dart';
 import '../../models/post_model.dart';
 import '../../services/post_service.dart';
 import '../../services/engagement_service.dart';
+import '../../widgets/dl/portfolio_widgets.dart';
 import '../../widgets/dl/review_widgets.dart';
 import '../../widgets/dl/engagement_widgets.dart';
 import '../../widgets/theme_toggle.dart';
@@ -37,6 +38,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
   List<PostModel> _posts = [];
   List<UserSearchResult> _suggestedPeople = [];
   List<Map<String, dynamic>> _completed = [];
+  List<Map<String, dynamic>> _portfolio = [];
   bool _isLoading = true;
 
   @override
@@ -54,11 +56,12 @@ class _UserProfilePageState extends State<UserProfilePage> {
     );
 
     final people = await PostService.searchUsers(query: 'a');
-    final completed = profile?.userType == 'Programmer' ? await EngagementService.completedFor(widget.userId) : <Map<String, dynamic>>[];
+    final record = profile?.userType == 'Programmer' ? await EngagementService.recordFor(widget.userId) : null;
 
     if (!mounted) return;
     setState(() {
-      _completed = completed;
+      _completed = record?.completed ?? [];
+      _portfolio = record?.portfolio ?? [];
       _profile = profile;
       _posts = posts;
       _suggestedPeople = people.where((p) => p.userId != widget.userId).take(4).toList();
@@ -190,6 +193,13 @@ class _UserProfilePageState extends State<UserProfilePage> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg),
                     child: DLProfileReviews(reviews: _profile!.reviews),
+                  ),
+                ],
+                if (_portfolio.isNotEmpty) ...[
+                  const SizedBox(height: DevLinkTokens.spaceLg),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg),
+                    child: DLPortfolio(entries: _portfolio),
                   ),
                 ],
                 if (_completed.isNotEmpty) ...[

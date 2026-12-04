@@ -5,6 +5,7 @@ import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
 import '../../widgets/dl/engagement_widgets.dart';
 import '../../widgets/dl/message_widgets.dart';
+import '../../widgets/dl/portfolio_widgets.dart';
 import '../../widgets/dl/review_widgets.dart';
 import '../../widgets/dl/scope_change_widgets.dart';
 import '../Customer/review_delivery_page.dart';
@@ -239,6 +240,15 @@ class _EngagementPageState extends State<EngagementPage> {
           Text('Messages', style: theme.textTheme.titleMedium),
           const SizedBox(height: DevLinkTokens.spaceMd),
           DLMessageThread(engagementId: widget.engagementId, otherName: '$other'),
+        ],
+        if ((e['portfolio'] as Map?)?.cast<String, dynamic>() case final portfolio?) ...[
+          const SizedBox(height: DevLinkTokens.spaceXl),
+          DLPortfolioToggle(
+            key: ValueKey('portfolio-${portfolio['listed']}'),
+            engagementId: widget.engagementId,
+            state: portfolio,
+            onChanged: _load,
+          ),
         ],
         if ((e['reviews'] as Map?)?.cast<String, dynamic>() case final reviews?) ...[
           const SizedBox(height: DevLinkTokens.spaceXl),

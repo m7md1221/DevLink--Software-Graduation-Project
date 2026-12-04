@@ -114,6 +114,18 @@ class EngagementService {
   static Future<ProjectResponse> adminCancel(int id, String reason) =>
       _send(http.post(_uri('/$id/admin-cancel'), headers: _json, body: jsonEncode({'reason': reason.trim()})));
 
+  static Future<ProjectResponse> showInPortfolio(int id, String note) =>
+      _send(http.put(_uri('/$id/portfolio'), headers: _json, body: jsonEncode({'note': note.trim()})));
+
+  static Future<ProjectResponse> hideFromPortfolio(int id) => _send(http.delete(_uri('/$id/portfolio')));
+
+  /// A programmer's completed engagements and verified portfolio, from their public profile.
+  static Future<({List<Map<String, dynamic>> completed, List<Map<String, dynamic>> portfolio})> recordFor(int programmerId) async {
+    final result = await _send(http.get(Uri.parse('${ApiConfig.baseUrl}/api/ProgrammerProfile/$programmerId')));
+    List<Map<String, dynamic>> list(String key) => result.ok ? ((result.body[key] as List?) ?? []).cast<Map<String, dynamic>>() : [];
+    return (completed: list('completedEngagements'), portfolio: list('portfolio'));
+  }
+
   /// A programmer's completed engagements, from their public profile.
   static Future<List<Map<String, dynamic>>> completedFor(int programmerId) async {
     final result = await _send(http.get(Uri.parse('${ApiConfig.baseUrl}/api/ProgrammerProfile/$programmerId')));

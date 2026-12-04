@@ -14,6 +14,7 @@ import '../../widgets/dl/dl_components.dart';
 import '../../widgets/dl/dl_widgets.dart';
 import '../../widgets/dl/engagement_widgets.dart';
 import '../../widgets/dl/review_widgets.dart';
+import '../../widgets/dl/portfolio_widgets.dart';
 import '../../widgets/dl/track_record_widgets.dart';
 
 class ProgrammerDashboardPage extends StatefulWidget {
@@ -360,6 +361,10 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
                       ),
                       const SizedBox(height: DevLinkTokens.spaceXl),
                       DLTrackRecord(record: (_profile?['trackRecord'] as Map?)?.cast<String, dynamic>()),
+                      if (DLPortfolio.from(_profile?['portfolio']) case final portfolio when portfolio.isNotEmpty) ...[
+                        const SizedBox(height: DevLinkTokens.spaceLg),
+                        DLPortfolio(entries: portfolio),
+                      ],
                       const SizedBox(height: DevLinkTokens.spaceXl),
                       DLProfileReviews(reviews: (_profile?['reviews'] as Map?)?.cast<String, dynamic>()),
                       const SizedBox(height: DevLinkTokens.spaceXl),
