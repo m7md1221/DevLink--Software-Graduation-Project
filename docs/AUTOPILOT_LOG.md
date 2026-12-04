@@ -106,3 +106,12 @@ Branch `feature/clear-scope`; start commit `37343d0` (2026-12-03). Baselines: Fl
 ### P7 summary
 
 Four standout features shipped: track record, project templates, scope change requests, verified portfolio. Two migrations (`AddEngagementChangeRequests`, `AddEngagementPortfolio`), each after a verified backup. P7 used all 8 screenshots in `docs/design/after/p7/`.
+
+### P8 Arabic — done with gaps (2026-12-05)
+
+- Built: EN/AR switch next to the theme button, remembered per device; Arabic turns the app RTL without losing the navigation stack. `tr()`/`trf()`/`ltr()` in `lib/l10n/language.dart`; ~510 Arabic entries in `lib/l10n/ar.dart` (all plain UI strings in pages and widgets, the shared formatters, track record, scope change and portfolio labels, project templates). Numbers, money, dates and counts are isolated LTR (bidi rule).
+- Method: a script wrapped the literals and adjusted consts; `dart fix` restored the consts that could stay. It also tried to add `google_sign_in_web: any` to `pubspec.yaml` and touched `pubspec.lock`; both were reverted at once (no package or lockfile change).
+- Found and fixed during the check: money lost its "$" after the bidi change (a `$$` in a script replacement); caught by the new test and the goldens.
+- Tests: Flutter 121/121 (4 new; 20 sign-in/welcome goldens updated for the new button, English screens otherwise unchanged); analyzer 21 (baseline 24); web build OK. Backend unchanged (711/711 from P7.4).
+- Runtime: programmer in Arabic, dark, 1280 and 360: home and an engagement read right-to-left with Arabic labels; money and dates stay LTR. The customer attempt stopped at the password field check before anything was sent (NEEDS_YOU #7).
+- Open: KI-78 (about 45 interpolated strings, API messages and Material labels still English; mixed-direction user text), NEEDS_YOU #6 (default language, `flutter_localizations`), native review of all Arabic.
