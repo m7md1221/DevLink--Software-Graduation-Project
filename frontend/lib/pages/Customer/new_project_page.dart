@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../data/project_templates.dart';
 import '../../services/project_service.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
@@ -50,7 +51,65 @@ class _NewProjectPageState extends State<NewProjectPage> {
   bool _submitting = false;
   Timer? _debounce;
 
+  String? _templateId;
+
   bool get _editing => widget.projectId != null;
+
+  // Fills only what the customer has not written yet; requirements already typed are kept.
+  void _useTemplate(ProjectTemplate template) {
+    final t = template.text('en');
+    void fill(TextEditingController c, String v) {
+      if (c.text.trim().isEmpty) c.text = v;
+    }
+
+    setState(() {
+      _templateId = template.id;
+      fill(_title, t.title);
+      fill(_problem, t.problem);
+      fill(_users, t.users);
+      for (final blank in _criteria.where((c) => c.controller.text.trim().isEmpty).toList()) {
+        _criteria.remove(blank);
+        blank.controller.dispose();
+      }
+      final existing = _criteria.map((c) => c.controller.text.trim()).toSet();
+      for (final c in t.criteria) {
+        if (_criteria.length >= 20) break;
+        if (!existing.contains(c)) _criteria.add(_CriterionField(c));
+      }
+      _fieldErrors = {};
+    });
+  }
+
+  Widget _templates(ThemeData theme) {
+    final scheme = theme.colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Start from a template (optional)', style: theme.textTheme.titleSmall),
+        const SizedBox(height: DevLinkTokens.spaceXs),
+        Text('Fills the empty fields with a typical brief and its requirements. Budget and deadline stay yours to set.',
+            style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+        const SizedBox(height: DevLinkTokens.spaceSm),
+        Wrap(
+          spacing: DevLinkTokens.spaceSm,
+          runSpacing: DevLinkTokens.spaceSm,
+          children: [
+            for (final template in projectTemplates)
+              ChoiceChip(
+                label: Text(template.text('en').name),
+                selected: _templateId == template.id,
+                onSelected: (_) => _useTemplate(template),
+              ),
+          ],
+        ),
+        if (_templateId != null) ...[
+          const SizedBox(height: DevLinkTokens.spaceSm),
+          Text('Template added. Change anything that does not match your business.',
+              style: theme.textTheme.bodySmall?.copyWith(color: scheme.primary)),
+        ],
+      ],
+    );
+  }
 
   @override
   void initState() {
@@ -337,6 +396,10 @@ class _NewProjectPageState extends State<NewProjectPage> {
             errorKey: 'title',
             maxLength: 120,
           ),
+          if (!_editing) ...[
+            const SizedBox(height: DevLinkTokens.spaceLg),
+            _templates(theme),
+          ],
         ],
       );
 
