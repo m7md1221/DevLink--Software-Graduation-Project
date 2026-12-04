@@ -601,7 +601,6 @@ namespace Services
             foreach (var app in applications)
             {
                 var programmer = await _context.ProgrammerProfiles.FirstOrDefaultAsync(pp => pp.UserId == app.ProgrammerId);
-                var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == app.ProgrammerId);
 
                 result.Add(new
                 {
@@ -614,7 +613,6 @@ namespace Services
                     programmerIsVerified = programmer?.IsVerified ?? false,
                     programmerHasImage = programmer?.ProfileImage != null,
                     programmerAvatarUrl = programmer?.ProfileImage != null ? _media.AvatarUrl(app.ProgrammerId) : null,
-                    email = user?.Email ?? "",
                     proposal = app.Proposal,
                     price = app.Price,
                     duration = app.Duration,
