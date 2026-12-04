@@ -76,3 +76,11 @@ Branch `feature/clear-scope`; start commit `37343d0` (2026-12-03). Baselines: Fl
 - UI: "Track record" card on the programmer profile; a "Track record" row on application details; a compact line under the rating in the comparison table (no eighth column, which overflowed at 1280). `DLSummaryRow` now wraps long values instead of squeezing the label (found in the 360 check).
 - Tests: backend 700/700 (4 new); Flutter 106/106 (4 new, goldens unchanged); analyzer 24 (baseline); web build OK.
 - Runtime: programmer profile 1280 and home 360 dark; customer compare 1280 and application details 360 light. Each role signed in on its first attempt. Shots in `docs/design/after/p7/`.
+
+### P7.2 Project templates — done (2026-12-04)
+
+- Built: five bilingual starting briefs (`lib/data/project_templates.dart`) offered on step 1 of a new project; they fill only empty fields and add five requirements each; budget and deadline stay empty. Frontend only, no API change, no migration.
+- Fixed during the check: the confirmation was a snackbar that covered the wizard's Next button; it is now an inline note.
+- Tests: Flutter 110/110 (4 new, one checks every template against the readiness rules in both languages); analyzer 24; web build OK. Backend unchanged (700/700 from P7.1).
+- Runtime: customer, light and dark, 360 and 1280: template picked, title and the five requirements filled, no project submitted. One sign-in per run, each first time.
+- Screens: P7 keeps at most 8 in `docs/design/after/p7/` (6 used); P7.3 and P7.4 add one each, the rest stay in `.local/`.
