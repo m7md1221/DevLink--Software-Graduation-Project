@@ -11,7 +11,7 @@ Branch `feature/clear-scope`; start commit `37343d0` (2026-12-03). Baselines: Fl
 | P1 Tour fixes | done | `60b8a6e`…`b80cbae` | KI-74 partly resolved; KI-75 |
 | P2 Reviews | done | `cb47ad6`…`8a1df23` | migration `AddEngagementReviews` applied after a verified backup |
 | P3 Messaging | done | `9eb33e7`…`c9ba271` | migration `AddEngagementMessages` applied after a verified backup; KI-76 |
-| P4 KI-69, KI-70 | todo | | |
+| P4 KI-69, KI-70 | done | `3ff3ee5`…`77fbd9a` | admin browser click pending (NEEDS_YOU #3) |
 | P5 M2.13, M2.14 | todo | | |
 | P6 Standout research | todo | | |
 | P7 Standout features | todo | | |
@@ -46,3 +46,12 @@ Branch `feature/clear-scope`; start commit `37343d0` (2026-12-03). Baselines: Fl
 - Runtime: customer (light) sent a message on the carpentry engagement, HTML was refused with a clear error; programmer (dark) saw "1 unread message" on the home badge and "1 new message" in Active work, read it, replied, and the badge cleared; the customer's open page showed the reply through polling. 5 JPEGs in `design/after/p3/`.
 - Environment: Flutter must run from `C:/flutter-3.47.9`; the 3.38.7 on PATH re-resolves and rewrites `pubspec.lock` and the plugin registrants. That happened once in this session and was restored; the lockfile is unchanged. The old `.local/captures/STOP` (2026-12-03, before P1) was renamed to `STOP.resolved-2026-12-04`, since P1 and P2 signed in fine afterwards.
 - Open: KI-76 (polling, no edit/delete). Seeded engagement 5 shows dental-clinic requirements on a carpentry project (P9 rebuilds the seed).
+
+### P4 KI-69, KI-70 — done (2026-12-04)
+
+- Session restarted mid-phase (machine restart: Docker Desktop, API and web server were down); started Docker Desktop, the API and the web server again. No work lost.
+- Built: CV/certificate buttons on the programmer dashboard and admin verification details open single-use links (`POST …/{cv,certificate}/link`); direct-URL helpers removed. Web demo build is `flutter build web --no-web-resources-cdn`; Roboto bundled from the Flutter SDK (Apache 2.0) so the engine stops fetching it. README documents the offline build.
+- Tests: Flutter 102/102 (3 new link tests); analyzer 24; web build OK. Backend not changed (790/790 from P3; link routes covered by T_DL_01–08).
+- Runtime: with every non-local request blocked, the app loads and renders (1280 light, 360 dark); before the change it fetched CanvasKit and Roboto from Google. Only `accounts.google.com` (Google sign-in) remains. 2 JPEGs in `design/after/p4/`.
+- Not confirmed: the admin "View CV" click. The admin sign-in in the browser did not complete (one attempt, no retry; account fine: Active, 0 failures). `.local/captures/STOP-admin` blocks further admin sign-ins until the owner clears it (NEEDS_YOU #3). The dev programmer has no CV, so the dashboard button could not be clicked without changing data.
+- Note for later phases: the web server is `node .local/tools/serve_web.mjs <repo>/frontend/build/web 5200`; the API is `dotnet run --launch-profile http` in `backend/`.
