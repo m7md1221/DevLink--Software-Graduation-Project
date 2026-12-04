@@ -14,10 +14,10 @@ Branch `feature/clear-scope`; start commit `37343d0` (2026-12-03). Baselines: Fl
 | P4 KI-69, KI-70 | done | `3ff3ee5`…`77fbd9a` | admin browser click pending (NEEDS_YOU #3) |
 | P5 M2.13, M2.14 | done | `df2b071`…`e83b61f` | KI-53 closed; customer/admin browser sign-in pending (NEEDS_YOU #3, #4) |
 | P6 Standout research | done | see entry | picked: track record, templates, scope changes, verified portfolio |
-| P7 Standout features | todo | | |
-| P8 Arabic | todo | | |
-| P9 Demo data | todo | | |
-| P10 Final pass | todo | | |
+| P7 Standout features | done | `9a2806d`…`4177884` | track record, templates, scope changes, verified portfolio; two migrations after verified backups; NEEDS_YOU #5 |
+| P8 Arabic | done with gaps | `16b8987`…`5c9737a` | KI-78; NEEDS_YOU #6, #7 |
+| P9 Demo data | done | `eb0526d`…`b29892c` | `tools/seed-demo.sql`; browser check incomplete (KI-79) |
+| P10 Final pass | done | see entry | regression green; tours re-recorded; FINAL_REPORT.md |
 
 ## Entries
 
@@ -122,3 +122,11 @@ Four standout features shipped: track record, project templates, scope change re
 - DB: backup `devlink-db-2026-12-05/DevLink-pre-p9-seed.bak` (CHECKDB clean, VERIFYONLY ok, SHA-256 `928bd172…a9b5` equal in container and host). Ran twice on a throwaway restore (26 posts, 52 requirements, 21 applications, 7 engagements, 6 deliveries, 4 reviews, 4 messages both times; copy dropped), then on DevLink; CHECKDB clean after. No requirement outside the clinic projects mentions patients any more.
 - Tests: no app code changed in P9 (backend 711/711 and Flutter 121/121 from P8 stand; full regression in P10).
 - Runtime: incomplete. Programmer light and customer light stopped at the password field check (nothing submitted); programmer dark signed in but the step looked for the wrong label. One attempt per role, no retries (KI-79).
+
+### P10 Final pass — done (2026-12-05)
+
+- Regression: backend 711/711 (5 m 53 s), Flutter 121/121, analyzer 21, web build from P8 (no client code changed since). Secret and attribution scans clean.
+- Video tours (read-only) in `.local/videos/` with `CHAPTERS.md`: 1-signed-out (1:12), 2-customer (4:10), 3-programmer (2:32), 5-extra (0:24) re-recorded on the P9 data; 4-admin kept from 2026-12-03 (admin sign-ins paused, NEEDS_YOU #3). The 12-03 versions are in `.local/videos/2026-12-03/`. Row counts of the main tables are the same before and after (26 posts, 21 applications, 7 engagements, 6 deliveries, 4 messages, 1 scope change, 4 reviews, 1 portfolio entry); viewing marks messages read and sign-ins add session rows.
+- Tour script: sign-in now types more slowly, reads the field after the last key and waits for the login answer. A dry run (dummy credentials, nothing submitted) passed for both roles, then every real sign-in succeeded at once (programmer once; customer twice, because the first take missed every "Active work" step and was recorded again). Its finder also accepts a button whose name starts with a badge count: "Active work" reads "1 Active work 1 unread message" when there are unread messages. That explains the P9 miss.
+- Skipped in the programmer tour: the apply form's third step (a click timed out; the stall was cut) and the Arabic switch (the programmer profile has no language button; added to KI-78 with the English sidebar labels seen in Arabic mode).
+- Docs: `TEST_REPORT.md` (final regression section), `FINAL_REPORT.md` (architecture, security, features, standout features, results, limitations, 10-minute demo script).
