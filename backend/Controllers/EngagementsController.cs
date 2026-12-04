@@ -125,6 +125,17 @@ namespace Controllers
         [EnableRateLimiting(RateLimitPolicies.PortfolioWrite)]
         public async Task<IActionResult> HideFromPortfolio(int id) => Reply(await _portfolio.Hide(id, CallerId));
 
+        // The customer's say: keep this project off the programmer's portfolio, or allow it again.
+        [HttpPut("{id}/portfolio/hidden")]
+        [Authorize(Policy = AuthPolicies.CustomerOnly)]
+        [EnableRateLimiting(RateLimitPolicies.PortfolioWrite)]
+        public async Task<IActionResult> CustomerHidePortfolio(int id) => Reply(await _portfolio.SetCustomerHidden(id, CallerId, true));
+
+        [HttpDelete("{id}/portfolio/hidden")]
+        [Authorize(Policy = AuthPolicies.CustomerOnly)]
+        [EnableRateLimiting(RateLimitPolicies.PortfolioWrite)]
+        public async Task<IActionResult> CustomerAllowPortfolio(int id) => Reply(await _portfolio.SetCustomerHidden(id, CallerId, false));
+
         [HttpPost("{id}/cancellation")]
         [Authorize(Policy = AuthPolicies.MemberOnly)]
         public async Task<IActionResult> RequestCancellation(int id, [FromBody] ReasonInput input) =>

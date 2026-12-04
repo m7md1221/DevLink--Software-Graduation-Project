@@ -228,6 +228,9 @@ namespace DotnetAPI.Migrations
                     b.Property<int?>("DurationDays")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("PortfolioHiddenAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("PostId")
                         .HasColumnType("int");
 

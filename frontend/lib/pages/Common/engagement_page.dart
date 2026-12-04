@@ -244,12 +244,20 @@ class _EngagementPageState extends State<EngagementPage> {
         ],
         if ((e['portfolio'] as Map?)?.cast<String, dynamic>() case final portfolio?) ...[
           const SizedBox(height: DevLinkTokens.spaceXl),
-          DLPortfolioToggle(
-            key: ValueKey('portfolio-${portfolio['listed']}'),
-            engagementId: widget.engagementId,
-            state: portfolio,
-            onChanged: _load,
-          ),
+          if (portfolio['role'] == 'customer')
+            DLCustomerPortfolioChoice(
+              key: ValueKey('portfolio-customer-${portfolio['hiddenByCustomer']}'),
+              engagementId: widget.engagementId,
+              state: portfolio,
+              onChanged: _load,
+            )
+          else
+            DLPortfolioToggle(
+              key: ValueKey('portfolio-${portfolio['listed']}-${portfolio['hiddenByCustomer']}'),
+              engagementId: widget.engagementId,
+              state: portfolio,
+              onChanged: _load,
+            ),
         ],
         if ((e['reviews'] as Map?)?.cast<String, dynamic>() case final reviews?) ...[
           const SizedBox(height: DevLinkTokens.spaceXl),

@@ -41,6 +41,8 @@ namespace Services
         {
             var (e, refusal) = await OwnCompletedAsync(id, callerId);
             if (refusal != null) return refusal;
+            if (e!.PortfolioHiddenAt != null)
+                return EngagementOutcome.Conflict("The customer chose to keep this project off portfolios.");
 
             var note = PlainText.Clean(input.Note);
             if (note.Length > NoteMax) return EngagementOutcome.Invalid($"Keep the note to {NoteMax} characters.");
@@ -73,19 +75,52 @@ namespace Services
             return EngagementOutcome.Ok("", new { message = "Removed from your profile.", listed = false });
         }
 
-        /// <summary>The caller's own listing state for one engagement, or null when it can't be listed.</summary>
+        /// <summary>The customer keeps a completed engagement off portfolios (hide) or allows it again.</summary>
+        public async Task<EngagementOutcome> SetCustomerHidden(int id, int callerId, bool hidden)
+        {
+            var e = await _context.Engagements.FirstOrDefaultAsync(x => x.Id == id);
+            if (e == null) return EngagementOutcome.NotFound;
+            if (e.CustomerId != callerId)
+                return new EngagementOutcome(EngagementResult.Forbidden, "Only the customer of this engagement can change this.");
+            if (e.Status != EngagementStatuses.Completed)
+                return EngagementOutcome.Conflict("Only completed engagements can appear in a portfolio.");
+
+            if (hidden != (e.PortfolioHiddenAt != null))
+            {
+                e.PortfolioHiddenAt = hidden ? DateTime.UtcNow : null;
+                try
+                {
+                    await _context.SaveChangesAsync();
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    return EngagementOutcome.Conflict("This engagement just changed. Reload and try again.");
+                }
+            }
+            return EngagementOutcome.Ok("", new
+            {
+                message = hidden ? "This project is hidden from the programmer's portfolio." : "The programmer may show this project in their portfolio.",
+                hiddenByCustomer = hidden
+            });
+        }
+
+        /// <summary>The caller's portfolio state for one completed engagement, or null when it doesn't apply.</summary>
         public static async Task<object?> StateAsync(AppDbContext context, Engagement e, int callerId)
         {
-            if (e.ProgrammerId != callerId || e.Status != EngagementStatuses.Completed) return null;
+            if (e.Status != EngagementStatuses.Completed || (e.ProgrammerId != callerId && e.CustomerId != callerId)) return null;
             var entry = await context.EngagementPortfolioEntries.AsNoTracking().FirstOrDefaultAsync(p => p.EngagementId == e.Id);
-            return new { listed = entry != null, note = entry?.Note };
+            var hidden = e.PortfolioHiddenAt != null;
+            // The customer sees whether it is listed, never the programmer's note.
+            if (e.CustomerId == callerId) return new { role = "customer", listed = entry != null, hiddenByCustomer = hidden };
+            return new { role = "programmer", listed = entry != null, note = entry?.Note, hiddenByCustomer = hidden };
         }
 
         /// <summary>A programmer's listed engagements with the requirements the customer accepted, newest first.</summary>
         public static async Task<List<object>> ForAsync(AppDbContext context, int programmerId)
         {
             var rows = await context.EngagementPortfolioEntries.AsNoTracking()
-                .Where(p => p.ProgrammerId == programmerId && p.Engagement!.Status == EngagementStatuses.Completed && p.Engagement.ProgrammerId == programmerId)
+                .Where(p => p.ProgrammerId == programmerId && p.Engagement!.Status == EngagementStatuses.Completed && p.Engagement.ProgrammerId == programmerId
+                            && p.Engagement.PortfolioHiddenAt == null)
                 .Select(p => new
                 {
                     p.EngagementId,

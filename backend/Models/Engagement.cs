@@ -91,6 +91,9 @@ namespace DataBase.Models
 
         public DateTime? CancelledAt { get; set; }
 
+        // Set when the customer keeps this project off the programmer's portfolio; the programmer's own entry is kept.
+        public DateTime? PortfolioHiddenAt { get; set; }
+
         // Two requests that read the same version cannot both change the engagement.
         [Timestamp]
         public byte[] RowVersion { get; set; } = Array.Empty<byte>();

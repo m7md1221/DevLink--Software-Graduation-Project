@@ -305,7 +305,7 @@ namespace DevLink.Api.Tests
                 .ToList();
 
             Assert.Empty(missing);
-            Assert.Equal(109, Actions().Count()); // project routes: 4 for Clear Scope, 3 for applications; 20 for engagements (reviews, messages, scope changes, portfolio)
+            Assert.Equal(111, Actions().Count()); // project routes: 4 for Clear Scope, 3 for applications; 22 for engagements (reviews, messages, scope changes, portfolio and the customer's hide)
         }
 
         [Fact]

@@ -83,5 +83,36 @@ void main() {
       expect(requests.last.method, 'DELETE');
       expect(changes, 2);
     });
+
+    testWidgets('when the customer hid the project the programmer sees why and cannot list it', (tester) async {
+      await tester.pumpWidget(host(DLPortfolioToggle(
+          engagementId: 2, state: const {'role': 'programmer', 'listed': false, 'hiddenByCustomer': true}, onChanged: () {})));
+      expect(find.textContaining('The customer chose to keep this project off portfolios'), findsOneWidget);
+      expect(find.text('Show on my profile'), findsNothing);
+      expect(find.byType(TextField), findsNothing);
+    });
+
+    testWidgets('the customer hides a project and can allow it again', (tester) async {
+      var changes = 0;
+      await tester.pumpWidget(host(DLCustomerPortfolioChoice(
+          engagementId: 2, state: const {'role': 'customer', 'listed': true, 'hiddenByCustomer': false}, onChanged: () => changes++)));
+      expect(find.text('The programmer shows this project in their portfolio.'), findsOneWidget);
+      expect(find.textContaining('Your name, the amount and your messages are never shown'), findsOneWidget);
+
+      await tester.tap(find.text('Hide from portfolio'));
+      await tester.pumpAndSettle();
+      expect(requests.single.method, 'PUT');
+      expect(requests.single.url.path, '/api/Engagements/2/portfolio/hidden');
+      expect(changes, 1);
+
+      await tester.pumpWidget(host(DLCustomerPortfolioChoice(
+          key: const ValueKey('hidden'), engagementId: 2, state: const {'role': 'customer', 'listed': true, 'hiddenByCustomer': true}, onChanged: () => changes++)));
+      expect(find.text('Hidden'), findsOneWidget);
+      await tester.tap(find.text('Allow in portfolio'));
+      await tester.pumpAndSettle();
+      expect(requests.last.method, 'DELETE');
+      expect(requests.last.url.path, '/api/Engagements/2/portfolio/hidden');
+      expect(changes, 2);
+    });
   });
 }

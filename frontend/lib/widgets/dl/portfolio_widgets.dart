@@ -102,6 +102,7 @@ class _DLPortfolioToggleState extends State<DLPortfolioToggle> {
   bool _busy = false;
 
   bool get _listed => widget.state['listed'] == true;
+  bool get _hidden => widget.state['hiddenByCustomer'] == true;
 
   @override
   void dispose() {
@@ -141,8 +142,16 @@ class _DLPortfolioToggleState extends State<DLPortfolioToggle> {
             "The customer's name, the amount and your messages stay private."),
             style: muted,
           ),
+          if (_hidden) ...[
+            const SizedBox(height: DevLinkTokens.spaceMd),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(Icons.visibility_off_rounded, size: 18, color: context.cs.onSurfaceVariant),
+              const SizedBox(width: DevLinkTokens.spaceSm),
+              Expanded(child: Text(tr("The customer chose to keep this project off portfolios, so it isn't shown on your profile."), style: context.tt.bodyMedium)),
+            ]),
+          ],
           const SizedBox(height: DevLinkTokens.spaceMd),
-          TextField(
+          if (!_hidden) TextField(
             controller: _note,
             maxLength: 300,
             maxLines: 3,
@@ -150,11 +159,83 @@ class _DLPortfolioToggleState extends State<DLPortfolioToggle> {
             decoration: InputDecoration(labelText: tr('What you did (optional)')),
           ),
           Wrap(spacing: DevLinkTokens.spaceSm, runSpacing: DevLinkTokens.spaceSm, children: [
-            FilledButton(
+            if (!_hidden) FilledButton(
               onPressed: _busy ? null : () => _save(true),
-              child: Text(_listed ? 'Save note' : 'Show on my profile'),
+              child: Text(_listed ? tr('Save note') : tr('Show on my profile')),
             ),
             if (_listed) OutlinedButton(onPressed: _busy ? null : () => _save(false), child: Text(tr('Remove from profile'))),
+          ]),
+        ],
+      ),
+    );
+  }
+}
+
+/// On a completed engagement, the customer's say over the programmer's portfolio. Listing is allowed by
+/// default because an entry never names the customer; the customer can hide it at any time.
+class DLCustomerPortfolioChoice extends StatefulWidget {
+  final int engagementId;
+  final Map<String, dynamic> state;
+  final VoidCallback onChanged;
+
+  const DLCustomerPortfolioChoice({super.key, required this.engagementId, required this.state, required this.onChanged});
+
+  @override
+  State<DLCustomerPortfolioChoice> createState() => _DLCustomerPortfolioChoiceState();
+}
+
+class _DLCustomerPortfolioChoiceState extends State<DLCustomerPortfolioChoice> {
+  bool _busy = false;
+
+  bool get _hidden => widget.state['hiddenByCustomer'] == true;
+  bool get _listed => widget.state['listed'] == true;
+
+  Future<void> _set(bool hidden) async {
+    setState(() => _busy = true);
+    final result = await EngagementService.setPortfolioHidden(widget.engagementId, hidden);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(result.message)));
+    if (result.ok) widget.onChanged();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = context.tt.bodySmall?.copyWith(color: context.cs.onSurfaceVariant);
+    final String status;
+    if (_hidden) {
+      status = tr("Hidden: this project doesn't appear in the programmer's portfolio.");
+    } else if (_listed) {
+      status = tr('The programmer shows this project in their portfolio.');
+    } else {
+      status = tr('The programmer may show this project in their portfolio.');
+    }
+    return DLCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: DevLinkTokens.spaceSm,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(tr("Programmer's portfolio"), style: context.tt.titleSmall),
+              if (_hidden) DLStatusChip(label: tr('Hidden'), icon: Icons.visibility_off_rounded, kind: DLChipKind.neutral),
+            ],
+          ),
+          const SizedBox(height: DevLinkTokens.spaceXs),
+          Text(status, style: context.tt.bodyMedium),
+          const SizedBox(height: DevLinkTokens.spaceXs),
+          Text(
+            tr("An entry shows the project title and the requirements you accepted. Your name, the amount and your messages are never shown."),
+            style: muted,
+          ),
+          const SizedBox(height: DevLinkTokens.spaceMd),
+          Wrap(spacing: DevLinkTokens.spaceSm, runSpacing: DevLinkTokens.spaceSm, children: [
+            OutlinedButton.icon(
+              onPressed: _busy ? null : () => _set(!_hidden),
+              icon: Icon(_hidden ? Icons.visibility_rounded : Icons.visibility_off_rounded),
+              label: Text(_hidden ? tr('Allow in portfolio') : tr('Hide from portfolio')),
+            ),
           ]),
         ],
       ),

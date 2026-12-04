@@ -120,6 +120,10 @@ class EngagementService {
 
   static Future<ProjectResponse> hideFromPortfolio(int id) => _send(http.delete(_uri('/$id/portfolio')));
 
+  /// The customer keeps a completed engagement off the programmer's portfolio, or allows it again.
+  static Future<ProjectResponse> setPortfolioHidden(int id, bool hidden) =>
+      _send(hidden ? http.put(_uri('/$id/portfolio/hidden')) : http.delete(_uri('/$id/portfolio/hidden')));
+
   /// A programmer's completed engagements and verified portfolio, from their public profile.
   static Future<({List<Map<String, dynamic>> completed, List<Map<String, dynamic>> portfolio})> recordFor(int programmerId) async {
     final result = await _send(http.get(Uri.parse('${ApiConfig.baseUrl}/api/ProgrammerProfile/$programmerId')));
