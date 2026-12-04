@@ -13,7 +13,7 @@ Branch `feature/clear-scope`; start commit `37343d0` (2026-12-03). Baselines: Fl
 | P3 Messaging | done | `9eb33e7`…`c9ba271` | migration `AddEngagementMessages` applied after a verified backup; KI-76 |
 | P4 KI-69, KI-70 | done | `3ff3ee5`…`77fbd9a` | admin browser click pending (NEEDS_YOU #3) |
 | P5 M2.13, M2.14 | done | `df2b071`…`e83b61f` | KI-53 closed; customer/admin browser sign-in pending (NEEDS_YOU #3, #4) |
-| P6 Standout research | todo | | |
+| P6 Standout research | done | see entry | picked: track record, templates, scope changes, verified portfolio |
 | P7 Standout features | todo | | |
 | P8 Arabic | todo | | |
 | P9 Demo data | todo | | |
@@ -63,3 +63,9 @@ Branch `feature/clear-scope`; start commit `37343d0` (2026-12-03). Baselines: Fl
 - Runtime: API started with `Auth__EnforceAuthorization=false` on purpose: tokenless requests 401, no `X-DevLink-Auth` header, sign-up without proof 400, no fallback log lines. Programmer signed in (dark) and home/profile load. Customer sign-in did not complete (first login after a cold API start; no retry; account fine) — `STOP-customer`, NEEDS_YOU #4. Capture scripts now wait for the login answer (up to 30 s).
 - Environment: after the machine restart `devlink-sql-test` had to be started again (`docker start`).
 - Open: KI-77 (ids the app still sends are ignored; cleanup later).
+
+### P6 Standout research — done (2026-12-04, about 25 minutes)
+
+- Wrote `docs/STANDOUT_FEATURES.md`: Upwork, Fiverr, Freelancer.com, Toptal, Mostaql and Khamsat compared on how work is agreed and accepted and how reputation is shown; six candidates ranked by user value, uniqueness and effort; sources listed (forum and review sources marked anecdotal).
+- Picked for P7, in order: P7.1 track record (no migration), P7.2 project templates (no migration), P7.3 scope change requests (one migration), P7.4 verified portfolio (opt-in, small migration). Deferred: completion certificate, requirement Q&A.
+- `docs/research/STANDOUT_INPUT.md` still missing (NEEDS_YOU #2); to be merged when it arrives.
