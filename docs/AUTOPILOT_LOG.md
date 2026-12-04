@@ -12,7 +12,7 @@ Branch `feature/clear-scope`; start commit `37343d0` (2026-12-03). Baselines: Fl
 | P2 Reviews | done | `cb47ad6`…`8a1df23` | migration `AddEngagementReviews` applied after a verified backup |
 | P3 Messaging | done | `9eb33e7`…`c9ba271` | migration `AddEngagementMessages` applied after a verified backup; KI-76 |
 | P4 KI-69, KI-70 | done | `3ff3ee5`…`77fbd9a` | admin browser click pending (NEEDS_YOU #3) |
-| P5 M2.13, M2.14 | todo | | |
+| P5 M2.13, M2.14 | done | `df2b071`…`e83b61f` | KI-53 closed; customer/admin browser sign-in pending (NEEDS_YOU #3, #4) |
 | P6 Standout research | todo | | |
 | P7 Standout features | todo | | |
 | P8 Arabic | todo | | |
@@ -55,3 +55,11 @@ Branch `feature/clear-scope`; start commit `37343d0` (2026-12-03). Baselines: Fl
 - Runtime: with every non-local request blocked, the app loads and renders (1280 light, 360 dark); before the change it fetched CanvasKit and Roboto from Google. Only `accounts.google.com` (Google sign-in) remains. 2 JPEGs in `design/after/p4/`.
 - Not confirmed: the admin "View CV" click. The admin sign-in in the browser did not complete (one attempt, no retry; account fine: Active, 0 failures). `.local/captures/STOP-admin` blocks further admin sign-ins until the owner clears it (NEEDS_YOU #3). The dev programmer has no CV, so the dashboard button could not be clicked without changing data.
 - Note for later phases: the web server is `node .local/tools/serve_web.mjs <repo>/frontend/build/web 5200`; the API is `dotnet run --launch-profile http` in `backend/`.
+
+### P5 M2.13, M2.14 — done (2026-12-04)
+
+- Built: development fallback removed (`LegacyFallback`, the `Auth:EnforceAuthorization` switch, its monitor and response header); strict policies only, with a new `NonAdmin`; the caller id always comes from the token; images need a signature or a token; sign-up/reset need the proof token. KI-53 closed: the applications list no longer contains applicant emails. `docs/ROLE_CHECKLIST.md` (manual checks per role, two-tab checks). README and partner setup no longer mention the switch.
+- Tests: backend 696/696 in enforced mode (94 fallback tests removed; former non-loopback classes now run with the old switch still set to false and assert 401); affected classes re-run after the KI-53 change, 90/90. Frontend unchanged (Flutter 102/102, analyzer 24 from P4).
+- Runtime: API started with `Auth__EnforceAuthorization=false` on purpose: tokenless requests 401, no `X-DevLink-Auth` header, sign-up without proof 400, no fallback log lines. Programmer signed in (dark) and home/profile load. Customer sign-in did not complete (first login after a cold API start; no retry; account fine) — `STOP-customer`, NEEDS_YOU #4. Capture scripts now wait for the login answer (up to 30 s).
+- Environment: after the machine restart `devlink-sql-test` had to be started again (`docker start`).
+- Open: KI-77 (ids the app still sends are ignored; cleanup later).
