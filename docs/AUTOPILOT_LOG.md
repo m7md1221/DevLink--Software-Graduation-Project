@@ -115,3 +115,10 @@ Four standout features shipped: track record, project templates, scope change re
 - Tests: Flutter 121/121 (4 new; 20 sign-in/welcome goldens updated for the new button, English screens otherwise unchanged); analyzer 21 (baseline 24); web build OK. Backend unchanged (711/711 from P7.4).
 - Runtime: programmer in Arabic, dark, 1280 and 360: home and an engagement read right-to-left with Arabic labels; money and dates stay LTR. The customer attempt stopped at the password field check before anything was sent (NEEDS_YOU #7).
 - Open: KI-78 (about 45 interpolated strings, API messages and Material labels still English; mixed-direction user text), NEEDS_YOU #6 (default language, `flutter_localizations`), native review of all Arabic.
+
+### P9 Demo data — done, browser check incomplete (2026-12-05)
+
+- Built: `tools/seed-demo.sql`, synthetic and safe to run again. It fixes the projects that carried the dental clinic's requirements (pharmacy, carpentry, juice bar, olive oil) and five mismatched proposals, adds a revision round on the cafe QR engagement, and adds three Arabic projects: open with two applicants, open without applicants, and completed with Arabic reviews (Hala). Every stage now has an example.
+- DB: backup `devlink-db-2026-12-05/DevLink-pre-p9-seed.bak` (CHECKDB clean, VERIFYONLY ok, SHA-256 `928bd172…a9b5` equal in container and host). Ran twice on a throwaway restore (26 posts, 52 requirements, 21 applications, 7 engagements, 6 deliveries, 4 reviews, 4 messages both times; copy dropped), then on DevLink; CHECKDB clean after. No requirement outside the clinic projects mentions patients any more.
+- Tests: no app code changed in P9 (backend 711/711 and Flutter 121/121 from P8 stand; full regression in P10).
+- Runtime: incomplete. Programmer light and customer light stopped at the password field check (nothing submitted); programmer dark signed in but the step looked for the wrong label. One attempt per role, no retries (KI-79).
