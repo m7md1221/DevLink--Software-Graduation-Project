@@ -17,6 +17,8 @@ namespace DataBase.Models
         public const string InReview = "InReview";
         public const string NeedsRevision = "NeedsRevision";
         public const string Accepted = "Accepted";
+        // Taken out by an accepted scope change; kept so the earlier version can still be read.
+        public const string Removed = "Removed";
     }
 
     public static class DeliveryClaims
@@ -98,6 +100,7 @@ namespace DataBase.Models
         public ICollection<EngagementEvent> Events { get; set; } = new List<EngagementEvent>();
         public ICollection<EngagementReview> Reviews { get; set; } = new List<EngagementReview>();
         public ICollection<EngagementMessage> Messages { get; set; } = new List<EngagementMessage>();
+        public ICollection<EngagementChangeRequest> ChangeRequests { get; set; } = new List<EngagementChangeRequest>();
     }
 
     /// <summary>A plain-text message between the two parties of an engagement.</summary>
@@ -255,5 +258,72 @@ namespace DataBase.Models
         public string Message { get; set; } = "";
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    }
+    public static class ScopeChangeKinds
+    {
+        public const string Add = "Add";
+        public const string Edit = "Edit";
+        public const string Remove = "Remove";
+        // Amount or deadline only; no requirement changes.
+        public const string Terms = "Terms";
+        public static readonly string[] All = { Add, Edit, Remove, Terms };
+    }
+
+    public static class ScopeChangeStatuses
+    {
+        public const string Pending = "Pending";
+        public const string Accepted = "Accepted";
+        public const string Declined = "Declined";
+        public const string Withdrawn = "Withdrawn";
+    }
+
+    /// <summary>A proposed change to an engagement's agreed scope; it applies only when the other party accepts it.</summary>
+    public class EngagementChangeRequest
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public int EngagementId { get; set; }
+
+        [ForeignKey(nameof(EngagementId))]
+        public Engagement? Engagement { get; set; }
+
+        public int RequestedBy { get; set; }
+
+        [Required]
+        [MaxLength(10)]
+        public string Kind { get; set; } = ScopeChangeKinds.Add;
+
+        // The requirement edited or removed; null for Add and Terms.
+        public int? CriterionId { get; set; }
+
+        [MaxLength(300)]
+        public string? Text { get; set; }
+
+        // The wording before an edit or removal, so the history reads on its own.
+        [MaxLength(300)]
+        public string? OldText { get; set; }
+
+        [Column(TypeName = "decimal(12,2)")]
+        public decimal? NewAmount { get; set; }
+
+        public int? ExtraDays { get; set; }
+
+        [Required]
+        [MaxLength(500)]
+        public string Reason { get; set; } = "";
+
+        [Required]
+        [MaxLength(12)]
+        public string Status { get; set; } = ScopeChangeStatuses.Pending;
+
+        public int? DecidedBy { get; set; }
+
+        // The scope version this change produced, set when accepted.
+        public int? ScopeVersion { get; set; }
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        public DateTime? DecidedAt { get; set; }
     }
 }

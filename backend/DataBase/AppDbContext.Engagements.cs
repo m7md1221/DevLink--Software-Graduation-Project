@@ -13,6 +13,7 @@ namespace DataBase
         public DbSet<EngagementReview> EngagementReviews { get; set; }
         public DbSet<EngagementMessage> EngagementMessages { get; set; }
         public DbSet<EngagementMessageRead> EngagementMessageReads { get; set; }
+        public DbSet<EngagementChangeRequest> EngagementChangeRequests { get; set; }
 
         private static void ConfigureEngagements(ModelBuilder modelBuilder)
         {
@@ -85,6 +86,14 @@ namespace DataBase
                 .OnDelete(DeleteBehavior.Cascade).HasConstraintName("FK_EngagementMessageReads_Engagements");
             read.HasOne<User>().WithMany().HasForeignKey(r => r.UserId)
                 .OnDelete(DeleteBehavior.NoAction).HasConstraintName("FK_EngagementMessageReads_Users");
+
+            var change = modelBuilder.Entity<EngagementChangeRequest>();
+            change.ToTable("EngagementChangeRequests");
+            change.HasIndex(c => new { c.EngagementId, c.Status });
+            change.HasOne(c => c.Engagement).WithMany(e => e.ChangeRequests).HasForeignKey(c => c.EngagementId)
+                .OnDelete(DeleteBehavior.Cascade).HasConstraintName("FK_EngagementChangeRequests_Engagements");
+            change.HasOne<User>().WithMany().HasForeignKey(c => c.RequestedBy)
+                .OnDelete(DeleteBehavior.NoAction).HasConstraintName("FK_EngagementChangeRequests_Users_Requester");
         }
     }
 }

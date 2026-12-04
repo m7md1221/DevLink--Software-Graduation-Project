@@ -271,6 +271,73 @@ namespace DotnetAPI.Migrations
                     b.ToTable("Engagements", (string)null);
                 });
 
+            modelBuilder.Entity("DataBase.Models.EngagementChangeRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("CriterionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DecidedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DecidedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EngagementId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ExtraDays")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<decimal?>("NewAmount")
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<string>("OldText")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("RequestedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ScopeVersion")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("nvarchar(12)");
+
+                    b.Property<string>("Text")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequestedBy");
+
+                    b.HasIndex("EngagementId", "Status");
+
+                    b.ToTable("EngagementChangeRequests", (string)null);
+                });
+
             modelBuilder.Entity("DataBase.Models.EngagementCriterion", b =>
                 {
                     b.Property<int>("Id")
@@ -1364,6 +1431,25 @@ namespace DotnetAPI.Migrations
                     b.Navigation("Post");
                 });
 
+            modelBuilder.Entity("DataBase.Models.EngagementChangeRequest", b =>
+                {
+                    b.HasOne("DataBase.Models.Engagement", "Engagement")
+                        .WithMany("ChangeRequests")
+                        .HasForeignKey("EngagementId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_EngagementChangeRequests_Engagements");
+
+                    b.HasOne("DataBase.User", null)
+                        .WithMany()
+                        .HasForeignKey("RequestedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_EngagementChangeRequests_Users_Requester");
+
+                    b.Navigation("Engagement");
+                });
+
             modelBuilder.Entity("DataBase.Models.EngagementCriterion", b =>
                 {
                     b.HasOne("DataBase.Models.Engagement", "Engagement")
@@ -1657,6 +1743,8 @@ namespace DotnetAPI.Migrations
 
             modelBuilder.Entity("DataBase.Models.Engagement", b =>
                 {
+                    b.Navigation("ChangeRequests");
+
                     b.Navigation("Criteria");
 
                     b.Navigation("Deliveries");
