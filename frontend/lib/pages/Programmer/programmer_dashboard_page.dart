@@ -67,6 +67,16 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
     await showSignOutDialog(context);
   }
 
+  Future<void> _openDocument(String kind, String label) async {
+    final link = await ApiService.programmerDocumentLink(widget.userId, kind);
+    if (!mounted) return;
+    if (!link.success) {
+      _showSnack(link.message, isError: true);
+      return;
+    }
+    await _openUrl(link.data!['url'] as String, label);
+  }
+
   Future<void> _openUrl(String url, String label) async {
     try {
       final uri = Uri.parse(url);
@@ -359,7 +369,7 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
                               hasFile: _profile?['hasCV'] == true,
                               fileName: _profile?['cvName'] ?? 'cv.pdf',
                               isLoading: _isUploadingCv || _isPickingCv,
-                              onView: () => _openUrl(ApiService.getProgrammerCvUrl(widget.userId), 'CV'),
+                              onView: () => _openDocument('cv', 'CV'),
                               onUpload: _pickCv,
                               onDelete: _deleteCv,
                             ),
@@ -369,7 +379,7 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
                               hasFile: _profile?['hasCertificate'] == true,
                               fileName: _profile?['certificateName'] ?? 'certificate.pdf',
                               isLoading: _isUploadingCert || _isPickingCert,
-                              onView: () => _openUrl(ApiService.getProgrammerCertificateUrl(widget.userId), 'Certificate'),
+                              onView: () => _openDocument('certificate', 'Certificate'),
                               onUpload: _pickCertificate,
                               onDelete: _deleteCertificate,
                             ),

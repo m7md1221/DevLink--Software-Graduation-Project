@@ -729,12 +729,22 @@ class ApiService {
     return '$baseUrl/api/ProgrammerProfile/$userId/image';
   }
 
-  static String getProgrammerCvUrl(int userId) {
-    return '$baseUrl/api/ProgrammerProfile/$userId/cv';
-  }
-
-  static String getProgrammerCertificateUrl(int userId) {
-    return '$baseUrl/api/ProgrammerProfile/$userId/certificate';
+  /// A short-lived, single-use link to a programmer's 'cv' or 'certificate'. A new browser tab sends no
+  /// token, so documents are opened through these links rather than their direct routes.
+  static Future<ApiResult> programmerDocumentLink(int userId, String kind) async {
+    final label = kind == 'cv' ? 'CV' : 'certificate';
+    try {
+      final response = await http.post(Uri.parse('$baseUrl/api/ProgrammerProfile/$userId/$kind/link'));
+      final body = response.body.isEmpty ? const <String, dynamic>{} : jsonDecode(response.body) as Map<String, dynamic>;
+      final url = body['url'] as String?;
+      if (response.statusCode == 200 && url != null) {
+        return ApiResult(success: true, message: '', data: {'url': url});
+      }
+      final reason = body['message'] ?? body['detail'];
+      return ApiResult(success: false, message: reason is String && reason.isNotEmpty ? reason : "Couldn't open the $label. Please try again.");
+    } catch (_) {
+      return ApiResult(success: false, message: "Couldn't reach DevLink to open the $label. Check your connection and try again.");
+    }
   }
 
   // ============================================================

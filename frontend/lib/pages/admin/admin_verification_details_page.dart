@@ -40,6 +40,16 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
     _isVerified = widget.programmer['isVerified'] == true;
   }
 
+  Future<void> _openDocument(String kind, String label) async {
+    final link = await ApiService.programmerDocumentLink(userId, kind);
+    if (!mounted) return;
+    if (!link.success) {
+      _showSnack(link.message, isError: true);
+      return;
+    }
+    await _openUrl(link.data!['url'] as String, label);
+  }
+
   Future<void> _openUrl(String url, String label) async {
     try {
       final uri = Uri.parse(url);
@@ -589,10 +599,7 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
               label: 'View CV',
               color: context.cs.primary,
               isDark: isDark,
-              onTap: () => _openUrl(
-                ApiService.getProgrammerCvUrl(userId),
-                'CV',
-              ),
+              onTap: () => _openDocument('cv', 'CV'),
             ),
           if (hasCV && hasCertificate) const SizedBox(height: DevLinkTokens.spaceSm),
           if (hasCertificate)
@@ -601,10 +608,7 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
               label: 'View certificate',
               color: context.dl.success,
               isDark: isDark,
-              onTap: () => _openUrl(
-                ApiService.getProgrammerCertificateUrl(userId),
-                'Certificate',
-              ),
+              onTap: () => _openDocument('certificate', 'Certificate'),
             ),
           if (!hasCV && !hasCertificate)
             Container(
