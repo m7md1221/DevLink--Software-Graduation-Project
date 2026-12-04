@@ -27,7 +27,7 @@ namespace DevLink.Api.Tests.Infrastructure
                 ["Auth:CodeFailuresPerIpPerHour"] = "100000"
             };
 
-            foreach (var key in new[] { "Login", "CodeSend", "CodeVerify", "PasswordSet", "GoogleLogin", "ReviewWrite", "MessageWrite", "MessageRead" })
+            foreach (var key in new[] { "Login", "CodeSend", "CodeVerify", "PasswordSet", "GoogleLogin", "ReviewWrite", "MessageWrite", "MessageRead", "ScopeChangeWrite" })
             {
                 settings[$"RateLimits:{key}:PermitLimit"] = "100000";
             }
