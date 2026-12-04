@@ -3,6 +3,20 @@
 **For:** whoever adds the Arabic translation and the language switch.
 **Why this file:** the UI now shows one language at a time. The small Arabic lines that sat under English text were removed in R1 and are kept here, with their English counterpart, so nothing is lost. A native speaker reviews all Arabic before release (DESIGN_SYSTEM.md §7).
 
+## Status after P8 (2026-12-05)
+
+**Built:** an English/Arabic switch (a button labelled "العربية" / "English" next to the theme button on the welcome, sign-in, profile and admin screens), remembered on the device. Arabic turns the whole app right-to-left. Text goes through `tr()` with the dictionary in `frontend/lib/l10n/ar.dart` (about 510 entries: every plain UI string in `lib/pages` and `lib/widgets`, the shared formatters, the project templates). Missing entries fall back to English.
+
+**Bidi rule:** `trf()` and `ltr()` wrap numbers, money, dates and counts in a left-to-right isolate (U+2066 … U+2069), so "$300–500", "15/12/2026" and "2/5" never reorder inside Arabic sentences. A test checks this.
+
+**Still English in Arabic mode (to do):**
+- About 45 strings built with interpolation (counts in headers, some status lines) in 31 files, and a few `a ? 'x' : 'y'` choices. Find them with `grep -rnE "(Text\(|label: |title: |message: )'[^']*\\$" frontend/lib`.
+- Messages written by the API (errors, timeline entries, notifications).
+- Material's built-in labels (date picker, "Paste", back-button tooltips): Arabic for those needs `flutter_localizations`, a new dependency that changes the lockfile, so it was not added (NEEDS_YOU #6).
+- Content people write (project titles, messages) keeps its own language; English text inside the RTL layout can show its final full stop on the left (KI-78).
+
+**Review:** all Arabic in `ar.dart` was written by the autopilot and needs a native speaker's pass before release.
+
 ## Removed from screens (R1)
 
 | Where it was | English shown now | Arabic (removed) | Note |
