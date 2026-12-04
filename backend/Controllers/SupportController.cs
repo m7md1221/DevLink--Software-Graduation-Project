@@ -28,7 +28,7 @@ namespace Controllers
         // Customers and programmers (D-7). With a token, the sender comes from the account; client values are ignored (Q4).
         [HttpPost]
         [AllowSuspended]
-        [Authorize(Policy = AuthPolicies.NonAdminOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.NonAdmin)]
         public async Task<IActionResult> SendMessage(
             [FromBody] SupportMessageDto model)
         {
@@ -50,7 +50,7 @@ namespace Controllers
             }
             else
             {
-                model.UserId = _currentUser.ResolveUserId(model.UserId);
+                model.UserId = _currentUser.UserId;
             }
 
             if (string.IsNullOrWhiteSpace(model.Name) ||
@@ -136,7 +136,7 @@ namespace Controllers
         }
 
         [HttpGet("all")]
-        [Authorize(Policy = AuthPolicies.AdminOrDevFallback)] // M2.7a: Admin token (dev fallback: D-1)
+        [Authorize(Policy = AuthPolicies.AdminOnly)] // M2.7a: Admin token (dev fallback: D-1)
         public async Task<IActionResult> GetAllMessages(
             [FromQuery] string? status = null)
         {
@@ -205,7 +205,7 @@ namespace Controllers
 
         [HttpGet("{id}")]
         [AllowSuspended]
-        [Authorize(Policy = AuthPolicies.MemberResourceOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
         public async Task<IActionResult> GetMessage(int id)
         {
             var m = await _context.SupportMessages
@@ -239,7 +239,7 @@ namespace Controllers
         }
 
         [HttpPost("{id}/reply")]
-        [Authorize(Policy = AuthPolicies.AdminOrDevFallback)] // M2.7a: Admin token (dev fallback: D-1)
+        [Authorize(Policy = AuthPolicies.AdminOnly)] // M2.7a: Admin token (dev fallback: D-1)
         public async Task<IActionResult> ReplyToMessage(
             int id,
             [FromBody] ReplyDto model)
@@ -280,7 +280,7 @@ namespace Controllers
         }
 
         [HttpPost("{id}/read")]
-        [Authorize(Policy = AuthPolicies.AdminOrDevFallback)] // M2.7a: Admin token (dev fallback: D-1)
+        [Authorize(Policy = AuthPolicies.AdminOnly)] // M2.7a: Admin token (dev fallback: D-1)
         public async Task<IActionResult> MarkAsRead(int id)
         {
             var msg = await _context.SupportMessages
@@ -307,7 +307,7 @@ namespace Controllers
         }
 
         [HttpDelete("{id}")]
-        [Authorize(Policy = AuthPolicies.AdminOrDevFallback)] // M2.7a: Admin token (dev fallback: D-1)
+        [Authorize(Policy = AuthPolicies.AdminOnly)] // M2.7a: Admin token (dev fallback: D-1)
         public async Task<IActionResult> DeleteMessage(int id)
         {
             var msg = await _context.SupportMessages
@@ -326,10 +326,10 @@ namespace Controllers
 
         [HttpGet("my/{userId}")]
         [AllowSuspended]
-        [Authorize(Policy = AuthPolicies.NonAdminOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.NonAdmin)]
         public async Task<IActionResult> GetMyMessages(int userId)
         {
-            if (_currentUser.ResolveUserId(userId) != userId)
+            if (_currentUser.UserId != userId)
                 return AuthProblem.Forbidden(HttpContext, "You can only view your own messages");
 
             var messages = await _context.SupportMessages
@@ -353,10 +353,10 @@ namespace Controllers
 
         [HttpGet("my/{userId}/unread-count")]
         [AllowSuspended]
-        [Authorize(Policy = AuthPolicies.NonAdminOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.NonAdmin)]
         public async Task<IActionResult> GetUnreadRepliesCount(int userId)
         {
-            if (_currentUser.ResolveUserId(userId) != userId)
+            if (_currentUser.UserId != userId)
                 return AuthProblem.Forbidden(HttpContext, "You can only view your own messages");
 
             var count = await _context.SupportMessages
@@ -370,7 +370,7 @@ namespace Controllers
 
         [HttpPost("{id}/mark-reply-read")]
         [AllowSuspended]
-        [Authorize(Policy = AuthPolicies.NonAdminResourceOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.NonAdmin)]
         public async Task<IActionResult> MarkReplyRead(int id)
         {
             var msg = await _context.SupportMessages

@@ -28,7 +28,7 @@ namespace Controllers
         //   page (1-based) and pageSize (1-50, default 5).
         // A larger limit or pageSize is capped at 50.
         [HttpGet("{userId}")]
-        [Authorize(Policy = AuthPolicies.MemberOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
         public async Task<IActionResult> GetNotifications(
             int userId,
             [FromQuery] int? limit = null,
@@ -36,7 +36,7 @@ namespace Controllers
             [FromQuery] int? page = null,
             [FromQuery] int? pageSize = null)
         {
-            if (_currentUser.ResolveUserId(userId) != userId)
+            if (_currentUser.UserId != userId)
                 return AuthProblem.Forbidden(HttpContext, "You can only view your own notifications");
 
             var cursorStyle = limit != null || before != null;
@@ -82,17 +82,17 @@ namespace Controllers
 
         // Every unread notification of the recipient, not only the ones on the first page.
         [HttpGet("{userId}/unread-count")]
-        [Authorize(Policy = AuthPolicies.MemberOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
         public async Task<IActionResult> GetUnreadCount(int userId)
         {
-            if (_currentUser.ResolveUserId(userId) != userId)
+            if (_currentUser.UserId != userId)
                 return AuthProblem.Forbidden(HttpContext, "You can only view your own notifications");
 
             return Ok(new { count = await _context.Notifications.CountAsync(n => n.UserId == userId && !n.IsRead) });
         }
 
         [HttpPost("{id}/read")]
-        [Authorize(Policy = AuthPolicies.MemberResourceOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
         public async Task<IActionResult> MarkAsRead(int id)
         {
             var notification = await _context.Notifications.FindAsync(id);

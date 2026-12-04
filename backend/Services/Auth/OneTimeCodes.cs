@@ -263,29 +263,6 @@ namespace Services.Auth
                 .ExecuteUpdateAsync(s => s.SetProperty(c => c.ProofConsumedAt, now), cancellationToken) == 1;
         }
 
-        // Development fallback only (C1 case 2): the unchanged app never sends the proof token, so the
-        // latest still-valid proof of this email and purpose is consumed on its behalf.
-        public async Task<bool> ConsumeLatestProofWithoutTokenAsync(string normalizedEmail, string purpose, CancellationToken cancellationToken)
-        {
-            var now = _time.GetUtcNow().UtcDateTime;
-            var emailKey = _keys.CodeEmailKey(normalizedEmail);
-
-            var id = await _db.OneTimeCodes.AsNoTracking()
-                .Where(c => c.EmailKey == emailKey && c.Purpose == purpose && c.ProofTokenHash != null &&
-                            c.ProofConsumedAt == null && c.InvalidatedAt == null && c.ProofExpiresAt > now)
-                .OrderByDescending(c => c.ConsumedAt)
-                .Select(c => (long?)c.Id)
-                .FirstOrDefaultAsync(cancellationToken);
-            if (id == null)
-            {
-                return false;
-            }
-
-            return await _db.OneTimeCodes
-                .Where(c => c.Id == id && c.ProofConsumedAt == null)
-                .ExecuteUpdateAsync(s => s.SetProperty(c => c.ProofConsumedAt, now), cancellationToken) == 1;
-        }
-
         private async Task RateLimitedEventAsync(HttpContext http, DateTime now, string normalizedEmail, string reason, CancellationToken cancellationToken)
         {
             _db.SecurityEvents.Add(_events.Create(http, SecurityEventTypes.RateLimited, SecurityEventOutcome.Blocked, now,

@@ -28,10 +28,10 @@ namespace Controllers
 
         // Self or admin: full. Other members: phone and file names are null, keys kept (design 8 #22, D-5).
         [HttpGet("{userId}")]
-        [Authorize(Policy = AuthPolicies.MemberOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
         public async Task<IActionResult> GetProfile(int userId)
         {
-            var full = _currentUser.ResolveUserId(userId) == userId || _currentUser.IsAdmin;
+            var full = _currentUser.UserId == userId || _currentUser.IsAdmin;
 
             var profile = await _context.ProgrammerProfiles
                 .FirstOrDefaultAsync(p => p.UserId == userId);
@@ -71,7 +71,7 @@ namespace Controllers
 
         // Admin only (D-4).
         [HttpGet("all")]
-        [Authorize(Policy = AuthPolicies.AdminOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.AdminOnly)]
         public async Task<IActionResult> GetAllProgrammers()
         {
             var programmers = await _context.ProgrammerProfiles
@@ -108,11 +108,11 @@ namespace Controllers
         }
 
         [HttpPost]
-        [Authorize(Policy = AuthPolicies.ProgrammerOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.ProgrammerOnly)]
         public async Task<IActionResult> CreateProfile(
             [FromForm] CreateProgrammerProfileDto model)
         {
-            var userId = _currentUser.ResolveUserId(model.UserId) ?? 0;
+            var userId = _currentUser.UserId ?? 0;
 
             if (string.IsNullOrWhiteSpace(model.Nickname) ||
                 string.IsNullOrWhiteSpace(model.PhoneNumber) ||
@@ -273,12 +273,12 @@ namespace Controllers
         }
 
         [HttpPut("{userId}")]
-        [Authorize(Policy = AuthPolicies.ProgrammerOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.ProgrammerOnly)]
         public async Task<IActionResult> UpdateProfile(
             int userId,
             [FromForm] UpdateProgrammerProfileDto model)
         {
-            if (_currentUser.ResolveUserId(userId) != userId)
+            if (_currentUser.UserId != userId)
                 return AuthProblem.Forbidden(HttpContext, "You can only change your own profile");
 
             var profile = await _context.ProgrammerProfiles
@@ -439,11 +439,11 @@ namespace Controllers
         }
 
         [HttpGet("{userId}/cv")]
-        [Authorize(Policy = AuthPolicies.MemberFileOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
         public Task<IActionResult> GetCV(int userId) => DirectDocumentAsync(userId, DocumentKinds.Cv, "No CV found");
 
         [HttpGet("{userId}/certificate")]
-        [Authorize(Policy = AuthPolicies.MemberFileOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
         public Task<IActionResult> GetCertificate(int userId) => DirectDocumentAsync(userId, DocumentKinds.Certificate, "No certificate found");
 
         // ============================================================
@@ -503,12 +503,12 @@ namespace Controllers
         // ============================================================
 
         [HttpPost("{userId}/cv")]
-        [Authorize(Policy = AuthPolicies.ProgrammerOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.ProgrammerOnly)]
         public async Task<IActionResult> UploadCV(
             int userId,
             IFormFile cv)
         {
-            if (_currentUser.ResolveUserId(userId) != userId)
+            if (_currentUser.UserId != userId)
                 return AuthProblem.Forbidden(HttpContext, "You can only change your own profile");
 
             if (cv == null || cv.Length == 0)
@@ -562,10 +562,10 @@ namespace Controllers
         }
 
         [HttpDelete("{userId}/cv")]
-        [Authorize(Policy = AuthPolicies.ProgrammerOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.ProgrammerOnly)]
         public async Task<IActionResult> DeleteCV(int userId)
         {
-            if (_currentUser.ResolveUserId(userId) != userId)
+            if (_currentUser.UserId != userId)
                 return AuthProblem.Forbidden(HttpContext, "You can only change your own profile");
 
             var profile = await _context.ProgrammerProfiles
@@ -605,12 +605,12 @@ namespace Controllers
         // ============================================================
 
         [HttpPost("{userId}/certificate")]
-        [Authorize(Policy = AuthPolicies.ProgrammerOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.ProgrammerOnly)]
         public async Task<IActionResult> UploadCertificate(
             int userId,
             IFormFile certificate)
         {
-            if (_currentUser.ResolveUserId(userId) != userId)
+            if (_currentUser.UserId != userId)
                 return AuthProblem.Forbidden(HttpContext, "You can only change your own profile");
 
             if (certificate == null || certificate.Length == 0)
@@ -669,10 +669,10 @@ namespace Controllers
         }
 
         [HttpDelete("{userId}/certificate")]
-        [Authorize(Policy = AuthPolicies.ProgrammerOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.ProgrammerOnly)]
         public async Task<IActionResult> DeleteCertificate(int userId)
         {
-            if (_currentUser.ResolveUserId(userId) != userId)
+            if (_currentUser.UserId != userId)
                 return AuthProblem.Forbidden(HttpContext, "You can only change your own profile");
 
             var profile = await _context.ProgrammerProfiles
@@ -713,7 +713,7 @@ namespace Controllers
         }
 
         [HttpPost("{userId}/verify")]
-        [Authorize(Policy = AuthPolicies.AdminOrDevFallback)] // M2.7a: Admin token (dev fallback: D-1)
+        [Authorize(Policy = AuthPolicies.AdminOnly)] // M2.7a: Admin token (dev fallback: D-1)
         public async Task<IActionResult> VerifyProgrammer(int userId)
         {
             var profile = await _context.ProgrammerProfiles
@@ -739,7 +739,7 @@ namespace Controllers
         }
 
         [HttpPost("{userId}/unverify")]
-        [Authorize(Policy = AuthPolicies.AdminOrDevFallback)] // M2.7a: Admin token (dev fallback: D-1)
+        [Authorize(Policy = AuthPolicies.AdminOnly)] // M2.7a: Admin token (dev fallback: D-1)
         public async Task<IActionResult> UnverifyProgrammer(int userId)
         {
             var profile = await _context.ProgrammerProfiles

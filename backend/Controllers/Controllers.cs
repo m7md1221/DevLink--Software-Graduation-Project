@@ -26,7 +26,6 @@ namespace Controllers
         private readonly TimeProvider _time;
         private readonly OneTimeCodeService _codes;
         private readonly EmailQueue _emailQueue;
-        private readonly LegacyFallback _legacyFallback;
         private readonly SessionStateCache _sessionCache;
 
         public AuthController(
@@ -40,7 +39,6 @@ namespace Controllers
             TimeProvider time,
             OneTimeCodeService codes,
             EmailQueue emailQueue,
-            LegacyFallback legacyFallback,
             SessionStateCache sessionCache)
         {
             _context = context;
@@ -53,7 +51,6 @@ namespace Controllers
             _time = time;
             _codes = codes;
             _emailQueue = emailQueue;
-            _legacyFallback = legacyFallback;
             _sessionCache = sessionCache;
         }
 
@@ -564,7 +561,7 @@ namespace Controllers
             };
         }
 
-        // The proof token from verify-code / verify-reset-code; without it, only the Development fallback (C1 case 2).
+        // The proof token from verify-code / verify-reset-code is required (M2.13).
         private async Task<bool> ConsumeProofAsync(string email, string purpose, string? proofToken, CancellationToken cancellationToken)
         {
             if (!string.IsNullOrWhiteSpace(proofToken))
@@ -572,8 +569,7 @@ namespace Controllers
                 return await _codes.ConsumeProofAsync(email, purpose, proofToken, cancellationToken);
             }
 
-            return _legacyFallback.TryUse(HttpContext, LegacyFallbackCase.SignupResetWithoutProof) &&
-                   await _codes.ConsumeLatestProofWithoutTokenAsync(email, purpose, cancellationToken);
+            return false;
         }
 
         [HttpPost("signup")]

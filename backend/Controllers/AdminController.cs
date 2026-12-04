@@ -10,9 +10,8 @@ namespace Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    // M2.7a: every route needs an Admin token. Tokenless requests pass only through the development
-    // fallback (D-1). suspend/unsuspend additionally require the strict AdminOnly policy (no fallback).
-    [Authorize(Policy = AuthPolicies.AdminOrDevFallback)]
+    // Every route needs an Admin access token (M2.7a, M2.13).
+    [Authorize(Policy = AuthPolicies.AdminOnly)]
     public class AdminController : ControllerBase
     {
         private readonly AdminService _adminService;
@@ -95,7 +94,6 @@ namespace Controllers
         // SUSPENSION (M2.5b) — new routes, Admin token required from day one
         // ============================================================
         [HttpPost("users/{id}/suspend")]
-        [Authorize(Policy = AuthPolicies.AdminOnly)]
         public async Task<IActionResult> SuspendUser(int id, [FromBody] SuspendUserDto model)
         {
             var (status, message) = await _adminService.SuspendUser(id, model.Reason, HttpContext, CallerUserId()!.Value);
@@ -103,7 +101,6 @@ namespace Controllers
         }
 
         [HttpPost("users/{id}/unsuspend")]
-        [Authorize(Policy = AuthPolicies.AdminOnly)]
         public async Task<IActionResult> UnsuspendUser(int id)
         {
             var (status, message) = await _adminService.UnsuspendUser(id, HttpContext, CallerUserId()!.Value);

@@ -74,8 +74,8 @@ namespace Services.Files
         }
     }
 
-    // The image URLs an API response carries. Signed for a signed-in caller; the unsigned path only reaches
-    // a tokenless caller, which can use it only through the development fallback (design 7.3 case 4).
+    // The image URLs an API response carries. Signed for a signed-in caller; a tokenless caller gets the plain
+    // path, which the image routes refuse without a signature or a token (design 7.3 case 4, M2.13).
     public class MediaUrls
     {
         private readonly MediaUrlSigner _signer;
@@ -98,20 +98,18 @@ namespace Services.Files
     {
     }
 
-    // A signature decides on its own when one is present. Otherwise: an access token, or a tokenless request on the
-    // development fallback. What each kind of caller may see is checked in the action.
+    // A signature decides on its own when one is present. Otherwise an access token is needed.
+    // What each kind of caller may see is checked in the action.
     public sealed class SignedImageHandler : AuthorizationHandler<SignedImageRequirement>
     {
         public const string VerifiedItem = "DevLink.SignedImage.Verified";
         public const string RefusedItem = "DevLink.SignedImage.Refused";
 
         private readonly MediaUrlSigner _signer;
-        private readonly LegacyFallback _fallback;
 
-        public SignedImageHandler(MediaUrlSigner signer, LegacyFallback fallback)
+        public SignedImageHandler(MediaUrlSigner signer)
         {
             _signer = signer;
-            _fallback = fallback;
         }
 
         protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, SignedImageRequirement requirement)
@@ -134,8 +132,7 @@ namespace Services.Files
                     http.Items[RefusedItem] = true;
                 }
             }
-            else if (context.User.Identity?.IsAuthenticated == true ||
-                     (CurrentUser.IsTokenless(http) && _fallback.TryUse(http, LegacyFallbackCase.ImageWithoutSignature)))
+            else if (context.User.Identity?.IsAuthenticated == true)
             {
                 context.Succeed(requirement);
             }

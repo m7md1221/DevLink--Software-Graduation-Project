@@ -101,18 +101,15 @@ namespace Services.Security
             services.AddSingleton<SecurityKeys>();
 
             services.AddDevLinkCors(configuration);
-            services.AddDevLinkAuthEnforcement();
 
             return services;
         }
 
-        // nosniff / no-referrer / DENY on every response; no-store on /api/Auth/*; the switch header while it is off.
+        // nosniff / no-referrer / DENY on every response; no-store on /api/Auth/*.
         public static IApplicationBuilder UseDevLinkSecurityHeaders(this IApplicationBuilder app)
         {
             return app.Use(async (context, next) =>
             {
-                var enforcement = context.RequestServices.GetRequiredService<IOptions<AuthEnforcementOptions>>().Value;
-
                 context.Response.OnStarting(() =>
                 {
                     var headers = context.Response.Headers;
@@ -123,11 +120,6 @@ namespace Services.Security
                     if (context.Request.Path.StartsWithSegments("/api/Auth", StringComparison.OrdinalIgnoreCase))
                     {
                         headers.CacheControl = "no-store";
-                    }
-
-                    if (!enforcement.Enforced)
-                    {
-                        headers[AuthEnforcementOptions.ResponseHeader] = "NOT-ENFORCED";
                     }
 
                     return Task.CompletedTask;
