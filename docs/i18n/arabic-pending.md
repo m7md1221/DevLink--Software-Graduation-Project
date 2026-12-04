@@ -32,3 +32,7 @@ The UI strings around the picker ("Start from a template (optional)", the hint a
 ## Scope changes (P7.3)
 
 All strings in `frontend/lib/widgets/dl/scope_change_widgets.dart` (section, statuses, dialog) and the server's timeline and notification texts for scope changes ("Scope version N agreed by both parties: …") still need Arabic. Amounts and day counts follow the bidi rule (isolated LTR).
+
+## Verified portfolio (P7.4)
+
+Strings in `frontend/lib/widgets/dl/portfolio_widgets.dart` ("Verified portfolio", "Verified on DevLink", the privacy note, buttons) still need Arabic. Dates follow the bidi rule.
