@@ -93,3 +93,16 @@ Branch `feature/clear-scope`; start commit `37343d0` (2026-12-03). Baselines: Fl
 - Tests: backend 707/707 (7 new; route count pin raised from 102 to 107; test settings raise the new limit); Flutter 114/114 (4 new; the four engagement goldens updated after a visual check); analyzer 24; web build OK.
 - Runtime: programmer proposed "gallery with twelve photos, +3 days" (dark); customer accepted (light): version 2, 5 requirements, deadline 12/12 → 15/12. Fixed during the check: the amount and extra-days fields were cut off at 360 and are now stacked on phones. The scope change on the carpentry engagement stays in the dev data as a demo.
 - Note: running `docker exec` from Git Bash needs `MSYS_NO_PATHCONV=1` for container paths.
+
+### P7.4 Verified portfolio — done (2026-12-04)
+
+- Built: `EngagementPortfolioEntries` table and `PortfolioService`; `PUT/DELETE Engagements/{id}/portfolio` (programmer of a completed engagement only); `portfolio` on programmer profiles with accepted, non-waived requirements and the note, nothing about the customer.
+- UI: "Your portfolio" card on a completed engagement (programmer), "Verified portfolio" section on the own and public profile.
+- DB: backup `DevLink_pre_AddEngagementPortfolio_2026-12-04.bak` (VERIFYONLY ok, SHA-256 matches), CHECKDB clean before and after, throwaway migration test, row counts unchanged; API restarted.
+- Tests: backend 711/711 (4 new; route pin 109); Flutter 117/117 (3 new, goldens unchanged); analyzer 24; web build OK.
+- Runtime: programmer listed the falafel engagement with a note (dark 1280), profile shows the entry (light 1280). The listing stays in the dev data as a demo.
+- Open: NEEDS_YOU #5 (should customers be able to object to a listing).
+
+### P7 summary
+
+Four standout features shipped: track record, project templates, scope change requests, verified portfolio. Two migrations (`AddEngagementChangeRequests`, `AddEngagementPortfolio`), each after a verified backup. P7 used all 8 screenshots in `docs/design/after/p7/`.
