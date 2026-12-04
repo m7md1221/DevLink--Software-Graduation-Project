@@ -279,7 +279,7 @@ namespace DevLink.Api.Tests
         [Fact]
         public async Task T_DEL_02_since_M2_7a_a_delete_without_a_token_is_refused_and_deletes_nothing()
         {
-            // The tokenless (development fallback) case, audited without an actor, is T-7A-03c.
+            // A tokenless request never reaches this action since M2.13 (T-7A-04).
             var target = await CustomerAsync();
 
             var response = await Send(HttpMethod.Delete, $"/api/Admin/users/{target.Id}", null);

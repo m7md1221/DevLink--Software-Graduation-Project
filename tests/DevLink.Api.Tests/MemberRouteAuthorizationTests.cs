@@ -12,7 +12,7 @@ namespace DevLink.Api.Tests
 {
     // ============================================================
     // M2.7d (docs/M2_7_ENDPOINT_PLAN.md §2):
-    //   T-7D-01…05  authorization matrix for the 7 member-only reads, enforced and fallback
+    //   T-7D-01…05  authorization matrix for the 7 member-only reads, always enforced (M2.13)
     //   T-7D-06     spoofed client ids are ignored
     //   T-7D-07     comments of unapproved posts
     //   T-7D-08     CV and certificate downloads (design 8 #27)
@@ -326,107 +326,18 @@ namespace DevLink.Api.Tests
         }
     }
 
-    public class MemberRouteFallbackTests : IClassFixture<DevFallbackApiFactory>
+    public class MemberRouteSwitchOffTests : IClassFixture<SwitchOffApiFactory>
     {
-        private readonly DevFallbackApiFactory _factory;
-        private readonly HttpClient _client;
+        private readonly SwitchOffApiFactory _factory;
 
-        public MemberRouteFallbackTests(DevFallbackApiFactory factory)
-        {
-            _factory = factory;
-            _client = factory.CreateClient();
-        }
-
-        [Theory]
-        [MemberData(nameof(MemberRoutes.Names), MemberType = typeof(MemberRoutes))]
-        public async Task T_7D_04_tokenless_passes_and_is_logged_tokens_stay_enforced(string name)
-        {
-            var route = MemberRoutes.Get(name);
-            var s = await WriteRoutes.ScenarioAsync(_factory, _client);
-
-            foreach (var caller in route.Refused(s))
-            {
-                Assert.Equal(HttpStatusCode.Forbidden, (await SessionApiFactory.GetWithToken(_client, route.Path(s), caller.Token)).StatusCode);
-            }
-
-            Assert.Equal(HttpStatusCode.Unauthorized, (await SessionApiFactory.GetWithToken(_client, route.Path(s), "not-a-valid-token")).StatusCode);
-
-            var marker = $"Auth.DevFallbackUsed {route.FallbackCase}";
-            var before = _factory.Logs.Entries.Count(e => e.Message.Contains(marker));
-
-            MemberRoutes.AssertAllowed(route, await _client.GetAsync(route.Path(s)));
-
-            var logs = _factory.Logs.Entries.Where(e => e.Message.Contains("Auth.DevFallbackUsed")).ToList();
-            Assert.True(logs.Count(e => e.Message.Contains(marker)) > before);
-            Assert.All(logs, e =>
-            {
-                Assert.DoesNotContain(s.Owner.Email, e.Message);
-                Assert.DoesNotContain("?", e.Message);
-            });
-        }
-
-        [Fact]
-        public async Task T_7D_04b_tokenless_feed_answers_for_the_client_id()
-        {
-            var s = await WriteRoutes.ScenarioAsync(_factory, _client);
-
-            var feed = JsonDocument.Parse(await (await _client.GetAsync($"/api/Posts/feed?userId={s.Owner.Id}")).Content.ReadAsStringAsync()).RootElement;
-
-            Assert.True(feed.GetProperty("posts").EnumerateArray().Single(p => p.GetProperty("id").GetInt32() == s.PostId).GetProperty("isMine").GetBoolean());
-        }
-
-        [Fact]
-        public async Task T_7D_08b_tokenless_documents_use_the_file_case_tokens_stay_enforced()
-        {
-            var s = await WriteRoutes.ScenarioAsync(_factory, _client);
-            var path = $"/api/ProgrammerProfile/{s.Programmer.Id}/cv";
-
-            Assert.Equal(HttpStatusCode.Forbidden, (await SessionApiFactory.GetWithToken(_client, path, s.Other.Token)).StatusCode);
-
-            Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync(path)).StatusCode);
-            Assert.Contains(_factory.Logs.Entries, e => e.Message.Contains("Auth.DevFallbackUsed FileWithoutToken"));
-        }
-
-        [Fact]
-        public async Task T_7D_07b_tokenless_comments_of_an_unapproved_post_are_refused()
-        {
-            var s = await WriteRoutes.ScenarioAsync(_factory, _client);
-            int pending = 0;
-            await _factory.WithDbAsync(async db =>
-            {
-                var post = new Post { UserId = s.Owner.Id, Content = "Not reviewed", Status = "Pending" };
-                db.Posts.Add(post);
-                await db.SaveChangesAsync();
-                pending = post.Id;
-            });
-
-            Assert.Equal(HttpStatusCode.Forbidden, (await _client.GetAsync($"/api/Posts/{pending}/comments")).StatusCode);
-        }
-
-        [Fact]
-        public async Task T_7D_12_the_fail_closed_default_never_takes_the_fallback()
-        {
-            var before = _factory.Logs.Entries.Count(e => e.Message.Contains("Auth.DevFallbackUsed"));
-
-            var response = await _client.GetAsync("/__tests/auth/no-attribute");
-
-            Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-            Assert.Equal(before, _factory.Logs.Entries.Count(e => e.Message.Contains("Auth.DevFallbackUsed")));
-        }
-    }
-
-    public class MemberRouteRemoteFallbackTests : IClassFixture<DevFallbackRemoteApiFactory>
-    {
-        private readonly DevFallbackRemoteApiFactory _factory;
-
-        public MemberRouteRemoteFallbackTests(DevFallbackRemoteApiFactory factory)
+        public MemberRouteSwitchOffTests(SwitchOffApiFactory factory)
         {
             _factory = factory;
         }
 
         [Theory]
         [MemberData(nameof(MemberRoutes.Names), MemberType = typeof(MemberRoutes))]
-        public async Task T_7D_05_non_loopback_clients_never_get_the_fallback(string name)
+        public async Task T_7D_05_tokenless_is_refused_with_the_old_switch_off(string name)
         {
             var client = _factory.CreateClient();
             var s = await WriteRoutes.ScenarioAsync(_factory, client);
@@ -435,7 +346,7 @@ namespace DevLink.Api.Tests
         }
 
         [Fact]
-        public async Task T_7D_05c_non_loopback_clients_get_no_documents()
+        public async Task T_7D_05c_no_documents_without_a_token_with_the_old_switch_off()
         {
             var client = _factory.CreateClient();
             var s = await WriteRoutes.ScenarioAsync(_factory, client);
@@ -463,7 +374,6 @@ namespace DevLink.Api.Tests
             var s = await WriteRoutes.ScenarioAsync(_factory, client);
 
             Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync(MemberRoutes.Get(name).Path(s))).StatusCode);
-            Assert.DoesNotContain(_factory.Logs.Entries, e => e.Message.Contains("Auth.DevFallbackUsed"));
         }
     }
 

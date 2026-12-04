@@ -13,9 +13,8 @@ namespace DevLink.Api.Tests
     // support-inbox routes (docs/M2_7_ENDPOINT_PLAN.md §2):
     //   T-7A-01  enforced: anonymous 401, Customer/Programmer/owner/other 403, Admin allowed
     //   T-7A-02  enforced: client isAdmin/userId/requesterId never grant access
-    //   T-7A-03  fallback (Development + switch off + loopback): tokenless requests pass and are logged;
-    //            a request with a token (valid or not) never falls back
-    //   T-7A-04  fallback refused for a non-loopback client and when the switch is not set
+    //   T-7A-03  (removed in M2.13 with the development fallback)
+    //   T-7A-04  tokenless requests refused, even with the old switch set to false (M2.13)
     // ============================================================
     public sealed record AdminRouteScenario(Account Owner, Account Other, Account Programmer, Account Admin, int PostId, int MessageId);
 
@@ -164,7 +163,6 @@ namespace DevLink.Api.Tests
 
             Assert.Equal(HttpStatusCode.Unauthorized, (await AdminRoutes.SendAsync(_client, route, s, null, spoof)).StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden, (await AdminRoutes.SendAsync(_client, route, s, s.Other.Token, spoof)).StatusCode);
-            Assert.DoesNotContain(_factory.Logs.Entries, e => e.Message.Contains("Auth.DevFallbackUsed"));
         }
 
         [Fact]
@@ -197,86 +195,11 @@ namespace DevLink.Api.Tests
         }
     }
 
-    public class AdminRouteFallbackTests : IClassFixture<DevFallbackApiFactory>
+    public class AdminRouteSwitchOffTests : IClassFixture<SwitchOffApiFactory>
     {
-        private readonly DevFallbackApiFactory _factory;
-        private readonly HttpClient _client;
+        private readonly SwitchOffApiFactory _factory;
 
-        public AdminRouteFallbackTests(DevFallbackApiFactory factory)
-        {
-            _factory = factory;
-            _client = factory.CreateClient();
-        }
-
-        [Theory]
-        [MemberData(nameof(AdminRoutes.Names), MemberType = typeof(AdminRoutes))]
-        public async Task T_7A_03_tokenless_requests_pass_and_are_logged_but_tokens_are_enforced(string name)
-        {
-            var route = AdminRoutes.Get(name);
-            var s = await AdminRoutes.ScenarioAsync(_factory, _client);
-            var owner = route.ProgrammerIsOwner ? s.Programmer : s.Owner;
-
-            // A token is present → fully enforced, never the fallback.
-            foreach (var caller in new[] { s.Other, s.Programmer, owner })
-            {
-                Assert.Equal(HttpStatusCode.Forbidden, (await AdminRoutes.SendAsync(_client, route, s, caller.Token, "?isAdmin=true")).StatusCode);
-            }
-
-            var invalid = await AdminRoutes.SendAsync(_client, route, s, "not-a-valid-token");
-            Assert.Equal(HttpStatusCode.Unauthorized, invalid.StatusCode);
-
-            var before = _factory.Logs.Entries.Count(e => e.Message.Contains("Auth.DevFallbackUsed TokenlessRequest"));
-            var tokenless = await AdminRoutes.SendAsync(_client, route, s, null);
-
-            AdminRoutes.AssertAllowed(route, tokenless);
-            var logs = _factory.Logs.Entries.Where(e => e.Message.Contains("Auth.DevFallbackUsed TokenlessRequest")).ToList();
-            Assert.True(logs.Count > before);
-            // Case and route template only: no ids, emails or query strings.
-            Assert.All(logs, e =>
-            {
-                Assert.DoesNotContain(owner.Email, e.Message);
-                Assert.DoesNotContain("?", e.Message);
-                Assert.DoesNotContain($"/{owner.Id}", e.Message);
-            });
-        }
-
-        [Fact]
-        public async Task T_7A_03b_admin_token_still_works_and_suspend_never_falls_back()
-        {
-            var s = await AdminRoutes.ScenarioAsync(_factory, _client);
-
-            AdminRoutes.AssertAllowed(AdminRoutes.Get("Admin.GetUsers"), await AdminRoutes.SendAsync(_client, AdminRoutes.Get("Admin.GetUsers"), s, s.Admin.Token));
-
-            var suspend = await _client.PostAsJsonAsync($"/api/Admin/users/{s.Owner.Id}/suspend", new { reason = "test" });
-            var unsuspend = await _client.PostAsync($"/api/Admin/users/{s.Owner.Id}/unsuspend", null);
-            Assert.Equal(HttpStatusCode.Unauthorized, suspend.StatusCode);
-            Assert.Equal(HttpStatusCode.Unauthorized, unsuspend.StatusCode);
-            // Refused, so no fallback use may be logged for them.
-            Assert.DoesNotContain(_factory.Logs.Entries, e => e.Message.Contains("Auth.DevFallbackUsed") && e.Message.Contains("suspend"));
-            await _factory.WithDbAsync(async db => Assert.Equal(UserStatus.Active, (await db.Users.SingleAsync(u => u.Id == s.Owner.Id)).Status));
-        }
-
-        [Fact]
-        public async Task T_7A_03c_a_tokenless_delete_is_audited_without_an_actor()
-        {
-            var s = await AdminRoutes.ScenarioAsync(_factory, _client);
-
-            Assert.Equal(HttpStatusCode.OK, (await _client.DeleteAsync($"/api/Admin/users/{s.Owner.Id}")).StatusCode);
-
-            await _factory.WithDbAsync(async db =>
-            {
-                var evt = await db.SecurityEvents.AsNoTracking().SingleAsync(e => e.UserId == s.Owner.Id && e.EventType == "Admin.UserDeleted");
-                Assert.Null(evt.ActorUserId);
-                Assert.Equal(SecurityEventOutcome.Success, evt.Outcome);
-            });
-        }
-    }
-
-    public class AdminRouteRemoteFallbackTests : IClassFixture<DevFallbackRemoteApiFactory>
-    {
-        private readonly DevFallbackRemoteApiFactory _factory;
-
-        public AdminRouteRemoteFallbackTests(DevFallbackRemoteApiFactory factory)
+        public AdminRouteSwitchOffTests(SwitchOffApiFactory factory)
         {
             _factory = factory;
         }
@@ -286,7 +209,7 @@ namespace DevLink.Api.Tests
         [InlineData("Admin.DeleteUser")]
         [InlineData("Posts.Approve")]
         [InlineData("Support.All")]
-        public async Task T_7A_04_non_loopback_clients_never_get_the_fallback(string name)
+        public async Task T_7A_04_tokenless_is_refused_with_the_old_switch_off(string name)
         {
             var client = _factory.CreateClient();
             var s = await AdminRoutes.ScenarioAsync(_factory, client);
@@ -294,7 +217,6 @@ namespace DevLink.Api.Tests
             var response = await AdminRoutes.SendAsync(client, AdminRoutes.Get(name), s, null);
 
             Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-            Assert.Contains(_factory.Logs.Entries, e => e.Message.Contains("Auth.DevFallbackRefused TokenlessRequest"));
         }
     }
 
@@ -318,7 +240,6 @@ namespace DevLink.Api.Tests
             var s = await AdminRoutes.ScenarioAsync(_factory, client);
 
             Assert.Equal(HttpStatusCode.Unauthorized, (await AdminRoutes.SendAsync(client, AdminRoutes.Get(name), s, null)).StatusCode);
-            Assert.DoesNotContain(_factory.Logs.Entries, e => e.Message.Contains("Auth.DevFallbackUsed"));
         }
     }
 }
