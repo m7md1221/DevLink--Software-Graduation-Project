@@ -531,6 +531,28 @@ namespace DotnetAPI.Migrations
                     b.ToTable("EngagementMessageReads", (string)null);
                 });
 
+            modelBuilder.Entity("DataBase.Models.EngagementPortfolioEntry", b =>
+                {
+                    b.Property<int>("EngagementId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<int>("ProgrammerId")
+                        .HasColumnType("int");
+
+                    b.HasKey("EngagementId");
+
+                    b.HasIndex("ProgrammerId");
+
+                    b.ToTable("EngagementPortfolioEntries", (string)null);
+                });
+
             modelBuilder.Entity("DataBase.Models.EngagementReview", b =>
                 {
                     b.Property<int>("Id")
@@ -1541,6 +1563,25 @@ namespace DotnetAPI.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired()
                         .HasConstraintName("FK_EngagementMessageReads_Users");
+                });
+
+            modelBuilder.Entity("DataBase.Models.EngagementPortfolioEntry", b =>
+                {
+                    b.HasOne("DataBase.Models.Engagement", "Engagement")
+                        .WithMany()
+                        .HasForeignKey("EngagementId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_EngagementPortfolioEntries_Engagements");
+
+                    b.HasOne("DataBase.User", null)
+                        .WithMany()
+                        .HasForeignKey("ProgrammerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_EngagementPortfolioEntries_Users");
+
+                    b.Navigation("Engagement");
                 });
 
             modelBuilder.Entity("DataBase.Models.EngagementReview", b =>

@@ -326,4 +326,20 @@ namespace DataBase.Models
 
         public DateTime? DecidedAt { get; set; }
     }
+    /// <summary>A completed engagement the programmer chose to show on their profile. Never carries the customer's identity.</summary>
+    public class EngagementPortfolioEntry
+    {
+        [Key]
+        public int EngagementId { get; set; }
+
+        [ForeignKey(nameof(EngagementId))]
+        public Engagement? Engagement { get; set; }
+
+        public int ProgrammerId { get; set; }
+
+        [MaxLength(300)]
+        public string? Note { get; set; }
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    }
 }
