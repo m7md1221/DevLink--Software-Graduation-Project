@@ -175,7 +175,7 @@ flutter run -d chrome --web-port 5200 --web-hostname localhost
 ```
 
 Open it as `http://localhost:5200`, not `127.0.0.1` or a LAN address, or the API refuses the calls. The app now signs
-in with tokens itself, so **don't set `Auth__EnforceAuthorization=false`**. You don't need it any more.
+in with tokens itself. The old `Auth__EnforceAuthorization` switch was removed in M2.13 and is ignored if set.
 
 Without SMTP settings, the API doesn't send email in Development. It prints sign-up and reset codes in the API
 console instead.
