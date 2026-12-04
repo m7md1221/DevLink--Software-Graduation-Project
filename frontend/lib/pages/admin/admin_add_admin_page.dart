@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:devlink/main.dart';
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
@@ -205,7 +206,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
                   ),
                   const SizedBox(height: DevLinkTokens.spaceLg),
                   Text(
-                    'Admin Created!',
+                    tr('Admin Created!'),
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontTitleLarge,
                       fontWeight: FontWeight.w700,
@@ -215,7 +216,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
                   ),
                   const SizedBox(height: DevLinkTokens.spaceSm),
                   Text(
-                    'The new admin account is ready to use.',
+                    tr('The new admin account is ready to use.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: textSecondary,
@@ -245,14 +246,14 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
                             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                           ),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.done_all_rounded, size: DevLinkTokens.iconMd),
-                            SizedBox(width: DevLinkTokens.spaceSm),
+                            const Icon(Icons.done_all_rounded, size: DevLinkTokens.iconMd),
+                            const SizedBox(width: DevLinkTokens.spaceSm),
                             Text(
-                              'Done',
-                              style: TextStyle(
+                              tr('Done'),
+                              style: const TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: DevLinkTokens.fontLabel,
                                 letterSpacing: 0,
@@ -529,7 +530,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
               ),
               const SizedBox(width: DevLinkTokens.spaceSm),
               Text(
-                'Security tips',
+                tr('Security tips'),
                 style: TextStyle(
                   fontSize: DevLinkTokens.fontBodySmall,
                   fontWeight: FontWeight.w700,
@@ -645,7 +646,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
               Row(
                 children: [
                   Text(
-                    'Add new admin',
+                    tr('Add new admin'),
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontTitleLarge,
                       fontWeight: FontWeight.w700,
@@ -670,7 +671,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
               ),
               const SizedBox(height: DevLinkTokens.space2xs),
               Text(
-                'Create a new admin account',
+                tr('Create a new admin account'),
                 style: TextStyle(
                   fontSize: DevLinkTokens.fontMicro,
                   color: textSecondary,
@@ -728,7 +729,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
             const SizedBox(height: DevLinkTokens.spaceLg),
             Center(
               child: Text(
-                'Admin account',
+                tr('Admin account'),
                 style: TextStyle(
                   fontSize: DevLinkTokens.fontTitle,
                   fontWeight: FontWeight.w700,
@@ -749,7 +750,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
                   ),
                   const SizedBox(width: DevLinkTokens.spaceXs),
                   Text(
-                    'Full system access',
+                    tr('Full system access'),
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontMicro,
                       color: textSecondary,
@@ -774,7 +775,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
                 color: context.cs.onSurface,
               ),
               decoration: _inputDecoration(
-                hint: 'admin@example.com',
+                hint: tr('admin@example.com'),
                 icon: Icons.mail_outline_rounded,
                 isDark: isDark,
               ),
@@ -805,7 +806,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
                 color: context.cs.onSurface,
               ),
               decoration: _inputDecoration(
-                hint: 'At least 6 characters',
+                hint: tr('At least 6 characters'),
                 icon: Icons.lock_outline_rounded,
                 isDark: isDark,
                 suffix: IconButton(
@@ -898,7 +899,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
                 color: context.cs.onSurface,
               ),
               decoration: _inputDecoration(
-                hint: 'Re-enter password',
+                hint: tr('Re-enter password'),
                 icon: Icons.lock_outline_rounded,
                 isDark: isDark,
                 suffix: IconButton(
@@ -961,21 +962,21 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
                     color: context.cs.onPrimary,
                   ),
                 )
-              : const Row(
+              : Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.person_add_rounded, size: DevLinkTokens.iconMd),
-                    SizedBox(width: DevLinkTokens.spaceSm),
+                    const Icon(Icons.person_add_rounded, size: DevLinkTokens.iconMd),
+                    const SizedBox(width: DevLinkTokens.spaceSm),
                     Text(
-                      'Create admin account',
-                      style: TextStyle(
+                      tr('Create admin account'),
+                      style: const TextStyle(
                         fontSize: DevLinkTokens.fontLabel,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0,
                       ),
                     ),
-                    SizedBox(width: DevLinkTokens.spaceSm),
-                    Icon(Icons.arrow_forward_rounded, size: DevLinkTokens.iconSm),
+                    const SizedBox(width: DevLinkTokens.spaceSm),
+                    const Icon(Icons.arrow_forward_rounded, size: DevLinkTokens.iconSm),
                   ],
                 ),
         ),

@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../widgets/own_avatar_image.dart';
@@ -129,9 +130,9 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Need something built?', style: theme.textTheme.titleMedium),
+                  Text(tr('Need something built?'), style: theme.textTheme.titleMedium),
                   const SizedBox(height: DevLinkTokens.spaceXs),
-                  Text('Describe it step by step, with requirements a programmer can check.',
+                  Text(tr('Describe it step by step, with requirements a programmer can check.'),
                       style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
                 ],
               ),
@@ -139,7 +140,7 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
             FilledButton.icon(
               onPressed: _openNewProject,
               icon: const Icon(Icons.add_rounded),
-              label: const Text('New project'),
+              label: Text(tr('New project')),
             ),
           ],
         ),
@@ -189,7 +190,7 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
               actions: [
                 DLTopBarAction(
                   icon: Icons.work_outline_rounded,
-                  label: 'Active work',
+                  label: tr('Active work'),
                   messageBadge: true,
                   onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ActiveWorkPage())),
                 ),
@@ -217,18 +218,18 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
             selectedFontSize: DevLinkTokens.fontMicro,
             unselectedFontSize: DevLinkTokens.fontMicro,
             elevation: DevLinkTokens.elevationNone,
-            items: const [
-              BottomNavigationBarItem(icon: Icon(Icons.home_rounded), label: 'Home'),
-              BottomNavigationBarItem(icon: Icon(Icons.search_rounded), label: 'Search'),
-              BottomNavigationBarItem(icon: Icon(Icons.support_agent_rounded), label: 'Support'),
-              BottomNavigationBarItem(icon: Icon(Icons.person_rounded), label: 'Profile'),
+            items: [
+              BottomNavigationBarItem(icon: const Icon(Icons.home_rounded), label: tr('Home')),
+              BottomNavigationBarItem(icon: const Icon(Icons.search_rounded), label: tr('Search')),
+              BottomNavigationBarItem(icon: const Icon(Icons.support_agent_rounded), label: tr('Support')),
+              BottomNavigationBarItem(icon: const Icon(Icons.person_rounded), label: tr('Profile')),
             ],
           ),
         ),
       ),
       floatingActionButton: _currentIndex == 0
           ? FloatingActionButton(
-              tooltip: 'Write a post',
+              tooltip: tr('Write a post'),
               onPressed: _openCreatePost,
               backgroundColor: context.cs.primary,
               foregroundColor: context.cs.onPrimary,
@@ -491,7 +492,7 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Your stats',
+                tr('Your stats'),
                 style: TextStyle(
                   fontSize: DevLinkTokens.fontCaption,
                   fontWeight: FontWeight.w700,
@@ -617,7 +618,7 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
                   Icon(Icons.people_alt_rounded, size: DevLinkTokens.iconSm, color: context.cs.primary),
                   const SizedBox(width: DevLinkTokens.spaceXs),
                   Text(
-                    'Suggested people',
+                    tr('Suggested people'),
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontCaption,
                       fontWeight: FontWeight.w700,
@@ -629,7 +630,7 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
               const SizedBox(height: DevLinkTokens.spaceMd),
               if (_suggestedPeople.isEmpty)
                 Text(
-                  'No suggestions',
+                  tr('No suggestions'),
                   style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary),
                 )
               else
@@ -711,12 +712,12 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
   }
 
   Widget _emptyFeed(Color textPrimary, Color textSecondary) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: DevLinkTokens.spaceXl),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: DevLinkTokens.spaceXl),
       child: DLEmptyState(
         icon: Icons.article_outlined,
-        title: 'No posts yet',
-        message: 'Projects and posts from people on DevLink appear here. Start one with New project.',
+        title: tr('No posts yet'),
+        message: tr('Projects and posts from people on DevLink appear here. Start one with New project.'),
       ),
     );
   }

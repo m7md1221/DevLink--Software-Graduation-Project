@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:devlink/main.dart';
 import 'package:flutter/material.dart';
 import '../../services/media_url.dart';
@@ -190,7 +191,7 @@ class _DashboardPlaceholderPageState extends State<DashboardPlaceholderPage> wit
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Dashboard',
+                tr('Dashboard'),
                 style: TextStyle(
                   fontSize: isDesktop ? DevLinkTokens.fontDisplay : DevLinkTokens.fontHeadlineLarge,
                   fontWeight: FontWeight.w700,
@@ -200,7 +201,7 @@ class _DashboardPlaceholderPageState extends State<DashboardPlaceholderPage> wit
               ),
               const SizedBox(height: DevLinkTokens.space2xs),
               Text(
-                'Welcome back 👋',
+                tr('Welcome back 👋'),
                 style: TextStyle(
                   fontSize: isDesktop ? DevLinkTokens.fontLabel : DevLinkTokens.fontCaption,
                   color: textSecondary,
@@ -372,7 +373,7 @@ class _DashboardPlaceholderPageState extends State<DashboardPlaceholderPage> wit
                           ),
                           const SizedBox(width: DevLinkTokens.spaceXs),
                           Text(
-                            'Customer',
+                            tr('Customer'),
                             style: TextStyle(
                               fontSize: DevLinkTokens.fontMicro,
                               fontWeight: FontWeight.w700,
@@ -407,7 +408,7 @@ class _DashboardPlaceholderPageState extends State<DashboardPlaceholderPage> wit
           child: _statCard(
             icon: Icons.phone_rounded,
             value: phone.length > 10 ? '${phone.substring(0, 10)}...' : phone,
-            label: 'Phone',
+            label: tr('Phone'),
             color: context.cs.primary,
             isDark: isDark,
             isDesktop: isDesktop,
@@ -418,7 +419,7 @@ class _DashboardPlaceholderPageState extends State<DashboardPlaceholderPage> wit
           child: _statCard(
             icon: Icons.location_city_rounded,
             value: city,
-            label: 'City',
+            label: tr('City'),
             color: context.dl.warning,
             isDark: isDark,
             isDesktop: isDesktop,
@@ -429,7 +430,7 @@ class _DashboardPlaceholderPageState extends State<DashboardPlaceholderPage> wit
           child: _statCard(
             icon: Icons.public_rounded,
             value: country.length > 8 ? '${country.substring(0, 8)}...' : country,
-            label: 'Country',
+            label: tr('Country'),
             color: context.dl.success,
             isDark: isDark,
             isDesktop: isDesktop,
@@ -515,7 +516,7 @@ class _DashboardPlaceholderPageState extends State<DashboardPlaceholderPage> wit
         Padding(
           padding: const EdgeInsetsDirectional.only(start: DevLinkTokens.spaceXs, bottom: DevLinkTokens.spaceMd),
           child: Text(
-            'Profile information',
+            tr('Profile information'),
             style: TextStyle(
               fontSize: isDesktop ? DevLinkTokens.fontTitle : DevLinkTokens.fontBody,
               fontWeight: FontWeight.w700,
@@ -526,7 +527,7 @@ class _DashboardPlaceholderPageState extends State<DashboardPlaceholderPage> wit
         ),
         _infoCard(
           icon: Icons.phone_rounded,
-          label: 'Phone number',
+          label: tr('Phone number'),
           value: phone,
           color: context.cs.primary,
           isDark: isDark,
@@ -535,7 +536,7 @@ class _DashboardPlaceholderPageState extends State<DashboardPlaceholderPage> wit
         SizedBox(height: isDesktop ? DevLinkTokens.spaceMd : DevLinkTokens.spaceSm),
         _infoCard(
           icon: Icons.location_city_rounded,
-          label: 'City / Village',
+          label: tr('City / Village'),
           value: city,
           color: context.dl.warning,
           isDark: isDark,
@@ -544,7 +545,7 @@ class _DashboardPlaceholderPageState extends State<DashboardPlaceholderPage> wit
         SizedBox(height: isDesktop ? DevLinkTokens.spaceMd : DevLinkTokens.spaceSm),
         _infoCard(
           icon: Icons.public_rounded,
-          label: 'Country',
+          label: tr('Country'),
           value: country,
           color: context.dl.success,
           isDark: isDark,
@@ -657,7 +658,7 @@ class _DashboardPlaceholderPageState extends State<DashboardPlaceholderPage> wit
                   ),
                   const SizedBox(width: DevLinkTokens.spaceSm),
                   Text(
-                    'Coming soon',
+                    tr('Coming soon'),
                     style: TextStyle(
                       fontSize: isDesktop ? DevLinkTokens.fontTitle : DevLinkTokens.fontBody,
                       fontWeight: FontWeight.w700,
@@ -669,7 +670,7 @@ class _DashboardPlaceholderPageState extends State<DashboardPlaceholderPage> wit
               ),
               const SizedBox(height: DevLinkTokens.spaceMd),
               Text(
-                'Browse services, place orders, and connect with programmers — all from your dashboard.',
+                tr('Browse services, place orders, and connect with programmers — all from your dashboard.'),
                 style: TextStyle(
                   fontSize: isDesktop ? DevLinkTokens.fontCaption : DevLinkTokens.fontMicro,
                   color: context.cs.onPrimary,

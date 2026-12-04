@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../services/api_service.dart';
@@ -51,7 +52,7 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
   Future<void> _onSendCode() async {
     if (!_formKey.currentState!.validate()) return;
     if (_selectedUserType == null) {
-      _showSnack('Please choose account type', isError: true);
+      _showSnack(tr('Please choose account type'), isError: true);
       return;
     }
 
@@ -82,7 +83,7 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
 
   Future<void> _handleGoogleSignUp(String idToken) async {
     if (_selectedUserType == null) {
-      _showSnack('Please choose account type first', isError: true);
+      _showSnack(tr('Please choose account type first'), isError: true);
       return;
     }
 
@@ -129,7 +130,7 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
           );
         }
       } else {
-        _showSnack('Welcome back! Please login', isError: false);
+        _showSnack(tr('Welcome back! Please login'), isError: false);
       }
     } else {
       _showSnack(result.message, isError: true);
@@ -159,16 +160,16 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
         children: [
           Padding(
             padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceSm),
-            child: Text('Email', style: context.tt.labelLarge),
+            child: Text(tr('Email'), style: context.tt.labelLarge),
           ),
           TextFormField(
             controller: _emailController,
             keyboardType: TextInputType.emailAddress,
             textDirection: TextDirection.ltr,
             autofillHints: const [AutofillHints.email],
-            decoration: const InputDecoration(
-              hintText: 'you@example.com',
-              prefixIcon: Icon(Icons.mail_outline_rounded),
+            decoration: InputDecoration(
+              hintText: tr('you@example.com'),
+              prefixIcon: const Icon(Icons.mail_outline_rounded),
             ),
             validator: (v) {
               if (v == null || v.trim().isEmpty) return 'Email is required';
@@ -177,7 +178,7 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
             },
           ),
           const SizedBox(height: DevLinkTokens.spaceXl),
-          Text('Account type', style: context.tt.labelLarge),
+          Text(tr('Account type'), style: context.tt.labelLarge),
           const SizedBox(height: DevLinkTokens.spaceSm),
           // Side by side when there is room; stacked on narrow phones so no word breaks.
           LayoutBuilder(
@@ -196,7 +197,7 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
           const SizedBox(height: DevLinkTokens.spaceXl),
           FilledButton(
             onPressed: _isLoading ? null : _onSendCode,
-            child: DLButtonLabel('Send verification code', loading: _isLoading),
+            child: DLButtonLabel(tr('Send verification code'), loading: _isLoading),
           ),
           if (!kIsWeb) ...[
             const SizedBox(height: DevLinkTokens.spaceLg),
@@ -216,8 +217,8 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text('Already have an account?', style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
-              TextButton(onPressed: () => Navigator.pop(context), child: const Text('Sign in')),
+              Text(tr('Already have an account?'), style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
+              TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Sign in'))),
             ],
           ),
         ],
@@ -225,8 +226,8 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
     );
 
     return DLAuthScaffold(
-      title: 'Create your account',
-      subtitle: 'Post projects with clear requirements, or apply to them as a programmer. We email you a 6-digit code to confirm the address.',
+      title: tr('Create your account'),
+      subtitle: tr('Post projects with clear requirements, or apply to them as a programmer. We email you a 6-digit code to confirm the address.'),
       form: form,
     );
   }

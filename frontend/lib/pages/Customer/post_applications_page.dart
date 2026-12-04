@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import '../../services/media_url.dart';
 import '../../models/post_model.dart';
@@ -55,9 +56,9 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         ),
-        title: const Text(
-          'Accept Application?',
-          style: TextStyle(fontWeight: FontWeight.w700),
+        title: Text(
+          tr('Accept Application?'),
+          style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         content: Text(
           'Accept ${app.programmerName} for this post?\n\nThis will reject all other applications and close the post.',
@@ -67,7 +68,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
-              'Cancel',
+              tr('Cancel'),
               style: TextStyle(
                 color: context.cs.onSurfaceVariant,
                 fontWeight: FontWeight.w700,
@@ -83,9 +84,9 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
                 borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               ),
             ),
-            child: const Text(
-              'Accept',
-              style: TextStyle(fontWeight: FontWeight.w700),
+            child: Text(
+              tr('Accept'),
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
         ],
@@ -108,7 +109,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
     if (result['success'] == true) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Application accepted!'),
+          content: Text(tr('Application accepted!')),
           backgroundColor: context.dl.success,
           behavior: SnackBarBehavior.floating,
         ),
@@ -139,7 +140,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
         backgroundColor: cardColor,
         elevation: DevLinkTokens.elevationNone,
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: tr('Back'),
           onPressed: () => Navigator.pop(context),
           icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
         ),
@@ -195,7 +196,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
           ),
           const SizedBox(height: DevLinkTokens.spaceLg),
           Text(
-            'No applications yet',
+            tr('No applications yet'),
             style: TextStyle(
               fontSize: DevLinkTokens.fontTitle,
               fontWeight: FontWeight.w700,
@@ -204,7 +205,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
           ),
           const SizedBox(height: DevLinkTokens.spaceXs),
           Text(
-            'Programmers will apply soon',
+            tr('Programmers will apply soon'),
             style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textSecondary),
           ),
         ],
@@ -420,14 +421,14 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
                           color: context.cs.onPrimary,
                         ),
                       )
-                    : const Row(
+                    : Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.check_rounded, size: DevLinkTokens.iconMd),
-                          SizedBox(width: DevLinkTokens.spaceSm),
+                          const Icon(Icons.check_rounded, size: DevLinkTokens.iconMd),
+                          const SizedBox(width: DevLinkTokens.spaceSm),
                           Text(
-                            'Accept this programmer',
-                            style: TextStyle(
+                            tr('Accept this programmer'),
+                            style: const TextStyle(
                               fontSize: DevLinkTokens.fontCaption,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0,

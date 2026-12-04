@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/project_service.dart';
@@ -49,11 +50,11 @@ class _MyApplicationsPageState extends State<MyApplicationsPage> {
   }
 
   static DLStatusChip _chip(Map<String, dynamic> r) {
-    if (r['status'] == 'Accepted') return const DLStatusChip(label: 'Accepted', icon: Icons.check_rounded, kind: DLChipKind.success);
+    if (r['status'] == 'Accepted') return DLStatusChip(label: tr('Accepted'), icon: Icons.check_rounded, kind: DLChipKind.success);
     if (r['status'] == 'Rejected' || r['isClosed'] == true) {
-      return const DLStatusChip(label: 'Not selected', icon: Icons.close_rounded, kind: DLChipKind.neutral);
+      return DLStatusChip(label: tr('Not selected'), icon: Icons.close_rounded, kind: DLChipKind.neutral);
     }
-    return const DLStatusChip(label: 'Submitted', icon: Icons.schedule_rounded, kind: DLChipKind.info);
+    return DLStatusChip(label: tr('Submitted'), icon: Icons.schedule_rounded, kind: DLChipKind.info);
   }
 
   @override
@@ -68,7 +69,7 @@ class _MyApplicationsPageState extends State<MyApplicationsPage> {
         onRefresh: _load,
         child: ListView(
           children: [
-            const DLPageHeader(title: 'My applications', subtitle: 'Projects you applied to, with your answer to each requirement.'),
+            DLPageHeader(title: tr('My applications'), subtitle: tr('Projects you applied to, with your answer to each requirement.')),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
               child: Column(children: [
@@ -80,10 +81,10 @@ class _MyApplicationsPageState extends State<MyApplicationsPage> {
                         : _error != null
                             ? DLErrorState(message: _error!, onRetry: _load)
                             : _rows.isEmpty
-                                ? const DLEmptyState(
+                                ? DLEmptyState(
                                     icon: Icons.assignment_outlined,
-                                    title: 'No applications yet',
-                                    message: 'Projects you apply to appear here with your answers.',
+                                    title: tr('No applications yet'),
+                                    message: tr('Projects you apply to appear here with your answers.'),
                                   )
                                 : Container(
                                     decoration: BoxDecoration(

@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import '../../models/support_message_model.dart';
 import '../../services/support_service.dart';
@@ -57,7 +58,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
     if (replied.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('No replied messages to delete'),
+          content: Text(tr('No replied messages to delete')),
           backgroundColor: context.dl.warning,
           behavior: SnackBarBehavior.floating,
         ),
@@ -69,7 +70,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
-        title: const Text('Delete Replied Messages?', style: TextStyle(fontWeight: FontWeight.w700)),
+        title: Text(tr('Delete Replied Messages?'), style: const TextStyle(fontWeight: FontWeight.w700)),
         content: Text(
           'Are you sure you want to delete all ${replied.length} replied messages? This cannot be undone.',
           style: const TextStyle(height: 1.5),
@@ -77,7 +78,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('Cancel', style: TextStyle(color: context.cs.onSurfaceVariant, fontWeight: FontWeight.w700)),
+            child: Text(tr('Cancel'), style: TextStyle(color: context.cs.onSurfaceVariant, fontWeight: FontWeight.w700)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -86,7 +87,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
               foregroundColor: context.cs.onPrimary,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
             ),
-            child: const Text('Delete', style: TextStyle(fontWeight: FontWeight.w700)),
+            child: Text(tr('Delete'), style: const TextStyle(fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -272,7 +273,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Support messages',
+                  tr('Support messages'),
                   style: TextStyle(
                     fontSize: isDesktop ? DevLinkTokens.fontHeadline : DevLinkTokens.fontTitleLarge,
                     fontWeight: FontWeight.w700,
@@ -309,7 +310,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
                       Icon(Icons.delete_sweep_rounded, color: context.cs.error, size: DevLinkTokens.iconMd),
                       const SizedBox(width: DevLinkTokens.spaceXs),
                       Text(
-                        'Delete',
+                        tr('Delete'),
                         style: TextStyle(
                           color: context.cs.error,
                           fontWeight: FontWeight.w700,
@@ -535,7 +536,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
           ),
           const SizedBox(height: DevLinkTokens.spaceLg),
           Text(
-            'No messages',
+            tr('No messages'),
             style: TextStyle(
               fontSize: DevLinkTokens.fontTitle,
               fontWeight: FontWeight.w700,
@@ -544,7 +545,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
           ),
           const SizedBox(height: DevLinkTokens.spaceXs),
           Text(
-            'No support messages yet',
+            tr('No support messages yet'),
             style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textSecondary),
           ),
         ],
@@ -594,7 +595,7 @@ class _SupportMessageDetailsPageState extends State<_SupportMessageDetailsPage> 
       _didReply = true;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Reply sent successfully'),
+          content: Text(tr('Reply sent successfully')),
           backgroundColor: context.dl.success,
           behavior: SnackBarBehavior.floating,
         ),
@@ -647,7 +648,7 @@ class _SupportMessageDetailsPageState extends State<_SupportMessageDetailsPage> 
           backgroundColor: cardColor,
           elevation: DevLinkTokens.elevationNone,
           leading: IconButton(
-            tooltip: 'Back',
+            tooltip: tr('Back'),
             onPressed: () => Navigator.pop(context, _didReply),
             icon: Icon(
               Icons.arrow_back_rounded,
@@ -655,7 +656,7 @@ class _SupportMessageDetailsPageState extends State<_SupportMessageDetailsPage> 
             ),
           ),
           title: Text(
-            'Message details',
+            tr('Message details'),
             style: TextStyle(
               color: textPrimary,
               fontWeight: FontWeight.w700,
@@ -780,7 +781,7 @@ class _SupportMessageDetailsPageState extends State<_SupportMessageDetailsPage> 
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Subject',
+                        tr('Subject'),
                         style: TextStyle(
                           fontSize: DevLinkTokens.fontMicro,
                           color: textSecondary,
@@ -799,7 +800,7 @@ class _SupportMessageDetailsPageState extends State<_SupportMessageDetailsPage> 
                       ),
                       const SizedBox(height: DevLinkTokens.spaceLg),
                       Text(
-                        'Message',
+                        tr('Message'),
                         style: TextStyle(
                           fontSize: DevLinkTokens.fontMicro,
                           color: textSecondary,
@@ -851,7 +852,7 @@ class _SupportMessageDetailsPageState extends State<_SupportMessageDetailsPage> 
                             ),
                             const SizedBox(width: DevLinkTokens.spaceSm),
                             Text(
-                              'Your reply',
+                              tr('Your reply'),
                               style: TextStyle(
                                 fontSize: DevLinkTokens.fontLabel,
                                 fontWeight: FontWeight.w700,

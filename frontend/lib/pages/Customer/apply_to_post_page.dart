@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import '../../services/post_service.dart';
 import '../../widgets/custom_toast.dart';
@@ -106,12 +107,12 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
               ),
               const SizedBox(height: DevLinkTokens.spaceLg),
               Text(
-                'Application Sent!',
+                tr('Application Sent!'),
                 style: TextStyle(fontSize: DevLinkTokens.fontTitleLarge, fontWeight: FontWeight.w700, color: textPrimary),
               ),
               const SizedBox(height: DevLinkTokens.spaceSm),
               Text(
-                'Your proposal has been submitted. The post owner will review it soon.',
+                tr('Your proposal has been submitted. The post owner will review it soon.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textSecondary, height: 1.5),
               ),
@@ -129,7 +130,7 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
                     foregroundColor: context.cs.onPrimary,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
                   ),
-                  child: const Text('Got it', style: TextStyle(fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontLabel)),
+                  child: Text(tr('Got it'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontLabel)),
                 ),
               ),
             ],
@@ -154,12 +155,12 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
         backgroundColor: cardColor,
         elevation: DevLinkTokens.elevationNone,
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: tr('Back'),
           onPressed: () => Navigator.pop(context, false),
           icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
         ),
         title: Text(
-          'Apply to post',
+          tr('Apply to post'),
           style: TextStyle(color: textPrimary, fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontTitle),
         ),
       ),
@@ -217,7 +218,7 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
 
                 // Proposal
                 Text(
-                  'Your Proposal *',
+                  tr('Your Proposal *'),
                   style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: textPrimary),
                 ),
                 const SizedBox(height: DevLinkTokens.spaceSm),
@@ -233,7 +234,7 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
                     maxLength: 2000,
                     style: TextStyle(color: textPrimary, fontSize: DevLinkTokens.fontLabel, height: 1.5),
                     decoration: InputDecoration(
-                      hintText: 'Tell the post owner how you can help, your experience, and your plan...',
+                      hintText: tr('Tell the post owner how you can help, your experience, and your plan...'),
                       hintStyle: TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontCaption),
                       border: InputBorder.none,
                       contentPadding: const EdgeInsets.all(DevLinkTokens.spaceMd),
@@ -254,7 +255,7 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
 
                 // Framework
                 Text(
-                  'Framework',
+                  tr('Framework'),
                   style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: textPrimary),
                 ),
                 const SizedBox(height: DevLinkTokens.spaceSm),
@@ -277,7 +278,7 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
                           ),
                         ),
                         Text(
-                          'REQUIRED',
+                          tr('REQUIRED'),
                           style:
                               TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700, color: context.cs.primary, letterSpacing: 0),
                         ),
@@ -289,7 +290,7 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
                     initialValue: _selectedFramework,
                     isExpanded: true,
                     decoration: InputDecoration(
-                      hintText: 'Select Framework (Optional)',
+                      hintText: tr('Select Framework (Optional)'),
                       hintStyle: TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontCaption),
                       prefixIcon: Icon(Icons.code_rounded, color: context.cs.primary, size: DevLinkTokens.iconMd),
                       filled: true,
@@ -316,7 +317,7 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
 
                 // Price
                 Text(
-                  'Price (Optional)',
+                  tr('Price (Optional)'),
                   style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: textPrimary),
                 ),
                 const SizedBox(height: DevLinkTokens.spaceSm),
@@ -345,7 +346,7 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
 
                 // Duration
                 Text(
-                  'Estimated Duration (Optional)',
+                  tr('Estimated Duration (Optional)'),
                   style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: textPrimary),
                 ),
                 const SizedBox(height: DevLinkTokens.spaceSm),
@@ -353,7 +354,7 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
                   controller: _durationController,
                   style: TextStyle(color: textPrimary, fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w600),
                   decoration: InputDecoration(
-                    hintText: 'e.g. 2 weeks',
+                    hintText: tr('e.g. 2 weeks'),
                     hintStyle: TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontCaption),
                     prefixIcon: Icon(Icons.schedule_rounded, color: context.dl.warning, size: DevLinkTokens.iconMd),
                     filled: true,
@@ -395,14 +396,14 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
                               height: 22,
                               child: CircularProgressIndicator(strokeWidth: 2.5, color: context.cs.onPrimary),
                             )
-                          : const Row(
+                          : Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.send_rounded, size: DevLinkTokens.iconMd),
-                                SizedBox(width: DevLinkTokens.spaceSm),
+                                const Icon(Icons.send_rounded, size: DevLinkTokens.iconMd),
+                                const SizedBox(width: DevLinkTokens.spaceSm),
                                 Text(
-                                  'Submit application',
-                                  style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, letterSpacing: 0),
+                                  tr('Submit application'),
+                                  style: const TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, letterSpacing: 0),
                                 ),
                               ],
                             ),

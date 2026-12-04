@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/engagement_service.dart';
@@ -105,7 +106,7 @@ class _DeliveryFormPageState extends State<DeliveryFormPage> {
                       children: [
                         Text(widget.engagement['projectTitle'] ?? '', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
                         const SizedBox(height: DevLinkTokens.spaceSm),
-                        Text('Show how you met each requirement', style: theme.textTheme.headlineSmall),
+                        Text(tr('Show how you met each requirement'), style: theme.textTheme.headlineSmall),
                         const SizedBox(height: DevLinkTokens.spaceXs),
                         Text(
                             revisionsUsed > 0
@@ -119,9 +120,9 @@ class _DeliveryFormPageState extends State<DeliveryFormPage> {
                             controller: _noteController,
                             maxLength: 1000,
                             maxLines: 4,
-                            decoration: const InputDecoration(
-                              labelText: 'Overall note',
-                              hintText: 'What you delivered, where to try it, and anything the customer should know.',
+                            decoration: InputDecoration(
+                              labelText: tr('Overall note'),
+                              hintText: tr('What you delivered, where to try it, and anything the customer should know.'),
                             ),
                           ),
                         ),
@@ -134,7 +135,7 @@ class _DeliveryFormPageState extends State<DeliveryFormPage> {
                           onPressed: _sending ? null : _submit,
                           child: _sending
                               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                              : const Text('Submit delivery'),
+                              : Text(tr('Submit delivery')),
                         ),
                       ],
                     ),
@@ -169,12 +170,12 @@ class _DeliveryFormPageState extends State<DeliveryFormPage> {
           const SizedBox(height: DevLinkTokens.spaceMd),
           Wrap(spacing: DevLinkTokens.spaceSm, children: [
             ChoiceChip(
-              label: const Text('Met'),
+              label: Text(tr('Met')),
               selected: claim == 'Met',
               onSelected: (_) => setState(() => _draft.claims[id] = 'Met'),
             ),
             ChoiceChip(
-              label: const Text('Not met'),
+              label: Text(tr('Not met')),
               selected: claim == 'NotMet',
               onSelected: (_) => setState(() => _draft.claims[id] = 'NotMet'),
             ),

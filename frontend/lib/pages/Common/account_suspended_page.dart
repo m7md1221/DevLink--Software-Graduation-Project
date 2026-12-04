@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/api_service.dart';
@@ -77,14 +78,14 @@ class _AccountSuspendedPageState extends State<AccountSuspendedPage> {
                             Icon(Icons.block_rounded, size: DevLinkTokens.iconHero, color: scheme.error),
                             const SizedBox(height: DevLinkTokens.spaceLg),
                             Text(
-                              'Your account is suspended',
+                              tr('Your account is suspended'),
                               textAlign: TextAlign.center,
                               style: theme.textTheme.headlineSmall,
                             ),
                             const SizedBox(height: DevLinkTokens.spaceMd),
                             Text(
-                              'While it is suspended you can contact support or sign out. '
-                              'Everything else in DevLink is unavailable.',
+                              tr('While it is suspended you can contact support or sign out. '
+                              'Everything else in DevLink is unavailable.'),
                               textAlign: TextAlign.center,
                               style: theme.textTheme.bodyMedium,
                             ),
@@ -107,20 +108,20 @@ class _AccountSuspendedPageState extends State<AccountSuspendedPage> {
                               FilledButton.icon(
                                 onPressed: () => _open(ContactSupportPage(userId: userId)),
                                 icon: const Icon(Icons.support_agent_rounded),
-                                label: const Text('Contact support'),
+                                label: Text(tr('Contact support')),
                               ),
                               const SizedBox(height: DevLinkTokens.spaceSm),
                               OutlinedButton.icon(
                                 onPressed: () => _open(CustomerSupportMessagesPage(userId: userId)),
                                 icon: const Icon(Icons.forum_outlined),
-                                label: const Text('My support conversations'),
+                                label: Text(tr('My support conversations')),
                               ),
                               const SizedBox(height: DevLinkTokens.spaceSm),
                             ],
                             TextButton.icon(
                               onPressed: _signOut,
                               icon: const Icon(Icons.logout_rounded),
-                              label: const Text('Sign out'),
+                              label: Text(tr('Sign out')),
                             ),
                           ],
                         ),

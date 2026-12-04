@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:devlink/main.dart';
 import 'package:flutter/material.dart';
 import '../../theme/devlink_tokens.dart';
@@ -91,7 +92,7 @@ class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStat
           child: Row(children: [
             const DLWordmark(),
             const Spacer(),
-            TextButton(onPressed: () => openLoginWithLoading(context, _role), child: const Text('Sign in')),
+            TextButton(onPressed: () => openLoginWithLoading(context, _role), child: Text(tr('Sign in'))),
             ThemeToggle(themeManager: themeManager, compact: true),
           ]),
         ),
@@ -138,31 +139,31 @@ class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStat
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.format_list_numbered_rounded, size: DevLinkTokens.iconSm, color: context.cs.onPrimaryContainer),
           const SizedBox(width: DevLinkTokens.spaceSm),
-          Text('For customers and programmers', style: context.tt.labelLarge?.copyWith(color: context.cs.onPrimaryContainer)),
+          Text(tr('For customers and programmers'), style: context.tt.labelLarge?.copyWith(color: context.cs.onPrimaryContainer)),
         ]),
       ),
       const SizedBox(height: DevLinkTokens.spaceLg),
       Semantics(
         header: true,
-        child: Text('Projects with clear scope, delivered requirement by requirement.',
+        child: Text(tr('Projects with clear scope, delivered requirement by requirement.'),
             style: (wide ? context.tt.displayMedium : context.tt.displaySmall)?.copyWith(height: 1.15)),
       ),
       const SizedBox(height: DevLinkTokens.spaceLg),
       ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
         child: Text(
-          'Describe what you need as numbered requirements, compare programmers side by side, '
-          'and accept the work one requirement at a time.',
+          tr('Describe what you need as numbered requirements, compare programmers side by side, '
+          'and accept the work one requirement at a time.'),
           style: context.tt.bodyLarge?.copyWith(color: context.cs.onSurfaceVariant, fontSize: DevLinkTokens.fontTitle, height: 1.5),
         ),
       ),
       const SizedBox(height: DevLinkTokens.spaceXl),
-      Text('I am a', style: context.tt.labelLarge),
+      Text(tr('I am a'), style: context.tt.labelLarge),
       const SizedBox(height: DevLinkTokens.spaceSm),
       SegmentedButton<String>(
-        segments: const [
-          ButtonSegment(value: 'Customer', label: Text('Customer'), icon: Icon(Icons.person_outline_rounded)),
-          ButtonSegment(value: 'Programmer', label: Text('Programmer'), icon: Icon(Icons.code_rounded)),
+        segments: [
+          ButtonSegment(value: 'Customer', label: Text(tr('Customer')), icon: const Icon(Icons.person_outline_rounded)),
+          ButtonSegment(value: 'Programmer', label: Text(tr('Programmer')), icon: const Icon(Icons.code_rounded)),
         ],
         selected: {_role},
         showSelectedIcon: false,
@@ -170,7 +171,7 @@ class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStat
       ),
       const SizedBox(height: DevLinkTokens.spaceLg),
       Wrap(spacing: DevLinkTokens.spaceMd, runSpacing: DevLinkTokens.spaceSm, children: [
-        FilledButton(onPressed: () => openSignUp(context), child: const DLButtonLabel('Get started', icon: Icons.arrow_forward_rounded)),
+        FilledButton(onPressed: () => openSignUp(context), child: DLButtonLabel(tr('Get started'), icon: Icons.arrow_forward_rounded)),
         OutlinedButton(onPressed: () => openLoginWithLoading(context, _role), child: Text('Sign in as ${_role.toLowerCase()}')),
       ]),
     ]);
@@ -195,9 +196,9 @@ class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStat
       for (var i = 0; i < steps.length; i++) DLStepTile(label: 'Step ${i + 1}', icon: steps[i].$1, title: steps[i].$2, body: steps[i].$3),
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Semantics(header: true, child: Text('How it works', style: context.tt.headlineSmall)),
+      Semantics(header: true, child: Text(tr('How it works'), style: context.tt.headlineSmall)),
       const SizedBox(height: DevLinkTokens.spaceXs),
-      Text('Three steps from an idea to accepted work.', style: context.tt.bodyLarge?.copyWith(color: context.cs.onSurfaceVariant)),
+      Text(tr('Three steps from an idea to accepted work.'), style: context.tt.bodyLarge?.copyWith(color: context.cs.onSurfaceVariant)),
       const SizedBox(height: DevLinkTokens.spaceXl),
       if (wide)
         IntrinsicHeight(
@@ -250,10 +251,10 @@ class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStat
   }
 
   Widget _footer(BuildContext context) => DLSiteFooter(links: [
-        DLFooterLink('Create an account', () => openSignUp(context)),
-        DLFooterLink('Sign in', () => openLoginWithLoading(context, _role)),
+        DLFooterLink(tr('Create an account'), () => openSignUp(context)),
+        DLFooterLink(tr('Sign in'), () => openLoginWithLoading(context, _role)),
         // Discreet on purpose: staff accounts are created by other admins, never from this page.
-        DLFooterLink('Staff sign in', () => openLoginWithLoading(context, 'Admin'), subtle: true),
+        DLFooterLink(tr('Staff sign in'), () => openLoginWithLoading(context, 'Admin'), subtle: true),
       ]);
 }
 
@@ -272,9 +273,9 @@ class _ProjectPreview extends StatelessWidget {
     final card = DLDepthCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(child: Text('Booking app for a dental clinic', style: context.tt.titleMedium)),
+          Expanded(child: Text(tr('Booking app for a dental clinic'), style: context.tt.titleMedium)),
           const SizedBox(width: DevLinkTokens.spaceSm),
-          const DLStatusChip(label: 'In progress', icon: Icons.schedule_rounded, kind: DLChipKind.info),
+          DLStatusChip(label: tr('In progress'), icon: Icons.schedule_rounded, kind: DLChipKind.info),
         ]),
         const SizedBox(height: DevLinkTokens.spaceXs),
         Text('${formatBudget(600, 900)} · 21 days · ${requirementsLabel(reqs.length)}',
@@ -290,8 +291,8 @@ class _ProjectPreview extends StatelessWidget {
               Expanded(child: Padding(padding: const EdgeInsets.only(top: 3), child: Text(reqs[i].$1, style: context.tt.bodyMedium))),
               const SizedBox(width: DevLinkTokens.spaceSm),
               reqs[i].$2
-                  ? Icon(Icons.check_circle_rounded, size: DevLinkTokens.iconMd, color: context.dl.success, semanticLabel: 'Accepted')
-                  : Icon(Icons.radio_button_unchecked_rounded, size: DevLinkTokens.iconMd, color: context.cs.outline, semanticLabel: 'Pending'),
+                  ? Icon(Icons.check_circle_rounded, size: DevLinkTokens.iconMd, color: context.dl.success, semanticLabel: tr('Accepted'))
+                  : Icon(Icons.radio_button_unchecked_rounded, size: DevLinkTokens.iconMd, color: context.cs.outline, semanticLabel: tr('Pending')),
             ]),
           ),
         ],
@@ -303,15 +304,15 @@ class _ProjectPreview extends StatelessWidget {
           const SizedBox(width: DevLinkTokens.spaceMd),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Hala Codes', style: context.tt.labelLarge),
-              Text('Accepted applicant', style: context.tt.bodySmall),
+              Text(tr('Hala Codes'), style: context.tt.labelLarge),
+              Text(tr('Accepted applicant'), style: context.tt.bodySmall),
             ]),
           ),
           Text(formatBudget(750, 750), style: context.tt.titleMedium),
         ]),
       ]),
     );
-    return Semantics(label: 'Example project: 3 of 4 requirements accepted', excludeSemantics: true, child: card);
+    return Semantics(label: tr('Example project: 3 of 4 requirements accepted'), excludeSemantics: true, child: card);
   }
 }
 

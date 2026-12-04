@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:devlink/main.dart' show themeManager;
 import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:flutter/material.dart';
@@ -269,7 +270,7 @@ class DLBrandPanel extends StatelessWidget {
       if (!compact) ...[
         const DLLogo(size: 48),
         const SizedBox(height: DevLinkTokens.spaceXl),
-        Text('Projects with clear scope, delivered requirement by requirement.', style: context.tt.headlineSmall),
+        Text(tr('Projects with clear scope, delivered requirement by requirement.'), style: context.tt.headlineSmall),
         const SizedBox(height: DevLinkTokens.spaceXl),
       ],
       for (var i = 0; i < points.length; i++) ...[
@@ -332,7 +333,7 @@ class DLAuthScaffold extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: tr('Back'),
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: onBack ?? () => Navigator.maybePop(context),
         ),

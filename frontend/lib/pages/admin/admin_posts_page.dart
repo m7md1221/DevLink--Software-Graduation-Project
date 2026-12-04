@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import '../../services/media_url.dart';
 import '../../models/post_model.dart';
@@ -44,7 +45,7 @@ class _ProjectReview extends StatelessWidget {
         const SizedBox(height: DevLinkTokens.spaceMd),
         block('The problem', post.problemStatement),
         block('Who will use it', post.targetUsers),
-        Text('Acceptance criteria', style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurfaceVariant)),
+        Text(tr('Acceptance criteria'), style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurfaceVariant)),
         const SizedBox(height: DevLinkTokens.spaceSm),
         DLCriteriaList(criteria: post.criteria.map((c) => c.text).toList()),
       ],
@@ -109,12 +110,12 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
-        title: const Text('Approve Post?', style: TextStyle(fontWeight: FontWeight.w700)),
+        title: Text(tr('Approve Post?'), style: const TextStyle(fontWeight: FontWeight.w700)),
         content: Text('Approve this post by ${post.authorName}?', style: const TextStyle(height: 1.5)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('Cancel', style: TextStyle(color: context.cs.onSurfaceVariant, fontWeight: FontWeight.w700)),
+            child: Text(tr('Cancel'), style: TextStyle(color: context.cs.onSurfaceVariant, fontWeight: FontWeight.w700)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -123,7 +124,7 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
               foregroundColor: context.cs.onPrimary,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
             ),
-            child: const Text('Approve', style: TextStyle(fontWeight: FontWeight.w700)),
+            child: Text(tr('Approve'), style: const TextStyle(fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -135,7 +136,7 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
     if (!mounted) return;
 
     if (result['success'] == true) {
-      _showSnack('✅ Post approved', context.dl.success);
+      _showSnack(tr('✅ Post approved'), context.dl.success);
       _load();
     } else {
       _showSnack(result['message'] ?? 'Failed', context.cs.error);
@@ -149,22 +150,22 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
-        title: const Text('Reject post', style: TextStyle(fontWeight: FontWeight.w700)),
+        title: Text(tr('Reject post'), style: const TextStyle(fontWeight: FontWeight.w700)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Reject post by ${post.authorName}?', style: const TextStyle(height: 1.5)),
             const SizedBox(height: DevLinkTokens.spaceSm),
-            Text('Leave a note explaining the reason. The user will receive it via email.',
+            Text(tr('Leave a note explaining the reason. The user will receive it via email.'),
                 style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: context.cs.onSurfaceVariant)),
             const SizedBox(height: DevLinkTokens.spaceLg),
             TextField(
               controller: noteController,
               maxLines: 3,
               decoration: InputDecoration(
-                labelText: 'Leave a note *',
-                hintText: 'e.g. Please remove inappropriate content...',
+                labelText: tr('Leave a note *'),
+                hintText: tr('e.g. Please remove inappropriate content...'),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
                 contentPadding: const EdgeInsets.all(DevLinkTokens.spaceMd),
               ),
@@ -174,12 +175,12 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('Cancel', style: TextStyle(color: context.cs.onSurfaceVariant, fontWeight: FontWeight.w700)),
+            child: Text(tr('Cancel'), style: TextStyle(color: context.cs.onSurfaceVariant, fontWeight: FontWeight.w700)),
           ),
           ElevatedButton(
             onPressed: () {
               if (noteController.text.trim().isEmpty) {
-                _showSnack('Please write a note', context.dl.warning);
+                _showSnack(tr('Please write a note'), context.dl.warning);
                 return;
               }
               Navigator.pop(ctx, true);
@@ -189,7 +190,7 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
               foregroundColor: context.cs.onPrimary,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
             ),
-            child: const Text('Reject', style: TextStyle(fontWeight: FontWeight.w700)),
+            child: Text(tr('Reject'), style: const TextStyle(fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -205,7 +206,7 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
     if (!mounted) return;
 
     if (result['success'] == true) {
-      _showSnack('❌ Post rejected', context.cs.error);
+      _showSnack(tr('❌ Post rejected'), context.cs.error);
       _load();
     } else {
       _showSnack(result['message'] ?? 'Failed', context.cs.error);
@@ -269,7 +270,7 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
             ),
             const SizedBox(width: DevLinkTokens.spaceSm),
             Text(
-              'Posts management',
+              tr('Posts management'),
               style: TextStyle(color: textPrimary, fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontTitle),
             ),
           ],
@@ -393,12 +394,12 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Review guidelines',
+                  tr('Review guidelines'),
                   style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: textPrimary),
                 ),
                 const SizedBox(height: DevLinkTokens.spaceXs),
                 Text(
-                  'Before approving a post, please ensure it does not contain any political or offensive language. The idea of the project must align with ethical and community standards.',
+                  tr('Before approving a post, please ensure it does not contain any political or offensive language. The idea of the project must align with ethical and community standards.'),
                   style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary, height: 1.5),
                 ),
               ],
@@ -447,9 +448,9 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
             child: Icon(Icons.check_circle_rounded, size: DevLinkTokens.iconHero, color: context.dl.success),
           ),
           const SizedBox(height: DevLinkTokens.spaceLg),
-          Text('All Caught Up!', style: TextStyle(fontSize: DevLinkTokens.fontTitle, fontWeight: FontWeight.w700, color: textPrimary)),
+          Text(tr('All Caught Up!'), style: TextStyle(fontSize: DevLinkTokens.fontTitle, fontWeight: FontWeight.w700, color: textPrimary)),
           const SizedBox(height: DevLinkTokens.spaceXs),
-          Text('No pending posts to review', style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textSecondary)),
+          Text(tr('No pending posts to review'), style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textSecondary)),
         ],
       ),
     );
@@ -508,7 +509,7 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
                   padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceSm, vertical: DevLinkTokens.spaceXs),
                   decoration:
                       BoxDecoration(color: context.dl.warning.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
-                  child: Text('PENDING', style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700, color: context.dl.warning)),
+                  child: Text(tr('PENDING'), style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700, color: context.dl.warning)),
                 ),
               ],
             ),
@@ -558,7 +559,7 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
                     ),
                     icon: const Icon(Icons.close_rounded, size: DevLinkTokens.iconSm),
-                    label: const Text('Reject', style: TextStyle(fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontCaption)),
+                    label: Text(tr('Reject'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontCaption)),
                   ),
                 ),
                 const SizedBox(width: DevLinkTokens.spaceMd),
@@ -573,7 +574,7 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
                     ),
                     icon: const Icon(Icons.check_rounded, size: DevLinkTokens.iconSm),
-                    label: const Text('Approve', style: TextStyle(fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontCaption)),
+                    label: Text(tr('Approve'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontCaption)),
                   ),
                 ),
               ],

@@ -1,3 +1,4 @@
+import '../l10n/language.dart';
 import 'dart:convert';
 
 import '../api_config.dart';
@@ -135,11 +136,13 @@ class EngagementService {
 }
 
 /// "3/6 accepted".
-String acceptedLabel(int accepted, int total) => '$accepted/$total accepted';
+String acceptedLabel(int accepted, int total) => trf('{a}/{b} accepted', {'a': accepted, 'b': total});
 
 /// "Criteria met 5/6".
-String criteriaMetLabel(int met, int total) => 'Criteria met $met/$total';
+String criteriaMetLabel(int met, int total) => trf('Criteria met {n}', {'n': '$met/$total'});
 
 /// "4.5 from 3 reviews", or "New on DevLink" before the first visible review.
 String ratingLabel(num? average, int count) =>
-    average == null || count == 0 ? 'New on DevLink' : '${average.toStringAsFixed(1)} from $count review${count == 1 ? '' : 's'}';
+    average == null || count == 0
+        ? tr('New on DevLink')
+        : trf(count == 1 ? '{avg} from 1 review' : '{avg} from {n} reviews', {'avg': average.toStringAsFixed(1), 'n': count});

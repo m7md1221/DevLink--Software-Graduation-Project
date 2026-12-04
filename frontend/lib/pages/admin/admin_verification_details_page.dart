@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:devlink/main.dart';
 import 'package:flutter/material.dart';
 import '../../services/media_url.dart';
@@ -266,7 +267,7 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Verification',
+                tr('Verification'),
                 style: TextStyle(
                   fontSize: isDesktop ? DevLinkTokens.fontHeadline : DevLinkTokens.fontTitleLarge,
                   fontWeight: FontWeight.w700,
@@ -276,7 +277,7 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
               ),
               const SizedBox(height: DevLinkTokens.space2xs),
               Text(
-                'Review applicant details',
+                tr('Review applicant details'),
                 style: TextStyle(
                   fontSize: isDesktop ? DevLinkTokens.fontCaption : DevLinkTokens.fontMicro,
                   color: textSecondary,
@@ -454,7 +455,7 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
               ),
               const SizedBox(width: DevLinkTokens.spaceSm),
               Text(
-                'Profile information',
+                tr('Profile information'),
                 style: TextStyle(
                   fontSize: isDesktop ? DevLinkTokens.fontBody : DevLinkTokens.fontLabel,
                   fontWeight: FontWeight.w700,
@@ -582,7 +583,7 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
               ),
               const SizedBox(width: DevLinkTokens.spaceSm),
               Text(
-                'Documents',
+                tr('Documents'),
                 style: TextStyle(
                   fontSize: isDesktop ? DevLinkTokens.fontBody : DevLinkTokens.fontLabel,
                   fontWeight: FontWeight.w700,
@@ -596,7 +597,7 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
           if (hasCV)
             _documentButton(
               icon: Icons.description_rounded,
-              label: 'View CV',
+              label: tr('View CV'),
               color: context.cs.primary,
               isDark: isDark,
               onTap: () => _openDocument('cv', 'CV'),
@@ -605,7 +606,7 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
           if (hasCertificate)
             _documentButton(
               icon: Icons.verified_rounded,
-              label: 'View certificate',
+              label: tr('View certificate'),
               color: context.dl.success,
               isDark: isDark,
               onTap: () => _openDocument('certificate', 'Certificate'),
@@ -626,7 +627,7 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
                   ),
                   const SizedBox(width: DevLinkTokens.spaceSm),
                   Text(
-                    'No documents uploaded',
+                    tr('No documents uploaded'),
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontMicro,
                       color: textSecondary,

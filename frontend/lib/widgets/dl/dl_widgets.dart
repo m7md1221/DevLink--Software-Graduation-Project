@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/project_service.dart';
@@ -114,13 +115,13 @@ class DLStatusChip extends StatelessWidget {
   factory DLStatusChip.forPostStatus(String status) {
     switch (status) {
       case 'Approved':
-        return const DLStatusChip(label: 'Open', icon: Icons.check_rounded, kind: DLChipKind.success);
+        return DLStatusChip(label: tr('Open'), icon: Icons.check_rounded, kind: DLChipKind.success);
       case 'Rejected':
-        return const DLStatusChip(label: 'Changes requested', icon: Icons.error_outline_rounded, kind: DLChipKind.warning);
+        return DLStatusChip(label: tr('Changes requested'), icon: Icons.error_outline_rounded, kind: DLChipKind.warning);
       case 'Closed':
-        return const DLStatusChip(label: 'Closed', icon: Icons.lock_outline_rounded, kind: DLChipKind.neutral);
+        return DLStatusChip(label: tr('Closed'), icon: Icons.lock_outline_rounded, kind: DLChipKind.neutral);
       default:
-        return const DLStatusChip(label: 'Under review', icon: Icons.schedule_rounded, kind: DLChipKind.info);
+        return DLStatusChip(label: tr('Under review'), icon: Icons.schedule_rounded, kind: DLChipKind.info);
     }
   }
 
@@ -170,7 +171,7 @@ class DLPaymentNotice extends StatelessWidget {
           const SizedBox(width: DevLinkTokens.spaceSm),
           Expanded(
             child: Text(
-              'DevLink does not process payments. You agree the amount and pay each other directly.',
+              tr('DevLink does not process payments. You agree the amount and pay each other directly.'),
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
             ),
           ),
@@ -255,17 +256,17 @@ class DLReadinessPanel extends StatelessWidget {
             ? Row(children: [
                 const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
                 const SizedBox(width: DevLinkTokens.spaceMd),
-                Text('Checking your project…', style: theme.textTheme.bodyMedium),
+                Text(tr('Checking your project…'), style: theme.textTheme.bodyMedium),
               ])
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Expanded(child: Text('Readiness check', style: theme.textTheme.titleMedium)),
+                      Expanded(child: Text(tr('Readiness check'), style: theme.textTheme.titleMedium)),
                       r.ready
-                          ? const DLStatusChip(label: 'Ready to submit', icon: Icons.check_rounded, kind: DLChipKind.success)
-                          : const DLStatusChip(label: 'Not ready yet', icon: Icons.error_outline_rounded, kind: DLChipKind.danger),
+                          ? DLStatusChip(label: tr('Ready to submit'), icon: Icons.check_rounded, kind: DLChipKind.success)
+                          : DLStatusChip(label: tr('Not ready yet'), icon: Icons.error_outline_rounded, kind: DLChipKind.danger),
                     ],
                   ),
                   const SizedBox(height: DevLinkTokens.spaceXs),
@@ -273,17 +274,17 @@ class DLReadinessPanel extends StatelessWidget {
                       style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                   if (r.blocking.isNotEmpty) ...[
                     const SizedBox(height: DevLinkTokens.spaceMd),
-                    Text('Fix before submitting', style: theme.textTheme.labelLarge),
+                    Text(tr('Fix before submitting'), style: theme.textTheme.labelLarge),
                     for (final i in r.blocking) issue(i, Icons.cancel_outlined, scheme.error),
                   ],
                   if (r.warnings.isNotEmpty) ...[
                     const SizedBox(height: DevLinkTokens.spaceMd),
-                    Text('Worth improving', style: theme.textTheme.labelLarge),
+                    Text(tr('Worth improving'), style: theme.textTheme.labelLarge),
                     for (final i in r.warnings) issue(i, Icons.warning_amber_rounded, dl.warning),
                   ],
                   if (r.blocking.isEmpty && r.warnings.isEmpty) ...[
                     const SizedBox(height: DevLinkTokens.spaceSm),
-                    Text('Everything a programmer needs is here.', style: theme.textTheme.bodyMedium),
+                    Text(tr('Everything a programmer needs is here.'), style: theme.textTheme.bodyMedium),
                   ],
                 ],
               ),
@@ -296,13 +297,13 @@ String formatBudget(double? min, double? max) {
   String n(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
   if (min == null && max == null) return '—';
   // Word joiners keep a range on one line (§7: values never break or reorder).
-  if (min != null && max != null && min != max) return '\$${n(min)}⁠–⁠${n(max)}';
-  return '\$${n((min ?? max)!)}';
+  if (min != null && max != null && min != max) return ltr('\$${n(min)}⁠–⁠${n(max)}');
+  return ltr('\$${n((min ?? max)!)}');
 }
 
-String formatDeadline(int? days) => days == null ? '—' : (days == 1 ? '1 day' : '$days days');
+String formatDeadline(int? days) => days == null ? '—' : (days == 1 ? tr('1 day') : trf('{n} days', {'n': days}));
 
-String requirementsLabel(int count) => count == 1 ? '1 requirement' : '$count requirements';
+String requirementsLabel(int count) => count == 1 ? tr('1 requirement') : trf('{n} requirements', {'n': count});
 
 class DLAnswer {
   final int order;
@@ -320,10 +321,10 @@ class DLAnswerList extends StatelessWidget {
   const DLAnswerList({super.key, required this.answers});
 
   static DLStatusChip chipFor(String? response) => switch (response) {
-        'WillMeet' => const DLStatusChip(label: 'Will meet', icon: Icons.check_rounded, kind: DLChipKind.success),
-        'NeedsClarification' => const DLStatusChip(label: 'Needs clarification', icon: Icons.help_outline_rounded, kind: DLChipKind.info),
-        'ProposeChange' => const DLStatusChip(label: 'Propose change', icon: Icons.edit_outlined, kind: DLChipKind.warning),
-        _ => const DLStatusChip(label: 'No answer', icon: Icons.remove_rounded, kind: DLChipKind.neutral),
+        'WillMeet' => DLStatusChip(label: tr('Will meet'), icon: Icons.check_rounded, kind: DLChipKind.success),
+        'NeedsClarification' => DLStatusChip(label: tr('Needs clarification'), icon: Icons.help_outline_rounded, kind: DLChipKind.info),
+        'ProposeChange' => DLStatusChip(label: tr('Propose change'), icon: Icons.edit_outlined, kind: DLChipKind.warning),
+        _ => DLStatusChip(label: tr('No answer'), icon: Icons.remove_rounded, kind: DLChipKind.neutral),
       };
 
   @override

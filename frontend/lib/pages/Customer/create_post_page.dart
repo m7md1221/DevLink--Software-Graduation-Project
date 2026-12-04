@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'dart:io' show File;
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -44,7 +45,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
     if (_images.length >= 10) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Maximum 10 images'),
+          content: Text(tr('Maximum 10 images')),
           backgroundColor: context.dl.warning,
           behavior: SnackBarBehavior.floating,
         ),
@@ -84,7 +85,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
     if (text.isEmpty && _images.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Add text or an image'),
+          content: Text(tr('Add text or an image')),
           backgroundColor: context.dl.warning,
           behavior: SnackBarBehavior.floating,
         ),
@@ -151,7 +152,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                 ),
                 const SizedBox(height: DevLinkTokens.spaceLg),
                 Text(
-                  'Post Submitted!',
+                  tr('Post Submitted!'),
                   style: TextStyle(
                     fontSize: DevLinkTokens.fontTitleLarge,
                     fontWeight: FontWeight.w700,
@@ -160,7 +161,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                 ),
                 const SizedBox(height: DevLinkTokens.spaceMd),
                 Text(
-                  'Your post has been sent to the admin team for review.\n\nYou will receive an email notification once it is approved.',
+                  tr('Your post has been sent to the admin team for review.\n\nYou will receive an email notification once it is approved.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: DevLinkTokens.fontCaption,
@@ -185,9 +186,9 @@ class _CreatePostPageState extends State<CreatePostPage> {
                         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                       ),
                     ),
-                    child: const Text(
-                      'Got it',
-                      style: TextStyle(
+                    child: Text(
+                      tr('Got it'),
+                      style: const TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: DevLinkTokens.fontLabel,
                         letterSpacing: 0,
@@ -247,7 +248,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
             ),
             const SizedBox(width: DevLinkTokens.spaceSm),
             Text(
-              'Create post',
+              tr('Create post'),
               style: TextStyle(color: context.cs.onSurface, fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontTitle),
             ),
           ],
@@ -266,7 +267,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
               ),
               child: _isPosting
                   ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: context.cs.primary))
-                  : const Text('Post', style: TextStyle(fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontLabel)),
+                  : Text(tr('Post'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontLabel)),
             ),
           ),
         ],
@@ -324,7 +325,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                                 style: TextStyle(fontSize: DevLinkTokens.fontBodySmall, fontWeight: FontWeight.w700, color: textPrimary),
                               ),
                               Text(
-                                'Public post',
+                                tr('Public post'),
                                 style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary),
                               ),
                             ],
@@ -404,7 +405,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                         width: double.infinity,
                         child: _toolButton(
                           icon: Icons.photo_library_rounded,
-                          label: 'Add photos',
+                          label: tr('Add photos'),
                           color: context.dl.success,
                           onTap: _pickImages,
                           cardColor: cardColor,
@@ -445,7 +446,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
               Icon(Icons.gpp_maybe_rounded, color: context.cs.error, size: DevLinkTokens.iconMd),
               const SizedBox(width: DevLinkTokens.spaceSm),
               Text(
-                'Community guidelines',
+                tr('Community guidelines'),
                 style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: context.cs.error),
               ),
             ],
@@ -457,7 +458,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
           _guidelineItem('Content must align with ethical & community standards.', textSecondary),
           const SizedBox(height: DevLinkTokens.spaceSm),
           Text(
-            'Posts that violate these rules will be rejected by the admin.',
+            tr('Posts that violate these rules will be rejected by the admin.'),
             style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700, color: context.cs.error, fontStyle: FontStyle.italic),
           ),
         ],

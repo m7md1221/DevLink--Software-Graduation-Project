@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:devlink/main.dart';
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
@@ -378,7 +379,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage> with SingleTicker
                 color: context.cs.onSurface,
               ),
               decoration: _inputDecoration(
-                hint: 'user@example.com',
+                hint: tr('user@example.com'),
                 icon: Icons.mail_outline_rounded,
                 isDark: isDark,
               ),

@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -104,7 +105,7 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
     if (_isPickingCv || _isUploadingCv) return;
     setState(() => _isPickingCv = true);
     try {
-      const XTypeGroup pdfGroup = XTypeGroup(label: 'PDF', extensions: ['pdf']);
+      final XTypeGroup pdfGroup = XTypeGroup(label: tr('PDF'), extensions: const ['pdf']);
       final XFile? file = await openFile(acceptedTypeGroups: [pdfGroup]);
       if (file == null) {
         if (mounted) setState(() => _isPickingCv = false);
@@ -147,7 +148,7 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
     if (!mounted) return;
     setState(() => _isUploadingCv = false);
     if (result.success) {
-      _showSnack('CV uploaded successfully');
+      _showSnack(tr('CV uploaded successfully'));
       _loadProfile();
     } else {
       _showSnack(result.message, isError: true);
@@ -162,7 +163,7 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
     if (!mounted) return;
     setState(() => _isUploadingCv = false);
     if (result.success) {
-      _showSnack('CV deleted successfully');
+      _showSnack(tr('CV deleted successfully'));
       _loadProfile();
     } else {
       _showSnack(result.message, isError: true);
@@ -173,7 +174,7 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
     if (_isPickingCert || _isUploadingCert) return;
     setState(() => _isPickingCert = true);
     try {
-      const XTypeGroup certGroup = XTypeGroup(label: 'Certificate', extensions: ['pdf', 'jpg', 'jpeg', 'png']);
+      final XTypeGroup certGroup = XTypeGroup(label: tr('Certificate'), extensions: const ['pdf', 'jpg', 'jpeg', 'png']);
       final XFile? file = await openFile(acceptedTypeGroups: [certGroup]);
       if (file == null) {
         if (mounted) setState(() => _isPickingCert = false);
@@ -231,7 +232,7 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
     if (!mounted) return;
     setState(() => _isUploadingCert = false);
     if (result.success) {
-      _showSnack('Certificate deleted successfully');
+      _showSnack(tr('Certificate deleted successfully'));
       _loadProfile();
     } else {
       _showSnack(result.message, isError: true);
@@ -250,12 +251,12 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('Cancel', style: TextStyle(color: context.cs.onSurfaceVariant)),
+            child: Text(tr('Cancel'), style: TextStyle(color: context.cs.onSurfaceVariant)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(backgroundColor: context.cs.error, foregroundColor: context.cs.onPrimary),
-            child: const Text('Delete', style: TextStyle(fontWeight: FontWeight.w700)),
+            child: Text(tr('Delete'), style: const TextStyle(fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -293,9 +294,9 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
                         children: [
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Semantics(header: true, child: Text('My profile', style: context.tt.headlineSmall)),
+                              Semantics(header: true, child: Text(tr('My profile'), style: context.tt.headlineSmall)),
                               const SizedBox(height: DevLinkTokens.spaceXs),
-                              Text('What customers see next to your applications.',
+                              Text(tr('What customers see next to your applications.'),
                                   style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
                             ]),
                           ),
@@ -303,7 +304,7 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
                           OutlinedButton.icon(
                             onPressed: _logout,
                             icon: const Icon(Icons.logout_rounded, size: DevLinkTokens.iconSm),
-                            label: const Text('Sign out'),
+                            label: Text(tr('Sign out')),
                           ),
                         ],
                       ),
@@ -327,8 +328,8 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
                                       style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
                                   const SizedBox(height: DevLinkTokens.spaceSm),
                                   _profile?['isVerified'] == true
-                                      ? const DLStatusChip(label: 'Verified', icon: Icons.verified_rounded, kind: DLChipKind.success)
-                                      : const DLStatusChip(label: 'Not verified yet', icon: Icons.hourglass_empty_rounded, kind: DLChipKind.neutral),
+                                      ? DLStatusChip(label: tr('Verified'), icon: Icons.verified_rounded, kind: DLChipKind.success)
+                                      : DLStatusChip(label: tr('Not verified yet'), icon: Icons.hourglass_empty_rounded, kind: DLChipKind.neutral),
                                 ],
                               ),
                             ),
@@ -336,15 +337,15 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
                         ),
                       ),
                       const SizedBox(height: DevLinkTokens.spaceXl),
-                      const DLSectionHeader('Details'),
+                      DLSectionHeader(tr('Details')),
                       DLCard(
                         child: Column(
                           children: [
-                            DLSummaryRow('Phone', _text('phoneNumber')),
+                            DLSummaryRow(tr('Phone'), _text('phoneNumber')),
                             const Divider(height: 1),
-                            DLSummaryRow('City', _text('city')),
+                            DLSummaryRow(tr('City'), _text('city')),
                             const Divider(height: 1),
-                            DLSummaryRow('University', _text('university')),
+                            DLSummaryRow(tr('University'), _text('university')),
                             if (linkedIn.isNotEmpty) ...[
                               const Divider(height: 1),
                               Align(
@@ -352,7 +353,7 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
                                 child: TextButton.icon(
                                   onPressed: () => _openUrl(linkedIn, 'LinkedIn'),
                                   icon: const Icon(Icons.open_in_new_rounded, size: DevLinkTokens.iconSm),
-                                  label: const Text('Open LinkedIn profile'),
+                                  label: Text(tr('Open LinkedIn profile')),
                                 ),
                               ),
                             ],
@@ -368,12 +369,12 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
                       const SizedBox(height: DevLinkTokens.spaceXl),
                       DLProfileReviews(reviews: (_profile?['reviews'] as Map?)?.cast<String, dynamic>()),
                       const SizedBox(height: DevLinkTokens.spaceXl),
-                      const DLSectionHeader('Documents', subtitle: 'An admin checks these to verify your profile.'),
+                      DLSectionHeader(tr('Documents'), subtitle: tr('An admin checks these to verify your profile.')),
                       DLCard(
                         child: Column(
                           children: [
                             _buildDocRow(
-                              title: 'CV',
+                              title: tr('CV'),
                               hasFile: _profile?['hasCV'] == true,
                               fileName: _profile?['cvName'] ?? 'cv.pdf',
                               isLoading: _isUploadingCv || _isPickingCv,
@@ -383,7 +384,7 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
                             ),
                             const Divider(height: 1),
                             _buildDocRow(
-                              title: 'Certificate',
+                              title: tr('Certificate'),
                               hasFile: _profile?['hasCertificate'] == true,
                               fileName: _profile?['certificateName'] ?? 'certificate.pdf',
                               isLoading: _isUploadingCert || _isPickingCert,
@@ -442,7 +443,7 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
             Wrap(
               spacing: DevLinkTokens.spaceXs,
               children: [
-                if (hasFile) TextButton(onPressed: onView, child: const Text('View')),
+                if (hasFile) TextButton(onPressed: onView, child: Text(tr('View'))),
                 TextButton(onPressed: onUpload, child: Text(hasFile ? 'Replace' : 'Upload')),
                 if (hasFile)
                   IconButton(

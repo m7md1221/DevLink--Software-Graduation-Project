@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../services/media_url.dart';
@@ -97,7 +98,7 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Find people',
+                    tr('Find people'),
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontHeadline,
                       fontWeight: FontWeight.w700,
@@ -107,7 +108,7 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
                   ),
                   const SizedBox(height: DevLinkTokens.space2xs),
                   Text(
-                    'Search customers & programmers',
+                    tr('Search customers & programmers'),
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontCaption,
                       color: textSecondary,
@@ -130,7 +131,7 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
                   onChanged: _onChanged,
                   style: TextStyle(color: textPrimary, fontSize: DevLinkTokens.fontLabel),
                   decoration: InputDecoration(
-                    hintText: 'Search by name, email, or specialty...',
+                    hintText: tr('Search by name, email, or specialty...'),
                     hintStyle: TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontCaption),
                     prefixIcon: Icon(Icons.search_rounded, color: context.cs.primary),
                     border: InputBorder.none,

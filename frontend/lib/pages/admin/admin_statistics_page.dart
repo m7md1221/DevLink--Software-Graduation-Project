@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
@@ -53,7 +54,7 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
               child: pw.Row(
                 mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                 children: [
-                  pw.Text('DevLink Statistics', style: const pw.TextStyle(fontSize: DevLinkTokens.fontHeadline, fontWeight: pw.FontWeight.bold)),
+                  pw.Text(tr('DevLink Statistics'), style: const pw.TextStyle(fontSize: DevLinkTokens.fontHeadline, fontWeight: pw.FontWeight.bold)),
                   pw.Text(DateTime.now().toString().split(' ')[0]),
                 ],
               ),
@@ -67,12 +68,12 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
                 borderRadius: const pw.BorderRadius.all(pw.Radius.circular(DevLinkTokens.radiusMd)),
               ),
               child: pw.Text(
-                'CONFIDENTIAL: This data is private and only for the admin. Do not share with anyone.',
+                tr('CONFIDENTIAL: This data is private and only for the admin. Do not share with anyone.'),
                 style: const pw.TextStyle(fontSize: DevLinkTokens.fontMicro, color: PdfColors.red, fontWeight: pw.FontWeight.bold),
               ),
             ),
             pw.SizedBox(height: DevLinkTokens.spaceXl),
-            pw.Text('Overview', style: const pw.TextStyle(fontSize: DevLinkTokens.fontTitle, fontWeight: pw.FontWeight.bold)),
+            pw.Text(tr('Overview'), style: const pw.TextStyle(fontSize: DevLinkTokens.fontTitle, fontWeight: pw.FontWeight.bold)),
             pw.SizedBox(height: DevLinkTokens.spaceMd),
             pw.TableHelper.fromTextArray(
               headers: ['Metric', 'Value'],
@@ -104,7 +105,7 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('✅ PDF Ready'),
+            content: Text(tr('✅ PDF Ready')),
             backgroundColor: context.dl.success,
             behavior: SnackBarBehavior.floating,
           ),
@@ -139,7 +140,7 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
         backgroundColor: cardColor,
         elevation: DevLinkTokens.elevationNone,
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: tr('Back'),
           onPressed: () => Navigator.pop(context),
           icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
         ),
@@ -154,7 +155,7 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
               child: Icon(Icons.insights_rounded, color: context.cs.tertiary, size: DevLinkTokens.iconSm),
             ),
             const SizedBox(width: DevLinkTokens.spaceSm),
-            Text('Statistics', style: TextStyle(color: textPrimary, fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontTitle)),
+            Text(tr('Statistics'), style: TextStyle(color: textPrimary, fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontTitle)),
           ],
         ),
         actions: [
@@ -165,7 +166,7 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
                 : TextButton.icon(
                     onPressed: _exportPdf,
                     icon: Icon(Icons.picture_as_pdf_rounded, color: context.cs.error, size: DevLinkTokens.iconMd),
-                    label: Text('Export PDF', style: TextStyle(color: context.cs.error, fontWeight: FontWeight.w700)),
+                    label: Text(tr('Export PDF'), style: TextStyle(color: context.cs.error, fontWeight: FontWeight.w700)),
                   ),
           ),
         ],
@@ -176,7 +177,7 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
           child: _isLoading
               ? const Center(child: CircularProgressIndicator())
               : _stats == null
-                  ? Center(child: Text('Failed to load statistics', style: TextStyle(color: textSecondary)))
+                  ? Center(child: Text(tr('Failed to load statistics'), style: TextStyle(color: textSecondary)))
                   : DLGridBackdrop(
                       child: SingleChildScrollView(
                       padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
@@ -198,7 +199,7 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
                                 const SizedBox(width: DevLinkTokens.spaceMd),
                                 Expanded(
                                   child: Text(
-                                    'Confidential: This data is private for the admin only. Please do not share it with anyone.',
+                                    tr('Confidential: This data is private for the admin only. Please do not share it with anyone.'),
                                     style: TextStyle(fontSize: DevLinkTokens.fontCaption, fontWeight: FontWeight.w700, color: context.cs.error),
                                   ),
                                 ),
@@ -322,7 +323,7 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Total users growth', style: TextStyle(fontSize: DevLinkTokens.fontBody, fontWeight: FontWeight.w700, color: textPrimary)),
+          Text(tr('Total users growth'), style: TextStyle(fontSize: DevLinkTokens.fontBody, fontWeight: FontWeight.w700, color: textPrimary)),
           Text('Current: ${totalUsers.toInt()} users', style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary)),
           const SizedBox(height: DevLinkTokens.spaceLg),
           AspectRatio(
@@ -400,7 +401,7 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('User distribution', style: TextStyle(fontSize: DevLinkTokens.fontBody, fontWeight: FontWeight.w700, color: textPrimary)),
+          Text(tr('User distribution'), style: TextStyle(fontSize: DevLinkTokens.fontBody, fontWeight: FontWeight.w700, color: textPrimary)),
           const SizedBox(height: DevLinkTokens.spaceLg),
           AspectRatio(
             aspectRatio: 1.5,
@@ -409,14 +410,14 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
                 sections: [
                   PieChartSectionData(
                     value: customers,
-                    title: 'Customers',
+                    title: tr('Customers'),
                     color: context.dl.success,
                     radius: 60,
                     titleStyle: TextStyle(color: context.cs.onPrimary, fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontMicro),
                   ),
                   PieChartSectionData(
                     value: programmers,
-                    title: 'Programmers',
+                    title: tr('Programmers'),
                     color: context.cs.primary,
                     radius: 60,
                     titleStyle: TextStyle(color: context.cs.onPrimary, fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontMicro),

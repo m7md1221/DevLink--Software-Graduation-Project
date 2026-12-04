@@ -1,3 +1,4 @@
+import '../l10n/language.dart';
 import 'dart:convert';
 
 import '../api_config.dart';
@@ -155,9 +156,9 @@ class ApplicationDraft {
 String coverageLabel(Map<String, dynamic>? coverage) {
   if (coverage == null) return '—';
   final parts = <String>[
-    '${coverage['willMeet'] ?? 0} will meet',
-    if ((coverage['needsClarification'] ?? 0) > 0) '${coverage['needsClarification']} clarify',
-    if ((coverage['proposeChange'] ?? 0) > 0) '${coverage['proposeChange']} change',
+    trf('{n} will meet', {'n': coverage['willMeet'] ?? 0}),
+    if ((coverage['needsClarification'] ?? 0) > 0) trf('{n} clarify', {'n': coverage['needsClarification']}),
+    if ((coverage['proposeChange'] ?? 0) > 0) trf('{n} change', {'n': coverage['proposeChange']}),
   ];
   return parts.join(' · ');
 }

@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -19,7 +20,7 @@ class DLLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     final glyph = mono ? (monoColor ?? context.cs.onSurface) : context.cs.onPrimary;
     return Semantics(
-      label: 'DevLink',
+      label: tr('DevLink'),
       image: true,
       excludeSemantics: true,
       child: CustomPaint(

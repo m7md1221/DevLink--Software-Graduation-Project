@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/engagement_service.dart';
@@ -56,10 +57,10 @@ class _ActiveWorkPageState extends State<ActiveWorkPage> {
     } else if (_error != null) {
       body = DLErrorState(message: _error!, onRetry: _load);
     } else if (_rows.isEmpty) {
-      body = const DLEmptyState(
+      body = DLEmptyState(
         icon: Icons.work_outline_rounded,
-        title: 'No work yet',
-        message: 'When an application is accepted, the engagement appears here for both of you.',
+        title: tr('No work yet'),
+        message: tr('When an application is accepted, the engagement appears here for both of you.'),
       );
     } else {
       body = Container(
@@ -84,7 +85,7 @@ class _ActiveWorkPageState extends State<ActiveWorkPage> {
         onRefresh: _load,
         child: ListView(
           children: [
-            const DLPageHeader(title: 'Active work', subtitle: 'Engagements you are part of. Open one to deliver, review or follow its timeline.'),
+            DLPageHeader(title: tr('Active work'), subtitle: tr('Engagements you are part of. Open one to deliver, review or follow its timeline.')),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
               child: Column(children: [Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 900), child: body))]),
@@ -132,9 +133,9 @@ class _ActiveWorkPageState extends State<ActiveWorkPage> {
                           icon: Icons.chat_bubble_outline_rounded,
                           kind: DLChipKind.info),
                     if (r['reviewPending'] == true)
-                      const DLStatusChip(label: 'Leave a review', icon: Icons.star_outline_rounded, kind: DLChipKind.info)
+                      DLStatusChip(label: tr('Leave a review'), icon: Icons.star_outline_rounded, kind: DLChipKind.info)
                     else if (r['needsMyAction'] == true)
-                      const DLStatusChip(label: 'Your turn', icon: Icons.priority_high_rounded, kind: DLChipKind.warning),
+                      DLStatusChip(label: tr('Your turn'), icon: Icons.priority_high_rounded, kind: DLChipKind.warning),
                   ]),
                 ],
               ),

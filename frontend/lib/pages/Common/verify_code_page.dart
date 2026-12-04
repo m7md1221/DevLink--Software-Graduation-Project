@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import 'set_password_page.dart';
@@ -74,7 +75,7 @@ class _VerifyCodePageState extends State<VerifyCodePage> with TickerProviderStat
 
   Future<void> _verify() async {
     if (_code.length != 6) {
-      _showSnack('Please enter the full 6-digit code', isError: true);
+      _showSnack(tr('Please enter the full 6-digit code'), isError: true);
       return;
     }
 
@@ -125,16 +126,16 @@ class _VerifyCodePageState extends State<VerifyCodePage> with TickerProviderStat
   @override
   Widget build(BuildContext context) {
     return DLAuthScaffold(
-      title: 'Verify your email',
+      title: tr('Verify your email'),
       subtitle: 'We sent a 6-digit code to ${widget.email}.',
       badge: DLInfoBadge(icon: Icons.timer_outlined, text: 'Code valid for ${widget.expiresInMinutes} minutes'),
       form: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Padding(padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceMd), child: Text('Enter the 6-digit code', style: context.tt.labelLarge)),
+        Padding(padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceMd), child: Text(tr('Enter the 6-digit code'), style: context.tt.labelLarge)),
         DLCodeInputRow(controllers: _controllers, focusNodes: _focusNodes, onChanged: _onDigitChanged),
         const SizedBox(height: DevLinkTokens.spaceXl),
         FilledButton(
           onPressed: _isLoading ? null : _verify,
-          child: DLButtonLabel('Verify', loading: _isLoading),
+          child: DLButtonLabel(tr('Verify'), loading: _isLoading),
         ),
         const SizedBox(height: DevLinkTokens.spaceSm),
         TextButton(
@@ -145,7 +146,7 @@ class _VerifyCodePageState extends State<VerifyCodePage> with TickerProviderStat
                   if (!mounted) return;
                   _showSnack(r.message, isError: !r.success);
                 },
-          child: const Text('Resend code'),
+          child: Text(tr('Resend code')),
         ),
       ]),
     );

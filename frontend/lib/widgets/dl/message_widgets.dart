@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -130,7 +131,7 @@ class _DLMessageThreadState extends State<DLMessageThread> {
                 : _messages.isEmpty
                     ? Padding(
                         padding: const EdgeInsets.symmetric(vertical: DevLinkTokens.spaceLg),
-                        child: Text('No messages yet. Ask about a requirement or share an update.', style: muted, textAlign: TextAlign.center),
+                        child: Text(tr('No messages yet. Ask about a requirement or share an update.'), style: muted, textAlign: TextAlign.center),
                       )
                     : ListView.builder(
                         controller: _scroll,
@@ -152,12 +153,12 @@ class _DLMessageThreadState extends State<DLMessageThread> {
                     minLines: 1,
                     maxLines: 4,
                     textInputAction: TextInputAction.newline,
-                    decoration: InputDecoration(labelText: 'Message', errorText: _error, counterText: ''),
+                    decoration: InputDecoration(labelText: tr('Message'), errorText: _error, counterText: ''),
                   ),
                 ),
                 const SizedBox(width: DevLinkTokens.spaceSm),
                 IconButton.filled(
-                  tooltip: 'Send message',
+                  tooltip: tr('Send message'),
                   onPressed: _sending ? null : _send,
                   style: IconButton.styleFrom(backgroundColor: context.cs.primary, foregroundColor: context.cs.onPrimary),
                   icon: Icon(Icons.send_rounded, color: _sending ? null : context.cs.onPrimary),
@@ -165,7 +166,7 @@ class _DLMessageThreadState extends State<DLMessageThread> {
               ],
             )
           else
-            Text('This engagement was cancelled, so it takes no new messages.', style: muted),
+            Text(tr('This engagement was cancelled, so it takes no new messages.'), style: muted),
         ],
       ),
     );

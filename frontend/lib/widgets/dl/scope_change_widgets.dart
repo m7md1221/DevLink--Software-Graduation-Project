@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -13,23 +14,23 @@ String _money(num? v) => v == null ? '' : '\$${v == v.roundToDouble() ? v.toStri
 ({String title, String? terms}) scopeChangeSummary(Map<String, dynamic> c) {
   final order = c['criterionOrder'];
   final title = switch (c['kind']) {
-    'Add' => 'Add a requirement',
-    'Edit' => 'Change requirement $order',
-    'Remove' => 'Remove requirement $order',
-    _ => 'Change the terms',
+    'Add' => tr('Add a requirement'),
+    'Edit' => trf('Change requirement {n}', {'n': order}),
+    'Remove' => trf('Remove requirement {n}', {'n': order}),
+    _ => tr('Change the terms'),
   };
   final terms = [
-    if (c['newAmount'] != null) 'New amount ${_money(c['newAmount'] as num)}',
-    if (c['extraDays'] != null) '${c['extraDays']} more ${c['extraDays'] == 1 ? 'day' : 'days'}',
+    if (c['newAmount'] != null) trf('New amount {v}', {'v': _money(c['newAmount'] as num)}),
+    if (c['extraDays'] != null) c['extraDays'] == 1 ? tr('1 more day') : trf('{n} more days', {'n': c['extraDays']}),
   ];
   return (title: title, terms: terms.isEmpty ? null : terms.join(' · '));
 }
 
 DLStatusChip _statusChip(Map<String, dynamic> c) => switch (c['status']) {
-      'Accepted' => DLStatusChip(label: 'Version ${c['scopeVersion']}', icon: Icons.check_rounded, kind: DLChipKind.success),
-      'Declined' => const DLStatusChip(label: 'Declined', icon: Icons.close_rounded, kind: DLChipKind.neutral),
-      'Withdrawn' => const DLStatusChip(label: 'Withdrawn', icon: Icons.undo_rounded, kind: DLChipKind.neutral),
-      _ => const DLStatusChip(label: 'Waiting for answer', icon: Icons.schedule_rounded, kind: DLChipKind.warning),
+      'Accepted' => DLStatusChip(label: trf('Version {n}', {'n': c['scopeVersion']}), icon: Icons.check_rounded, kind: DLChipKind.success),
+      'Declined' => DLStatusChip(label: tr('Declined'), icon: Icons.close_rounded, kind: DLChipKind.neutral),
+      'Withdrawn' => DLStatusChip(label: tr('Withdrawn'), icon: Icons.undo_rounded, kind: DLChipKind.neutral),
+      _ => DLStatusChip(label: tr('Waiting for answer'), icon: Icons.schedule_rounded, kind: DLChipKind.warning),
     };
 
 /// The agreed scope's version and its change requests. Either party proposes; the other accepts or declines.
@@ -69,11 +70,11 @@ class _DLScopeChangesState extends State<DLScopeChanges> {
       final ok = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Accept this change?'),
-          content: const Text('The requirements and terms change for both of you, and delivery is checked against the new version.'),
+          title: Text(tr('Accept this change?')),
+          content: Text(tr('The requirements and terms change for both of you, and delivery is checked against the new version.')),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Not now')),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Accept change')),
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Not now'))),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Accept change'))),
           ],
         ),
       );
@@ -107,7 +108,7 @@ class _DLScopeChangesState extends State<DLScopeChanges> {
         child: _failed
             ? Row(children: [
                 Expanded(child: Text("We couldn't load the scope changes.", style: context.tt.bodyMedium)),
-                TextButton(onPressed: _load, child: const Text('Try again')),
+                TextButton(onPressed: _load, child: Text(tr('Try again'))),
               ])
             : const LinearProgressIndicator(),
       );
@@ -119,12 +120,12 @@ class _DLScopeChangesState extends State<DLScopeChanges> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Agreed scope: version ${d['scopeVersion'] ?? 1}', style: context.tt.titleSmall),
+          Text(trf('Agreed scope: version {n}', {'n': d['scopeVersion'] ?? 1}), style: context.tt.titleSmall),
           const SizedBox(height: DevLinkTokens.spaceXs),
-          Text('Changes to requirements, amount or deadline apply only when the other party accepts them.', style: muted),
+          Text(tr('Changes to requirements, amount or deadline apply only when the other party accepts them.'), style: muted),
           if (changes.isEmpty) ...[
             const SizedBox(height: DevLinkTokens.spaceMd),
-            Text('No changes so far. Work follows the scope agreed at the start.', style: context.tt.bodyMedium),
+            Text(tr('No changes so far. Work follows the scope agreed at the start.'), style: context.tt.bodyMedium),
           ],
           for (final c in changes) ...[
             const SizedBox(height: DevLinkTokens.spaceMd),
@@ -137,7 +138,7 @@ class _DLScopeChangesState extends State<DLScopeChanges> {
             OutlinedButton.icon(
               onPressed: _busy ? null : _propose,
               icon: const Icon(Icons.edit_note_rounded),
-              label: const Text('Propose a change'),
+              label: Text(tr('Propose a change')),
             ),
           ] else if (blocked != null && changes.every((c) => c['status'] != 'Pending')) ...[
             const SizedBox(height: DevLinkTokens.spaceMd),
@@ -171,11 +172,11 @@ class _DLScopeChangesState extends State<DLScopeChanges> {
           const SizedBox(height: DevLinkTokens.spaceSm),
           Wrap(spacing: DevLinkTokens.spaceSm, runSpacing: DevLinkTokens.spaceSm, children: [
             if (c['canDecide'] == true) ...[
-              FilledButton(onPressed: _busy ? null : () => _act(c['id'] as int, 'accept'), child: const Text('Accept change')),
-              OutlinedButton(onPressed: _busy ? null : () => _act(c['id'] as int, 'decline'), child: const Text('Decline')),
+              FilledButton(onPressed: _busy ? null : () => _act(c['id'] as int, 'accept'), child: Text(tr('Accept change'))),
+              OutlinedButton(onPressed: _busy ? null : () => _act(c['id'] as int, 'decline'), child: Text(tr('Decline'))),
             ],
             if (c['canWithdraw'] == true)
-              OutlinedButton(onPressed: _busy ? null : () => _act(c['id'] as int, 'withdraw'), child: const Text('Withdraw')),
+              OutlinedButton(onPressed: _busy ? null : () => _act(c['id'] as int, 'withdraw'), child: Text(tr('Withdraw'))),
           ]),
         ],
       ],
@@ -268,7 +269,7 @@ class _ScopeChangeDialogState extends State<ScopeChangeDialog> {
     final needsText = _kind == 'Add' || _kind == 'Edit';
     final needsCriterion = _kind == 'Edit' || _kind == 'Remove';
     return AlertDialog(
-      title: const Text('Propose a scope change'),
+      title: Text(tr('Propose a scope change')),
       scrollable: true,
       content: SizedBox(
         width: 480,
@@ -279,7 +280,7 @@ class _ScopeChangeDialogState extends State<ScopeChangeDialog> {
             DropdownButtonFormField<String>(
               initialValue: _kind,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'What changes'),
+              decoration: InputDecoration(labelText: tr('What changes')),
               items: [for (final k in _kinds.entries) DropdownMenuItem(value: k.key, child: Text(k.value))],
               onChanged: (v) => setState(() {
                 _kind = v ?? 'Add';
@@ -291,7 +292,7 @@ class _ScopeChangeDialogState extends State<ScopeChangeDialog> {
               DropdownButtonFormField<int>(
                 initialValue: _criterionId,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Requirement'),
+                decoration: InputDecoration(labelText: tr('Requirement')),
                 items: [
                   for (final c in _changeable)
                     DropdownMenuItem(
@@ -324,13 +325,13 @@ class _ScopeChangeDialogState extends State<ScopeChangeDialog> {
                 controller: _amount,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-                decoration: const InputDecoration(labelText: 'New amount (optional)', prefixText: '\$'),
+                decoration: InputDecoration(labelText: tr('New amount (optional)'), prefixText: '\$'),
               );
               final days = TextField(
                 controller: _days,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: const InputDecoration(labelText: 'Extra days (optional)'),
+                decoration: InputDecoration(labelText: tr('Extra days (optional)')),
               );
               if (MediaQuery.sizeOf(context).width < 560) {
                 return Column(children: [amount, const SizedBox(height: DevLinkTokens.spaceMd), days]);
@@ -343,15 +344,15 @@ class _ScopeChangeDialogState extends State<ScopeChangeDialog> {
               maxLength: 500,
               maxLines: 3,
               minLines: 2,
-              decoration: const InputDecoration(labelText: 'Why is this change needed?'),
+              decoration: InputDecoration(labelText: tr('Why is this change needed?')),
             ),
             if (_error != null) Text(_error!, style: context.tt.bodyMedium?.copyWith(color: context.cs.error)),
           ],
         ),
       ),
       actions: [
-        TextButton(onPressed: _sending ? null : () => Navigator.pop(context, false), child: const Text('Cancel')),
-        FilledButton(onPressed: _sending ? null : _send, child: const Text('Send proposal')),
+        TextButton(onPressed: _sending ? null : () => Navigator.pop(context, false), child: Text(tr('Cancel'))),
+        FilledButton(onPressed: _sending ? null : _send, child: Text(tr('Send proposal'))),
       ],
     );
   }

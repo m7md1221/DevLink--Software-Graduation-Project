@@ -1,3 +1,4 @@
+import '../../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import '../../../services/media_url.dart';
 import '../../../models/post_model.dart';
@@ -161,7 +162,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
                   ),
                   const SizedBox(width: DevLinkTokens.spaceSm),
                   Text(
-                    'Comments',
+                    tr('Comments'),
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontBody,
                       fontWeight: FontWeight.w700,
@@ -170,7 +171,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
                   ),
                   const Spacer(),
                   IconButton(
-                    tooltip: 'Close',
+                    tooltip: tr('Close'),
                     onPressed: () => Navigator.pop(context, _addedSomething),
                     icon: Icon(
                       Icons.close_rounded,
@@ -221,7 +222,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
                         fontWeight: FontWeight.w500,
                       ),
                       decoration: InputDecoration(
-                        hintText: 'Write a comment...',
+                        hintText: tr('Write a comment...'),
                         hintStyle: TextStyle(
                           color: textSecondary,
                           fontSize: DevLinkTokens.fontCaption,
@@ -297,7 +298,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
           ),
           const SizedBox(height: DevLinkTokens.spaceMd),
           Text(
-            'No comments yet',
+            tr('No comments yet'),
             style: TextStyle(
               color: textSecondary,
               fontSize: DevLinkTokens.fontBodySmall,
@@ -306,7 +307,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
           ),
           const SizedBox(height: DevLinkTokens.spaceXs),
           Text(
-            'Be the first to comment!',
+            tr('Be the first to comment!'),
             style: TextStyle(
               color: textSecondary,
               fontSize: DevLinkTokens.fontMicro,

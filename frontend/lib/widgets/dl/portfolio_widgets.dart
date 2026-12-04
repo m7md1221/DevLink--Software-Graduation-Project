@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/engagement_service.dart';
@@ -26,9 +27,9 @@ class DLPortfolio extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Verified portfolio', style: context.tt.titleMedium),
+          Text(tr('Verified portfolio'), style: context.tt.titleMedium),
           const SizedBox(height: DevLinkTokens.spaceXs),
-          Text('Completed DevLink projects. Each listed requirement was accepted by the customer.', style: muted),
+          Text(tr('Completed DevLink projects. Each listed requirement was accepted by the customer.'), style: muted),
           for (final e in entries) ...[
             const SizedBox(height: DevLinkTokens.spaceMd),
             const DLDashedDivider(),
@@ -52,7 +53,7 @@ class DLPortfolio extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text('${e['projectTitle'] ?? ''}', style: context.tt.labelLarge),
-            const DLStatusChip(label: 'Verified on DevLink', icon: Icons.verified_outlined, kind: DLChipKind.success),
+            DLStatusChip(label: tr('Verified on DevLink'), icon: Icons.verified_outlined, kind: DLChipKind.success),
           ],
         ),
         Text(
@@ -130,14 +131,14 @@ class _DLPortfolioToggleState extends State<DLPortfolioToggle> {
             spacing: DevLinkTokens.spaceSm,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text('Your portfolio', style: context.tt.titleSmall),
-              if (_listed) const DLStatusChip(label: 'On your profile', icon: Icons.check_rounded, kind: DLChipKind.success),
+              Text(tr('Your portfolio'), style: context.tt.titleSmall),
+              if (_listed) DLStatusChip(label: tr('On your profile'), icon: Icons.check_rounded, kind: DLChipKind.success),
             ],
           ),
           const SizedBox(height: DevLinkTokens.spaceXs),
           Text(
-            'Visitors see the project title, the requirements the customer accepted and your note. '
-            "The customer's name, the amount and your messages stay private.",
+            tr('Visitors see the project title, the requirements the customer accepted and your note. '
+            "The customer's name, the amount and your messages stay private."),
             style: muted,
           ),
           const SizedBox(height: DevLinkTokens.spaceMd),
@@ -146,14 +147,14 @@ class _DLPortfolioToggleState extends State<DLPortfolioToggle> {
             maxLength: 300,
             maxLines: 3,
             minLines: 1,
-            decoration: const InputDecoration(labelText: 'What you did (optional)'),
+            decoration: InputDecoration(labelText: tr('What you did (optional)')),
           ),
           Wrap(spacing: DevLinkTokens.spaceSm, runSpacing: DevLinkTokens.spaceSm, children: [
             FilledButton(
               onPressed: _busy ? null : () => _save(true),
               child: Text(_listed ? 'Save note' : 'Show on my profile'),
             ),
-            if (_listed) OutlinedButton(onPressed: _busy ? null : () => _save(false), child: const Text('Remove from profile')),
+            if (_listed) OutlinedButton(onPressed: _busy ? null : () => _save(false), child: Text(tr('Remove from profile'))),
           ]),
         ],
       ),

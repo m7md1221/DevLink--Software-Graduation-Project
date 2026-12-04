@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../theme/dl_context.dart';
@@ -110,7 +111,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                   ),
                   const SizedBox(height: DevLinkTokens.spaceLg),
                   Text(
-                    'Password changed',
+                    tr('Password changed'),
                     style: TextStyle(
                       fontSize: screenWidth > 1100 ? DevLinkTokens.fontHeadline : DevLinkTokens.fontTitleLarge,
                       fontWeight: FontWeight.w700,
@@ -119,7 +120,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                   ),
                   const SizedBox(height: DevLinkTokens.spaceSm),
                   Text(
-                    'Your password was changed. Sign in with the new password.',
+                    tr('Your password was changed. Sign in with the new password.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: textSecondary,
@@ -145,7 +146,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                         ),
                       ),
                       child: Text(
-                        'Back to sign in',
+                        tr('Back to sign in'),
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: screenWidth > 1100 ? DevLinkTokens.fontBodySmall : DevLinkTokens.fontLabel,
@@ -165,19 +166,19 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   @override
   Widget build(BuildContext context) {
     return DLAuthScaffold(
-      title: 'New password',
+      title: tr('New password'),
       subtitle: 'Choose a new password of at least 8 characters for ${widget.email}.',
       form: Form(
         key: _formKey,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Padding(padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceSm), child: Text('New password', style: context.tt.labelLarge)),
+          Padding(padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceSm), child: Text(tr('New password'), style: context.tt.labelLarge)),
           TextFormField(
             controller: _passController,
             obscureText: _obscurePass,
             textDirection: TextDirection.ltr,
             autofillHints: const [AutofillHints.newPassword],
             decoration: InputDecoration(
-              hintText: 'Enter new password',
+              hintText: tr('Enter new password'),
               prefixIcon: const Icon(Icons.lock_outline_rounded),
               suffixIcon: IconButton(
                 tooltip: _obscurePass ? 'Show password' : 'Hide password',
@@ -196,14 +197,14 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
             },
           ),
           const SizedBox(height: DevLinkTokens.spaceLg),
-          Padding(padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceSm), child: Text('Confirm password', style: context.tt.labelLarge)),
+          Padding(padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceSm), child: Text(tr('Confirm password'), style: context.tt.labelLarge)),
           TextFormField(
             controller: _confirmController,
             obscureText: _obscureConfirm,
             textDirection: TextDirection.ltr,
             autofillHints: const [AutofillHints.newPassword],
             decoration: InputDecoration(
-              hintText: 'Re-enter new password',
+              hintText: tr('Re-enter new password'),
               prefixIcon: const Icon(Icons.lock_outline_rounded),
               suffixIcon: IconButton(
                 tooltip: _obscureConfirm ? 'Show password' : 'Hide password',
@@ -224,7 +225,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
           const SizedBox(height: DevLinkTokens.spaceXl),
           FilledButton(
             onPressed: _isLoading ? null : _onReset,
-            child: DLButtonLabel('Reset password', loading: _isLoading),
+            child: DLButtonLabel(tr('Reset password'), loading: _isLoading),
           ),
         ]),
       ),

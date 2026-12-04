@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
 import '../../theme/devlink_tokens.dart';
@@ -10,10 +11,10 @@ int _n(Map<String, dynamic>? r, String key) => (r?[key] as num?)?.toInt() ?? 0;
 /// One line for summary rows, e.g. "3 done · 2 first round · 3/3 on time"; [compact] for table cells.
 String trackRecordLabel(Map<String, dynamic>? record, {bool compact = false}) {
   final completed = _n(record, 'completed');
-  if (completed == 0) return compact ? 'New' : 'New on DevLink';
+  if (completed == 0) return compact ? tr('New') : tr('New on DevLink');
   final outOf = _n(record, 'onTimeOutOf');
-  final parts = ['$completed done', '${_n(record, 'firstRound')} first round'];
-  if (outOf > 0 && !compact) parts.add('${_n(record, 'onTime')}/$outOf on time');
+  final parts = [trf('{n} done', {'n': completed}), trf('{n} first round', {'n': _n(record, 'firstRound')})];
+  if (outOf > 0 && !compact) parts.add(trf('{n} on time', {'n': '${_n(record, 'onTime')}/$outOf'}));
   return parts.join(' · ');
 }
 
@@ -32,20 +33,20 @@ class DLTrackRecord extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Track record', style: context.tt.titleMedium),
+          Text(tr('Track record'), style: context.tt.titleMedium),
           const SizedBox(height: DevLinkTokens.spaceXs),
-          Text('Counted from completed DevLink projects only.', style: muted),
+          Text(tr('Counted from completed DevLink projects only.'), style: muted),
           const SizedBox(height: DevLinkTokens.spaceSm),
           if (completed == 0)
-            Text('New on DevLink: no completed projects yet.', style: context.tt.bodyMedium)
+            Text(tr('New on DevLink: no completed projects yet.'), style: context.tt.bodyMedium)
           else ...[
-            DLSummaryRow('Completed projects', '$completed'),
+            DLSummaryRow(tr('Completed projects'), '$completed'),
             const DLDashedDivider(),
-            DLSummaryRow('Accepted in the first round', '${_n(record, 'firstRound')} of $completed'),
+            DLSummaryRow(tr('Accepted in the first round'), trf('{a} of {b}', {'a': _n(record, 'firstRound'), 'b': completed})),
             const DLDashedDivider(),
-            DLSummaryRow('Delivered on time', outOf == 0 ? 'No deadlines yet' : '${_n(record, 'onTime')} of $outOf'),
+            DLSummaryRow(tr('Delivered on time'), outOf == 0 ? tr('No deadlines yet') : trf('{a} of {b}', {'a': _n(record, 'onTime'), 'b': outOf})),
             const DLDashedDivider(),
-            DLSummaryRow('Requirements accepted', '${_n(record, 'requirementsAccepted')}'),
+            DLSummaryRow(tr('Requirements accepted'), '${_n(record, 'requirementsAccepted')}'),
           ],
         ],
       ),

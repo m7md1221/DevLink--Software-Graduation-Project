@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -364,7 +365,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
             if (!isLoading) login();
           },
           decoration: InputDecoration(
-            hintText: 'Enter your password',
+            hintText: tr('Enter your password'),
             prefixIcon: const Icon(Icons.lock_outline_rounded),
             suffixIcon: IconButton(
               tooltip: hidePassword ? 'Show password' : 'Hide password',
@@ -375,12 +376,12 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
         ),
         Align(
           alignment: AlignmentDirectional.centerEnd,
-          child: TextButton(onPressed: _goToForgotPassword, child: const Text('Forgot password?')),
+          child: TextButton(onPressed: _goToForgotPassword, child: Text(tr('Forgot password?'))),
         ),
         const SizedBox(height: DevLinkTokens.spaceSm),
         FilledButton(
           onPressed: isLoading ? null : login,
-          child: DLButtonLabel('Sign in', loading: isLoading),
+          child: DLButtonLabel(tr('Sign in'), loading: isLoading),
         ),
         if (widget.userType != 'Admin' && !kIsWeb) ...[
           const SizedBox(height: DevLinkTokens.spaceLg),
@@ -404,7 +405,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
               Text("Don't have an account?", style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
               TextButton(
                 onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SignUpPage())),
-                child: const Text('Sign up'),
+                child: Text(tr('Sign up')),
               ),
             ],
           ),

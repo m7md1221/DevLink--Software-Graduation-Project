@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:devlink/main.dart';
 import 'package:flutter/material.dart';
 import '../../services/media_url.dart';
@@ -87,12 +88,12 @@ class _UserProfilePageState extends State<UserProfilePage> {
         backgroundColor: cardColor,
         elevation: DevLinkTokens.elevationNone,
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: tr('Back'),
           onPressed: () => Navigator.pop(context),
           icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
         ),
         title: Text(
-          'Profile',
+          tr('Profile'),
           style: TextStyle(
             color: textPrimary,
             fontWeight: FontWeight.w700,
@@ -111,7 +112,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
           : _profile == null
               ? Center(
                   child: Text(
-                    'Profile not found',
+                    tr('Profile not found'),
                     style: TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontBodySmall),
                   ),
                 )
@@ -219,7 +220,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                           height: 18,
                           decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(DevLinkTokens.radiusXs))),
                       const SizedBox(width: DevLinkTokens.spaceSm),
-                      Text('Posts', style: TextStyle(fontSize: DevLinkTokens.fontTitle, fontWeight: FontWeight.w700, color: textPrimary)),
+                      Text(tr('Posts'), style: TextStyle(fontSize: DevLinkTokens.fontTitle, fontWeight: FontWeight.w700, color: textPrimary)),
                     ],
                   ),
                 ),
@@ -231,10 +232,10 @@ class _UserProfilePageState extends State<UserProfilePage> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg),
-                child: const DLEmptyState(
+                child: DLEmptyState(
                   icon: Icons.article_outlined,
-                  title: 'No posts yet',
-                  message: 'Projects and posts this person shares appear here.',
+                  title: tr('No posts yet'),
+                  message: tr('Projects and posts this person shares appear here.'),
                 ),
               ),
             )
@@ -267,7 +268,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Completed engagements', style: TextStyle(fontSize: DevLinkTokens.fontBody, fontWeight: FontWeight.w700, color: textPrimary)),
+          Text(tr('Completed engagements'), style: TextStyle(fontSize: DevLinkTokens.fontBody, fontWeight: FontWeight.w700, color: textPrimary)),
           const SizedBox(height: DevLinkTokens.spaceSm),
           for (final c in _completed)
             Padding(
@@ -316,7 +317,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                 children: [
                   Icon(Icons.info_outline_rounded, size: DevLinkTokens.iconSm, color: accent),
                   const SizedBox(width: DevLinkTokens.spaceSm),
-                  Text('About', style: TextStyle(fontSize: DevLinkTokens.fontBodySmall, fontWeight: FontWeight.w700, color: textPrimary)),
+                  Text(tr('About'), style: TextStyle(fontSize: DevLinkTokens.fontBodySmall, fontWeight: FontWeight.w700, color: textPrimary)),
                 ],
               ),
               const SizedBox(height: DevLinkTokens.spaceMd),
@@ -371,12 +372,12 @@ class _UserProfilePageState extends State<UserProfilePage> {
                 children: [
                   Icon(Icons.people_alt_rounded, size: DevLinkTokens.iconSm, color: context.cs.primary),
                   const SizedBox(width: DevLinkTokens.spaceSm),
-                  Text('People you may know', style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: textPrimary)),
+                  Text(tr('People you may know'), style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: textPrimary)),
                 ],
               ),
               const SizedBox(height: DevLinkTokens.spaceMd),
               if (_suggestedPeople.isEmpty)
-                Text('No suggestions', style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary))
+                Text(tr('No suggestions'), style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary))
               else
                 ..._suggestedPeople.map((p) => _personTile(p, textPrimary, textSecondary)),
             ],
@@ -488,9 +489,9 @@ class _UserProfilePageState extends State<UserProfilePage> {
                           ),
                           if (_profile!.isVerified == true) ...[
                             const SizedBox(width: DevLinkTokens.spaceSm),
-                            const Tooltip(
-                              message: 'Identity and selected evidence reviewed by DevLink admins — not a skills guarantee',
-                              child: DLStatusChip(label: 'Verified', icon: Icons.verified_outlined, kind: DLChipKind.info),
+                            Tooltip(
+                              message: tr('Identity and selected evidence reviewed by DevLink admins — not a skills guarantee'),
+                              child: DLStatusChip(label: tr('Verified'), icon: Icons.verified_outlined, kind: DLChipKind.info),
                             ),
                           ],
                         ],

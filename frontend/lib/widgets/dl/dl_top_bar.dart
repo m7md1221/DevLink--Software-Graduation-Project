@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
 import '../../theme/devlink_tokens.dart';
@@ -68,7 +69,7 @@ class DLTopBar extends StatelessWidget implements PreferredSizeWidget {
         NotificationBell(userId: userId, isDark: context.isDarkTheme),
         ThemeToggle(themeManager: themeManager, compact: true),
         IconButton(
-          tooltip: 'Sign out',
+          tooltip: tr('Sign out'),
           onPressed: onSignOut,
           icon: Icon(Icons.logout_rounded, color: context.cs.onSurfaceVariant),
         ),
@@ -90,14 +91,14 @@ class DLWordmark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'DevLink',
+      label: tr('DevLink'),
       header: true,
       excludeSemantics: true,
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         DLLogo(size: size),
         if (showName) ...[
           const SizedBox(width: DevLinkTokens.spaceSm),
-          Text('DevLink', style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+          Text(tr('DevLink'), style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
         ],
       ]),
     );

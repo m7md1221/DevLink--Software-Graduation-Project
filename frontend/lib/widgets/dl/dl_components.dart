@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
 import '../../theme/devlink_tokens.dart';
@@ -199,7 +200,7 @@ class DLErrorState extends StatelessWidget {
           const SizedBox(height: DevLinkTokens.spaceMd),
           Text(message, textAlign: TextAlign.center, style: context.tt.bodyLarge),
           const SizedBox(height: DevLinkTokens.spaceLg),
-          OutlinedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded), label: const Text('Try again')),
+          OutlinedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded), label: Text(tr('Try again'))),
         ]),
       ),
     );
@@ -263,7 +264,7 @@ class _DLSkeletonListState extends State<DLSkeletonList> with SingleTickerProvid
         ),
     ]);
     return Semantics(
-      label: 'Loading',
+      label: tr('Loading'),
       liveRegion: true,
       child: still ? rows : FadeTransition(opacity: Tween(begin: 0.55, end: 1.0).animate(_pulse), child: rows),
     );

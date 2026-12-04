@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:devlink/main.dart';
 import 'package:flutter/material.dart';
 import '../../services/media_url.dart';
@@ -236,7 +237,7 @@ class _AdminVerificationsPageState extends State<AdminVerificationsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'User verification',
+                  tr('User verification'),
                   style: TextStyle(
                     fontSize: isDesktop ? DevLinkTokens.fontHeadline : DevLinkTokens.fontTitleLarge,
                     fontWeight: FontWeight.w700,
@@ -246,7 +247,7 @@ class _AdminVerificationsPageState extends State<AdminVerificationsPage> {
                 ),
                 const SizedBox(height: DevLinkTokens.space2xs),
                 Text(
-                  'Review CVs and verify programmers',
+                  tr('Review CVs and verify programmers'),
                   style: TextStyle(
                     fontSize: isDesktop ? DevLinkTokens.fontCaption : DevLinkTokens.fontMicro,
                     color: textSecondary,
@@ -296,7 +297,7 @@ class _AdminVerificationsPageState extends State<AdminVerificationsPage> {
               color: textPrimary,
             ),
             decoration: InputDecoration(
-              hintText: 'Search by name, email, or specialty...',
+              hintText: tr('Search by name, email, or specialty...'),
               hintStyle: TextStyle(
                 color: textSecondary,
                 fontSize: DevLinkTokens.fontCaption,
@@ -308,7 +309,7 @@ class _AdminVerificationsPageState extends State<AdminVerificationsPage> {
               ),
               suffixIcon: _searchQuery.isNotEmpty
                   ? IconButton(
-                      tooltip: 'Close',
+                      tooltip: tr('Close'),
                       icon: Icon(
                         Icons.close_rounded,
                         size: DevLinkTokens.iconSm,
@@ -721,7 +722,7 @@ class _AdminVerificationsPageState extends State<AdminVerificationsPage> {
           ),
           const SizedBox(height: DevLinkTokens.spaceLg),
           Text(
-            'No programmers found',
+            tr('No programmers found'),
             style: TextStyle(
               fontSize: DevLinkTokens.fontBody,
               fontWeight: FontWeight.w700,
@@ -730,7 +731,7 @@ class _AdminVerificationsPageState extends State<AdminVerificationsPage> {
           ),
           const SizedBox(height: DevLinkTokens.spaceXs),
           Text(
-            'Try adjusting your search or filters',
+            tr('Try adjusting your search or filters'),
             style: TextStyle(
               fontSize: DevLinkTokens.fontCaption,
               color: textSecondary,

@@ -1,3 +1,4 @@
+import '../l10n/language.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/notification_model.dart';
@@ -123,7 +124,7 @@ class _NotificationBellState extends State<NotificationBell> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Notifications', style: TextStyle(fontSize: DevLinkTokens.fontBody, fontWeight: FontWeight.w700, color: textColor)),
+              Text(tr('Notifications'), style: TextStyle(fontSize: DevLinkTokens.fontBody, fontWeight: FontWeight.w700, color: textColor)),
               if (_unreadCount > 0)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceSm, vertical: DevLinkTokens.space2xs),
@@ -143,7 +144,7 @@ class _NotificationBellState extends State<NotificationBell> {
               children: [
                 Icon(Icons.notifications_off_rounded, size: DevLinkTokens.iconXl, color: context.cs.onSurfaceVariant.withValues(alpha: 0.5)),
                 const SizedBox(height: DevLinkTokens.spaceSm),
-                Text('No notifications yet', style: TextStyle(color: context.cs.onSurfaceVariant)),
+                Text(tr('No notifications yet'), style: TextStyle(color: context.cs.onSurfaceVariant)),
               ],
             ),
           )

@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/engagement_service.dart';
@@ -10,13 +11,13 @@ DLStatusChip engagementStatusChip(String? status, {String role = 'customer', int
     case EngagementStatus.delivered:
       return DLStatusChip(label: role == 'customer' ? 'Ready for review' : 'Delivered', icon: Icons.inbox_outlined, kind: DLChipKind.info);
     case EngagementStatus.completed:
-      return const DLStatusChip(label: 'Completed', icon: Icons.check_circle_outline_rounded, kind: DLChipKind.success);
+      return DLStatusChip(label: tr('Completed'), icon: Icons.check_circle_outline_rounded, kind: DLChipKind.success);
     case EngagementStatus.cancelled:
-      return const DLStatusChip(label: 'Cancelled', icon: Icons.block_rounded, kind: DLChipKind.neutral);
+      return DLStatusChip(label: tr('Cancelled'), icon: Icons.block_rounded, kind: DLChipKind.neutral);
     default:
       return revisionsUsed > 0
-          ? const DLStatusChip(label: 'Revision requested', icon: Icons.replay_rounded, kind: DLChipKind.warning)
-          : const DLStatusChip(label: 'In progress', icon: Icons.schedule_rounded, kind: DLChipKind.info);
+          ? DLStatusChip(label: tr('Revision requested'), icon: Icons.replay_rounded, kind: DLChipKind.warning)
+          : DLStatusChip(label: tr('In progress'), icon: Icons.schedule_rounded, kind: DLChipKind.info);
   }
 }
 
@@ -24,14 +25,14 @@ DLStatusChip criterionStatusChip(String? status, {bool waived = false}) {
   switch (status) {
     case CriterionStatus.accepted:
       return waived
-          ? const DLStatusChip(label: 'Accepted (waived)', icon: Icons.check_rounded, kind: DLChipKind.warning)
-          : const DLStatusChip(label: 'Accepted', icon: Icons.check_rounded, kind: DLChipKind.success);
+          ? DLStatusChip(label: tr('Accepted (waived)'), icon: Icons.check_rounded, kind: DLChipKind.warning)
+          : DLStatusChip(label: tr('Accepted'), icon: Icons.check_rounded, kind: DLChipKind.success);
     case CriterionStatus.inReview:
-      return const DLStatusChip(label: 'In review', icon: Icons.visibility_outlined, kind: DLChipKind.info);
+      return DLStatusChip(label: tr('In review'), icon: Icons.visibility_outlined, kind: DLChipKind.info);
     case CriterionStatus.needsRevision:
-      return const DLStatusChip(label: 'Needs revision', icon: Icons.replay_rounded, kind: DLChipKind.warning);
+      return DLStatusChip(label: tr('Needs revision'), icon: Icons.replay_rounded, kind: DLChipKind.warning);
     default:
-      return const DLStatusChip(label: 'Not delivered', icon: Icons.radio_button_unchecked_rounded, kind: DLChipKind.neutral);
+      return DLStatusChip(label: tr('Not delivered'), icon: Icons.radio_button_unchecked_rounded, kind: DLChipKind.neutral);
   }
 }
 
@@ -41,7 +42,7 @@ String formatWhen(String? value, {bool withTime = true}) {
   if (t == null) return '—';
   String two(int v) => v.toString().padLeft(2, '0');
   final date = '${two(t.day)}/${two(t.month)}/${t.year}';
-  return withTime ? '$date ${two(t.hour)}:${two(t.minute)}' : date;
+  return ltr(withTime ? '$date ${two(t.hour)}:${two(t.minute)}' : date);
 }
 
 /// The "3/6 accepted" bar.
@@ -62,7 +63,7 @@ class DLAcceptedProgress extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Expanded(child: Text('Requirements', style: theme.textTheme.labelLarge, overflow: TextOverflow.ellipsis)),
+            Expanded(child: Text(tr('Requirements'), style: theme.textTheme.labelLarge, overflow: TextOverflow.ellipsis)),
             const SizedBox(width: DevLinkTokens.spaceSm),
             Text(acceptedLabel(accepted, total), style: theme.textTheme.labelLarge),
           ]),

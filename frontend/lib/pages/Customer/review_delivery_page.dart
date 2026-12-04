@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/engagement_service.dart';
@@ -70,11 +71,11 @@ class _ReviewDeliveryPageState extends State<ReviewDeliveryPage> {
       final ok = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Accept everything?'),
-          content: const Text('Every requirement will be accepted and the engagement completes. This cannot be undone.'),
+          title: Text(tr('Accept everything?')),
+          content: Text(tr('Every requirement will be accepted and the engagement completes. This cannot be undone.')),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Go back')),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Accept and complete')),
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Go back'))),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Accept and complete'))),
           ],
         ),
       );
@@ -110,7 +111,7 @@ class _ReviewDeliveryPageState extends State<ReviewDeliveryPage> {
 
     return Scaffold(
       backgroundColor: scheme.surface,
-      appBar: AppBar(title: const Text('Review delivery')),
+      appBar: AppBar(title: Text(tr('Review delivery'))),
       body: SingleChildScrollView(
         child: DLPageFrame(
             child: Padding(
@@ -151,7 +152,7 @@ class _ReviewDeliveryPageState extends State<ReviewDeliveryPage> {
                           onPressed: _sending ? null : _submit,
                           child: _sending
                               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                              : const Text('Send review'),
+                              : Text(tr('Send review')),
                         ),
                       ],
                     ),
@@ -183,24 +184,24 @@ class _ReviewDeliveryPageState extends State<ReviewDeliveryPage> {
                 Text(c['text'] ?? '', style: theme.textTheme.bodyLarge),
                 const SizedBox(height: DevLinkTokens.spaceSm),
                 notMet
-                    ? const DLStatusChip(label: 'Marked not met', icon: Icons.close_rounded, kind: DLChipKind.warning)
-                    : const DLStatusChip(label: 'Marked met', icon: Icons.check_rounded, kind: DLChipKind.success),
+                    ? DLStatusChip(label: tr('Marked not met'), icon: Icons.close_rounded, kind: DLChipKind.warning)
+                    : DLStatusChip(label: tr('Marked met'), icon: Icons.check_rounded, kind: DLChipKind.success),
               ]),
             ),
           ]),
           const SizedBox(height: DevLinkTokens.spaceMd),
-          Text('Evidence', style: theme.textTheme.labelLarge),
+          Text(tr('Evidence'), style: theme.textTheme.labelLarge),
           const SizedBox(height: DevLinkTokens.spaceXs),
           SelectableText(c['evidence'] ?? '', style: theme.textTheme.bodyMedium),
           const SizedBox(height: DevLinkTokens.spaceMd),
           Wrap(spacing: DevLinkTokens.spaceSm, children: [
             ChoiceChip(
-              label: const Text('Accept'),
+              label: Text(tr('Accept')),
               selected: decision == 'Accept',
               onSelected: (_) => setState(() => _draft.decisions[id] = 'Accept'),
             ),
             ChoiceChip(
-              label: const Text('Needs revision'),
+              label: Text(tr('Needs revision')),
               selected: decision == 'Revise',
               onSelected: _canRevise ? (_) => setState(() => _draft.decisions[id] = 'Revise') : null,
             ),
@@ -211,7 +212,7 @@ class _ReviewDeliveryPageState extends State<ReviewDeliveryPage> {
               controller: _noteFor(id),
               maxLength: 500,
               maxLines: 2,
-              decoration: const InputDecoration(labelText: 'What needs to change'),
+              decoration: InputDecoration(labelText: tr('What needs to change')),
             ),
           ],
           if (decision == 'Accept' && notMet)
@@ -220,8 +221,8 @@ class _ReviewDeliveryPageState extends State<ReviewDeliveryPage> {
               controlAffinity: ListTileControlAffinity.leading,
               value: _draft.waived.contains(id),
               onChanged: (v) => setState(() => v == true ? _draft.waived.add(id) : _draft.waived.remove(id)),
-              title: const Text('Accept without it being met (waiver)'),
-              subtitle: const Text('It counts as not met on the programmer\'s record.'),
+              title: Text(tr('Accept without it being met (waiver)')),
+              subtitle: Text(tr('It counts as not met on the programmer\'s record.')),
             ),
         ],
       ),

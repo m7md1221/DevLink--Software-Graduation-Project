@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/project_service.dart';
@@ -127,7 +128,7 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
 
     return Scaffold(
       backgroundColor: scheme.surface,
-      appBar: AppBar(title: const Text('Compare applicants')),
+      appBar: AppBar(title: Text(tr('Compare applicants'))),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
@@ -140,7 +141,7 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
                       const SizedBox(height: DevLinkTokens.spaceSm),
                       Text('${_rows.length} ${_rows.length == 1 ? 'applicant' : 'applicants'}', style: theme.textTheme.headlineSmall),
                       const SizedBox(height: DevLinkTokens.spaceXs),
-                      Text('Sort by any column. DevLink does not rank applicants. Tap a row to read the full application.',
+                      Text(tr('Sort by any column. DevLink does not rank applicants. Tap a row to read the full application.'),
                           style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
                       const SizedBox(height: DevLinkTokens.spaceLg),
                       if (_loading && _rows.isEmpty)
@@ -148,10 +149,10 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
                       else if (_error != null)
                         DLErrorState(message: _error!, onRetry: _load)
                       else if (_rows.isEmpty)
-                        const DLEmptyState(
+                        DLEmptyState(
                           icon: Icons.people_outline_rounded,
-                          title: 'No applications yet',
-                          message: 'Programmers who apply appear here with their answer to each requirement.',
+                          title: tr('No applications yet'),
+                          message: tr('Programmers who apply appear here with their answer to each requirement.'),
                         )
                       else
                         _table(theme),
@@ -212,7 +213,7 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
                         Text(r['programmerName'] ?? 'Programmer', style: theme.textTheme.labelLarge),
                         if (r['status'] == 'Accepted') ...[
                           const SizedBox(width: DevLinkTokens.spaceSm),
-                          const DLStatusChip(label: 'Accepted', icon: Icons.check_rounded, kind: DLChipKind.success),
+                          DLStatusChip(label: tr('Accepted'), icon: Icons.check_rounded, kind: DLChipKind.success),
                         ],
                       ])),
                       DataCell(Text(_date(r['submittedAt'] as String?))),
@@ -221,7 +222,7 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
                       DataCell(Text(formatDeadline(r['durationDays'] as int?))),
                       DataCell(_ratingCell(r)),
                       DataCell(r['isVerified'] == true
-                          ? const DLStatusChip(label: 'Verified', icon: Icons.verified_outlined, kind: DLChipKind.info)
+                          ? DLStatusChip(label: tr('Verified'), icon: Icons.verified_outlined, kind: DLChipKind.info)
                           : Text('—', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant))),
                     ],
                   ),

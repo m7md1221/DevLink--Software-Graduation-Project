@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import '../../models/support_message_model.dart';
 import '../../services/support_service.dart';
@@ -86,12 +87,12 @@ class _CustomerSupportMessagesPageState extends State<CustomerSupportMessagesPag
         backgroundColor: cardColor,
         elevation: DevLinkTokens.elevationNone,
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: tr('Back'),
           onPressed: () => Navigator.pop(context),
           icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
         ),
         title: Text(
-          'My messages',
+          tr('My messages'),
           style: TextStyle(
             color: textPrimary,
             fontWeight: FontWeight.w700,
@@ -126,9 +127,9 @@ class _CustomerSupportMessagesPageState extends State<CustomerSupportMessagesPag
 
   Widget _emptyState(Color textPrimary, Color textSecondary) {
     return Center(
-      child: const DLEmptyState(
+      child: DLEmptyState(
         icon: Icons.inbox_rounded,
-        title: 'No messages yet',
+        title: tr('No messages yet'),
         message: "You haven't contacted support yet",
       ),
     );
@@ -227,7 +228,7 @@ class _CustomerSupportMessagesPageState extends State<CustomerSupportMessagesPag
                       ),
                       const SizedBox(width: DevLinkTokens.spaceXs),
                       Text(
-                        'Has reply',
+                        tr('Has reply'),
                         style: TextStyle(
                           fontSize: DevLinkTokens.fontMicro,
                           fontWeight: FontWeight.w700,
@@ -262,7 +263,7 @@ class _CustomerSupportMessagesPageState extends State<CustomerSupportMessagesPag
                       ),
                       const SizedBox(width: DevLinkTokens.spaceXs),
                       Text(
-                        'Your message',
+                        tr('Your message'),
                         style: TextStyle(
                           fontSize: DevLinkTokens.fontMicro,
                           fontWeight: FontWeight.w700,
@@ -309,7 +310,7 @@ class _CustomerSupportMessagesPageState extends State<CustomerSupportMessagesPag
                         ),
                         const SizedBox(width: DevLinkTokens.spaceXs),
                         Text(
-                          'Support team reply',
+                          tr('Support team reply'),
                           style: TextStyle(
                             fontSize: DevLinkTokens.fontMicro,
                             fontWeight: FontWeight.w700,
@@ -361,7 +362,7 @@ class _CustomerSupportMessagesPageState extends State<CustomerSupportMessagesPag
                     const SizedBox(width: DevLinkTokens.spaceSm),
                     Expanded(
                       child: Text(
-                        'Waiting for support team response',
+                        tr('Waiting for support team response'),
                         style: TextStyle(
                           fontSize: DevLinkTokens.fontMicro,
                           color: textPrimary,

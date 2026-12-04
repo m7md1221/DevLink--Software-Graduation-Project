@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -150,9 +151,9 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
     setState(() => _isPickingCv = true);
 
     try {
-      const XTypeGroup pdfGroup = XTypeGroup(
-        label: 'PDF',
-        extensions: ['pdf'],
+      final XTypeGroup pdfGroup = XTypeGroup(
+        label: tr('PDF'),
+        extensions: const ['pdf'],
       );
       final XFile? file = await openFile(acceptedTypeGroups: [pdfGroup]);
 
@@ -191,9 +192,9 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
     setState(() => _isPickingCert = true);
 
     try {
-      const XTypeGroup certGroup = XTypeGroup(
-        label: 'Certificate',
-        extensions: ['pdf', 'jpg', 'jpeg', 'png'],
+      final XTypeGroup certGroup = XTypeGroup(
+        label: tr('Certificate'),
+        extensions: const ['pdf', 'jpg', 'jpeg', 'png'],
       );
       final XFile? file = await openFile(acceptedTypeGroups: [certGroup]);
 
@@ -307,7 +308,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                   ),
                   const SizedBox(height: DevLinkTokens.spaceLg),
                   Text(
-                    'Profile Completed!',
+                    tr('Profile Completed!'),
                     style: TextStyle(
                       fontSize: isDesktop ? DevLinkTokens.fontHeadline : DevLinkTokens.fontTitleLarge,
                       fontWeight: FontWeight.w700,
@@ -316,7 +317,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                   ),
                   const SizedBox(height: DevLinkTokens.spaceSm),
                   Text(
-                    'Your programmer profile is ready. Welcome aboard!',
+                    tr('Your programmer profile is ready. Welcome aboard!'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: textSecondary,
@@ -356,7 +357,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                           ),
                         ),
                         child: Text(
-                          'Continue',
+                          tr('Continue'),
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: isDesktop ? DevLinkTokens.fontBodySmall : DevLinkTokens.fontLabel,
@@ -475,7 +476,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                               SizedBox(height: isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceLg),
                               Center(
                                 child: Text(
-                                  'Programmer profile',
+                                  tr('Programmer profile'),
                                   style: TextStyle(
                                     fontSize: isDesktop ? DevLinkTokens.fontDisplay : DevLinkTokens.fontHeadline,
                                     fontWeight: FontWeight.w700,
@@ -491,7 +492,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                     horizontal: DevLinkTokens.spaceLg,
                                   ),
                                   child: Text(
-                                    'Showcase your skills and let customers find you',
+                                    tr('Showcase your skills and let customers find you'),
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       fontSize: isDesktop ? DevLinkTokens.fontLabel : DevLinkTokens.fontCaption,
@@ -540,7 +541,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                           color: textPrimary,
                                         ),
                                         decoration: _inputDecoration(
-                                          hint: 'e.g. eyas_dev',
+                                          hint: tr('e.g. eyas_dev'),
                                           icon: Icons.badge_outlined,
                                           isDark: isDark,
                                           isDesktop: isDesktop,
@@ -646,7 +647,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                           color: textPrimary,
                                         ),
                                         decoration: _inputDecoration(
-                                          hint: 'e.g. Palestine',
+                                          hint: tr('e.g. Palestine'),
                                           icon: Icons.public_outlined,
                                           isDark: isDark,
                                           isDesktop: isDesktop,
@@ -679,7 +680,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                           color: textPrimary,
                                         ),
                                         decoration: _inputDecoration(
-                                          hint: 'e.g. Nablus, Safleet',
+                                          hint: tr('e.g. Nablus, Safleet'),
                                           icon: Icons.location_city_outlined,
                                           isDark: isDark,
                                           isDesktop: isDesktop,
@@ -709,7 +710,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                           color: textPrimary,
                                         ),
                                         decoration: _inputDecoration(
-                                          hint: 'e.g. Flutter, Backend, UI/UX',
+                                          hint: tr('e.g. Flutter, Backend, UI/UX'),
                                           icon: Icons.workspace_premium_outlined,
                                           isDark: isDark,
                                           isDesktop: isDesktop,
@@ -739,7 +740,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                           color: textPrimary,
                                         ),
                                         decoration: _inputDecoration(
-                                          hint: 'e.g. An-Najah National University',
+                                          hint: tr('e.g. An-Najah National University'),
                                           icon: Icons.school_outlined,
                                           isDark: isDark,
                                           isDesktop: isDesktop,
@@ -875,7 +876,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                                       ),
                                                       const SizedBox(width: DevLinkTokens.spaceSm),
                                                       Text(
-                                                        'SAVE & CONTINUE',
+                                                        tr('SAVE & CONTINUE'),
                                                         style: TextStyle(
                                                           fontSize: isDesktop ? DevLinkTokens.fontBodySmall : DevLinkTokens.fontLabel,
                                                           fontWeight: FontWeight.w900,
@@ -902,7 +903,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                   ),
                                   const SizedBox(width: DevLinkTokens.spaceXs),
                                   Text(
-                                    'Your data is safe with us',
+                                    tr('Your data is safe with us'),
                                     style: TextStyle(
                                       color: textSecondary,
                                       fontSize: isDesktop ? DevLinkTokens.fontCaption : DevLinkTokens.fontMicro,
@@ -1002,7 +1003,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
         ),
         const SizedBox(height: DevLinkTokens.spaceXs),
         Text(
-          'Optional • Max 2MB • JPG/PNG',
+          tr('Optional • Max 2MB • JPG/PNG'),
           style: TextStyle(
             fontSize: isDesktop ? DevLinkTokens.fontMicro : DevLinkTokens.fontMicro,
             color: textMuted,
@@ -1024,7 +1025,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
               color: context.cs.error,
             ),
             label: Text(
-              'Remove',
+              tr('Remove'),
               style: TextStyle(
                 color: context.cs.error,
                 fontSize: DevLinkTokens.fontMicro,
@@ -1132,7 +1133,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
             ),
             if (hasFile)
               IconButton(
-                tooltip: 'Close',
+                tooltip: tr('Close'),
                 onPressed: onRemove,
                 icon: Icon(
                   Icons.close_rounded,

@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -203,7 +204,7 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
                   ),
                   const SizedBox(height: DevLinkTokens.spaceLg),
                   Text(
-                    'Profile Completed!',
+                    tr('Profile Completed!'),
                     style: TextStyle(
                       fontSize: isDesktop ? DevLinkTokens.fontHeadline : DevLinkTokens.fontTitleLarge,
                       fontWeight: FontWeight.w700,
@@ -212,7 +213,7 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
                   ),
                   const SizedBox(height: DevLinkTokens.spaceSm),
                   Text(
-                    'Your DevLink profile is ready. Welcome aboard!',
+                    tr('Your DevLink profile is ready. Welcome aboard!'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: textSecondary,
@@ -253,7 +254,7 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
                           ),
                         ),
                         child: Text(
-                          'Continue',
+                          tr('Continue'),
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: isDesktop ? DevLinkTokens.fontBodySmall : DevLinkTokens.fontLabel,
@@ -374,7 +375,7 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
                               SizedBox(height: isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceLg),
                               Center(
                                 child: Text(
-                                  'Complete your profile',
+                                  tr('Complete your profile'),
                                   style: TextStyle(
                                     fontSize: isDesktop ? DevLinkTokens.fontDisplay : DevLinkTokens.fontHeadline,
                                     fontWeight: FontWeight.w700,
@@ -390,7 +391,7 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
                                     horizontal: DevLinkTokens.spaceLg,
                                   ),
                                   child: Text(
-                                    'Tell us a bit about yourself to personalize your DevLink experience',
+                                    tr('Tell us a bit about yourself to personalize your DevLink experience'),
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       fontSize: isDesktop ? DevLinkTokens.fontLabel : DevLinkTokens.fontCaption,
@@ -439,7 +440,7 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
                                           color: textPrimary,
                                         ),
                                         decoration: _inputDecoration(
-                                          hint: 'e.g. eyas_dev',
+                                          hint: tr('e.g. eyas_dev'),
                                           icon: Icons.badge_outlined,
                                           isDark: isDark,
                                           isDesktop: isDesktop,
@@ -545,7 +546,7 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
                                           color: textPrimary,
                                         ),
                                         decoration: _inputDecoration(
-                                          hint: 'e.g. Palestine',
+                                          hint: tr('e.g. Palestine'),
                                           icon: Icons.public_outlined,
                                           isDark: isDark,
                                           isDesktop: isDesktop,
@@ -578,7 +579,7 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
                                           color: textPrimary,
                                         ),
                                         decoration: _inputDecoration(
-                                          hint: 'e.g. Nablus, Safleet',
+                                          hint: tr('e.g. Nablus, Safleet'),
                                           icon: Icons.location_city_outlined,
                                           isDark: isDark,
                                           isDesktop: isDesktop,
@@ -636,7 +637,7 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
                                                       ),
                                                       const SizedBox(width: DevLinkTokens.spaceSm),
                                                       Text(
-                                                        'SAVE & CONTINUE',
+                                                        tr('SAVE & CONTINUE'),
                                                         style: TextStyle(
                                                           fontSize: isDesktop ? DevLinkTokens.fontBodySmall : DevLinkTokens.fontLabel,
                                                           fontWeight: FontWeight.w900,
@@ -663,7 +664,7 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
                                   ),
                                   const SizedBox(width: DevLinkTokens.spaceXs),
                                   Text(
-                                    'Your data is safe with us',
+                                    tr('Your data is safe with us'),
                                     style: TextStyle(
                                       color: textSecondary,
                                       fontSize: isDesktop ? DevLinkTokens.fontCaption : DevLinkTokens.fontMicro,
@@ -763,7 +764,7 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
         ),
         const SizedBox(height: DevLinkTokens.spaceXs),
         Text(
-          'Optional • Max 2MB • JPG/PNG',
+          tr('Optional • Max 2MB • JPG/PNG'),
           style: TextStyle(
             fontSize: isDesktop ? DevLinkTokens.fontMicro : DevLinkTokens.fontMicro,
             color: textMuted,
@@ -779,7 +780,7 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
               color: context.cs.error,
             ),
             label: Text(
-              'Remove',
+              tr('Remove'),
               style: TextStyle(
                 color: context.cs.error,
                 fontSize: DevLinkTokens.fontMicro,

@@ -1,3 +1,4 @@
+import '../l10n/language.dart';
 import 'package:flutter/material.dart';
 
 import '../pages/Common/welcome_page.dart';
@@ -11,20 +12,20 @@ Future<void> showSignOutDialog(BuildContext context) async {
   final choice = await showDialog<_SignOutChoice>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Sign out'),
-      content: const Text('Sign out of DevLink on this device, or on every device where you are signed in?'),
+      title: Text(tr('Sign out')),
+      content: Text(tr('Sign out of DevLink on this device, or on every device where you are signed in?')),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('Cancel'),
+          child: Text(tr('Cancel')),
         ),
         OutlinedButton(
           onPressed: () => Navigator.pop(ctx, _SignOutChoice.everywhere),
-          child: const Text('All devices'),
+          child: Text(tr('All devices')),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(ctx, _SignOutChoice.thisDevice),
-          child: const Text('This device'),
+          child: Text(tr('This device')),
         ),
       ],
     ),

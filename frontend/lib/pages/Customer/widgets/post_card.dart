@@ -1,3 +1,4 @@
+import '../../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import '../../../models/post_model.dart';
 import '../../../services/post_service.dart';
@@ -208,17 +209,17 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
         backgroundColor: cardColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
         title: Text(
-          'Delete Post?',
+          tr('Delete Post?'),
           style: TextStyle(fontWeight: FontWeight.w700, color: textPrimary),
         ),
         content: Text(
-          'This post will be permanently removed from your feed.',
+          tr('This post will be permanently removed from your feed.'),
           style: TextStyle(color: textPrimary, fontSize: DevLinkTokens.fontLabel),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('Cancel', style: TextStyle(color: context.cs.onSurfaceVariant, fontWeight: FontWeight.w700)),
+            child: Text(tr('Cancel'), style: TextStyle(color: context.cs.onSurfaceVariant, fontWeight: FontWeight.w700)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -227,7 +228,7 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
               foregroundColor: context.cs.onPrimary,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
             ),
-            child: const Text('Delete', style: TextStyle(fontWeight: FontWeight.w700)),
+            child: Text(tr('Delete'), style: const TextStyle(fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -356,7 +357,7 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
                       ),
                     ),
                   ),
-                  if (_isClosed) const DLStatusChip(label: 'Assigned', icon: Icons.check_rounded, kind: DLChipKind.success),
+                  if (_isClosed) DLStatusChip(label: tr('Assigned'), icon: Icons.check_rounded, kind: DLChipKind.success),
                   if (widget.post.isMine && !_isClosed)
                     PopupMenuButton<String>(
                       icon: Icon(Icons.more_horiz_rounded, color: textSecondary),
@@ -372,7 +373,7 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
                             children: [
                               Icon(Icons.delete_outline_rounded, size: DevLinkTokens.iconSm, color: context.cs.error),
                               const SizedBox(width: DevLinkTokens.spaceSm),
-                              Text('Delete', style: TextStyle(color: context.cs.error, fontWeight: FontWeight.w700)),
+                              Text(tr('Delete'), style: TextStyle(color: context.cs.error, fontWeight: FontWeight.w700)),
                             ],
                           ),
                         ),
@@ -512,7 +513,7 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
                   Expanded(
                     child: _actionButton(
                       icon: _isLiked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                      label: 'Like',
+                      label: tr('Like'),
                       color: _isLiked ? context.cs.error : textSecondary,
                       onTap: _toggleLike,
                       scaleAnimation: _scaleAnimation,
@@ -525,7 +526,7 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
                     Expanded(
                       child: _actionButton(
                         icon: Icons.chat_bubble_outline_rounded,
-                        label: 'Comment',
+                        label: tr('Comment'),
                         color: textSecondary,
                         onTap: _openComments,
                         isMobile: isMobile,
@@ -536,7 +537,7 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
                   Expanded(
                     child: _actionButton(
                       icon: _isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-                      label: _isSaved ? 'Saved' : 'Save',
+                      label: _isSaved ? tr('Saved') : tr('Save'),
                       color: _isSaved ? context.dl.warning : textSecondary,
                       onTap: _toggleSave,
                       isMobile: isMobile,
@@ -548,7 +549,7 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
                     Expanded(
                       child: _actionButton(
                         icon: Icons.send_rounded,
-                        label: 'Apply',
+                        label: tr('Apply'),
                         color: context.cs.primary,
                         onTap: _checkingApplied ? null : _openApply,
                         isMobile: isMobile,
@@ -558,7 +559,7 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
                     Expanded(
                       child: _actionButton(
                         icon: Icons.check_circle_rounded,
-                        label: 'Applied',
+                        label: tr('Applied'),
                         color: context.dl.success,
                         onTap: null,
                         isMobile: isMobile,
@@ -568,7 +569,7 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
                     Expanded(
                       child: _actionButton(
                         icon: Icons.people_alt_rounded,
-                        label: 'View',
+                        label: tr('View'),
                         color: context.cs.primary,
                         onTap: _openApplications,
                         isMobile: isMobile,
@@ -640,7 +641,7 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
                       child: Text(meta,
                           style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurface, fontFeatures: const [FontFeature.tabularFigures()])),
                     ),
-                    Text('View project', style: theme.textTheme.labelLarge?.copyWith(color: scheme.primary)),
+                    Text(tr('View project'), style: theme.textTheme.labelLarge?.copyWith(color: scheme.primary)),
                     Icon(Icons.chevron_right_rounded, color: scheme.primary, size: DevLinkTokens.iconMd),
                   ],
                 ),

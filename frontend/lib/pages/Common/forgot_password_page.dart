@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import 'reset_verify_page.dart';
@@ -82,18 +83,18 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> with SingleTick
   @override
   Widget build(BuildContext context) {
     return DLAuthScaffold(
-      title: 'Forgot your password?',
-      subtitle: 'Enter the email you signed up with and we will send you a 6-digit reset code.',
+      title: tr('Forgot your password?'),
+      subtitle: tr('Enter the email you signed up with and we will send you a 6-digit reset code.'),
       form: Form(
         key: _formKey,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Padding(padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceSm), child: Text('Email', style: context.tt.labelLarge)),
+          Padding(padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceSm), child: Text(tr('Email'), style: context.tt.labelLarge)),
           TextFormField(
             controller: _emailController,
             keyboardType: TextInputType.emailAddress,
             textDirection: TextDirection.ltr,
             autofillHints: const [AutofillHints.email],
-            decoration: const InputDecoration(hintText: 'you@example.com', prefixIcon: Icon(Icons.mail_outline_rounded)),
+            decoration: InputDecoration(hintText: tr('you@example.com'), prefixIcon: const Icon(Icons.mail_outline_rounded)),
             validator: (v) {
               if (v == null || v.trim().isEmpty) {
                 return 'Email is required';
@@ -106,7 +107,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> with SingleTick
           const SizedBox(height: DevLinkTokens.spaceXl),
           FilledButton(
             onPressed: _isLoading ? null : _onSend,
-            child: DLButtonLabel('Send reset code', loading: _isLoading),
+            child: DLButtonLabel(tr('Send reset code'), loading: _isLoading),
           ),
         ]),
       ),

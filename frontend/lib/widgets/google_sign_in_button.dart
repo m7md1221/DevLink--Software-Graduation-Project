@@ -1,3 +1,4 @@
+import '../l10n/language.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -133,12 +134,12 @@ class _GoogleButtonState extends State<_GoogleButton> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Text(
-                    'Continue with Google',
-                    style: TextStyle(
+                  Text(
+                    tr('Continue with Google'),
+                    style: const TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF3C4043),
+                      color: const Color(0xFF3C4043),
                       letterSpacing: 0.1,
                     ),
                   ),

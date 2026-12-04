@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/engagement_service.dart';
@@ -61,7 +62,7 @@ class DLRatingSummary extends StatelessWidget {
     final average = reviews?['average'] as num?;
     final count = reviews?['count'] as int? ?? 0;
     if (average == null || count == 0) {
-      return const DLStatusChip(label: 'New on DevLink', icon: Icons.auto_awesome_outlined, kind: DLChipKind.neutral);
+      return DLStatusChip(label: tr('New on DevLink'), icon: Icons.auto_awesome_outlined, kind: DLChipKind.neutral);
     }
     return Row(mainAxisSize: MainAxisSize.min, children: [
       DLStars(rating: average),
@@ -126,12 +127,12 @@ class DLProfileReviews extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Reviews', style: context.tt.titleMedium),
+          Text(tr('Reviews'), style: context.tt.titleMedium),
           const SizedBox(height: DevLinkTokens.spaceSm),
           DLRatingSummary(reviews: reviews),
           if (list.isEmpty) ...[
             const SizedBox(height: DevLinkTokens.spaceSm),
-            Text('Reviews appear after completed engagements, once both sides have reviewed.',
+            Text(tr('Reviews appear after completed engagements, once both sides have reviewed.'),
                 style: context.tt.bodySmall?.copyWith(color: context.cs.onSurfaceVariant)),
           ],
           for (var i = 0; i < list.length; i++) ...[
@@ -226,7 +227,7 @@ class _DLEngagementReviewsState extends State<DLEngagementReviews> {
           Text(status, style: muted),
           if (r['canReview'] == true) ...[
             const SizedBox(height: DevLinkTokens.spaceMd),
-            Text('Your rating', style: context.tt.labelLarge),
+            Text(tr('Your rating'), style: context.tt.labelLarge),
             DLStarPicker(value: _rating, onChanged: _busy ? null : (v) => setState(() => _rating = v)),
             const SizedBox(height: DevLinkTokens.spaceSm),
             TextField(
@@ -236,15 +237,15 @@ class _DLEngagementReviewsState extends State<DLEngagementReviews> {
               minLines: 3,
               maxLines: 6,
               decoration: InputDecoration(
-                labelText: 'Comment',
-                hintText: 'What went well, and what could be better?',
+                labelText: tr('Comment'),
+                hintText: tr('What went well, and what could be better?'),
                 errorText: _error,
               ),
             ),
             const SizedBox(height: DevLinkTokens.spaceSm),
             Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: FilledButton(onPressed: _busy ? null : _submit, child: const Text('Submit review')),
+              child: FilledButton(onPressed: _busy ? null : _submit, child: Text(tr('Submit review'))),
             ),
           ],
           if (fromCustomer != null) ...[

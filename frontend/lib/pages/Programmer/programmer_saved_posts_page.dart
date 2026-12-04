@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import '../../models/post_model.dart';
 import '../../services/post_service.dart';
@@ -90,7 +91,7 @@ class _ProgrammerSavedPostsPageState extends State<ProgrammerSavedPostsPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Saved projects',
+                            tr('Saved projects'),
                             style: TextStyle(
                               fontSize: DevLinkTokens.fontTitleLarge,
                               fontWeight: FontWeight.w700,
@@ -140,12 +141,12 @@ class _ProgrammerSavedPostsPageState extends State<ProgrammerSavedPostsPage> {
 
   Widget _empty(Color textPrimary, Color textSecondary) {
     return Center(
-      child: const Padding(
-        padding: EdgeInsets.all(DevLinkTokens.spaceXl),
+      child: Padding(
+        padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
         child: DLEmptyState(
           icon: Icons.bookmark_border_rounded,
-          title: 'No saved posts',
-          message: 'Tap the bookmark icon on any post to save it here',
+          title: tr('No saved posts'),
+          message: tr('Tap the bookmark icon on any post to save it here'),
         ),
       ),
     );

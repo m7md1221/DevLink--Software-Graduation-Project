@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/media_url.dart';
@@ -122,7 +123,7 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
     final theme = Theme.of(context);
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
-      appBar: AppBar(title: const Text('Project')),
+      appBar: AppBar(title: Text(tr('Project'))),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -139,7 +140,7 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
             children: [
               Text(_error!, textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
               const SizedBox(height: DevLinkTokens.spaceLg),
-              OutlinedButton(onPressed: _load, child: const Text('Try again')),
+              OutlinedButton(onPressed: _load, child: Text(tr('Try again'))),
             ],
           ),
         ),
@@ -158,7 +159,7 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Projects', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
+        Text(tr('Projects'), style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
         const SizedBox(height: DevLinkTokens.spaceSm),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -187,9 +188,9 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
       children: [
         _section(theme, 'The problem', p['problemStatement']),
         if ((p['targetUsers'] as String?)?.isNotEmpty == true) _section(theme, 'Who will use it', p['targetUsers']),
-        Text('Acceptance criteria', style: theme.textTheme.titleMedium),
+        Text(tr('Acceptance criteria'), style: theme.textTheme.titleMedium),
         const SizedBox(height: DevLinkTokens.spaceXs),
-        Text('Each application answers every one. Delivery is checked against the same list.',
+        Text(tr('Each application answers every one. Delivery is checked against the same list.'),
             style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
         const SizedBox(height: DevLinkTokens.spaceMd),
         DLCriteriaList(criteria: _criteria),
@@ -289,10 +290,10 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
     }
 
     final rows = [
-      DLSummaryRow('Budget', formatBudget((p['budgetMin'] as num?)?.toDouble(), (p['budgetMax'] as num?)?.toDouble())),
-      DLSummaryRow('Deadline', formatDeadline(p['deadlineDays'] as int?)),
-      DLSummaryRow('Requirements', '${p['criteriaCount'] ?? 0}'),
-      DLSummaryRow('Applicants', '${p['applicationsCount'] ?? 0}'),
+      DLSummaryRow(tr('Budget'), formatBudget((p['budgetMin'] as num?)?.toDouble(), (p['budgetMax'] as num?)?.toDouble())),
+      DLSummaryRow(tr('Deadline'), formatDeadline(p['deadlineDays'] as int?)),
+      DLSummaryRow(tr('Requirements'), '${p['criteriaCount'] ?? 0}'),
+      DLSummaryRow(tr('Applicants'), '${p['applicationsCount'] ?? 0}'),
     ];
 
     return Container(

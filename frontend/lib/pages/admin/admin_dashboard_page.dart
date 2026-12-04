@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:devlink/main.dart';
 import 'package:flutter/material.dart';
 import '../../widgets/sign_out_dialog.dart';
@@ -246,7 +247,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'DevLink',
+                      tr('DevLink'),
                       style: TextStyle(
                         fontSize: DevLinkTokens.fontTitleLarge,
                         fontWeight: FontWeight.w700,
@@ -256,7 +257,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
                     ),
                     if (!compact)
                       Text(
-                        'Administration',
+                        tr('Administration'),
                         style: TextStyle(
                           fontSize: DevLinkTokens.fontMicro,
                           letterSpacing: 0,
@@ -274,14 +275,14 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
               const SizedBox(width: DevLinkTokens.spaceSm),
               compact
                   ? IconButton(
-                      tooltip: 'Sign out',
+                      tooltip: tr('Sign out'),
                       onPressed: _logout,
                       icon: Icon(Icons.logout_rounded, color: context.cs.onSurfaceVariant),
                     )
                   : OutlinedButton.icon(
                       onPressed: _logout,
                       icon: const Icon(Icons.logout_rounded, size: DevLinkTokens.iconSm),
-                      label: const Text('Sign out'),
+                      label: Text(tr('Sign out')),
                     ),
             ],
           );
@@ -335,7 +336,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
                     ),
                     const SizedBox(width: DevLinkTokens.spaceSm),
                     Text(
-                      'Admin control center',
+                      tr('Admin control center'),
                       style: TextStyle(
                         color: context.cs.onPrimary,
                         fontSize: DevLinkTokens.fontMicro,
@@ -348,7 +349,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
               ),
               const SizedBox(height: DevLinkTokens.spaceXl),
               Text(
-                'Welcome back, Admin',
+                tr('Welcome back, Admin'),
                 style: TextStyle(
                   fontSize: compact ? DevLinkTokens.fontHeadlineLarge : DevLinkTokens.fontDisplay,
                   height: 1.15,
@@ -363,8 +364,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
                   maxWidth: 510,
                 ),
                 child: Text(
-                  'Your platform, your control. Manage users, '
-                  'review projects and keep DevLink running smoothly.',
+                  tr('Your platform, your control. Manage users, '
+                  'review projects and keep DevLink running smoothly.'),
                   style: TextStyle(
                     fontSize: compact ? DevLinkTokens.fontCaption : DevLinkTokens.fontBodySmall,
                     height: 1.7,
@@ -439,7 +440,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Workspace',
+                tr('Workspace'),
                 style: TextStyle(
                   fontSize: DevLinkTokens.fontTitleLarge,
                   fontWeight: FontWeight.w700,
@@ -449,7 +450,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
               ),
               const SizedBox(height: DevLinkTokens.spaceXs),
               Text(
-                'Everything you need, in one place.',
+                tr('Everything you need, in one place.'),
                 style: TextStyle(
                   fontSize: DevLinkTokens.fontMicro,
                   color: context.cs.onSurfaceVariant,
@@ -477,7 +478,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
               ),
               const SizedBox(width: DevLinkTokens.spaceXs),
               Text(
-                '6 modules',
+                tr('6 modules'),
                 style: TextStyle(
                   color: primary,
                   fontSize: DevLinkTokens.fontMicro,
@@ -494,9 +495,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
   List<Widget> _buildCards(bool isDark) {
     return [
       _moduleCard(
-        title: 'User management',
-        subtitle: 'Manage platform accounts',
-        description: 'Users & roles',
+        title: tr('User management'),
+        subtitle: tr('Manage platform accounts'),
+        description: tr('Users & roles'),
         icon: Icons.people_alt_rounded,
         color: primary,
         isDark: isDark,
@@ -504,9 +505,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
         number: '01',
       ),
       _moduleCard(
-        title: 'Posts management',
-        subtitle: 'Review project requests',
-        description: 'Posts & moderation',
+        title: tr('Posts management'),
+        subtitle: tr('Review project requests'),
+        description: tr('Posts & moderation'),
         icon: Icons.article_rounded,
         color: amber,
         isDark: isDark,
@@ -514,9 +515,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
         number: '02',
       ),
       _moduleCard(
-        title: 'Verifications',
-        subtitle: 'Review programmer profiles',
-        description: 'Verification center',
+        title: tr('Verifications'),
+        subtitle: tr('Review programmer profiles'),
+        description: tr('Verification center'),
         icon: Icons.verified_user_rounded,
         color: green,
         isDark: isDark,
@@ -524,9 +525,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
         number: '03',
       ),
       _moduleCard(
-        title: 'Support center',
-        subtitle: 'Manage support requests',
-        description: 'Tickets & assistance',
+        title: tr('Support center'),
+        subtitle: tr('Manage support requests'),
+        description: tr('Tickets & assistance'),
         icon: Icons.support_agent_rounded,
         color: cyan,
         isDark: isDark,
@@ -534,9 +535,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
         number: '04',
       ),
       _moduleCard(
-        title: 'Statistics',
-        subtitle: 'Explore platform insights',
-        description: 'Reports & analytics',
+        title: tr('Statistics'),
+        subtitle: tr('Explore platform insights'),
+        description: tr('Reports & analytics'),
         icon: Icons.insights_rounded,
         color: pink,
         isDark: isDark,
@@ -544,9 +545,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
         number: '05',
       ),
       _moduleCard(
-        title: 'Add administrator',
-        subtitle: 'Create an admin account',
-        description: 'Access management',
+        title: tr('Add administrator'),
+        subtitle: tr('Create an admin account'),
+        description: tr('Access management'),
         icon: Icons.admin_panel_settings_rounded,
         color: violet,
         isDark: isDark,
@@ -594,7 +595,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
           const SizedBox(width: DevLinkTokens.spaceSm),
           Expanded(
             child: Text(
-              'DevLink Administration',
+              tr('DevLink Administration'),
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: DevLinkTokens.fontMicro,
@@ -603,7 +604,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
             ),
           ),
           Text(
-            'Control panel',
+            tr('Control panel'),
             style: TextStyle(
               fontSize: DevLinkTokens.fontMicro,
               letterSpacing: 0,

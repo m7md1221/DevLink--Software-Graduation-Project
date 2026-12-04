@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:devlink/main.dart';
@@ -124,13 +125,13 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> {
               actions: [
                 DLTopBarAction(
                   icon: Icons.work_outline_rounded,
-                  label: 'Active work',
+                  label: tr('Active work'),
                   messageBadge: true,
                   onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ActiveWorkPage())),
                 ),
                 DLTopBarAction(
                   icon: Icons.assignment_outlined,
-                  label: 'My applications',
+                  label: tr('My applications'),
                   onPressed: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => MyApplicationsPage(userId: widget.userId)),
@@ -160,11 +161,11 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> {
             selectedFontSize: DevLinkTokens.fontMicro,
             unselectedFontSize: DevLinkTokens.fontMicro,
             elevation: DevLinkTokens.elevationNone,
-            items: const [
-              BottomNavigationBarItem(icon: Icon(Icons.home_rounded), label: 'Home'),
-              BottomNavigationBarItem(icon: Icon(Icons.search_rounded), label: 'Search'),
-              BottomNavigationBarItem(icon: Icon(Icons.bookmark_rounded), label: 'Saved'),
-              BottomNavigationBarItem(icon: Icon(Icons.person_rounded), label: 'Profile'),
+            items: [
+              BottomNavigationBarItem(icon: const Icon(Icons.home_rounded), label: tr('Home')),
+              BottomNavigationBarItem(icon: const Icon(Icons.search_rounded), label: tr('Search')),
+              BottomNavigationBarItem(icon: const Icon(Icons.bookmark_rounded), label: tr('Saved')),
+              BottomNavigationBarItem(icon: const Icon(Icons.person_rounded), label: tr('Profile')),
             ],
           ),
         ),
@@ -263,7 +264,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Find projects',
+                              tr('Find projects'),
                               style: TextStyle(
                                 fontSize: DevLinkTokens.fontBody,
                                 fontWeight: FontWeight.w700,
@@ -272,7 +273,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> {
                             ),
                             const SizedBox(height: DevLinkTokens.space2xs),
                             Text(
-                              'Browse open projects and submit proposals',
+                              tr('Browse open projects and submit proposals'),
                               style: TextStyle(
                                 fontSize: DevLinkTokens.fontMicro,
                                 color: context.cs.onPrimary,
@@ -374,7 +375,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> {
                   borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                 ),
                 child: Text(
-                  'Programmer',
+                  tr('Programmer'),
                   style: TextStyle(
                     fontSize: DevLinkTokens.fontMicro,
                     fontWeight: FontWeight.w700,
@@ -414,7 +415,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> {
                   Icon(Icons.people_alt_rounded, size: DevLinkTokens.iconSm, color: context.cs.primary),
                   const SizedBox(width: DevLinkTokens.spaceXs),
                   Text(
-                    'Suggested people',
+                    tr('Suggested people'),
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontCaption,
                       fontWeight: FontWeight.w700,
@@ -426,7 +427,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> {
               const SizedBox(height: DevLinkTokens.spaceMd),
               if (_suggestedPeople.isEmpty)
                 Text(
-                  'No suggestions',
+                  tr('No suggestions'),
                   style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary),
                 )
               else
@@ -514,12 +515,12 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> {
           ),
           const SizedBox(height: DevLinkTokens.spaceLg),
           Text(
-            'No projects yet',
+            tr('No projects yet'),
             style: TextStyle(fontSize: DevLinkTokens.fontTitle, fontWeight: FontWeight.w700, color: textPrimary),
           ),
           const SizedBox(height: DevLinkTokens.spaceXs),
           Text(
-            'Check back soon for new opportunities!',
+            tr('Check back soon for new opportunities!'),
             style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textSecondary),
           ),
         ],

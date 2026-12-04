@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../services/session_manager.dart';
@@ -167,7 +168,7 @@ class _SetPasswordPageState extends State<SetPasswordPage> with TickerProviderSt
                   ),
                   const SizedBox(height: DevLinkTokens.spaceLg),
                   Text(
-                    'Account created',
+                    tr('Account created'),
                     style: TextStyle(
                       fontSize: isDesktop ? DevLinkTokens.fontHeadline : DevLinkTokens.fontTitleLarge,
                       fontWeight: FontWeight.w700,
@@ -176,7 +177,7 @@ class _SetPasswordPageState extends State<SetPasswordPage> with TickerProviderSt
                   ),
                   const SizedBox(height: DevLinkTokens.spaceSm),
                   Text(
-                    'Your DevLink account is ready. Sign in to continue.',
+                    tr('Your DevLink account is ready. Sign in to continue.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: textSecondary,
@@ -210,7 +211,7 @@ class _SetPasswordPageState extends State<SetPasswordPage> with TickerProviderSt
                         ),
                       ),
                       child: Text(
-                        'Go to sign in',
+                        tr('Go to sign in'),
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: isDesktop ? DevLinkTokens.fontBodySmall : DevLinkTokens.fontLabel,
@@ -243,19 +244,19 @@ class _SetPasswordPageState extends State<SetPasswordPage> with TickerProviderSt
   @override
   Widget build(BuildContext context) {
     return DLAuthScaffold(
-      title: 'Set your password',
-      subtitle: 'Almost done. Choose a password of at least 8 characters.',
+      title: tr('Set your password'),
+      subtitle: tr('Almost done. Choose a password of at least 8 characters.'),
       form: Form(
         key: _formKey,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Padding(padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceSm), child: Text('Password', style: context.tt.labelLarge)),
+          Padding(padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceSm), child: Text(tr('Password'), style: context.tt.labelLarge)),
           TextFormField(
             controller: _passController,
             obscureText: _obscurePass,
             textDirection: TextDirection.ltr,
             autofillHints: const [AutofillHints.newPassword],
             decoration: InputDecoration(
-              hintText: 'Enter password',
+              hintText: tr('Enter password'),
               prefixIcon: const Icon(Icons.lock_outline_rounded),
               suffixIcon: IconButton(
                 tooltip: _obscurePass ? 'Show password' : 'Hide password',
@@ -274,14 +275,14 @@ class _SetPasswordPageState extends State<SetPasswordPage> with TickerProviderSt
             },
           ),
           const SizedBox(height: DevLinkTokens.spaceLg),
-          Padding(padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceSm), child: Text('Confirm password', style: context.tt.labelLarge)),
+          Padding(padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceSm), child: Text(tr('Confirm password'), style: context.tt.labelLarge)),
           TextFormField(
             controller: _confirmController,
             obscureText: _obscureConfirm,
             textDirection: TextDirection.ltr,
             autofillHints: const [AutofillHints.newPassword],
             decoration: InputDecoration(
-              hintText: 'Re-enter password',
+              hintText: tr('Re-enter password'),
               prefixIcon: const Icon(Icons.lock_outline_rounded),
               suffixIcon: IconButton(
                 tooltip: _obscureConfirm ? 'Show password' : 'Hide password',
@@ -302,7 +303,7 @@ class _SetPasswordPageState extends State<SetPasswordPage> with TickerProviderSt
           const SizedBox(height: DevLinkTokens.spaceXl),
           FilledButton(
             onPressed: _isLoading ? null : _createAccount,
-            child: DLButtonLabel('Create account', loading: _isLoading),
+            child: DLButtonLabel(tr('Create account'), loading: _isLoading),
           ),
         ]),
       ),

@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -123,7 +124,7 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
     if (!mounted) return;
     setState(() => _submitting = false);
     if (result.ok) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Application sent. Track it in My applications.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Application sent. Track it in My applications.'))));
       Navigator.of(context).pop(true);
       return;
     }
@@ -141,7 +142,7 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
 
     return Scaffold(
       backgroundColor: scheme.surface,
-      appBar: AppBar(title: const Text('Apply with your plan')),
+      appBar: AppBar(title: Text(tr('Apply with your plan'))),
       body: SafeArea(
         child: Column(
           children: [
@@ -194,7 +195,7 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
                   constraints: const BoxConstraints(maxWidth: 760),
                   child: Row(
                     children: [
-                      if (_step > 0) OutlinedButton(onPressed: _submitting ? null : () => _go(_step - 1), child: const Text('Back')),
+                      if (_step > 0) OutlinedButton(onPressed: _submitting ? null : () => _go(_step - 1), child: Text(tr('Back'))),
                       const Spacer(),
                       FilledButton(
                         onPressed: _submitting ? null : (_step == _steps.length - 1 ? _submit : () => _go(_step + 1)),
@@ -218,7 +219,7 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Answer every requirement. The customer compares applications on these answers.', style: theme.textTheme.bodyLarge),
+        Text(tr('Answer every requirement. The customer compares applications on these answers.'), style: theme.textTheme.bodyLarge),
         const SizedBox(height: DevLinkTokens.spaceLg),
         for (final c in _criteria) _criterionCard(theme, scheme, c),
       ],
@@ -276,7 +277,7 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
               onChanged: (_) => setState(() => _errors.remove('c$id')),
               decoration: InputDecoration(
                 labelText: selected == CriterionResponse.needsClarification ? 'What do you need to know?' : 'What do you propose instead?',
-                helperText: '5–300 characters',
+                helperText: tr('5–300 characters'),
               ),
             ),
           ],
@@ -341,20 +342,20 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
             const SizedBox(width: DevLinkTokens.spaceMd),
             Expanded(
               child: field('Duration', _duration, 'duration',
-                  suffix: 'days', helper: '1–365 days', keyboard: TextInputType.number, formatters: [FilteringTextInputFormatter.digitsOnly]),
+                  suffix: 'days', helper: tr('1–365 days'), keyboard: TextInputType.number, formatters: [FilteringTextInputFormatter.digitsOnly]),
             ),
           ],
         ),
         if (outside)
           Padding(
             padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceLg),
-            child: Text('Your amount is outside the customer\'s budget. You can still send it.',
+            child: Text(tr('Your amount is outside the customer\'s budget. You can still send it.'),
                 style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
           ),
         if (_requiredFramework != null)
           field('Framework you will use', _framework, 'framework', helper: 'This project requires $_requiredFramework.'),
         field('Your approach', _approach, 'approach',
-            helper: '100–1500 characters. How you will build it, and how you will check each requirement.', maxLines: 8, maxLength: 1500),
+            helper: tr('100–1500 characters. How you will build it, and how you will check each requirement.'), maxLines: 8, maxLength: 1500),
         const DLPaymentNotice(),
       ],
     );
@@ -379,16 +380,16 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
           ),
           child: Column(
             children: [
-              DLSummaryRow('Amount', formatBudget(_draft.amount, _draft.amount)),
+              DLSummaryRow(tr('Amount'), formatBudget(_draft.amount, _draft.amount)),
               const DLDashedDivider(),
-              DLSummaryRow('Duration', formatDeadline(_draft.durationDays)),
+              DLSummaryRow(tr('Duration'), formatDeadline(_draft.durationDays)),
               const DLDashedDivider(),
-              DLSummaryRow('Requirements', coverageLabel(counts)),
+              DLSummaryRow(tr('Requirements'), coverageLabel(counts)),
             ],
           ),
         ),
         const SizedBox(height: DevLinkTokens.spaceXl),
-        Text('Your answers', style: theme.textTheme.titleMedium),
+        Text(tr('Your answers'), style: theme.textTheme.titleMedium),
         const SizedBox(height: DevLinkTokens.spaceSm),
         DLAnswerList(
           answers: [
@@ -402,7 +403,7 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
           ],
         ),
         const SizedBox(height: DevLinkTokens.spaceXl),
-        Text('Your approach', style: theme.textTheme.titleMedium),
+        Text(tr('Your approach'), style: theme.textTheme.titleMedium),
         const SizedBox(height: DevLinkTokens.spaceSm),
         Text(_draft.approach.trim(), style: theme.textTheme.bodyLarge),
       ],

@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -57,7 +58,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
 
   // Fills only what the customer has not written yet; requirements already typed are kept.
   void _useTemplate(ProjectTemplate template) {
-    final t = template.text('en');
+    final t = template.text(languageManager.code);
     void fill(TextEditingController c, String v) {
       if (c.text.trim().isEmpty) c.text = v;
     }
@@ -85,9 +86,9 @@ class _NewProjectPageState extends State<NewProjectPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Start from a template (optional)', style: theme.textTheme.titleSmall),
+        Text(tr('Start from a template (optional)'), style: theme.textTheme.titleSmall),
         const SizedBox(height: DevLinkTokens.spaceXs),
-        Text('Fills the empty fields with a typical brief and its requirements. Budget and deadline stay yours to set.',
+        Text(tr('Fills the empty fields with a typical brief and its requirements. Budget and deadline stay yours to set.'),
             style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
         const SizedBox(height: DevLinkTokens.spaceSm),
         Wrap(
@@ -96,7 +97,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
           children: [
             for (final template in projectTemplates)
               ChoiceChip(
-                label: Text(template.text('en').name),
+                label: Text(template.text(languageManager.code).name),
                 selected: _templateId == template.id,
                 onSelected: (_) => _useTemplate(template),
               ),
@@ -104,7 +105,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
         ),
         if (_templateId != null) ...[
           const SizedBox(height: DevLinkTokens.spaceSm),
-          Text('Template added. Change anything that does not match your business.',
+          Text(tr('Template added. Change anything that does not match your business.'),
               style: theme.textTheme.bodySmall?.copyWith(color: scheme.primary)),
         ],
       ],
@@ -297,9 +298,9 @@ class _NewProjectPageState extends State<NewProjectPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Step ${_step + 1} of ${_steps.length}', style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+        Text(trf('Step {a} of {b}', {'a': _step + 1, 'b': _steps.length}), style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
         const SizedBox(height: DevLinkTokens.spaceXs),
-        Text(_steps[_step], style: theme.textTheme.headlineSmall),
+        Text(tr(_steps[_step]), style: theme.textTheme.headlineSmall),
         const SizedBox(height: DevLinkTokens.spaceMd),
         Row(
           children: [
@@ -386,13 +387,13 @@ class _NewProjectPageState extends State<NewProjectPage> {
   Widget _basics(ThemeData theme) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Give your project a short, specific title.', style: theme.textTheme.bodyLarge),
+          Text(tr('Give your project a short, specific title.'), style: theme.textTheme.bodyLarge),
           const SizedBox(height: DevLinkTokens.spaceLg),
           _field(
             theme: theme,
-            label: 'Project title',
+            label: tr('Project title'),
             controller: _title,
-            helper: '10–120 characters. Example: "Appointment booking site for a salon in Nablus"',
+            helper: tr('10–120 characters. Example: "Appointment booking site for a salon in Nablus"'),
             errorKey: 'title',
             maxLength: 120,
           ),
@@ -408,18 +409,18 @@ class _NewProjectPageState extends State<NewProjectPage> {
         children: [
           _field(
             theme: theme,
-            label: 'What problem should this solve?',
+            label: tr('What problem should this solve?'),
             controller: _problem,
-            helper: 'At least 50 characters. Describe what happens today and why it is a problem.',
+            helper: tr('At least 50 characters. Describe what happens today and why it is a problem.'),
             errorKey: 'problemStatement',
             maxLines: 6,
             maxLength: 2000,
           ),
           _field(
             theme: theme,
-            label: 'Who will use it? (optional)',
+            label: tr('Who will use it? (optional)'),
             controller: _users,
-            helper: 'For example: "Salon customers on their phones, and the owner on a laptop."',
+            helper: tr('For example: "Salon customers on their phones, and the owner on a laptop."'),
             errorKey: 'targetUsers',
             maxLines: 3,
             maxLength: 1000,
@@ -433,10 +434,10 @@ class _NewProjectPageState extends State<NewProjectPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('List what the finished work must do. Programmers answer each one, and delivery is checked against the same list.',
+        Text(tr('List what the finished work must do. Programmers answer each one, and delivery is checked against the same list.'),
             style: theme.textTheme.bodyLarge),
         const SizedBox(height: DevLinkTokens.spaceSm),
-        Text('Write something you could check yourself: "When I …, then …". 10–300 characters each, up to 20.',
+        Text(tr('Write something you could check yourself: "When I …, then …". 10–300 characters each, up to 20.'),
             style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
         if (_fieldErrors['criteria'] != null) ...[
           const SizedBox(height: DevLinkTokens.spaceSm),
@@ -478,7 +479,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
                               Icon(Icons.warning_amber_rounded, size: DevLinkTokens.iconSm, color: dl.warning),
                               const SizedBox(width: DevLinkTokens.spaceXs),
                               Expanded(
-                                child: Text('This may be hard to verify. Describe what you will check.',
+                                child: Text(tr('This may be hard to verify. Describe what you will check.'),
                                     style: theme.textTheme.bodySmall?.copyWith(color: dl.warning)),
                               ),
                             ],
@@ -513,7 +514,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
         OutlinedButton.icon(
           onPressed: _criteria.length >= 20 ? null : () => setState(() => _criteria.add(_CriterionField(''))),
           icon: const Icon(Icons.add_rounded),
-          label: Text(_criteria.length >= 20 ? 'Up to 20 requirements' : 'Add requirement'),
+          label: Text(_criteria.length >= 20 ? tr('Up to 20 requirements') : tr('Add requirement')),
         ),
       ],
     );
@@ -546,7 +547,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
             Expanded(
               child: _field(
                   theme: theme,
-                  label: 'Budget from',
+                  label: tr('Budget from'),
                   controller: _budgetMin,
                   errorKey: 'budgetMin',
                   keyboard: const TextInputType.numberWithOptions(decimal: true),
@@ -557,7 +558,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
             Expanded(
               child: _field(
                   theme: theme,
-                  label: 'Budget up to',
+                  label: tr('Budget up to'),
                   controller: _budgetMax,
                   errorKey: 'budgetMax',
                   keyboard: const TextInputType.numberWithOptions(decimal: true),
@@ -568,9 +569,9 @@ class _NewProjectPageState extends State<NewProjectPage> {
         ),
         _field(
           theme: theme,
-          label: 'Deadline',
+          label: tr('Deadline'),
           controller: _deadline,
-          helper: 'Days from the start of the work, 1–365.',
+          helper: tr('Days from the start of the work, 1–365.'),
           errorKey: 'deadlineDays',
           keyboard: TextInputType.number,
           formatters: [FilteringTextInputFormatter.digitsOnly],
@@ -580,15 +581,15 @@ class _NewProjectPageState extends State<NewProjectPage> {
         const SizedBox(height: DevLinkTokens.spaceXl),
         DLReadinessPanel(readiness: _readiness, loading: _checking && _readiness == null),
         const SizedBox(height: DevLinkTokens.spaceXl),
-        Text('Review', style: theme.textTheme.headlineSmall),
+        Text(tr('Review'), style: theme.textTheme.headlineSmall),
         const SizedBox(height: DevLinkTokens.spaceMd),
         section('Title', draft.title),
         section('The problem', draft.problemStatement),
         section('Who will use it', draft.targetUsers),
-        Text('Acceptance criteria', style: theme.textTheme.titleMedium),
+        Text(tr('Acceptance criteria'), style: theme.textTheme.titleMedium),
         const SizedBox(height: DevLinkTokens.spaceSm),
         criteria.isEmpty
-            ? Text('No requirements yet.', style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSurfaceVariant))
+            ? Text(tr('No requirements yet.'), style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSurfaceVariant))
             : DLCriteriaList(criteria: criteria),
         const SizedBox(height: DevLinkTokens.spaceLg),
         Text('${formatBudget(draft.budgetMin, draft.budgetMax)} · ${formatDeadline(draft.deadlineDays)}', style: theme.textTheme.titleMedium),
@@ -611,13 +612,13 @@ class _NewProjectPageState extends State<NewProjectPage> {
           constraints: const BoxConstraints(maxWidth: 760),
           child: Row(
             children: [
-              if (_step > 0) OutlinedButton(onPressed: _submitting ? null : () => _go(_step - 1), child: const Text('Back')),
+              if (_step > 0) OutlinedButton(onPressed: _submitting ? null : () => _go(_step - 1), child: Text(tr('Back'))),
               const Spacer(),
               if (blocked && !_checking)
                 Flexible(
                   child: Padding(
                     padding: const EdgeInsetsDirectional.only(end: DevLinkTokens.spaceMd),
-                    child: Text('Fix the items above to submit.',
+                    child: Text(tr('Fix the items above to submit.'),
                         textAlign: TextAlign.end, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                   ),
                 ),
@@ -625,7 +626,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
                 onPressed: _submitting || (last && (blocked || _checking)) ? null : (last ? _submit : () => _go(_step + 1)),
                 child: _submitting
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                    : Text(last ? (_editing ? 'Save and resubmit' : 'Submit for review') : 'Next'),
+                    : Text(tr(last ? (_editing ? 'Save and resubmit' : 'Submit for review') : 'Next')),
               ),
             ],
           ),
