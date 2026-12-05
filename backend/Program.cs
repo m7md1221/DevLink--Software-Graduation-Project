@@ -1,6 +1,7 @@
 using DataBase;
 using Microsoft.EntityFrameworkCore;
 using Services;
+using Services.Ai;
 using Services.Auth;
 using Services.Files;
 using Services.Security;
@@ -57,6 +58,12 @@ builder.Services.AddScoped<ReviewService>();
 builder.Services.AddScoped<MessageService>();
 builder.Services.AddScoped<ScopeChangeService>();
 builder.Services.AddScoped<PortfolioService>();
+
+// AI suggestions (P11). Without AI:ApiKey the client reports "not configured" and the app works as before.
+builder.Services.Configure<AiOptions>(builder.Configuration.GetSection(AiOptions.SectionName));
+builder.Services.AddHttpClient<IAiClient, GeminiAiClient>(http => http.Timeout = TimeSpan.FromSeconds(30));
+builder.Services.AddSingleton<AiQuota>();
+builder.Services.AddScoped<AiService>();
 
 // ============================================================
 // Security foundation (M2.2): CORS allowlist, log-level guard,

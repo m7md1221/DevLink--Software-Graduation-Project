@@ -51,6 +51,21 @@ The web build is served offline (`flutter build web --no-web-resources-cdn`, bun
 4. **Verified portfolio.** A programmer may list a completed engagement. The entry shows only requirements the customer accepted on DevLink, so it can't be invented.
 5. **Arabic and right-to-left** without new packages. Numbers, money and dates stay left-to-right inside Arabic text.
 
+## 5b. AI features (P11)
+
+Upwork's AI helps with hiring: job posts, interviews and shortlists. None of the big platforms evaluates deliveries. DevLink can, because every project has numbered criteria and every delivery has evidence per criterion. Design and rules: [AI_DESIGN.md](AI_DESIGN.md).
+
+1. **AI Scope Coach** (customer, step 1 of the new-project wizard). The customer writes the idea in English, Arabic or Palestinian dialect. The AI suggests a title, 3–8 testable criteria, the vague words it found, 2–3 clarifying questions and a budget and time range with a reason. The customer edits the suggestion, picks what to use, and then goes through the readiness check as before.
+
+All AI output follows these rules:
+- It is labelled "AI suggestion".
+- It is advisory only and never changes state.
+- It is checked against a strict JSON schema on the server.
+
+The AI provider sits behind `IAiClient` (Gemini over REST). With no key, no network, a timeout of 10 s or an invalid reply, the app works as before and shows a calm "unavailable" note.
+
+Only project text, criteria and evidence text are sent, with emails, phone numbers, links with tokens and token-like strings removed first. Each user can make 10 AI calls per hour, and every call is logged without its content.
+
 ## 6. Test results (P10, 2026-12-05)
 
 | Check | Result |
@@ -81,7 +96,7 @@ Before you start, the API runs on port 5133, the web build on port 5200, and the
 |---|---|---|---|
 | 0:00 | Signed out | Welcome page; theme toggle; **العربية** and back | "DevLink is for small local businesses and student programmers. The core idea is a clear scope." |
 | 0:45 | Customer | Sign in. Home: projects in English and Arabic, with budget and requirement counts | "Every project is a short brief with checkable requirements." |
-| 1:15 | Customer | **New project** → pick *Clinic or salon booking* → walk through the steps to the readiness check; don't submit | "Templates give a good start. The readiness check flags vague requirements such as 'should look nice'." |
+| 1:15 | Customer | **New project** → **Scope Coach**: type "بدي موقع للصالون عشان الزباين يحجزوا دور بدل ما يتصلوا طول اليوم" → **Suggest requirements** → untick one, edit one → **Use selected in my draft** → walk to the readiness check; don't submit. (Without an AI key the card is hidden: pick the *Clinic or salon booking* template instead.) | "The customer writes the idea in their own words, even in dialect. The AI suggests testable requirements, points out vague words and asks what's missing, but it's only a suggestion: the customer edits it, and the readiness check still decides." |
 | 2:30 | Customer | Open *Booking app for a dental clinic* → **Compare applicants** → open one application | "Each applicant answers every requirement. The track record counts only completed DevLink work." |
 | 3:30 | Customer | Open *تطبيق حجز مواعيد لصالون حلاقة في الخليل* | "Arabic projects work the same way; one applicant asked for a clarification." |
 | 4:00 | Customer | **Active work** → *Menu and ordering page for a juice bar* → **Review delivery**; show the evidence per requirement; don't decide | "The customer reviews requirement by requirement, with up to two revision rounds." |

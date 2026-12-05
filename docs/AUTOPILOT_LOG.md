@@ -173,3 +173,17 @@ Four standout features shipped: track record, project templates, scope change re
   - Programmer: home, revision, and profile in light and dark with the settings card. One more run with a fixed click helper; its sign-in had succeeded.
   - 8 JPEGs in `design/after/audit/`.
 - Admin capture waits for the owner's "done" and the removal of `STOP-admin`.
+
+### P11.1 AI Scope Coach — done (2026-12-05)
+
+- Built:
+  - The AI layer: `IAiClient`, plus a Gemini client over REST (`generateContent`, `responseJsonSchema`, key in the `x-goog-api-key` header).
+  - `AiSchema`: one schema that is both sent to the model and checked on the server.
+  - `AiService`: scrubbing, user text wrapped as JSON data, a 10 s timeout, a quota of 10 calls per user per hour, and one log line per call without content.
+  - `api/Ai/status` and `api/Ai/scope-coach` (customer only, `AiCall` limit).
+  - The Scope Coach card on step 1 of the wizard, with Arabic labels. See [AI_DESIGN.md](AI_DESIGN.md).
+  - No database change and no new package. The model is set in config (`AI:Model`, default `gemini-3.5-flash-lite`).
+- Tests:
+  - Backend 744/744; the 30 new tests include theories and use a fake client and a stub HTTP handler, and the route pin is now 113.
+  - Flutter 130/130 (4 new). Analyzer 21. Web build OK.
+- Runtime, with no key: `api/Ai/status` returns `{available:false}`, the wizard hides the coach card, and templates work. The customer signed in once.

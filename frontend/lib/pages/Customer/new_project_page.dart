@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../data/project_templates.dart';
+import '../../widgets/dl/ai_widgets.dart';
 import '../../services/project_service.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
@@ -77,6 +78,27 @@ class _NewProjectPageState extends State<NewProjectPage> {
         if (_criteria.length >= 20) break;
         if (!existing.contains(c)) _criteria.add(_CriterionField(c));
       }
+      _fieldErrors = {};
+    });
+  }
+
+  // The customer picked these from an AI suggestion; requirements already typed are kept.
+  void _useCoach(ScopeCoachChoice choice) {
+    setState(() {
+      if (choice.title != null) _title.text = choice.title!;
+      if (_problem.text.trim().isEmpty) _problem.text = choice.idea;
+      for (final blank in _criteria.where((c) => c.controller.text.trim().isEmpty).toList()) {
+        _criteria.remove(blank);
+        blank.controller.dispose();
+      }
+      final existing = _criteria.map((c) => c.controller.text.trim()).toSet();
+      for (final c in choice.criteria) {
+        if (_criteria.length >= 20) break;
+        if (!existing.contains(c)) _criteria.add(_CriterionField(c));
+      }
+      if (choice.budgetMin != null) _budgetMin.text = _number(choice.budgetMin);
+      if (choice.budgetMax != null) _budgetMax.text = _number(choice.budgetMax);
+      if (choice.days != null) _deadline.text = choice.days.toString();
       _fieldErrors = {};
     });
   }
@@ -387,6 +409,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
   Widget _basics(ThemeData theme) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (!_editing) DLScopeCoach(onUse: _useCoach),
           Text(tr('Give your project a short, specific title.'), style: theme.textTheme.bodyLarge),
           const SizedBox(height: DevLinkTokens.spaceLg),
           _field(

@@ -25,6 +25,7 @@ namespace Services.Security
         public const string MessageRead = "message-read";
         public const string ScopeChangeWrite = "scope-change-write";
         public const string PortfolioWrite = "portfolio-write";
+        public const string AiCall = "ai-call";
 
         // name → (config key, default permits, default window)
         public static readonly IReadOnlyDictionary<string, (string Key, int Permits, TimeSpan Window)> Defaults =
@@ -40,7 +41,9 @@ namespace Services.Security
                 [MessageWrite] = ("MessageWrite", 20, TimeSpan.FromMinutes(1)),
                 [MessageRead] = ("MessageRead", 120, TimeSpan.FromMinutes(1)),
                 [ScopeChangeWrite] = ("ScopeChangeWrite", 20, TimeSpan.FromMinutes(15)),
-                [PortfolioWrite] = ("PortfolioWrite", 30, TimeSpan.FromMinutes(15))
+                [PortfolioWrite] = ("PortfolioWrite", 30, TimeSpan.FromMinutes(15)),
+                // Per IP; AiService also limits each user to AI:CallsPerHour.
+                [AiCall] = ("AiCall", 60, TimeSpan.FromHours(1))
             };
     }
 
