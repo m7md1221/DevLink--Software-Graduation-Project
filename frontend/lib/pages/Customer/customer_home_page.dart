@@ -20,6 +20,12 @@ import '../../widgets/dl/dl_top_bar.dart';
 import '../../widgets/dl/dl_components.dart';
 import '../../widgets/dl/dl_brand.dart';
 
+/// "Your stats" counts only the signed-in person's own posts in the feed, and the likes on them.
+({int posts, int likes}) ownPostStats(List<PostModel> feed, int userId) {
+  final own = feed.where((p) => p.userId == userId);
+  return (posts: own.length, likes: own.fold<int>(0, (sum, p) => sum + p.likeCount));
+}
+
 class CustomerHomePage extends StatefulWidget {
   final int userId;
   final String authorName;
@@ -401,7 +407,7 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
     Color textSecondary,
     Color borderColor,
   ) {
-    final totalLikes = _posts.fold<int>(0, (sum, p) => sum + p.likeCount);
+    final stats = ownPostStats(_posts, widget.userId);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -501,9 +507,9 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
                 ),
               ),
               const SizedBox(height: DevLinkTokens.spaceMd),
-              _statRow(Icons.article_rounded, tr('Posts'), '${_posts.length}', context.cs.primary, textPrimary),
+              _statRow(Icons.article_rounded, tr('Posts'), '${stats.posts}', context.cs.primary, textPrimary),
               const SizedBox(height: DevLinkTokens.spaceSm),
-              _statRow(Icons.favorite_rounded, tr('Likes'), '$totalLikes', context.cs.error, textPrimary),
+              _statRow(Icons.favorite_rounded, tr('Likes'), '${stats.likes}', context.cs.error, textPrimary),
             ],
           ),
         ),
