@@ -78,4 +78,27 @@ void main() {
 
     expect(find.text('Start from a template (optional)'), findsNothing);
   });
+
+  testWidgets('screen readers hear each wizard field by its visible label', (tester) async {
+    final handle = tester.ensureSemantics();
+    await open(tester);
+    await tester.pumpAndSettle();
+    final title = tester.getSemantics(find.bySemanticsLabel('Project title'));
+    expect(title.getSemanticsData().flagsCollection.isTextField, isTrue);
+
+    await tester.tap(find.text(clinic.name));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    final problem = tester.getSemantics(find.bySemanticsLabel('What problem should this solve?'));
+    expect(problem.getSemanticsData().flagsCollection.isTextField, isTrue);
+
+    // A filled requirement keeps its number for screen readers, though its label is not shown.
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    final first = tester.getSemantics(find.bySemanticsLabel(RegExp(r'^Requirement 1\b')));
+    expect(first.getSemanticsData().flagsCollection.isTextField, isTrue);
+    expect(first.getSemanticsData().value, clinic.criteria.first);
+    handle.dispose();
+  });
 }

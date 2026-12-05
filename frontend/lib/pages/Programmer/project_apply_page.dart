@@ -310,17 +310,21 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: theme.textTheme.labelLarge),
+              // The visible label is read as the field's own name, so screen readers say what to type.
+              ExcludeSemantics(child: Text(label, style: theme.textTheme.labelLarge)),
               const SizedBox(height: DevLinkTokens.spaceSm),
-              TextField(
-                controller: controller,
-                maxLines: maxLines,
-                minLines: maxLines > 1 ? 5 : 1,
-                maxLength: maxLength,
-                keyboardType: keyboard,
-                inputFormatters: formatters,
-                onChanged: (_) => setState(() => _errors.remove(key)),
-                decoration: InputDecoration(helperText: helper, errorText: _errors[key], prefixText: prefix, suffixText: suffix),
+              Semantics(
+                label: label,
+                child: TextField(
+                  controller: controller,
+                  maxLines: maxLines,
+                  minLines: maxLines > 1 ? 5 : 1,
+                  maxLength: maxLength,
+                  keyboardType: keyboard,
+                  inputFormatters: formatters,
+                  onChanged: (_) => setState(() => _errors.remove(key)),
+                  decoration: InputDecoration(helperText: helper, errorText: _errors[key], prefixText: prefix, suffixText: suffix),
+                ),
               ),
             ],
           ),

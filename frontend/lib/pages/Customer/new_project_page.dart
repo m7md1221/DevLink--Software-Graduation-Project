@@ -381,9 +381,12 @@ class _NewProjectPageState extends State<NewProjectPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: theme.textTheme.labelLarge),
+          // The visible label is read as the field's own name, so screen readers say what to type.
+          ExcludeSemantics(child: Text(label, style: theme.textTheme.labelLarge)),
           const SizedBox(height: DevLinkTokens.spaceSm),
-          TextField(
+          Semantics(
+            label: label,
+            child: TextField(
             controller: controller,
             maxLines: maxLines,
             minLines: maxLines > 1 ? 3 : 1,
@@ -400,6 +403,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
               prefixText: prefix,
               suffixText: suffix,
             ),
+          ),
           ),
         ],
       ),
@@ -480,18 +484,22 @@ class _NewProjectPageState extends State<NewProjectPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      TextField(
-                        controller: _criteria[i].controller,
-                        maxLength: 300,
-                        maxLines: 3,
-                        minLines: 1,
-                        onChanged: (_) => setState(() => _fieldErrors.remove('criteria[$i]')),
-                        decoration: InputDecoration(
-                          labelText: trf('Requirement {n}', {'n': i + 1}),
-                          floatingLabelBehavior: FloatingLabelBehavior.never,
-                          hintText: i == 0 ? 'A customer can book a 30-minute slot from a phone.' : null,
-                          errorText: _fieldErrors['criteria[$i]'],
-                          counterText: '',
+                      // The label never floats, so it disappears once there is text; screen readers keep it.
+                      Semantics(
+                        label: trf('Requirement {n}', {'n': i + 1}),
+                        child: TextField(
+                          controller: _criteria[i].controller,
+                          maxLength: 300,
+                          maxLines: 3,
+                          minLines: 1,
+                          onChanged: (_) => setState(() => _fieldErrors.remove('criteria[$i]')),
+                          decoration: InputDecoration(
+                            labelText: trf('Requirement {n}', {'n': i + 1}),
+                            floatingLabelBehavior: FloatingLabelBehavior.never,
+                            hintText: i == 0 ? 'A customer can book a 30-minute slot from a phone.' : null,
+                            errorText: _fieldErrors['criteria[$i]'],
+                            counterText: '',
+                          ),
                         ),
                       ),
                       if (_vague.hasMatch(_criteria[i].controller.text))

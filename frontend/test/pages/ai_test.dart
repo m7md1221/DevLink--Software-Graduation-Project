@@ -1,3 +1,5 @@
+import 'dart:ui' show CheckedState;
+
 import 'package:devlink/services/ai_service.dart';
 import 'package:devlink/theme/app_theme.dart';
 import 'package:devlink/widgets/dl/ai_widgets.dart';
@@ -72,6 +74,12 @@ void main() {
     expect(find.textContaining('“fast”'), findsOneWidget);
     expect(find.text('Should customers be able to cancel?'), findsOneWidget);
     expect(find.text('A small booking site with one admin screen.'), findsOneWidget);
+
+    // Each suggested requirement and its checkbox have a name for screen readers.
+    final handle = tester.ensureSemantics();
+    expect(tester.getSemantics(find.bySemanticsLabel('Suggested requirement 2')).getSemanticsData().flagsCollection.isTextField, isTrue);
+    expect(tester.getSemantics(find.bySemanticsLabel('Use suggested requirement 2')).getSemanticsData().flagsCollection.isChecked, CheckedState.isTrue);
+    handle.dispose();
 
     // Edit the first requirement, drop the second, keep the estimate.
     await tester.enterText(find.text('A customer can book a time slot from a phone.'), 'A customer can book a 30-minute slot from a phone.');
