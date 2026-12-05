@@ -255,3 +255,51 @@ Remove-Item Env:DEVLINK_ADMIN_PASSWORD
 **Verified before the merge (2026-12-03, throwaway database):** all migrations from an empty database; down to `AddSavedPostsAndFramework` (your previous last migration), which removes the seven tables; then up again; no pending model changes. Each migration was also checked on its own when it was written (see the decision log).
 
 **To roll back** (only if needed): `dotnet ef database update AddSavedPostsAndFramework`, then `git checkout before-clear-scope-ff-2026-12-01`. Data in the new tables is lost, so restore from your backup instead if you have used the new features.
+
+---
+
+## Update after the final merge (2026-12-05)
+
+`main` now has the work from `feature/clear-scope` after `cc697d8`: reviews, messages, scope changes, the portfolio, Arabic, the admin engagements list and optional AI suggestions. Rollback point: tag `before-final-merge-2026-12-05` (`cc697d8`).
+
+**Five new migrations.** Each checks before it writes, so running it again changes nothing. None of them drops or changes existing data.
+
+| Migration | Adds |
+|---|---|
+| `20261203214713_AddEngagementReviews` | `EngagementReviews` (star rating and comment after completion) |
+| `20261203221617_AddEngagementMessages` | `EngagementMessages` and `EngagementMessageReads` |
+| `20261204210725_AddEngagementChangeRequests` | `EngagementChangeRequests` (scope changes) |
+| `20261204213333_AddEngagementPortfolio` | `EngagementPortfolioEntries` |
+| `20261205120000_AddPortfolioHiddenByCustomer` | `Engagements.PortfolioHiddenAt` (a nullable column) |
+
+**Steps**
+
+1. Stop the API. Then `git switch main` and `git pull --ff-only`.
+2. Back up your database as in section 2 (new file name, e.g. `DevLink_before_final_merge_2026-12-05.bak`), check the SHA-256 of both copies, and run CHECKDB.
+3. From `backend/`: `dotnet ef database update`. It must apply exactly the five migrations above and end with `Done.`
+4. Check: `dotnet ef migrations has-pending-model-changes` reports none, and CHECKDB prints nothing.
+5. Frontend: `cd frontend`, `flutter pub get --enforce-lockfile`, then run the app on port 5200 as in section 7.
+
+**Optional: demo data.** `tools/seed-demo.sql` adds synthetic projects for a demo (a revision round, Arabic projects, a completed engagement with reviews). It builds on our dev demo accounts; on a database without them it stops with a message and writes nothing. Only after a fresh backup:
+
+```powershell
+sqlcmd -S .\SQLEXPRESS -E -f 65001 -b -d DevLink -i tools\seed-demo.sql
+```
+
+**Optional: the AI key.** Without a key the app works as before and every AI button stays hidden. To turn AI on, get a free Gemini key at https://aistudio.google.com (Get API key), then in PowerShell from the repository root:
+
+```powershell
+$s = Read-Host "Paste your Gemini API key" -AsSecureString
+$k = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s))
+dotnet user-secrets set "AI:ApiKey" $k --project backend | Out-Null; Remove-Variable k, s
+```
+
+Restart the API afterwards. Never put the key in `appsettings.json`, Git or a chat. Settings and limits are in `docs/AI_DESIGN.md`.
+
+**What to try**
+
+- **Language:** the `العربية` / `English` button at the top switches the whole app, right-to-left included. The choice is kept after a reload.
+- **Admin:** open `http://localhost:5200/#/admin` to get the admin sign-in. The dashboard has a new tile, *Engagements that need help*: open engagements that used both revision rounds or have a cancellation request. With an AI key, an engagement there offers a neutral mediation brief (it decides nothing and sends nothing).
+- **Customers and programmers:** after a delivery the customer accepts or asks for a revision per requirement (two rounds), both sides can message each other and propose scope changes, and completed work can appear on the programmer's portfolio.
+
+**To roll back** (only if needed): restore your backup from step 2, then `git checkout before-final-merge-2026-12-05`.

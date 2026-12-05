@@ -16,7 +16,7 @@ This lets the AI help at both ends of a project: writing a testable brief, and c
 | 2a | Delivery pre-check | Programmer | Delivery form, before "Submit" | `POST api/Ai/engagements/{id}/precheck` | built (P11.2) |
 | 2b | Delivery summary | Customer | Review form | `POST api/Ai/engagements/{id}/review-summary` | built (P11.2) |
 | 3a | Scope change draft | Either party | Scope change dialog | `POST api/Ai/engagements/{id}/change-draft` | built (P11.3) |
-| 3b | Mediation brief | Admin | Engagement page, once revision rounds run out | `POST api/Ai/engagements/{id}/mediation-brief` | built (P11.3) |
+| 3b | Mediation brief | Admin | Admin dashboard → Engagements that need help → engagement page, once revision rounds run out | `POST api/Ai/engagements/{id}/mediation-brief` | built (P11.3) |
 
 There is also `GET api/Ai/status`, which returns `{available}` and lets the app hide AI buttons when no key is set.
 

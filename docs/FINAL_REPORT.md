@@ -65,7 +65,7 @@ Upwork's AI helps with hiring: job posts, interviews and shortlists. None of the
 
 3. **AI scope change drafts and mediation briefs.**
    - **Drafts.** Either party describes a change in their own words, and the AI fills in the proposal form: kind, requirement, wording, reason, days and amount, plus the impact. The form is checked against the proposal rules before it is shown.
-   - **Mediation briefs.** Once both revision rounds are used, an admin can get a neutral brief: each side's view per disputed requirement, the gap between them, and options to consider.
+   - **Mediation briefs.** Once both revision rounds are used, an admin can get a neutral brief: each side's view per disputed requirement, the gap between them, and options to consider. Admins find these engagements under **Engagements that need help** on the dashboard (open engagements with both rounds used or a cancellation request).
 
 All AI output follows these rules:
 - It is labelled "AI suggestion".
