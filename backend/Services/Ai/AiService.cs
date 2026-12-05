@@ -162,12 +162,23 @@ namespace Services.Ai
         private void Log(int userId, string feature, long ms, string result) =>
             _log.LogInformation("Ai.Call user {UserId} feature {Feature} took {DurationMs} ms: {Result}", userId, feature, ms, result);
 
-        private static string Instructions(string task, string? language) =>
-            task + (language == "ar" ? " The person reading the reply uses the app in Arabic." : "") + "\n\n" + SafetyRules;
+        // The server picks the reply language; left to the model, mentions of Arabic made it answer English ideas in Arabic.
+        internal static string Instructions(string task, bool arabic) =>
+            task + " " + (arabic
+                ? "Write every text value in clear, simple Modern Standard Arabic that a small shop owner understands, even where the data is in English or in dialect."
+                : "Write every text value in English, even where the data is in Arabic.") + "\n\n" + SafetyRules;
 
-        private const string LanguageRule =
-            "Write every text value in the language of the user's text. If it is Arabic, including Palestinian dialect, " +
-            "write clear and simple Modern Standard Arabic that a small shop owner understands.";
+        /// <summary>Arabic when the person's own text is mostly Arabic letters; with no letters, the app's language.</summary>
+        public static bool ReplyInArabic(string? text, string? appLanguage)
+        {
+            int arabic = 0, latin = 0;
+            foreach (var c in text ?? "")
+            {
+                if (c is >= '؀' and <= 'ۿ') arabic++;
+                else if (c is (>= 'A' and <= 'Z') or (>= 'a' and <= 'z')) latin++;
+            }
+            return arabic + latin == 0 ? appLanguage == "ar" : arabic > latin;
+        }
 
         // ---------------------------------------------------------------- Scope Coach
 
@@ -191,11 +202,10 @@ namespace Services.Ai
             "You help a small-business customer turn a rough idea into a clear brief for a freelance programmer. " +
             "The field \"idea\" holds the customer's own words. Return: " +
             "title: a short, specific project title (10 to 120 characters); " +
-            "criteria: 3 to 8 acceptance criteria, each one testable by the customer without technical knowledge (who does what, and what they will see), one sentence each, no vague words; " +
+            "criteria: 3 to 8 acceptance criteria, each one testable by the customer without technical knowledge (who does what, and what they will see), one sentence each, no vague words; cover the main tasks and the rules that stop things going wrong (for example a time slot cannot be booked twice); " +
             "vagueWords: words or phrases from the idea that cannot be tested as written (for example fast, modern, easy, nice), each with a short reason; " +
             "questions: 2 or 3 clarifying questions the customer should answer before posting; " +
-            "estimate: a realistic budget range in US dollars and a number of days for one freelance programmer in Palestine, with a one-line reason. " +
-            LanguageRule;
+            "estimate: a realistic budget range in US dollars and a number of days for one freelance programmer in Palestine, with a one-line reason.";
 
         public async Task<AiOutcome> ScopeCoach(int userId, ScopeCoachInput input, CancellationToken cancellationToken)
         {
@@ -203,7 +213,7 @@ namespace Services.Ai
             if (idea.Length < IdeaMin || idea.Length > IdeaMax)
                 return AiOutcome.Invalid($"Describe your idea in {IdeaMin} to {IdeaMax} characters.");
 
-            var prompt = new AiPrompt("scope-coach", Instructions(ScopeCoachTask, input.Language), Encode(new { idea = Scrub(idea) }), ScopeCoachSchema);
+            var prompt = new AiPrompt("scope-coach", Instructions(ScopeCoachTask, ReplyInArabic(idea, input.Language)), Encode(new { idea = Scrub(idea) }), ScopeCoachSchema);
             var (refused, value) = await CallAsync(userId, prompt, v =>
             {
                 var e = v.GetProperty("estimate");

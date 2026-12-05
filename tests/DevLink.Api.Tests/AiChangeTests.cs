@@ -176,6 +176,8 @@ namespace DevLink.Api.Tests
             Assert.Equal("Some low items are missing from the list.", data.GetProperty("rounds")[0].GetProperty("items")[1].GetProperty("customerNote").GetString());
             foreach (var who in new[] { x.S.Owner, x.S.Programmer })
                 Assert.DoesNotContain(who.Email, _factory.Ai.Prompts.Single().Data);
+            Assert.Contains("never suggest refunds", _factory.Ai.Prompts.Single().Instructions);
+            Assert.Contains("Write every text value in English", _factory.Ai.Prompts.Single().Instructions);
 
             await _factory.WithDbAsync(async db =>
             {

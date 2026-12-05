@@ -228,3 +228,10 @@ Four standout features shipped: track record, project templates, scope change re
 - **Programmer check.** The revised delivery form works; without a key the AI pre-check card is hidden. Nothing was submitted.
 - **Gates.** Backend 772/772 (one earlier run failed 129 tests because the machine slept for hours mid-run and test tokens expired; the rerun passed). Flutter 141/141, analyzer 21, web build OK. Migrations: two throwaway databases, each up from empty, down to `AddEngagements`, up again and re-run without the history row; CHECKDB clean; no pending model changes.
 - Screenshots: 8 JPEGs in `design/after/p12/`. The verifications and users pages show the dev accounts' emails, so they stay in `.local/` only.
+
+## P13: branch protection and live AI test (2026-12-05)
+
+- `main` is protected: pull request required (0 approvals), force pushes and deletion blocked, and admins included.
+- The Gemini key arrived through the secure window. It was never printed or logged, and only the presence of the key name was checked.
+- Live test recorded in `.local/videos/ai-live.webm` (captions). There were 17 real calls in 3 runs, all valid. Run 1 found a wrong reply language and invented mediation options, both fixed in the prompts and tests. Verdict in `docs/AI_QUALITY.md`.
+- NEEDS_YOU #3, #4, #7, #8 and #9 are closed.
