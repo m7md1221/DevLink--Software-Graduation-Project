@@ -9,6 +9,7 @@ import 'admin_verifications_page.dart';
 import 'admin_add_admin_page.dart';
 import 'admin_support_page.dart';
 import 'admin_statistics_page.dart';
+import 'admin_engagements_page.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_logo.dart';
@@ -246,13 +247,19 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      tr('DevLink'),
-                      style: TextStyle(
-                        fontSize: DevLinkTokens.fontTitleLarge,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0,
-                        color: context.cs.onSurface,
+                    // Shrinks instead of breaking the name across lines on narrow phones.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        tr('DevLink'),
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: DevLinkTokens.fontTitleLarge,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0,
+                          color: context.cs.onSurface,
+                        ),
                       ),
                     ),
                     if (!compact)
@@ -478,7 +485,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
               ),
               const SizedBox(width: DevLinkTokens.spaceXs),
               Text(
-                tr('6 modules'),
+                tr('7 modules'),
                 style: TextStyle(
                   color: primary,
                   fontSize: DevLinkTokens.fontMicro,
@@ -553,6 +560,16 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
         isDark: isDark,
         onTap: () => _navigate(const AdminAddAdminPage()),
         number: '06',
+      ),
+      _moduleCard(
+        title: tr('Engagements that need help'),
+        subtitle: tr('Mediate stuck work'),
+        description: tr('Revision rounds and cancellations'),
+        icon: Icons.handshake_rounded,
+        color: amber,
+        isDark: isDark,
+        onTap: () => _navigate(const AdminEngagementsPage()),
+        number: '07',
       ),
     ];
   }

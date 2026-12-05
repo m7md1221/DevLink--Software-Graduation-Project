@@ -475,6 +475,30 @@ namespace Services
             });
         }
 
+        /// <summary>For admins: open engagements that used both revision rounds or have a cancellation request, oldest change first.</summary>
+        public async Task<List<object>> NeedingHelp()
+        {
+            var rows = await _context.Engagements.AsNoTracking()
+                .Where(e => (e.Status == EngagementStatuses.Active || e.Status == EngagementStatuses.Delivered) &&
+                            (e.RevisionsUsed >= MaxRevisions || e.CancellationRequestedBy != null))
+                .OrderBy(e => e.UpdatedAt ?? e.CreatedAt)
+                .Take(100)
+                .ToListAsync();
+            var names = await NamesAsync(rows.SelectMany(e => new[] { e.CustomerId, e.ProgrammerId }).Distinct().ToArray());
+            return rows.Select(e => (object)new
+            {
+                id = e.Id,
+                projectTitle = e.ProjectTitle,
+                status = e.Status,
+                customerName = names.GetValueOrDefault(e.CustomerId, "Customer"),
+                programmerName = names.GetValueOrDefault(e.ProgrammerId, "Programmer"),
+                revisionsUsed = e.RevisionsUsed,
+                maxRevisions = MaxRevisions,
+                cancellationPending = e.CancellationRequestedBy != null,
+                updatedAt = e.UpdatedAt ?? e.CreatedAt
+            }).ToList();
+        }
+
         /// <summary>The caller's engagements: open ones first, then the newest.</summary>
         public async Task<List<object>> Mine(int callerId)
         {

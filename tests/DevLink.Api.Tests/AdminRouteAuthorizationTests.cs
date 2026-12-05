@@ -39,6 +39,7 @@ namespace DevLink.Api.Tests
             new("Admin.VerifyProgrammer", HttpMethod.Post, s => $"/api/Admin/programmers/{s.Programmer.Id}/verify", _ => null, ProgrammerIsOwner: true, AlwaysSucceedsForAdmin: false),
             new("Admin.UnverifyProgrammer", HttpMethod.Post, s => $"/api/Admin/programmers/{s.Programmer.Id}/unverify", _ => null, ProgrammerIsOwner: true, AlwaysSucceedsForAdmin: false),
             new("Admin.Statistics", HttpMethod.Get, s => "/api/Admin/statistics", _ => null),
+            new("Admin.Engagements", HttpMethod.Get, s => "/api/Admin/engagements", _ => null),
             new("ProgrammerProfile.Verify", HttpMethod.Post, s => $"/api/ProgrammerProfile/{s.Programmer.Id}/verify", _ => null, ProgrammerIsOwner: true, AlwaysSucceedsForAdmin: false),
             new("ProgrammerProfile.Unverify", HttpMethod.Post, s => $"/api/ProgrammerProfile/{s.Programmer.Id}/unverify", _ => null, ProgrammerIsOwner: true, AlwaysSucceedsForAdmin: false),
             new("Posts.Pending", HttpMethod.Get, s => "/api/Posts/pending", _ => null),

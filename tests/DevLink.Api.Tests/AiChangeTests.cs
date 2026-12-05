@@ -186,6 +186,24 @@ namespace DevLink.Api.Tests
         }
 
         [Fact]
+        public async Task T_AI_23_admins_list_engagements_that_ran_out_of_rounds_without_emails()
+        {
+            var x = await OutOfRoundsAsync();
+            var fresh = await ReviewTests.EngagementAsync(_factory, _client, complete: false);
+            foreach (var refused in new[] { x.S.Owner, x.S.Programmer })
+                Assert.Equal(HttpStatusCode.Forbidden, (await ReviewTests.Send(_client, HttpMethod.Get, "/api/Admin/engagements", refused)).StatusCode);
+
+            var response = await ReviewTests.Send(_client, HttpMethod.Get, "/api/Admin/engagements", x.S.Admin);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var body = await response.Content.ReadAsStringAsync();
+            var ids = JsonDocument.Parse(body).RootElement.GetProperty("engagements").EnumerateArray().Select(e => e.GetProperty("id").GetInt32()).ToList();
+            Assert.Contains(x.EngagementId, ids);
+            Assert.DoesNotContain(fresh.EngagementId, ids);
+            foreach (var who in new[] { x.S.Owner, x.S.Programmer })
+                Assert.DoesNotContain(who.Email, body);
+        }
+
+        [Fact]
         public async Task T_AI_22_a_brief_with_repeated_points_is_unavailable()
         {
             var x = await OutOfRoundsAsync();

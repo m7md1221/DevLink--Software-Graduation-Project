@@ -71,6 +71,9 @@ class EngagementService {
 
   static Future<ProjectResponse> mine() => _send(http.get(_uri('/mine')));
 
+  /// Admins only: open engagements that used both revision rounds or have a cancellation request.
+  static Future<ProjectResponse> needingHelp() => _send(http.get(Uri.parse('${ApiConfig.baseUrl}/api/Admin/engagements')));
+
   static Future<ProjectResponse> get(int id) => _send(http.get(_uri('/$id')));
 
   static Future<ProjectResponse> deliver(int id, DeliveryDraft draft, Iterable<int> criterionIds) =>

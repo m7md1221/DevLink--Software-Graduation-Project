@@ -144,6 +144,11 @@ namespace Controllers
             return Ok(new { message });
         }
 
+        // Open engagements an admin may need to mediate: both revision rounds used, or a cancellation request.
+        [HttpGet("engagements")]
+        public async Task<IActionResult> EngagementsNeedingHelp([FromServices] EngagementService engagements)
+            => Ok(new { engagements = await engagements.NeedingHelp() });
+
         // ============================================================
         // ✅ NEW: STATISTICS ENDPOINT
         // ============================================================
