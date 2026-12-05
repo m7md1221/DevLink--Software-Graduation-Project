@@ -497,7 +497,7 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(post.authorName, style: TextStyle(fontSize: DevLinkTokens.fontBodySmall, fontWeight: FontWeight.w700, color: textPrimary)),
-                      Text(post.authorType,
+                      Text(tr(post.authorType),
                           style: TextStyle(
                               fontSize: DevLinkTokens.fontMicro,
                               fontWeight: FontWeight.w700,

@@ -452,7 +452,7 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
                   borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                 ),
                 child: Text(
-                  widget.authorType,
+                  tr(widget.authorType),
                   style: TextStyle(
                     fontSize: DevLinkTokens.fontMicro,
                     fontWeight: FontWeight.w700,
@@ -695,7 +695,7 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
                     ),
                   ),
                   Text(
-                    p.userType,
+                    tr(p.userType),
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontMicro,
                       color: accent,

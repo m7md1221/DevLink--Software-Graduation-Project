@@ -420,7 +420,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700, color: textPrimary)),
-                Text(p.userType, style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary)),
+                Text(tr(p.userType), style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary)),
               ],
             ),
           ),
@@ -512,7 +512,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                       ),
                       const SizedBox(height: DevLinkTokens.spaceSm),
                       DLStatusChip(
-                        label: _profile!.userType,
+                        label: tr(_profile!.userType),
                         icon: _profile!.userType == 'Programmer' ? Icons.code_rounded : Icons.person_outline_rounded,
                         kind: DLChipKind.neutral,
                       ),

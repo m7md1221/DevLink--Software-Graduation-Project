@@ -488,7 +488,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> {
                     style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700, color: textPrimary),
                   ),
                   Text(
-                    p.userType,
+                    tr(p.userType),
                     style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: accent, fontWeight: FontWeight.w700),
                   ),
                 ],
