@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import '../../services/media_url.dart';
 import '../../models/post_model.dart';
@@ -5,6 +6,7 @@ import '../../services/post_service.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
 import '../../theme/dl_context.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 /// Title, brief and numbered criteria of a customer project, so the admin reviews what programmers will see.
 class _ProjectReview extends StatelessWidget {
@@ -41,9 +43,9 @@ class _ProjectReview extends StatelessWidget {
           style: theme.textTheme.labelLarge,
         ),
         const SizedBox(height: DevLinkTokens.spaceMd),
-        block('The problem', post.problemStatement),
-        block('Who will use it', post.targetUsers),
-        Text('Acceptance criteria', style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurfaceVariant)),
+        block(tr('The problem'), post.problemStatement),
+        block(tr('Who will use it'), post.targetUsers),
+        Text(tr('Acceptance criteria'), style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurfaceVariant)),
         const SizedBox(height: DevLinkTokens.spaceSm),
         DLCriteriaList(criteria: post.criteria.map((c) => c.text).toList()),
       ],
@@ -58,8 +60,7 @@ class AdminPostsPage extends StatefulWidget {
   State<AdminPostsPage> createState() => _AdminPostsPageState();
 }
 
-class _AdminPostsPageState extends State<AdminPostsPage>
-    with TickerProviderStateMixin {
+class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStateMixin {
   List<PostModel> _pendingPosts = [];
   bool _isLoading = true;
 
@@ -109,12 +110,12 @@ class _AdminPostsPageState extends State<AdminPostsPage>
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
-        title: const Text('Approve Post?', style: TextStyle(fontWeight: FontWeight.w700)),
-        content: Text('Approve this post by ${post.authorName}?', style: const TextStyle(height: 1.5)),
+        title: Text(tr('Approve Post?'), style: const TextStyle(fontWeight: FontWeight.w700)),
+        content: Text(trf('Approve this post by {name}?', {'name': post.authorName}), style: const TextStyle(height: 1.5)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('Cancel', style: TextStyle(color: context.cs.onSurfaceVariant, fontWeight: FontWeight.w700)),
+            child: Text(tr('Cancel'), style: TextStyle(color: context.cs.onSurfaceVariant, fontWeight: FontWeight.w700)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -123,7 +124,7 @@ class _AdminPostsPageState extends State<AdminPostsPage>
               foregroundColor: context.cs.onPrimary,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
             ),
-            child: const Text('Approve', style: TextStyle(fontWeight: FontWeight.w700)),
+            child: Text(tr('Approve'), style: const TextStyle(fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -135,7 +136,7 @@ class _AdminPostsPageState extends State<AdminPostsPage>
     if (!mounted) return;
 
     if (result['success'] == true) {
-      _showSnack('✅ Post approved', context.dl.success);
+      _showSnack(tr('✅ Post approved'), context.dl.success);
       _load();
     } else {
       _showSnack(result['message'] ?? 'Failed', context.cs.error);
@@ -149,21 +150,22 @@ class _AdminPostsPageState extends State<AdminPostsPage>
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
-        title: const Text('Reject post', style: TextStyle(fontWeight: FontWeight.w700)),
+        title: Text(tr('Reject post'), style: const TextStyle(fontWeight: FontWeight.w700)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Reject post by ${post.authorName}?', style: const TextStyle(height: 1.5)),
+            Text(trf('Reject post by {name}?', {'name': post.authorName}), style: const TextStyle(height: 1.5)),
             const SizedBox(height: DevLinkTokens.spaceSm),
-            Text('Leave a note explaining the reason. The user will receive it via email.', style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: context.cs.onSurfaceVariant)),
+            Text(tr('Leave a note explaining the reason. The user will receive it via email.'),
+                style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: context.cs.onSurfaceVariant)),
             const SizedBox(height: DevLinkTokens.spaceLg),
             TextField(
               controller: noteController,
               maxLines: 3,
               decoration: InputDecoration(
-                labelText: 'Leave a note *',
-                hintText: 'e.g. Please remove inappropriate content...',
+                labelText: tr('Leave a note *'),
+                hintText: tr('e.g. Please remove inappropriate content...'),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
                 contentPadding: const EdgeInsets.all(DevLinkTokens.spaceMd),
               ),
@@ -173,12 +175,12 @@ class _AdminPostsPageState extends State<AdminPostsPage>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('Cancel', style: TextStyle(color: context.cs.onSurfaceVariant, fontWeight: FontWeight.w700)),
+            child: Text(tr('Cancel'), style: TextStyle(color: context.cs.onSurfaceVariant, fontWeight: FontWeight.w700)),
           ),
           ElevatedButton(
             onPressed: () {
               if (noteController.text.trim().isEmpty) {
-                _showSnack('Please write a note', context.dl.warning);
+                _showSnack(tr('Please write a note'), context.dl.warning);
                 return;
               }
               Navigator.pop(ctx, true);
@@ -188,7 +190,7 @@ class _AdminPostsPageState extends State<AdminPostsPage>
               foregroundColor: context.cs.onPrimary,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
             ),
-            child: const Text('Reject', style: TextStyle(fontWeight: FontWeight.w700)),
+            child: Text(tr('Reject'), style: const TextStyle(fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -204,7 +206,7 @@ class _AdminPostsPageState extends State<AdminPostsPage>
     if (!mounted) return;
 
     if (result['success'] == true) {
-      _showSnack('❌ Post rejected', context.cs.error);
+      _showSnack(tr('❌ Post rejected'), context.cs.error);
       _load();
     } else {
       _showSnack(result['message'] ?? 'Failed', context.cs.error);
@@ -227,7 +229,7 @@ class _AdminPostsPageState extends State<AdminPostsPage>
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isDesktop = MediaQuery.of(context).size.width > 900;
-    
+
     final bgColor = context.cs.surface;
     final cardColor = context.cs.surfaceContainerLowest;
     final textPrimary = context.cs.onSurface;
@@ -261,19 +263,19 @@ class _AdminPostsPageState extends State<AdminPostsPage>
             Container(
               padding: const EdgeInsets.all(DevLinkTokens.spaceXs),
               decoration: BoxDecoration(
-                color: context.dl.warning.withOpacity(0.15),
+                color: context.dl.warning.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               ),
               child: Icon(Icons.article_rounded, color: context.dl.warning, size: DevLinkTokens.iconSm),
             ),
             const SizedBox(width: DevLinkTokens.spaceSm),
             Text(
-              'Posts management',
+              tr('Posts management'),
               style: TextStyle(color: textPrimary, fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontTitle),
             ),
           ],
         ),
-        actions: const [], 
+        actions: const [],
       ),
       body: Center(
         child: ConstrainedBox(
@@ -287,14 +289,14 @@ class _AdminPostsPageState extends State<AdminPostsPage>
                   : Column(
                       children: [
                         _buildGuidelinesCard(isDark, cardColor, textPrimary, textSecondary),
-
                         Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceSm, DevLinkTokens.spaceLg, DevLinkTokens.spaceLg),
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                              DevLinkTokens.spaceLg, DevLinkTokens.spaceSm, DevLinkTokens.spaceLg, DevLinkTokens.spaceLg),
                           child: Row(
                             children: [
                               Expanded(
                                 child: _buildStatCard(
-                                  'Pending Posts',
+                                  tr('Pending Posts'),
                                   '$_totalPending',
                                   Icons.pending_actions_rounded,
                                   context.dl.warning,
@@ -307,7 +309,7 @@ class _AdminPostsPageState extends State<AdminPostsPage>
                               const SizedBox(width: DevLinkTokens.spaceMd),
                               Expanded(
                                 child: _buildStatCard(
-                                  'Total Images',
+                                  tr('Total Images'),
                                   '$_totalImages',
                                   Icons.image_rounded,
                                   context.cs.primary,
@@ -321,8 +323,8 @@ class _AdminPostsPageState extends State<AdminPostsPage>
                                 const SizedBox(width: DevLinkTokens.spaceMd),
                                 Expanded(
                                   child: _buildStatCard(
-                                    'Status',
-                                    'Needs Review',
+                                    tr('Status'),
+                                    tr('Needs Review'),
                                     Icons.info_outline_rounded,
                                     context.cs.error,
                                     cardColor,
@@ -335,15 +337,16 @@ class _AdminPostsPageState extends State<AdminPostsPage>
                             ],
                           ),
                         ),
-
                         Expanded(
                           child: _pendingPosts.isEmpty
                               ? _buildEmptyState(textPrimary, textSecondary)
                               : RefreshIndicator(
                                   color: context.dl.warning,
                                   onRefresh: _load,
-                                  child: ListView.builder(
-                                    padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, 0, DevLinkTokens.spaceLg, DevLinkTokens.space2xl),
+                                  child: DLGridBackdrop(
+                                      child: ListView.builder(
+                                    padding:
+                                        const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, 0, DevLinkTokens.spaceLg, DevLinkTokens.space2xl),
                                     itemCount: _pendingPosts.length,
                                     itemBuilder: (_, i) => _buildPostCard(
                                       _pendingPosts[i],
@@ -353,7 +356,7 @@ class _AdminPostsPageState extends State<AdminPostsPage>
                                       textSecondary,
                                       borderColor,
                                     ),
-                                  ),
+                                  )),
                                 ),
                         ),
                       ],
@@ -370,9 +373,9 @@ class _AdminPostsPageState extends State<AdminPostsPage>
       margin: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceSm),
       padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
       decoration: BoxDecoration(
-        color: context.cs.primary.withOpacity(isDark ? 0.10 : 0.05),
+        color: context.cs.primary.withValues(alpha: isDark ? 0.10 : 0.05),
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-        border: Border.all(color: context.cs.primary.withOpacity(0.3), width: 1.2),
+        border: Border.all(color: context.cs.primary.withValues(alpha: 0.3), width: 1.2),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -380,7 +383,7 @@ class _AdminPostsPageState extends State<AdminPostsPage>
           Container(
             padding: const EdgeInsets.all(DevLinkTokens.spaceSm),
             decoration: BoxDecoration(
-              color: context.cs.primary.withOpacity(0.15),
+              color: context.cs.primary.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
             child: Icon(Icons.info_outline_rounded, color: context.cs.primary, size: DevLinkTokens.iconMd),
@@ -391,12 +394,12 @@ class _AdminPostsPageState extends State<AdminPostsPage>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Review guidelines',
+                  tr('Review guidelines'),
                   style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: textPrimary),
                 ),
                 const SizedBox(height: DevLinkTokens.spaceXs),
                 Text(
-                  'Before approving a post, please ensure it does not contain any political or offensive language. The idea of the project must align with ethical and community standards.',
+                  tr('Before approving a post, please ensure it does not contain any political or offensive language. The idea of the project must align with ethical and community standards.'),
                   style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary, height: 1.5),
                 ),
               ],
@@ -407,7 +410,8 @@ class _AdminPostsPageState extends State<AdminPostsPage>
     );
   }
 
-  Widget _buildStatCard(String title, String value, IconData icon, Color color, Color cardColor, Color textPrimary, Color textSecondary, Color borderColor) {
+  Widget _buildStatCard(
+      String title, String value, IconData icon, Color color, Color cardColor, Color textPrimary, Color textSecondary, Color borderColor) {
     return _HoverCard(
       child: Container(
         padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
@@ -415,19 +419,18 @@ class _AdminPostsPageState extends State<AdminPostsPage>
           color: cardColor,
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           border: Border.all(color: borderColor, width: 1.2),
-          
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
               padding: const EdgeInsets.all(DevLinkTokens.spaceSm),
-              decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
+              decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
               child: Icon(icon, color: color, size: DevLinkTokens.iconMd),
             ),
             const SizedBox(height: DevLinkTokens.spaceMd),
             Text(value, style: TextStyle(fontSize: DevLinkTokens.fontTitleLarge, fontWeight: FontWeight.w700, color: textPrimary)),
-            Text(title, style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w600, color: textSecondary)),
+            Text(tr(title), style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w600, color: textSecondary)),
           ],
         ),
       ),
@@ -441,13 +444,13 @@ class _AdminPostsPageState extends State<AdminPostsPage>
         children: [
           Container(
             padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
-            decoration: BoxDecoration(color: context.dl.success.withOpacity(0.10), shape: BoxShape.circle),
+            decoration: BoxDecoration(color: context.dl.success.withValues(alpha: 0.10), shape: BoxShape.circle),
             child: Icon(Icons.check_circle_rounded, size: DevLinkTokens.iconHero, color: context.dl.success),
           ),
           const SizedBox(height: DevLinkTokens.spaceLg),
-          Text('All Caught Up!', style: TextStyle(fontSize: DevLinkTokens.fontTitle, fontWeight: FontWeight.w700, color: textPrimary)),
+          Text(tr('All Caught Up!'), style: TextStyle(fontSize: DevLinkTokens.fontTitle, fontWeight: FontWeight.w700, color: textPrimary)),
           const SizedBox(height: DevLinkTokens.spaceXs),
-          Text('No pending posts to review', style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textSecondary)),
+          Text(tr('No pending posts to review'), style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textSecondary)),
         ],
       ),
     );
@@ -461,8 +464,7 @@ class _AdminPostsPageState extends State<AdminPostsPage>
         decoration: BoxDecoration(
           color: cardColor,
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-          border: Border.all(color: context.dl.warning.withOpacity(0.3), width: 1.5),
-          
+          border: Border.all(color: context.dl.warning.withValues(alpha: 0.3), width: 1.5),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -470,10 +472,11 @@ class _AdminPostsPageState extends State<AdminPostsPage>
             Row(
               children: [
                 Container(
-                  width: 46, height: 46,
+                  width: 46,
+                  height: 46,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: (post.authorType == 'Programmer' ? context.cs.primary : context.dl.success).withOpacity(0.12),
+                    color: (post.authorType == 'Programmer' ? context.cs.primary : context.dl.success).withValues(alpha: 0.12),
                     border: Border.all(color: post.authorType == 'Programmer' ? context.cs.primary : context.dl.success, width: 2),
                   ),
                   child: ClipOval(
@@ -494,24 +497,27 @@ class _AdminPostsPageState extends State<AdminPostsPage>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(post.authorName, style: TextStyle(fontSize: DevLinkTokens.fontBodySmall, fontWeight: FontWeight.w700, color: textPrimary)),
-                      Text(post.authorType, style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700, color: post.authorType == 'Programmer' ? context.cs.primary : context.dl.success)),
+                      Text(tr(post.authorType),
+                          style: TextStyle(
+                              fontSize: DevLinkTokens.fontMicro,
+                              fontWeight: FontWeight.w700,
+                              color: post.authorType == 'Programmer' ? context.cs.primary : context.dl.success)),
                     ],
                   ),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceSm, vertical: DevLinkTokens.spaceXs),
-                  decoration: BoxDecoration(color: context.dl.warning.withOpacity(0.15), borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
-                  child: Text('PENDING', style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700, color: context.dl.warning)),
+                  decoration:
+                      BoxDecoration(color: context.dl.warning.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
+                  child: Text(tr('PENDING'), style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700, color: context.dl.warning)),
                 ),
               ],
             ),
             const SizedBox(height: DevLinkTokens.spaceLg),
-
             if (post.isProject)
               _ProjectReview(post)
             else if (post.content != null && post.content!.trim().isNotEmpty)
               Text(post.content!, style: TextStyle(fontSize: DevLinkTokens.fontLabel, color: textPrimary, height: 1.5)),
-
             if (post.images.isNotEmpty) ...[
               const SizedBox(height: DevLinkTokens.spaceMd),
               SizedBox(
@@ -538,11 +544,9 @@ class _AdminPostsPageState extends State<AdminPostsPage>
                 ),
               ),
             ],
-
             const SizedBox(height: DevLinkTokens.spaceLg),
             Divider(color: borderColor, height: 1),
             const SizedBox(height: DevLinkTokens.spaceLg),
-
             Row(
               children: [
                 Expanded(
@@ -555,7 +559,7 @@ class _AdminPostsPageState extends State<AdminPostsPage>
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
                     ),
                     icon: const Icon(Icons.close_rounded, size: DevLinkTokens.iconSm),
-                    label: const Text('Reject', style: TextStyle(fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontCaption)),
+                    label: Text(tr('Reject'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontCaption)),
                   ),
                 ),
                 const SizedBox(width: DevLinkTokens.spaceMd),
@@ -570,7 +574,7 @@ class _AdminPostsPageState extends State<AdminPostsPage>
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
                     ),
                     icon: const Icon(Icons.check_rounded, size: DevLinkTokens.iconSm),
-                    label: const Text('Approve', style: TextStyle(fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontCaption)),
+                    label: Text(tr('Approve'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontCaption)),
                   ),
                 ),
               ],

@@ -1,9 +1,11 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../services/project_service.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 /// Structured application to a customer project: an answer per requirement, the offer, then a review.
 class ProjectApplyPage extends StatefulWidget {
@@ -32,8 +34,7 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
   bool _submitting = false;
   String? _banner;
 
-  List<Map<String, dynamic>> get _criteria =>
-      ((widget.project['criteria'] as List?) ?? []).cast<Map<String, dynamic>>();
+  List<Map<String, dynamic>> get _criteria => ((widget.project['criteria'] as List?) ?? []).cast<Map<String, dynamic>>();
 
   String? get _requiredFramework => widget.project['framework'] as String?;
 
@@ -76,7 +77,7 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
         final response = _draft.responses[id];
         final note = (_draft.notes[id] ?? '').trim();
         if (response == null) {
-          errors['c$id'] = 'Choose an answer for requirement ${c['order']}.';
+          errors['c$id'] = trf('Choose an answer for requirement {n}.', {'n': c['order']});
         } else if (response != CriterionResponse.willMeet && note.length < 5) {
           errors['c$id'] = 'Add a note of at least 5 characters.';
         }
@@ -87,9 +88,9 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
       final d = _draft.durationDays;
       if (d == null || d < 1 || d > 365) errors['duration'] = 'Enter 1–365 days.';
       final a = _draft.approach.trim().length;
-      if (a < 100 || a > 1500) errors['approach'] = 'Use 100–1500 characters ($a now).';
+      if (a < 100 || a > 1500) errors['approach'] = trf('Use 100–1500 characters ({n} now).', {'n': a});
       if (_requiredFramework != null && _draft.framework!.trim().isEmpty) {
-        errors['framework'] = 'This project requires $_requiredFramework.';
+        errors['framework'] = trf('This project requires {name}.', {'name': _requiredFramework});
       }
     }
     return errors;
@@ -123,7 +124,7 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
     if (!mounted) return;
     setState(() => _submitting = false);
     if (result.ok) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Application sent. Track it in My applications.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Application sent. Track it in My applications.'))));
       Navigator.of(context).pop(true);
       return;
     }
@@ -141,41 +142,46 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
 
     return Scaffold(
       backgroundColor: scheme.surface,
-      appBar: AppBar(title: const Text('Apply with your plan')),
+      appBar: AppBar(title: Text(tr('Apply with your plan'))),
       body: SafeArea(
         child: Column(
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: isPhone ? DevLinkTokens.spaceLg : DevLinkTokens.spaceXl, vertical: DevLinkTokens.spaceXl),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 760),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(widget.project['title'] ?? '', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
-                        const SizedBox(height: DevLinkTokens.spaceXs),
-                        Text('Step ${_step + 1} of ${_steps.length}', style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
-                        Text(_steps[_step], style: theme.textTheme.headlineSmall),
-                        const SizedBox(height: DevLinkTokens.spaceXl),
-                        if (_banner != null) ...[
-                          Semantics(
-                            liveRegion: true,
-                            child: Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(DevLinkTokens.spaceMd),
-                              decoration: BoxDecoration(color: scheme.errorContainer, borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm)),
-                              child: Text(_banner!, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onErrorContainer)),
+                child: DLPageFrame(
+                    child: Padding(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: isPhone ? DevLinkTokens.spaceLg : DevLinkTokens.spaceXl, vertical: DevLinkTokens.spaceXl),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 760),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(widget.project['title'] ?? '', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                                const SizedBox(height: DevLinkTokens.spaceXs),
+                                Text(trf('Step {a} of {b}', {'a': _step + 1, 'b': _steps.length}),
+                                    style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                                Text(tr(_steps[_step]), style: theme.textTheme.headlineSmall),
+                                const SizedBox(height: DevLinkTokens.spaceXl),
+                                if (_banner != null) ...[
+                                  Semantics(
+                                    liveRegion: true,
+                                    child: Container(
+                                      width: double.infinity,
+                                      padding: const EdgeInsets.all(DevLinkTokens.spaceMd),
+                                      decoration:
+                                          BoxDecoration(color: scheme.errorContainer, borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm)),
+                                      child: Text(_banner!, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onErrorContainer)),
+                                    ),
+                                  ),
+                                  const SizedBox(height: DevLinkTokens.spaceLg),
+                                ],
+                                [_answersStep, _offerStep, _reviewStep][_step](theme),
+                              ],
                             ),
                           ),
-                          const SizedBox(height: DevLinkTokens.spaceLg),
-                        ],
-                        [_answersStep, _offerStep, _reviewStep][_step](theme),
-                      ],
-                    ),
-                  ),
-                ),
+                        ))),
               ),
             ),
             Container(
@@ -189,13 +195,13 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
                   constraints: const BoxConstraints(maxWidth: 760),
                   child: Row(
                     children: [
-                      if (_step > 0) OutlinedButton(onPressed: _submitting ? null : () => _go(_step - 1), child: const Text('Back')),
+                      if (_step > 0) OutlinedButton(onPressed: _submitting ? null : () => _go(_step - 1), child: Text(tr('Back'))),
                       const Spacer(),
                       FilledButton(
                         onPressed: _submitting ? null : (_step == _steps.length - 1 ? _submit : () => _go(_step + 1)),
                         child: _submitting
                             ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                            : Text(_step == _steps.length - 1 ? 'Send application' : 'Next'),
+                            : Text(_step == _steps.length - 1 ? tr('Send application') : tr('Next')),
                       ),
                     ],
                   ),
@@ -213,7 +219,7 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Answer every requirement. The customer compares applications on these answers.', style: theme.textTheme.bodyLarge),
+        Text(tr('Answer every requirement. The customer compares applications on these answers.'), style: theme.textTheme.bodyLarge),
         const SizedBox(height: DevLinkTokens.spaceLg),
         for (final c in _criteria) _criterionCard(theme, scheme, c),
       ],
@@ -240,7 +246,9 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
             children: [
               DLNumberChip(c['order'] as int),
               const SizedBox(width: DevLinkTokens.spaceMd),
-              Expanded(child: Padding(padding: const EdgeInsets.only(top: DevLinkTokens.spaceXs), child: Text(c['text'] ?? '', style: theme.textTheme.bodyLarge))),
+              Expanded(
+                  child: Padding(
+                      padding: const EdgeInsets.only(top: DevLinkTokens.spaceXs), child: Text(c['text'] ?? '', style: theme.textTheme.bodyLarge))),
             ],
           ),
           const SizedBox(height: DevLinkTokens.spaceMd),
@@ -268,8 +276,8 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
               minLines: 1,
               onChanged: (_) => setState(() => _errors.remove('c$id')),
               decoration: InputDecoration(
-                labelText: selected == CriterionResponse.needsClarification ? 'What do you need to know?' : 'What do you propose instead?',
-                helperText: '5–300 characters',
+                labelText: selected == CriterionResponse.needsClarification ? tr('What do you need to know?') : tr('What do you propose instead?'),
+                helperText: tr('5–300 characters'),
               ),
             ),
           ],
@@ -290,7 +298,13 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
     final outside = amount != null && min != null && max != null && (amount < min || amount > max);
 
     Widget field(String label, TextEditingController controller, String key,
-            {String? helper, String? prefix, String? suffix, int maxLines = 1, int? maxLength, List<TextInputFormatter>? formatters, TextInputType? keyboard}) =>
+            {String? helper,
+            String? prefix,
+            String? suffix,
+            int maxLines = 1,
+            int? maxLength,
+            List<TextInputFormatter>? formatters,
+            TextInputType? keyboard}) =>
         Padding(
           padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceLg),
           child: Column(
@@ -319,29 +333,29 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: field('Your amount', _amount, 'amount',
+              child: field(tr('Your amount'), _amount, 'amount',
                   prefix: '\$ ',
-                  helper: 'Budget ${formatBudget(min, max)}',
+                  helper: trf('Budget {range}', {'range': formatBudget(min, max)}),
                   keyboard: const TextInputType.numberWithOptions(decimal: true),
                   formatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))]),
             ),
             const SizedBox(width: DevLinkTokens.spaceMd),
             Expanded(
-              child: field('Duration', _duration, 'duration',
-                  suffix: 'days', helper: '1–365 days', keyboard: TextInputType.number, formatters: [FilteringTextInputFormatter.digitsOnly]),
+              child: field(tr('Duration'), _duration, 'duration',
+                  suffix: 'days', helper: tr('1–365 days'), keyboard: TextInputType.number, formatters: [FilteringTextInputFormatter.digitsOnly]),
             ),
           ],
         ),
         if (outside)
           Padding(
             padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceLg),
-            child: Text('Your amount is outside the customer\'s budget. You can still send it.',
+            child: Text(tr('Your amount is outside the customer\'s budget. You can still send it.'),
                 style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
           ),
         if (_requiredFramework != null)
-          field('Framework you will use', _framework, 'framework', helper: 'This project requires $_requiredFramework.'),
-        field('Your approach', _approach, 'approach',
-            helper: '100–1500 characters. How you will build it, and how you will check each requirement.', maxLines: 8, maxLength: 1500),
+          field(tr('Framework you will use'), _framework, 'framework', helper: trf('This project requires {name}.', {'name': _requiredFramework})),
+        field(tr('Your approach'), _approach, 'approach',
+            helper: tr('100–1500 characters. How you will build it, and how you will check each requirement.'), maxLines: 8, maxLength: 1500),
         const DLPaymentNotice(),
       ],
     );
@@ -366,16 +380,16 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
           ),
           child: Column(
             children: [
-              DLSummaryRow('Amount', formatBudget(_draft.amount, _draft.amount)),
+              DLSummaryRow(tr('Amount'), formatBudget(_draft.amount, _draft.amount)),
               const DLDashedDivider(),
-              DLSummaryRow('Duration', formatDeadline(_draft.durationDays)),
+              DLSummaryRow(tr('Duration'), formatDeadline(_draft.durationDays)),
               const DLDashedDivider(),
-              DLSummaryRow('Requirements', coverageLabel(counts)),
+              DLSummaryRow(tr('Requirements'), coverageLabel(counts)),
             ],
           ),
         ),
         const SizedBox(height: DevLinkTokens.spaceXl),
-        Text('Your answers', style: theme.textTheme.titleMedium),
+        Text(tr('Your answers'), style: theme.textTheme.titleMedium),
         const SizedBox(height: DevLinkTokens.spaceSm),
         DLAnswerList(
           answers: [
@@ -389,7 +403,7 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
           ],
         ),
         const SizedBox(height: DevLinkTokens.spaceXl),
-        Text('Your approach', style: theme.textTheme.titleMedium),
+        Text(tr('Your approach'), style: theme.textTheme.titleMedium),
         const SizedBox(height: DevLinkTokens.spaceSm),
         Text(_draft.approach.trim(), style: theme.textTheme.bodyLarge),
       ],

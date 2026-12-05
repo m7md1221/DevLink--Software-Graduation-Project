@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import '../../services/media_url.dart';
 import '../../models/post_model.dart';
@@ -51,26 +52,23 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor:
-            Theme.of(context).brightness == Brightness.dark
-                ? context.cs.surfaceContainerLowest
-                : context.cs.surfaceContainerLowest,
+        backgroundColor: Theme.of(context).brightness == Brightness.dark ? context.cs.surfaceContainerLowest : context.cs.surfaceContainerLowest,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         ),
-        title: const Text(
-          'Accept Application?',
-          style: TextStyle(fontWeight: FontWeight.w700),
+        title: Text(
+          tr('Accept Application?'),
+          style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         content: Text(
-          'Accept ${app.programmerName} for this post?\n\nThis will reject all other applications and close the post.',
+          trf('Accept {name} for this post?\n\nThis will reject all other applications and close the post.', {'name': app.programmerName}),
           style: const TextStyle(fontSize: DevLinkTokens.fontLabel, height: 1.5),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
-              'Cancel',
+              tr('Cancel'),
               style: TextStyle(
                 color: context.cs.onSurfaceVariant,
                 fontWeight: FontWeight.w700,
@@ -86,9 +84,9 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
                 borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               ),
             ),
-            child: const Text(
-              'Accept',
-              style: TextStyle(fontWeight: FontWeight.w700),
+            child: Text(
+              tr('Accept'),
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
         ],
@@ -111,7 +109,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
     if (result['success'] == true) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Application accepted!'),
+          content: Text(tr('Application accepted!')),
           backgroundColor: context.dl.success,
           behavior: SnackBarBehavior.floating,
         ),
@@ -141,12 +139,13 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
       appBar: AppBar(
         backgroundColor: cardColor,
         elevation: DevLinkTokens.elevationNone,
-        leading: IconButton(tooltip: 'Back', 
+        leading: IconButton(
+          tooltip: tr('Back'),
           onPressed: () => Navigator.pop(context),
           icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
         ),
         title: Text(
-          'Applications (${_applications.length})',
+          trf('Applications ({n})', {'n': _applications.length}),
           style: TextStyle(
             color: textPrimary,
             fontWeight: FontWeight.w700,
@@ -186,7 +185,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
           Container(
             padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
             decoration: BoxDecoration(
-              color: context.cs.primary.withOpacity(0.10),
+              color: context.cs.primary.withValues(alpha: 0.10),
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -197,7 +196,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
           ),
           const SizedBox(height: DevLinkTokens.spaceLg),
           Text(
-            'No applications yet',
+            tr('No applications yet'),
             style: TextStyle(
               fontSize: DevLinkTokens.fontTitle,
               fontWeight: FontWeight.w700,
@@ -206,7 +205,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
           ),
           const SizedBox(height: DevLinkTokens.spaceXs),
           Text(
-            'Programmers will apply soon',
+            tr('Programmers will apply soon'),
             style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textSecondary),
           ),
         ],
@@ -253,9 +252,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
         color: cardColor,
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         border: Border.all(
-          color: app.status == 'Pending'
-              ? borderColor
-              : statusColor.withOpacity(0.4),
+          color: app.status == 'Pending' ? borderColor : statusColor.withValues(alpha: 0.4),
           width: app.status == 'Pending' ? 1.2 : 1.8,
         ),
       ),
@@ -269,7 +266,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
                 height: 50,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: context.cs.primary.withOpacity(0.12),
+                  color: context.cs.primary.withValues(alpha: 0.12),
                   border: Border.all(
                     color: context.cs.primary,
                     width: 2,
@@ -314,7 +311,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
                         ),
                         if (app.programmerIsVerified)
                           Padding(
-                            padding: EdgeInsetsDirectional.only(start: DevLinkTokens.spaceXs),
+                            padding: const EdgeInsetsDirectional.only(start: DevLinkTokens.spaceXs),
                             child: Icon(
                               Icons.verified_rounded,
                               size: DevLinkTokens.iconSm,
@@ -342,7 +339,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
                   vertical: DevLinkTokens.spaceXs,
                 ),
                 decoration: BoxDecoration(
-                  color: statusColor.withOpacity(0.12),
+                  color: statusColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                 ),
                 child: Row(
@@ -424,14 +421,14 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
                           color: context.cs.onPrimary,
                         ),
                       )
-                    : const Row(
+                    : Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.check_rounded, size: DevLinkTokens.iconMd),
-                          SizedBox(width: DevLinkTokens.spaceSm),
+                          const Icon(Icons.check_rounded, size: DevLinkTokens.iconMd),
+                          const SizedBox(width: DevLinkTokens.spaceSm),
                           Text(
-                            'Accept this programmer',
-                            style: TextStyle(
+                            tr('Accept this programmer'),
+                            style: const TextStyle(
                               fontSize: DevLinkTokens.fontCaption,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0,
@@ -455,7 +452,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceSm, vertical: DevLinkTokens.spaceXs),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
       ),
       child: Row(

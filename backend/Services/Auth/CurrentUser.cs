@@ -12,21 +12,15 @@ namespace Services.Auth
         string? Role { get; }
 
         bool IsAdmin { get; }
-
-        // The caller's id from the token; a client-supplied id is used ONLY for a tokenless
-        // request on the development fallback (C1, case IdentityFromClient). Otherwise null.
-        int? ResolveUserId(int? clientSuppliedId);
     }
 
     public class CurrentUser : ICurrentUser
     {
         private readonly IHttpContextAccessor _accessor;
-        private readonly LegacyFallback _fallback;
 
-        public CurrentUser(IHttpContextAccessor accessor, LegacyFallback fallback)
+        public CurrentUser(IHttpContextAccessor accessor)
         {
             _accessor = accessor;
-            _fallback = fallback;
         }
 
         private HttpContext? Http => _accessor.HttpContext;
@@ -38,22 +32,5 @@ namespace Services.Auth
         public string? Role => IsAuthenticated ? Http!.User.FindFirst(AuthClaims.Role)?.Value : null;
 
         public bool IsAdmin => Role == "Admin";
-
-        public int? ResolveUserId(int? clientSuppliedId)
-        {
-            if (IsAuthenticated)
-            {
-                return UserId;
-            }
-
-            return Http != null && IsTokenless(Http) && clientSuppliedId != null &&
-                   _fallback.TryUse(Http, LegacyFallbackCase.IdentityFromClient)
-                ? clientSuppliedId
-                : null;
-        }
-
-        // No Authorization header at all. A request with an invalid or revoked token is NOT tokenless:
-        // it never reaches a fallback path.
-        public static bool IsTokenless(HttpContext http) => http.Request.Headers.Authorization.Count == 0;
     }
 }

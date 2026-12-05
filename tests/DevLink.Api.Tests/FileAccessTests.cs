@@ -695,96 +695,11 @@ namespace DevLink.Api.Tests
             element.ValueKind == JsonValueKind.Array ? element.EnumerateArray() : element.GetProperty(property).EnumerateArray();
     }
 
-    // ---------------- T-SW-09: the development fallback for images and documents ----------------
-
-    public class ImageFallbackTests : IClassFixture<DevFallbackApiFactory>
+    public class ImageSwitchOffTests : IClassFixture<SwitchOffApiFactory>
     {
-        private readonly DevFallbackApiFactory _factory;
-        private readonly HttpClient _client;
+        private readonly SwitchOffApiFactory _factory;
 
-        public ImageFallbackTests(DevFallbackApiFactory factory)
-        {
-            _factory = factory;
-            _client = factory.CreateClient();
-        }
-
-        [Fact]
-        public async Task T_SW_09_unsigned_tokenless_images_work_and_are_logged_with_no_personal_data()
-        {
-            var s = await WriteRoutes.ScenarioAsync(_factory, _client);
-            int imageId = 0, pendingImage = 0;
-            await _factory.WithDbAsync(async db =>
-            {
-                (await db.CustomerProfiles.SingleAsync(p => p.UserId == s.Owner.Id)).ProfileImage = TestFiles.Png;
-                (await db.ProgrammerProfiles.SingleAsync(p => p.UserId == s.Programmer.Id)).ProfileImage = TestFiles.Jpeg;
-                var image = new PostImage { PostId = s.PostId, ImageData = TestFiles.Png, ContentType = "image/png" };
-                var pending = new Post { UserId = s.Owner.Id, Content = "Pending", Status = "Pending" };
-                db.PostImages.Add(image);
-                db.Posts.Add(pending);
-                await db.SaveChangesAsync();
-                var pendingImageRow = new PostImage { PostId = pending.Id, ImageData = TestFiles.Png, ContentType = "image/png" };
-                db.PostImages.Add(pendingImageRow);
-                await db.SaveChangesAsync();
-                imageId = image.Id;
-                pendingImage = pendingImageRow.Id;
-            });
-
-            foreach (var route in new[]
-            {
-                $"/api/Posts/image/{imageId}", $"/api/Posts/image/{pendingImage}", $"/api/Posts/user/{s.Owner.Id}/avatar",
-                $"/api/CustomerProfile/{s.Owner.Id}/image", $"/api/ProgrammerProfile/{s.Programmer.Id}/image"
-            })
-            {
-                Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync(route)).StatusCode);
-            }
-
-            var logged = _factory.Logs.Entries.Where(e => e.Message.Contains("Auth.DevFallbackUsed ImageWithoutSignature")).ToList();
-            Assert.NotEmpty(logged);
-            Assert.All(logged, e =>
-            {
-                Assert.DoesNotContain(s.Owner.Email, e.Message);
-                Assert.DoesNotContain($"/{s.Owner.Id}/", e.Message);
-                Assert.Contains("{", e.Message);
-            });
-        }
-
-        [Fact]
-        public async Task T_SW_09b_the_fallback_never_accepts_a_bad_signature_or_a_bad_token_and_responses_stay_unsigned_for_tokenless_callers()
-        {
-            var s = await WriteRoutes.ScenarioAsync(_factory, _client);
-            await _factory.WithDbAsync(async db =>
-            {
-                (await db.CustomerProfiles.SingleAsync(p => p.UserId == s.Owner.Id)).ProfileImage = TestFiles.Png;
-                await db.SaveChangesAsync();
-            });
-            var route = $"/api/Posts/user/{s.Owner.Id}/avatar";
-
-            Assert.Equal(HttpStatusCode.Forbidden, (await _client.GetAsync($"{route}?exp=1&sig=AAAA")).StatusCode);
-            Assert.Equal(HttpStatusCode.Unauthorized, (await WriteRoutes.SendAsync(_client, WriteRoutes.Json(HttpMethod.Get, route), "not-a-valid-token")).StatusCode);
-
-            var profile = await (await _client.GetAsync($"/api/Posts/profile/{s.Owner.Id}")).Content.ReadFromJsonAsync<JsonElement>();
-            Assert.Equal(route, profile.GetProperty("avatarUrl").GetString());
-        }
-
-        [Fact]
-        public async Task T_SW_08_tokenless_documents_still_work_but_download_and_issuing_a_link_needs_a_token()
-        {
-            var s = await WriteRoutes.ScenarioAsync(_factory, _client);
-
-            var direct = await _client.GetAsync($"/api/ProgrammerProfile/{s.Programmer.Id}/cv");
-            Assert.Equal(HttpStatusCode.OK, direct.StatusCode);
-            Assert.Equal("attachment", direct.Content.Headers.ContentDisposition!.DispositionType);
-
-            Assert.Equal(HttpStatusCode.Unauthorized, (await FileTestHelpers.IssueAsync(_client, s.Programmer.Id, "cv", null)).StatusCode);
-            Assert.Equal(HttpStatusCode.Gone, (await _client.GetAsync("/api/Files/download?t=unknown")).StatusCode);
-        }
-    }
-
-    public class ImageRemoteFallbackTests : IClassFixture<DevFallbackRemoteApiFactory>
-    {
-        private readonly DevFallbackRemoteApiFactory _factory;
-
-        public ImageRemoteFallbackTests(DevFallbackRemoteApiFactory factory)
+        public ImageSwitchOffTests(SwitchOffApiFactory factory)
         {
             _factory = factory;
         }
@@ -794,7 +709,7 @@ namespace DevLink.Api.Tests
         [InlineData("/api/Posts/user/1/avatar")]
         [InlineData("/api/CustomerProfile/1/image")]
         [InlineData("/api/ProgrammerProfile/1/image")]
-        public async Task T_SW_09c_non_loopback_clients_never_get_the_image_fallback(string route)
+        public async Task T_SW_09c_unsigned_tokenless_images_are_refused_with_the_old_switch_off(string route)
         {
             Assert.Equal(HttpStatusCode.Unauthorized, (await _factory.CreateClient().GetAsync(route)).StatusCode);
         }
@@ -815,7 +730,6 @@ namespace DevLink.Api.Tests
         public async Task T_SW_09d_development_without_the_switch_is_enforced(string route)
         {
             Assert.Equal(HttpStatusCode.Unauthorized, (await _factory.CreateClient().GetAsync(route)).StatusCode);
-            Assert.DoesNotContain(_factory.Logs.Entries, e => e.Message.Contains("Auth.DevFallbackUsed"));
         }
     }
 

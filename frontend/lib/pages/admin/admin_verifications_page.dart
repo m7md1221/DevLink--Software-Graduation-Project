@@ -1,23 +1,22 @@
+import '../../l10n/language.dart';
 import 'package:devlink/main.dart';
 import 'package:flutter/material.dart';
 import '../../services/media_url.dart';
 import '../../services/api_service.dart';
-import '../../theme/theme_manager.dart';
 import '../../widgets/theme_toggle.dart';
 import 'admin_verification_details_page.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class AdminVerificationsPage extends StatefulWidget {
   const AdminVerificationsPage({super.key});
 
   @override
-  State<AdminVerificationsPage> createState() =>
-      _AdminVerificationsPageState();
+  State<AdminVerificationsPage> createState() => _AdminVerificationsPageState();
 }
 
-class _AdminVerificationsPageState
-    extends State<AdminVerificationsPage> {
+class _AdminVerificationsPageState extends State<AdminVerificationsPage> {
   Color get primary => context.cs.primary;
   Color get accentGreen => context.dl.success;
   Color get accentAmber => context.dl.warning;
@@ -77,9 +76,7 @@ class _AdminVerificationsPageState
       final email = (p['email'] ?? '').toString().toLowerCase();
       final specialty = (p['specialty'] ?? '').toString().toLowerCase();
 
-      return nickname.contains(q) ||
-          email.contains(q) ||
-          specialty.contains(q);
+      return nickname.contains(q) || email.contains(q) || specialty.contains(q);
     }).toList();
   }
 
@@ -115,7 +112,7 @@ class _AdminVerificationsPageState
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final cardColor = context.cs.surfaceContainerLowest;
-    final textPrimary = context.dl.success;
+    final textPrimary = context.cs.onSurface;
     final textSecondary = context.cs.onSurfaceVariant;
     final borderColor = context.cs.outlineVariant;
     final iconColor = context.cs.onSurface;
@@ -128,14 +125,12 @@ class _AdminVerificationsPageState
           Container(
             width: double.infinity,
             height: double.infinity,
-            decoration: BoxDecoration(color: context.cs.surface, 
-              
+            decoration: BoxDecoration(
+              color: context.cs.surface,
             ),
           ),
 
           // ===== Glow Circles =====
-          
-          
 
           // ===== Content (Responsive + maxWidth) =====
           SafeArea(
@@ -143,8 +138,7 @@ class _AdminVerificationsPageState
               builder: (context, constraints) {
                 // ✅ نفس breakpoints الداشبورد
                 final isDesktop = constraints.maxWidth > 1100;
-                final isTablet = constraints.maxWidth > 700 &&
-                    constraints.maxWidth <= 1100;
+                final isTablet = constraints.maxWidth > 700 && constraints.maxWidth <= 1100;
 
                 return Center(
                   child: ConstrainedBox(
@@ -243,7 +237,7 @@ class _AdminVerificationsPageState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'User verification',
+                  tr('User verification'),
                   style: TextStyle(
                     fontSize: isDesktop ? DevLinkTokens.fontHeadline : DevLinkTokens.fontTitleLarge,
                     fontWeight: FontWeight.w700,
@@ -253,7 +247,7 @@ class _AdminVerificationsPageState
                 ),
                 const SizedBox(height: DevLinkTokens.space2xs),
                 Text(
-                  'Review CVs and verify programmers',
+                  tr('Review CVs and verify programmers'),
                   style: TextStyle(
                     fontSize: isDesktop ? DevLinkTokens.fontCaption : DevLinkTokens.fontMicro,
                     color: textSecondary,
@@ -291,7 +285,6 @@ class _AdminVerificationsPageState
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-        
       ),
       child: Column(
         children: [
@@ -304,18 +297,19 @@ class _AdminVerificationsPageState
               color: textPrimary,
             ),
             decoration: InputDecoration(
-              hintText: 'Search by name, email, or specialty...',
+              hintText: tr('Search by name, email, or specialty...'),
               hintStyle: TextStyle(
                 color: textSecondary,
                 fontSize: DevLinkTokens.fontCaption,
               ),
               prefixIcon: Icon(
                 Icons.search_rounded,
-                color: context.dl.success,
+                color: context.cs.primary,
                 size: DevLinkTokens.iconMd,
               ),
               suffixIcon: _searchQuery.isNotEmpty
-                  ? IconButton(tooltip: 'Close', 
+                  ? IconButton(
+                      tooltip: tr('Close'),
                       icon: Icon(
                         Icons.close_rounded,
                         size: DevLinkTokens.iconSm,
@@ -344,7 +338,7 @@ class _AdminVerificationsPageState
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                 borderSide: BorderSide(
-                  color: context.dl.success,
+                  color: context.cs.primary,
                   width: 1.8,
                 ),
               ),
@@ -397,12 +391,10 @@ class _AdminVerificationsPageState
           vertical: DevLinkTokens.spaceSm,
         ),
         decoration: BoxDecoration(
-          color: selected
-              ? color
-              : color.withOpacity(isDark ? 0.20 : 0.10),
+          color: selected ? color : color.withValues(alpha: isDark ? 0.20 : 0.10),
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm),
           border: Border.all(
-            color: selected ? color : color.withOpacity(0.25),
+            color: selected ? color : color.withValues(alpha: 0.25),
             width: 1.5,
           ),
         ),
@@ -442,7 +434,7 @@ class _AdminVerificationsPageState
   }) {
     if (_isLoading) {
       return Center(
-        child: CircularProgressIndicator(color: context.dl.success),
+        child: CircularProgressIndicator(color: context.cs.primary),
       );
     }
 
@@ -455,9 +447,10 @@ class _AdminVerificationsPageState
     final bottomPad = isDesktop ? 60.0 : 30.0;
 
     return RefreshIndicator(
-      color: accentGreen,
+      color: context.cs.primary,
       onRefresh: _loadProgrammers,
-      child: ListView.builder(
+      child: DLGridBackdrop(
+          child: ListView.builder(
         padding: EdgeInsetsDirectional.fromSTEB(hPad, DevLinkTokens.spaceSm, hPad, bottomPad),
         itemCount: _filtered.length,
         itemBuilder: (context, i) {
@@ -470,7 +463,7 @@ class _AdminVerificationsPageState
             isDesktop: isDesktop,
           );
         },
-      ),
+      )),
     );
   }
 
@@ -482,7 +475,6 @@ class _AdminVerificationsPageState
     Color textSecondary, {
     required bool isDesktop,
   }) {
-    final userId = p['userId'] ?? 0;
     final nickname = p['nickname'] ?? 'User';
     final email = p['email'] ?? '';
     final specialty = p['specialty'] ?? '-';
@@ -504,10 +496,9 @@ class _AdminVerificationsPageState
           color: cardColor,
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           border: Border.all(
-            color: statusColor.withOpacity(isDark ? 0.3 : 0.20),
+            color: statusColor.withValues(alpha: isDark ? 0.3 : 0.20),
             width: 1.5,
           ),
-          
         ),
         child: Column(
           children: [
@@ -528,8 +519,7 @@ class _AdminVerificationsPageState
                         ? Image.network(
                             MediaUrl.resolve(p['avatarUrl'] as String?),
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) =>
-                                _avatarFallback(statusColor),
+                            errorBuilder: (_, __, ___) => _avatarFallback(statusColor),
                           )
                         : _avatarFallback(statusColor),
                   ),
@@ -559,16 +549,14 @@ class _AdminVerificationsPageState
                               vertical: DevLinkTokens.spaceXs,
                             ),
                             decoration: BoxDecoration(
-                              color: statusColor.withOpacity(0.12),
+                              color: statusColor.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
-                                  isVerified
-                                      ? Icons.verified_rounded
-                                      : Icons.pending_rounded,
+                                  isVerified ? Icons.verified_rounded : Icons.pending_rounded,
                                   size: 11,
                                   color: statusColor,
                                 ),
@@ -673,7 +661,7 @@ class _AdminVerificationsPageState
 
   Widget _avatarFallback(Color color) {
     return Container(
-      color: color.withOpacity(0.12),
+      color: color.withValues(alpha: 0.12),
       child: Icon(
         Icons.person_rounded,
         color: color,
@@ -689,7 +677,7 @@ class _AdminVerificationsPageState
         vertical: DevLinkTokens.space2xs,
       ),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.10),
+        color: color.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
       ),
       child: Row(
@@ -723,18 +711,18 @@ class _AdminVerificationsPageState
           Container(
             padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
             decoration: BoxDecoration(
-              color: accentGreen.withOpacity(0.10),
+              color: context.cs.primary.withValues(alpha: 0.10),
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.verified_user_outlined,
               size: DevLinkTokens.iconHero,
-              color: accentGreen,
+              color: context.cs.primary,
             ),
           ),
           const SizedBox(height: DevLinkTokens.spaceLg),
           Text(
-            'No programmers found',
+            tr('No programmers found'),
             style: TextStyle(
               fontSize: DevLinkTokens.fontBody,
               fontWeight: FontWeight.w700,
@@ -743,24 +731,13 @@ class _AdminVerificationsPageState
           ),
           const SizedBox(height: DevLinkTokens.spaceXs),
           Text(
-            'Try adjusting your search or filters',
+            tr('Try adjusting your search or filters'),
             style: TextStyle(
               fontSize: DevLinkTokens.fontCaption,
               color: textSecondary,
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _glow(double size, Color color) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color,
       ),
     );
   }

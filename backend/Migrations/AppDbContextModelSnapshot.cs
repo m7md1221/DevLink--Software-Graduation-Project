@@ -228,6 +228,9 @@ namespace DotnetAPI.Migrations
                     b.Property<int?>("DurationDays")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("PortfolioHiddenAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("PostId")
                         .HasColumnType("int");
 
@@ -269,6 +272,73 @@ namespace DotnetAPI.Migrations
                     b.HasIndex("ProgrammerId");
 
                     b.ToTable("Engagements", (string)null);
+                });
+
+            modelBuilder.Entity("DataBase.Models.EngagementChangeRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("CriterionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DecidedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DecidedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EngagementId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ExtraDays")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<decimal?>("NewAmount")
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<string>("OldText")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("RequestedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ScopeVersion")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("nvarchar(12)");
+
+                    b.Property<string>("Text")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequestedBy");
+
+                    b.HasIndex("EngagementId", "Status");
+
+                    b.ToTable("EngagementChangeRequests", (string)null);
                 });
 
             modelBuilder.Entity("DataBase.Models.EngagementCriterion", b =>
@@ -410,6 +480,120 @@ namespace DotnetAPI.Migrations
                     b.HasIndex("EngagementId");
 
                     b.ToTable("EngagementEvents", (string)null);
+                });
+
+            modelBuilder.Entity("DataBase.Models.EngagementMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EngagementId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SenderId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SenderId");
+
+                    b.HasIndex("EngagementId", "Id");
+
+                    b.ToTable("EngagementMessages", (string)null);
+                });
+
+            modelBuilder.Entity("DataBase.Models.EngagementMessageRead", b =>
+                {
+                    b.Property<int>("EngagementId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LastReadMessageId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("EngagementId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("EngagementMessageReads", (string)null);
+                });
+
+            modelBuilder.Entity("DataBase.Models.EngagementPortfolioEntry", b =>
+                {
+                    b.Property<int>("EngagementId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<int>("ProgrammerId")
+                        .HasColumnType("int");
+
+                    b.HasKey("EngagementId");
+
+                    b.HasIndex("ProgrammerId");
+
+                    b.ToTable("EngagementPortfolioEntries", (string)null);
+                });
+
+            modelBuilder.Entity("DataBase.Models.EngagementReview", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EngagementId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RevieweeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReviewerId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RevieweeId");
+
+                    b.HasIndex("ReviewerId");
+
+                    b.HasIndex("EngagementId", "ReviewerId")
+                        .IsUnique();
+
+                    b.ToTable("EngagementReviews", (string)null);
                 });
 
             modelBuilder.Entity("DataBase.Models.Notification", b =>
@@ -1272,6 +1456,25 @@ namespace DotnetAPI.Migrations
                     b.Navigation("Post");
                 });
 
+            modelBuilder.Entity("DataBase.Models.EngagementChangeRequest", b =>
+                {
+                    b.HasOne("DataBase.Models.Engagement", "Engagement")
+                        .WithMany("ChangeRequests")
+                        .HasForeignKey("EngagementId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_EngagementChangeRequests_Engagements");
+
+                    b.HasOne("DataBase.User", null)
+                        .WithMany()
+                        .HasForeignKey("RequestedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_EngagementChangeRequests_Users_Requester");
+
+                    b.Navigation("Engagement");
+                });
+
             modelBuilder.Entity("DataBase.Models.EngagementCriterion", b =>
                 {
                     b.HasOne("DataBase.Models.Engagement", "Engagement")
@@ -1325,6 +1528,87 @@ namespace DotnetAPI.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("FK_EngagementEvents_Engagements");
+
+                    b.Navigation("Engagement");
+                });
+
+            modelBuilder.Entity("DataBase.Models.EngagementMessage", b =>
+                {
+                    b.HasOne("DataBase.Models.Engagement", "Engagement")
+                        .WithMany("Messages")
+                        .HasForeignKey("EngagementId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_EngagementMessages_Engagements");
+
+                    b.HasOne("DataBase.User", null)
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_EngagementMessages_Users_Sender");
+
+                    b.Navigation("Engagement");
+                });
+
+            modelBuilder.Entity("DataBase.Models.EngagementMessageRead", b =>
+                {
+                    b.HasOne("DataBase.Models.Engagement", null)
+                        .WithMany()
+                        .HasForeignKey("EngagementId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_EngagementMessageReads_Engagements");
+
+                    b.HasOne("DataBase.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_EngagementMessageReads_Users");
+                });
+
+            modelBuilder.Entity("DataBase.Models.EngagementPortfolioEntry", b =>
+                {
+                    b.HasOne("DataBase.Models.Engagement", "Engagement")
+                        .WithMany()
+                        .HasForeignKey("EngagementId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_EngagementPortfolioEntries_Engagements");
+
+                    b.HasOne("DataBase.User", null)
+                        .WithMany()
+                        .HasForeignKey("ProgrammerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_EngagementPortfolioEntries_Users");
+
+                    b.Navigation("Engagement");
+                });
+
+            modelBuilder.Entity("DataBase.Models.EngagementReview", b =>
+                {
+                    b.HasOne("DataBase.Models.Engagement", "Engagement")
+                        .WithMany("Reviews")
+                        .HasForeignKey("EngagementId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_EngagementReviews_Engagements");
+
+                    b.HasOne("DataBase.User", null)
+                        .WithMany()
+                        .HasForeignKey("RevieweeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_EngagementReviews_Users_Reviewee");
+
+                    b.HasOne("DataBase.User", null)
+                        .WithMany()
+                        .HasForeignKey("ReviewerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_EngagementReviews_Users_Reviewer");
 
                     b.Navigation("Engagement");
                 });
@@ -1503,11 +1787,17 @@ namespace DotnetAPI.Migrations
 
             modelBuilder.Entity("DataBase.Models.Engagement", b =>
                 {
+                    b.Navigation("ChangeRequests");
+
                     b.Navigation("Criteria");
 
                     b.Navigation("Deliveries");
 
                     b.Navigation("Events");
+
+                    b.Navigation("Messages");
+
+                    b.Navigation("Reviews");
                 });
 
             modelBuilder.Entity("DataBase.Models.EngagementDelivery", b =>

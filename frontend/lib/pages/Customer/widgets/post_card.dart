@@ -1,3 +1,4 @@
+import '../../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import '../../../models/post_model.dart';
 import '../../../services/post_service.dart';
@@ -32,8 +33,7 @@ class PostCard extends StatefulWidget {
   State<PostCard> createState() => _PostCardState();
 }
 
-class _PostCardState extends State<PostCard>
-    with SingleTickerProviderStateMixin {
+class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin {
   late bool _isLiked;
   late int _likeCount;
   late int _commentCount;
@@ -123,7 +123,7 @@ class _PostCardState extends State<PostCard>
       setState(() => _isSaved = result['isSaved'] == true);
       CustomToast.show(
         context,
-        _isSaved ? 'Post saved' : 'Post unsaved',
+        _isSaved ? tr('Post saved') : tr('Post unsaved'),
       );
     } else {
       CustomToast.show(
@@ -200,10 +200,8 @@ class _PostCardState extends State<PostCard>
   }
 
   Future<void> _confirmDelete() async {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardColor = context.cs.surfaceContainerLowest;
-    final textPrimary =
-        context.cs.onSurface;
+    final textPrimary = context.cs.onSurface;
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -211,30 +209,26 @@ class _PostCardState extends State<PostCard>
         backgroundColor: cardColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
         title: Text(
-          'Delete Post?',
+          tr('Delete Post?'),
           style: TextStyle(fontWeight: FontWeight.w700, color: textPrimary),
         ),
         content: Text(
-          'This post will be permanently removed from your feed.',
+          tr('This post will be permanently removed from your feed.'),
           style: TextStyle(color: textPrimary, fontSize: DevLinkTokens.fontLabel),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('Cancel',
-                style: TextStyle(
-                    color: context.cs.onSurfaceVariant, fontWeight: FontWeight.w700)),
+            child: Text(tr('Cancel'), style: TextStyle(color: context.cs.onSurfaceVariant, fontWeight: FontWeight.w700)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: context.cs.error,
               foregroundColor: context.cs.onPrimary,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
             ),
-            child: const Text('Delete',
-                style: TextStyle(fontWeight: FontWeight.w700)),
+            child: Text(tr('Delete'), style: const TextStyle(fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -250,11 +244,10 @@ class _PostCardState extends State<PostCard>
     if (!mounted) return;
 
     if (result['success'] == true) {
-      CustomToast.show(context, 'Post deleted successfully');
+      CustomToast.show(context, tr('Post deleted successfully'));
       widget.onChanged();
     } else {
-      CustomToast.show(context, result['message'] ?? 'Failed to delete post',
-          isError: true);
+      CustomToast.show(context, result['message'] ?? 'Failed to delete post', isError: true);
     }
   }
 
@@ -277,22 +270,15 @@ class _PostCardState extends State<PostCard>
     final isMobile = MediaQuery.of(context).size.width < 600;
 
     final cardColor = context.cs.surfaceContainerLowest;
-    final textPrimary =
-        context.cs.onSurface;
-    final textSecondary =
-        context.cs.onSurfaceVariant;
-    final borderColor =
-        context.cs.outlineVariant;
+    final textPrimary = context.cs.onSurface;
+    final textSecondary = context.cs.onSurfaceVariant;
+    final borderColor = context.cs.outlineVariant;
 
     final isProgrammer = widget.currentUserType == 'Programmer';
     // KI-56 (owner decision UI-11): only customers' posts take applications; the API
     // refuses an application to a programmer's post (D-11), so don't offer one.
     final ownerTakesApplications = widget.post.authorType != 'Programmer';
-    final canApply = isProgrammer &&
-        ownerTakesApplications &&
-        !widget.post.isMine &&
-        !_isClosed &&
-        !_hasApplied;
+    final canApply = isProgrammer && ownerTakesApplications && !widget.post.isMine && !_isClosed && !_hasApplied;
     final canViewApplications = widget.post.isMine;
 
     return Container(
@@ -355,9 +341,7 @@ class _PostCardState extends State<PostCard>
                           const SizedBox(height: DevLinkTokens.spaceXs),
                           Row(
                             children: [
-                              Icon(Icons.access_time_rounded,
-                                  size: isMobile ? DevLinkTokens.iconSm : DevLinkTokens.iconSm,
-                                  color: textSecondary),
+                              Icon(Icons.access_time_rounded, size: isMobile ? DevLinkTokens.iconSm : DevLinkTokens.iconSm, color: textSecondary),
                               const SizedBox(width: DevLinkTokens.spaceXs),
                               Text(
                                 _formatDateTime(widget.post.createdAt),
@@ -373,15 +357,12 @@ class _PostCardState extends State<PostCard>
                       ),
                     ),
                   ),
-                  if (_isClosed)
-                    const DLStatusChip(label: 'Assigned', icon: Icons.check_rounded, kind: DLChipKind.success),
+                  if (_isClosed) DLStatusChip(label: tr('Assigned'), icon: Icons.check_rounded, kind: DLChipKind.success),
                   if (widget.post.isMine && !_isClosed)
                     PopupMenuButton<String>(
-                      icon: Icon(Icons.more_horiz_rounded,
-                          color: textSecondary),
+                      icon: Icon(Icons.more_horiz_rounded, color: textSecondary),
                       color: cardColor,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
                       onSelected: (v) {
                         if (v == 'delete') _confirmDelete();
                       },
@@ -390,13 +371,9 @@ class _PostCardState extends State<PostCard>
                           value: 'delete',
                           child: Row(
                             children: [
-                              Icon(Icons.delete_outline_rounded,
-                                  size: DevLinkTokens.iconSm, color: context.cs.error),
-                              SizedBox(width: DevLinkTokens.spaceSm),
-                              Text('Delete',
-                                  style: TextStyle(
-                                      color: context.cs.error,
-                                      fontWeight: FontWeight.w700)),
+                              Icon(Icons.delete_outline_rounded, size: DevLinkTokens.iconSm, color: context.cs.error),
+                              const SizedBox(width: DevLinkTokens.spaceSm),
+                              Text(tr('Delete'), style: TextStyle(color: context.cs.error, fontWeight: FontWeight.w700)),
                             ],
                           ),
                         ),
@@ -408,8 +385,7 @@ class _PostCardState extends State<PostCard>
 
             if (widget.post.isProject)
               _buildProject(isMobile)
-            else if (widget.post.content != null &&
-                widget.post.content!.trim().isNotEmpty)
+            else if (widget.post.content != null && widget.post.content!.trim().isNotEmpty)
               Padding(
                 padding: EdgeInsetsDirectional.fromSTEB(
                   isMobile ? DevLinkTokens.spaceMd : DevLinkTokens.spaceLg,
@@ -429,8 +405,7 @@ class _PostCardState extends State<PostCard>
               ),
 
             // Framework badge
-            if (widget.post.framework != null &&
-                widget.post.framework!.isNotEmpty)
+            if (widget.post.framework != null && widget.post.framework!.isNotEmpty)
               Padding(
                 padding: EdgeInsetsDirectional.fromSTEB(
                   isMobile ? DevLinkTokens.spaceMd : DevLinkTokens.spaceLg,
@@ -439,17 +414,15 @@ class _PostCardState extends State<PostCard>
                   DevLinkTokens.spaceSm,
                 ),
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceSm, vertical: DevLinkTokens.spaceXs),
+                  padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceSm, vertical: DevLinkTokens.spaceXs),
                   decoration: BoxDecoration(
-                    color: context.cs.primary.withOpacity(0.10),
+                    color: context.cs.primary.withValues(alpha: 0.10),
                     borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.code_rounded,
-                          size: DevLinkTokens.iconSm, color: context.cs.primary),
+                      Icon(Icons.code_rounded, size: DevLinkTokens.iconSm, color: context.cs.primary),
                       const SizedBox(width: DevLinkTokens.spaceXs),
                       Text(
                         'Required: ${widget.post.framework}',
@@ -478,10 +451,8 @@ class _PostCardState extends State<PostCard>
                   if (_likeCount > 0) ...[
                     Container(
                       padding: const EdgeInsets.all(DevLinkTokens.spaceXs),
-                      decoration: BoxDecoration(
-                          color: context.cs.error, shape: BoxShape.circle),
-                      child: Icon(Icons.favorite_rounded,
-                          size: isMobile ? DevLinkTokens.iconSm : DevLinkTokens.iconSm, color: context.cs.onPrimary),
+                      decoration: BoxDecoration(color: context.cs.error, shape: BoxShape.circle),
+                      child: Icon(Icons.favorite_rounded, size: isMobile ? DevLinkTokens.iconSm : DevLinkTokens.iconSm, color: context.cs.onPrimary),
                     ),
                     const SizedBox(width: DevLinkTokens.spaceXs),
                     Text('$_likeCount',
@@ -498,15 +469,13 @@ class _PostCardState extends State<PostCard>
                           horizontal: isMobile ? DevLinkTokens.spaceSm : DevLinkTokens.spaceSm,
                           vertical: isMobile ? DevLinkTokens.spaceXs : DevLinkTokens.spaceXs),
                       decoration: BoxDecoration(
-                        color: context.cs.primary.withOpacity(0.12),
+                        color: context.cs.primary.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.people_alt_rounded,
-                              size: isMobile ? DevLinkTokens.iconSm : DevLinkTokens.iconSm,
-                              color: context.cs.primary),
+                          Icon(Icons.people_alt_rounded, size: isMobile ? DevLinkTokens.iconSm : DevLinkTokens.iconSm, color: context.cs.primary),
                           const SizedBox(width: DevLinkTokens.spaceXs),
                           Text('$_applicationsCount',
                               style: TextStyle(
@@ -519,8 +488,7 @@ class _PostCardState extends State<PostCard>
                   ),
                   if (_commentCount > 0) ...[
                     SizedBox(width: isMobile ? DevLinkTokens.spaceSm : DevLinkTokens.spaceMd),
-                    Icon(Icons.chat_bubble_outline_rounded,
-                        size: isMobile ? DevLinkTokens.iconSm : DevLinkTokens.iconSm, color: textSecondary),
+                    Icon(Icons.chat_bubble_outline_rounded, size: isMobile ? DevLinkTokens.iconSm : DevLinkTokens.iconSm, color: textSecondary),
                     const SizedBox(width: DevLinkTokens.spaceXs),
                     Text('$_commentCount',
                         style: TextStyle(
@@ -534,26 +502,19 @@ class _PostCardState extends State<PostCard>
 
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg),
-              child: Divider(
-                  height: isMobile ? 12 : 16,
-                  thickness: 1,
-                  color: borderColor.withOpacity(0.5)),
+              child: Divider(height: isMobile ? 12 : 16, thickness: 1, color: borderColor.withValues(alpha: 0.5)),
             ),
 
             Padding(
-              padding: EdgeInsets.symmetric(
-                  horizontal: isMobile ? DevLinkTokens.spaceXs : DevLinkTokens.spaceXs, vertical: DevLinkTokens.spaceXs),
+              padding: EdgeInsets.symmetric(horizontal: isMobile ? DevLinkTokens.spaceXs : DevLinkTokens.spaceXs, vertical: DevLinkTokens.spaceXs),
               child: Row(
                 children: [
                   // Like
                   Expanded(
                     child: _actionButton(
-                      icon: _isLiked
-                          ? Icons.favorite_rounded
-                          : Icons.favorite_border_rounded,
-                      label: 'Like',
-                      color:
-                          _isLiked ? context.cs.error : textSecondary,
+                      icon: _isLiked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                      label: tr('Like'),
+                      color: _isLiked ? context.cs.error : textSecondary,
                       onTap: _toggleLike,
                       scaleAnimation: _scaleAnimation,
                       isMobile: isMobile,
@@ -565,7 +526,7 @@ class _PostCardState extends State<PostCard>
                     Expanded(
                       child: _actionButton(
                         icon: Icons.chat_bubble_outline_rounded,
-                        label: 'Comment',
+                        label: tr('Comment'),
                         color: textSecondary,
                         onTap: _openComments,
                         isMobile: isMobile,
@@ -575,12 +536,9 @@ class _PostCardState extends State<PostCard>
                   // Save
                   Expanded(
                     child: _actionButton(
-                      icon: _isSaved
-                          ? Icons.bookmark_rounded
-                          : Icons.bookmark_border_rounded,
-                      label: _isSaved ? 'Saved' : 'Save',
-                      color:
-                          _isSaved ? context.dl.warning : textSecondary,
+                      icon: _isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                      label: _isSaved ? tr('Saved') : tr('Save'),
+                      color: _isSaved ? context.dl.warning : textSecondary,
                       onTap: _toggleSave,
                       isMobile: isMobile,
                     ),
@@ -591,7 +549,7 @@ class _PostCardState extends State<PostCard>
                     Expanded(
                       child: _actionButton(
                         icon: Icons.send_rounded,
-                        label: 'Apply',
+                        label: tr('Apply'),
                         color: context.cs.primary,
                         onTap: _checkingApplied ? null : _openApply,
                         isMobile: isMobile,
@@ -601,7 +559,7 @@ class _PostCardState extends State<PostCard>
                     Expanded(
                       child: _actionButton(
                         icon: Icons.check_circle_rounded,
-                        label: 'Applied',
+                        label: tr('Applied'),
                         color: context.dl.success,
                         onTap: null,
                         isMobile: isMobile,
@@ -611,7 +569,7 @@ class _PostCardState extends State<PostCard>
                     Expanded(
                       child: _actionButton(
                         icon: Icons.people_alt_rounded,
-                        label: 'View',
+                        label: tr('View'),
                         color: context.cs.primary,
                         onTap: _openApplications,
                         isMobile: isMobile,
@@ -651,10 +609,11 @@ class _PostCardState extends State<PostCard>
     ].join(' · ');
 
     return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(isMobile ? DevLinkTokens.spaceMd : DevLinkTokens.spaceLg, 0, isMobile ? DevLinkTokens.spaceMd : DevLinkTokens.spaceLg, isMobile ? DevLinkTokens.spaceMd : DevLinkTokens.spaceMd),
+      padding: EdgeInsetsDirectional.fromSTEB(isMobile ? DevLinkTokens.spaceMd : DevLinkTokens.spaceLg, 0,
+          isMobile ? DevLinkTokens.spaceMd : DevLinkTokens.spaceLg, isMobile ? DevLinkTokens.spaceMd : DevLinkTokens.spaceMd),
       child: Semantics(
         button: true,
-        label: 'Open project ${post.title}',
+        label: trf('Open project {title}', {'title': post.title}),
         child: InkWell(
           onTap: _openProject,
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
@@ -673,19 +632,16 @@ class _PostCardState extends State<PostCard>
                 if ((post.content ?? '').isNotEmpty) ...[
                   const SizedBox(height: DevLinkTokens.spaceXs),
                   Text(post.content!,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                      maxLines: 3, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
                 ],
                 const SizedBox(height: DevLinkTokens.spaceMd),
                 Row(
                   children: [
                     Expanded(
                       child: Text(meta,
-                          style: theme.textTheme.labelLarge?.copyWith(
-                              color: scheme.onSurface, fontFeatures: const [FontFeature.tabularFigures()])),
+                          style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurface, fontFeatures: const [FontFeature.tabularFigures()])),
                     ),
-                    Text('View project', style: theme.textTheme.labelLarge?.copyWith(color: scheme.primary)),
+                    Text(tr('View project'), style: theme.textTheme.labelLarge?.copyWith(color: scheme.primary)),
                     Icon(Icons.chevron_right_rounded, color: scheme.primary, size: DevLinkTokens.iconMd),
                   ],
                 ),
@@ -733,7 +689,7 @@ class _PostCardState extends State<PostCard>
                 _image(imgs[1].url, isDark),
                 if (imgs.length > 2)
                   Container(
-                    color: context.cs.shadow.withOpacity(0.6),
+                    color: context.cs.shadow.withValues(alpha: 0.6),
                     alignment: Alignment.center,
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -766,17 +722,13 @@ class _PostCardState extends State<PostCard>
       loadingBuilder: (_, child, progress) {
         if (progress == null) return child;
         return Container(
-          color:
-              context.cs.surface,
-          child:
-              const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+          color: context.cs.surface,
+          child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
         );
       },
       errorBuilder: (_, __, ___) => Container(
         color: context.cs.surface,
-        child: Center(
-            child: Icon(Icons.broken_image_outlined,
-                color: context.cs.onSurfaceVariant)),
+        child: Center(child: Icon(Icons.broken_image_outlined, color: context.cs.onSurfaceVariant)),
       ),
     );
   }
@@ -789,11 +741,9 @@ class _PostCardState extends State<PostCard>
     Animation<double>? scaleAnimation,
     required bool isMobile,
   }) {
-    Widget iconWidget =
-        Icon(icon, size: isMobile ? DevLinkTokens.iconSm : DevLinkTokens.iconMd, color: color);
+    Widget iconWidget = Icon(icon, size: isMobile ? DevLinkTokens.iconSm : DevLinkTokens.iconMd, color: color);
     if (scaleAnimation != null) {
-      iconWidget =
-          ScaleTransition(scale: scaleAnimation, child: iconWidget);
+      iconWidget = ScaleTransition(scale: scaleAnimation, child: iconWidget);
     }
 
     return Material(
@@ -801,8 +751,8 @@ class _PostCardState extends State<PostCard>
       child: InkWell(
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         onTap: onTap,
-        splashColor: color.withOpacity(0.1),
-        highlightColor: color.withOpacity(0.05),
+        splashColor: color.withValues(alpha: 0.1),
+        highlightColor: color.withValues(alpha: 0.05),
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: isMobile ? DevLinkTokens.spaceSm : DevLinkTokens.spaceMd),
           child: Row(
@@ -815,10 +765,8 @@ class _PostCardState extends State<PostCard>
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      fontSize: isMobile ? DevLinkTokens.fontMicro : DevLinkTokens.fontCaption,
-                      fontWeight: FontWeight.w700,
-                      color: color),
+                  style:
+                      TextStyle(fontSize: isMobile ? DevLinkTokens.fontMicro : DevLinkTokens.fontCaption, fontWeight: FontWeight.w700, color: color),
                 ),
               ),
             ],
@@ -846,37 +794,25 @@ class _Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = authorType == 'Programmer'
-        ? context.cs.primary
-        : context.dl.success;
+    final color = authorType == 'Programmer' ? context.cs.primary : context.dl.success;
 
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: color.withOpacity(0.12),
+        color: color.withValues(alpha: 0.12),
         border: Border.all(color: color, width: 2),
-        
       ),
       child: ClipOval(
         child: hasImage
             ? Image.network(
                 MediaUrl.resolve(url),
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Icon(
-                    authorType == 'Programmer'
-                        ? Icons.code_rounded
-                        : Icons.person_rounded,
-                    color: color,
-                    size: size * 0.5),
+                errorBuilder: (_, __, ___) =>
+                    Icon(authorType == 'Programmer' ? Icons.code_rounded : Icons.person_rounded, color: color, size: size * 0.5),
               )
-            : Icon(
-                authorType == 'Programmer'
-                    ? Icons.code_rounded
-                    : Icons.person_rounded,
-                color: color,
-                size: size * 0.5),
+            : Icon(authorType == 'Programmer' ? Icons.code_rounded : Icons.person_rounded, color: color, size: size * 0.5),
       ),
     );
   }

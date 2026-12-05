@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
 import '../../theme/devlink_tokens.dart';
@@ -6,6 +7,7 @@ import '../../theme/theme_manager.dart';
 import '../notification_bell.dart';
 import '../theme_toggle.dart';
 import 'dl_logo.dart';
+import 'message_widgets.dart';
 
 /// One action in the top bar. Wide screens show the label beside the icon; phones show the icon with a tooltip.
 class DLTopBarAction {
@@ -13,7 +15,10 @@ class DLTopBarAction {
   final String label;
   final VoidCallback onPressed;
 
-  const DLTopBarAction({required this.icon, required this.label, required this.onPressed});
+  /// Shows the number of unread engagement messages on the icon.
+  final bool messageBadge;
+
+  const DLTopBarAction({required this.icon, required this.label, required this.onPressed, this.messageBadge = false});
 }
 
 /// The app's top bar for signed-in members (§6 Navigation): surface, a 1 dp line, the wordmark at the start,
@@ -51,7 +56,7 @@ class DLTopBar extends StatelessWidget implements PreferredSizeWidget {
                   padding: const EdgeInsetsDirectional.only(end: DevLinkTokens.spaceXs),
                   child: TextButton.icon(
                     onPressed: a.onPressed,
-                    icon: Icon(a.icon, size: DevLinkTokens.iconMd),
+                    icon: _badged(a, Icon(a.icon, size: DevLinkTokens.iconMd)),
                     label: Text(a.label),
                     style: TextButton.styleFrom(foregroundColor: context.cs.onSurface),
                   ),
@@ -59,12 +64,12 @@ class DLTopBar extends StatelessWidget implements PreferredSizeWidget {
               : IconButton(
                   tooltip: a.label,
                   onPressed: a.onPressed,
-                  icon: Icon(a.icon, color: context.cs.onSurfaceVariant),
+                  icon: _badged(a, Icon(a.icon, color: context.cs.onSurfaceVariant)),
                 ),
         NotificationBell(userId: userId, isDark: context.isDarkTheme),
         ThemeToggle(themeManager: themeManager, compact: true),
         IconButton(
-          tooltip: 'Sign out',
+          tooltip: tr('Sign out'),
           onPressed: onSignOut,
           icon: Icon(Icons.logout_rounded, color: context.cs.onSurfaceVariant),
         ),
@@ -72,6 +77,8 @@ class DLTopBar extends StatelessWidget implements PreferredSizeWidget {
       ],
     );
   }
+
+  static Widget _badged(DLTopBarAction a, Widget icon) => a.messageBadge ? DLUnreadMessagesBadge(child: icon) : icon;
 }
 
 /// The DevLink lockup: the mark and the name in IBM Plex Sans SemiBold, used in bars and on the welcome screen.
@@ -84,14 +91,14 @@ class DLWordmark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'DevLink',
+      label: tr('DevLink'),
       header: true,
       excludeSemantics: true,
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         DLLogo(size: size),
         if (showName) ...[
           const SizedBox(width: DevLinkTokens.spaceSm),
-          Text('DevLink', style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+          Text(tr('DevLink'), style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
         ],
       ]),
     );

@@ -1,10 +1,14 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
+import '../../services/engagement_service.dart' show ratingLabel;
 import '../../services/post_service.dart';
 import '../../services/project_service.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
 import '../../theme/dl_context.dart';
+import '../../widgets/dl/dl_brand.dart';
+import '../../widgets/dl/track_record_widgets.dart';
 
 /// One application with every requirement and its answer. The owner may accept it from here.
 class ApplicationDetailsPage extends StatefulWidget {
@@ -51,8 +55,8 @@ class _ApplicationDetailsPageState extends State<ApplicationDetailsPage> {
         _app = result.body;
       } else {
         _error = result.statusCode == 403 || result.statusCode == 404
-            ? "This application isn't available to you."
-            : "We couldn't load this application. Check your connection and try again.";
+            ? tr("This application isn't available to you.")
+            : tr("We couldn't load this application. Check your connection and try again.");
       }
     });
   }
@@ -62,18 +66,18 @@ class _ApplicationDetailsPageState extends State<ApplicationDetailsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Accept $name?'),
-        content: const Text('The project is assigned to this programmer and closes to new applications.'),
+        title: Text(trf('Accept {name}?', {'name': name})),
+        content: Text(tr('The project is assigned to this programmer and closes to new applications.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Keep looking')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Accept')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Keep looking'))),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Accept'))),
         ],
       ),
     );
     if (confirmed != true) return;
     setState(() => _accepting = true);
-    final result = await PostService.acceptApplication(
-        postId: widget.projectId, applicationId: widget.applicationId, requesterId: widget.currentUserId);
+    final result =
+        await PostService.acceptApplication(postId: widget.projectId, applicationId: widget.applicationId, requesterId: widget.currentUserId);
     if (!mounted) return;
     setState(() => _accepting = false);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(result['message'] ?? '')));
@@ -93,7 +97,7 @@ class _ApplicationDetailsPageState extends State<ApplicationDetailsPage> {
       },
       child: Scaffold(
         backgroundColor: theme.colorScheme.surface,
-        appBar: AppBar(title: const Text('Application')),
+        appBar: AppBar(title: Text(tr('Application'))),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
             : _error != null
@@ -103,7 +107,7 @@ class _ApplicationDetailsPageState extends State<ApplicationDetailsPage> {
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
                         Text(_error!, textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
                         const SizedBox(height: DevLinkTokens.spaceLg),
-                        OutlinedButton(onPressed: _load, child: const Text('Try again')),
+                        OutlinedButton(onPressed: _load, child: Text(tr('Try again'))),
                       ]),
                     ),
                   )
@@ -126,9 +130,9 @@ class _ApplicationDetailsPageState extends State<ApplicationDetailsPage> {
         .toList();
 
     final statusChip = switch (status) {
-      'Accepted' => const DLStatusChip(label: 'Accepted', icon: Icons.check_rounded, kind: DLChipKind.success),
-      'Rejected' => const DLStatusChip(label: 'Not selected', icon: Icons.close_rounded, kind: DLChipKind.neutral),
-      _ => const DLStatusChip(label: 'Submitted', icon: Icons.schedule_rounded, kind: DLChipKind.info),
+      'Accepted' => DLStatusChip(label: tr('Accepted'), icon: Icons.check_rounded, kind: DLChipKind.success),
+      'Rejected' => DLStatusChip(label: tr('Not selected'), icon: Icons.close_rounded, kind: DLChipKind.neutral),
+      _ => DLStatusChip(label: tr('Submitted'), icon: Icons.schedule_rounded, kind: DLChipKind.info),
     };
 
     final summary = Container(
@@ -141,20 +145,22 @@ class _ApplicationDetailsPageState extends State<ApplicationDetailsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          DLSummaryRow('Amount', formatBudget((a['amount'] as num?)?.toDouble(), (a['amount'] as num?)?.toDouble())),
+          DLSummaryRow(tr('Amount'), formatBudget((a['amount'] as num?)?.toDouble(), (a['amount'] as num?)?.toDouble())),
           const DLDashedDivider(),
-          DLSummaryRow('Duration', formatDeadline(a['durationDays'] as int?)),
+          DLSummaryRow(tr('Duration'), formatDeadline(a['durationDays'] as int?)),
           const DLDashedDivider(),
-          DLSummaryRow('Requirements', coverageLabel(a['coverage'] as Map<String, dynamic>?)),
+          DLSummaryRow(tr('Requirements'), coverageLabel(a['coverage'] as Map<String, dynamic>?)),
           const DLDashedDivider(),
-          DLSummaryRow('Rating', a['rating'] == null ? 'No reviews yet' : '${a['rating']}/5'),
+          DLSummaryRow(tr('Rating'), ratingLabel(a['rating'] as num?, a['ratingCount'] as int? ?? 0)),
+          const DLDashedDivider(),
+          DLSummaryRow(tr('Track record'), trackRecordLabel((a['trackRecord'] as Map?)?.cast<String, dynamic>())),
           const SizedBox(height: DevLinkTokens.spaceLg),
           if (canAccept)
             FilledButton(
               onPressed: _accepting ? null : _accept,
               child: _accepting
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Accept this application'),
+                  : Text(tr('Accept this application')),
             ),
           const SizedBox(height: DevLinkTokens.spaceLg),
           const DLPaymentNotice(),
@@ -165,11 +171,11 @@ class _ApplicationDetailsPageState extends State<ApplicationDetailsPage> {
     final main = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Answers to the requirements', style: theme.textTheme.titleMedium),
+        Text(tr('Answers to the requirements'), style: theme.textTheme.titleMedium),
         const SizedBox(height: DevLinkTokens.spaceMd),
         DLAnswerList(answers: answers),
         const SizedBox(height: DevLinkTokens.spaceXl),
-        Text('Approach', style: theme.textTheme.titleMedium),
+        Text(tr('Approach'), style: theme.textTheme.titleMedium),
         const SizedBox(height: DevLinkTokens.spaceSm),
         Text(a['approach'] ?? '', style: theme.textTheme.bodyLarge),
         if ((a['framework'] as String?)?.isNotEmpty == true) ...[
@@ -180,51 +186,53 @@ class _ApplicationDetailsPageState extends State<ApplicationDetailsPage> {
     );
 
     return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1200),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(a['projectTitle'] ?? '', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
-              const SizedBox(height: DevLinkTokens.spaceSm),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Wrap(
-                      spacing: DevLinkTokens.spaceMd,
-                      runSpacing: DevLinkTokens.spaceSm,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(isMine ? 'Your application' : (a['programmerName'] ?? 'Programmer'),
-                            style: (width < 720 ? theme.textTheme.headlineSmall : theme.textTheme.displaySmall)),
-                        // Shown only when the server says the programmer is verified.
-                        if (a['isVerified'] == true)
-                          const DLStatusChip(label: 'Verified', icon: Icons.verified_outlined, kind: DLChipKind.info),
+      child: DLPageFrame(
+          child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1200),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(a['projectTitle'] ?? '', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
+                      const SizedBox(height: DevLinkTokens.spaceSm),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Wrap(
+                              spacing: DevLinkTokens.spaceMd,
+                              runSpacing: DevLinkTokens.spaceSm,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(isMine ? 'Your application' : (a['programmerName'] ?? 'Programmer'),
+                                    style: (width < 720 ? theme.textTheme.headlineSmall : theme.textTheme.displaySmall)),
+                                // Shown only when the server says the programmer is verified.
+                                if (a['isVerified'] == true)
+                                  DLStatusChip(label: tr('Verified'), icon: Icons.verified_outlined, kind: DLChipKind.info),
+                              ],
+                            ),
+                          ),
+                          statusChip,
+                        ],
+                      ),
+                      const SizedBox(height: DevLinkTokens.spaceXl),
+                      if (wide)
+                        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Expanded(child: main),
+                          const SizedBox(width: DevLinkTokens.space2xl),
+                          SizedBox(width: 320, child: summary),
+                        ])
+                      else ...[
+                        summary,
+                        const SizedBox(height: DevLinkTokens.spaceXl),
+                        main,
                       ],
-                    ),
+                    ],
                   ),
-                  statusChip,
-                ],
-              ),
-              const SizedBox(height: DevLinkTokens.spaceXl),
-              if (wide)
-                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(child: main),
-                  const SizedBox(width: DevLinkTokens.space2xl),
-                  SizedBox(width: 320, child: summary),
-                ])
-              else ...[
-                summary,
-                const SizedBox(height: DevLinkTokens.spaceXl),
-                main,
-              ],
-            ],
-          ),
-        ),
-      ),
+                ),
+              ))),
     );
   }
 }

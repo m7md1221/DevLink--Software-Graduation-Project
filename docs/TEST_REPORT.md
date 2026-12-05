@@ -1,7 +1,42 @@
-# DevLink API test report (M2.11, updated in M2.11b and M2.12-lite)
+# DevLink API test report (M2.11, updated in M2.11b, M2.12-lite and the autopilot P10)
 
 **Status:** audit of the backend tests against `docs/M2_AUTH_DESIGN.md` and `docs/M2_7_ENDPOINT_PLAN.md`, at commit `1e78c69` (M2.11) plus the M2.11b fixes and tests.
 **Result of the last full runs (2026-11-11, M2.11b):** 3 consecutive runs, each 662 passed, 0 failed, 0 skipped (5 m 2 s, 5 m 20 s, 4 m 51 s). The M2.11 run before this: 645 passed in 4 m 37 s.
+
+## Audit run (2026-12-05)
+
+Commit `e3ec020`. Results:
+- Backend: 714 passed, 0 failed (6 m 55 s). The 3 new tests are T_PF_05–07, which check that the customer can hide a project from portfolios. The route pin is now 111.
+- Flutter: 126/126. The 5 new tests check the Arabic coverage of every literal key, Material labels in Arabic with RTL, the settings card, and the customer's portfolio choice (×2). Analyzer: 21 issues, none of them errors.
+
+The audit explains why the count went from 790 to 711 (P5 removed the fallback tests): [AUDIT_2026-12-05.md](AUDIT_2026-12-05.md) §b.
+
+## Final regression (autopilot P10, 2026-12-05)
+
+Commit `b29892c` plus the P10 docs. All runs against throwaway databases; the `DevLink` dev database was only read.
+
+| Suite | Result | Command |
+|---|---|---|
+| Backend (xUnit) | **711 passed**, 0 failed, 0 skipped, 5 m 53 s | `dotnet test tests/DevLink.Api.Tests -c Release` |
+| Flutter | **121 passed**, 0 failed | `C:/flutter-3.47.9/bin/flutter test` in `frontend/` |
+| Flutter analyzer | 21 issues, 0 errors (24 at the start of the autopilot) | `flutter analyze` |
+| Web build | OK (built in P8; no client code changed in P9–P10) | `flutter build web --no-web-resources-cdn` |
+
+The backend count fell from 790 (P3) to 711 because P5 removed the 94 tests of the deleted development fallback. Since then, features have added tests:
+
+| Feature (phase) | Backend tests | Flutter tests |
+|---|---|---|
+| Double-blind reviews (P2) | `ReviewTests` (11) | `review_test.dart` (3) |
+| Engagement messages (P3) | `MessageTests` (9) | `message_test.dart` (3) |
+| Private document links (P4) | in `FileAccessTests` | `document_link_test.dart` (3) |
+| Track record (P7.1) | `TrackRecordTests` (4) | `track_record_test.dart` (4) |
+| Project templates (P7.2) | none (client only) | `project_templates_test.dart` (4: every template passes the readiness rules in both languages) |
+| Scope changes (P7.3) | `ScopeChangeTests` (7, several theories) | `scope_change_test.dart` (4) |
+| Verified portfolio (P7.4) | `PortfolioTests` (4) | `portfolio_test.dart` (3) |
+| Arabic and RTL (P8) | none (client only) | `language_test.dart` (4: fallback, bidi isolation, placeholders kept, switch remembered) |
+| Route inventory | `MemberRouteAuthorizationTests` pins 109 member routes; every new route has 401/403 tests | |
+
+**Runtime checks.** Each phase was checked in the browser at 360 and 1280 in light and dark; see `AUTOPILOT_LOG.md`. In P10 the read-only video tours were recorded again (signed out, customer, programmer) on the P9 demo data. Row counts of the main tables were the same before and after, and nothing was submitted. Opening engagements marks their messages as read, and each sign-in adds a session row. Gaps: admin screens are not checked live (NEEDS_YOU #3), and on the programmer tour the apply form's third step and the Arabic switch were skipped (the programmer profile has no language button).
 
 ## Summary
 

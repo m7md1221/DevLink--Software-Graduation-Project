@@ -66,9 +66,7 @@ class _AppStartPageState extends State<AppStartPage> {
             : homeForSignedInUser(
                 userType: userType,
                 userId: (data['userId'] ?? 0) as int,
-                hasProfile: userType == 'Programmer'
-                    ? (data['hasProgrammerProfile'] ?? false) as bool
-                    : (data['hasProfile'] ?? false) as bool,
+                hasProfile: userType == 'Programmer' ? (data['hasProgrammerProfile'] ?? false) as bool : (data['hasProfile'] ?? false) as bool,
                 email: (data['email'] ?? '') as String,
               );
       }

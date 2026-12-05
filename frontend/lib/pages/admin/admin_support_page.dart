@@ -1,8 +1,10 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import '../../models/support_message_model.dart';
 import '../../services/support_service.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class AdminSupportPage extends StatefulWidget {
   const AdminSupportPage({super.key});
@@ -56,7 +58,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
     if (replied.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('No replied messages to delete'),
+          content: Text(tr('No replied messages to delete')),
           backgroundColor: context.dl.warning,
           behavior: SnackBarBehavior.floating,
         ),
@@ -68,15 +70,15 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
-        title: const Text('Delete Replied Messages?', style: TextStyle(fontWeight: FontWeight.w700)),
+        title: Text(tr('Delete Replied Messages?'), style: const TextStyle(fontWeight: FontWeight.w700)),
         content: Text(
-          'Are you sure you want to delete all ${replied.length} replied messages? This cannot be undone.',
+          trf('Are you sure you want to delete all {n} replied messages? This cannot be undone.', {'n': replied.length}),
           style: const TextStyle(height: 1.5),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('Cancel', style: TextStyle(color: context.cs.onSurfaceVariant, fontWeight: FontWeight.w700)),
+            child: Text(tr('Cancel'), style: TextStyle(color: context.cs.onSurfaceVariant, fontWeight: FontWeight.w700)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -85,7 +87,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
               foregroundColor: context.cs.onPrimary,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
             ),
-            child: const Text('Delete', style: TextStyle(fontWeight: FontWeight.w700)),
+            child: Text(tr('Delete'), style: const TextStyle(fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -102,7 +104,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${replied.length} messages deleted'),
+          content: Text(trf('{n} messages deleted', {'n': replied.length})),
           backgroundColor: context.dl.success,
           behavior: SnackBarBehavior.floating,
         ),
@@ -192,7 +194,8 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
                               : RefreshIndicator(
                                   color: context.cs.primary,
                                   onRefresh: _load,
-                                  child: ListView.builder(
+                                  child: DLGridBackdrop(
+                                      child: ListView.builder(
                                     padding: EdgeInsetsDirectional.fromSTEB(
                                       hPad,
                                       DevLinkTokens.spaceSm,
@@ -208,7 +211,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
                                       textSecondary,
                                       borderColor,
                                     ),
-                                  ),
+                                  )),
                                 ),
                     ),
                   ],
@@ -270,7 +273,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Support messages',
+                  tr('Support messages'),
                   style: TextStyle(
                     fontSize: isDesktop ? DevLinkTokens.fontHeadline : DevLinkTokens.fontTitleLarge,
                     fontWeight: FontWeight.w700,
@@ -295,7 +298,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
           Padding(
             padding: const EdgeInsetsDirectional.only(end: DevLinkTokens.spaceMd),
             child: Material(
-              color: context.cs.error.withOpacity(0.12),
+              color: context.cs.error.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               child: InkWell(
                 borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
@@ -305,9 +308,9 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
                   child: Row(
                     children: [
                       Icon(Icons.delete_sweep_rounded, color: context.cs.error, size: DevLinkTokens.iconMd),
-                      SizedBox(width: DevLinkTokens.spaceXs),
+                      const SizedBox(width: DevLinkTokens.spaceXs),
                       Text(
-                        'Delete',
+                        tr('Delete'),
                         style: TextStyle(
                           color: context.cs.error,
                           fontWeight: FontWeight.w700,
@@ -360,9 +363,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
         child: Row(
           children: filters.map((f) {
             final selected = _filter == f;
-            final color = f == 'All'
-                ? context.cs.primary
-                : _statusColor(f);
+            final color = f == 'All' ? context.cs.primary : _statusColor(f);
 
             return Padding(
               padding: const EdgeInsetsDirectional.only(end: DevLinkTokens.spaceSm),
@@ -375,14 +376,10 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
                     vertical: DevLinkTokens.spaceSm,
                   ),
                   decoration: BoxDecoration(
-                    color: selected
-                        ? color
-                        : color.withOpacity(isDark ? 0.15 : 0.10),
+                    color: selected ? color : color.withValues(alpha: isDark ? 0.15 : 0.10),
                     borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm),
                     border: Border.all(
-                      color: selected
-                          ? color
-                          : color.withOpacity(0.25),
+                      color: selected ? color : color.withValues(alpha: 0.25),
                       width: 1.5,
                     ),
                   ),
@@ -422,12 +419,9 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
           color: cardColor,
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           border: Border.all(
-            color: msg.isNew
-                ? statusColor.withOpacity(0.5)
-                : borderColor,
+            color: msg.isNew ? statusColor.withValues(alpha: 0.5) : borderColor,
             width: msg.isNew ? 1.8 : 1.2,
           ),
-          
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -437,7 +431,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
                 Container(
                   padding: const EdgeInsets.all(DevLinkTokens.spaceSm),
                   decoration: BoxDecoration(
-                    color: statusColor.withOpacity(0.12),
+                    color: statusColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                   ),
                   child: Icon(
@@ -479,14 +473,13 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
                     ],
                   ),
                 ),
-                
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: DevLinkTokens.spaceSm,
                     vertical: DevLinkTokens.spaceXs,
                   ),
                   decoration: BoxDecoration(
-                    color: statusColor.withOpacity(0.15),
+                    color: statusColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                   ),
                   child: Text(
@@ -532,7 +525,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
           Container(
             padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
             decoration: BoxDecoration(
-              color: context.cs.primary.withOpacity(0.10),
+              color: context.cs.primary.withValues(alpha: 0.10),
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -543,7 +536,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
           ),
           const SizedBox(height: DevLinkTokens.spaceLg),
           Text(
-            'No messages',
+            tr('No messages'),
             style: TextStyle(
               fontSize: DevLinkTokens.fontTitle,
               fontWeight: FontWeight.w700,
@@ -552,7 +545,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
           ),
           const SizedBox(height: DevLinkTokens.spaceXs),
           Text(
-            'No support messages yet',
+            tr('No support messages yet'),
             style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textSecondary),
           ),
         ],
@@ -570,12 +563,10 @@ class _SupportMessageDetailsPage extends StatefulWidget {
   const _SupportMessageDetailsPage({required this.message});
 
   @override
-  State<_SupportMessageDetailsPage> createState() =>
-      _SupportMessageDetailsPageState();
+  State<_SupportMessageDetailsPage> createState() => _SupportMessageDetailsPageState();
 }
 
-class _SupportMessageDetailsPageState
-    extends State<_SupportMessageDetailsPage> {
+class _SupportMessageDetailsPageState extends State<_SupportMessageDetailsPage> {
   final _replyController = TextEditingController();
   bool _isSending = false;
   bool _didReply = false;
@@ -604,7 +595,7 @@ class _SupportMessageDetailsPageState
       _didReply = true;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Reply sent successfully'),
+          content: Text(tr('Reply sent successfully')),
           backgroundColor: context.dl.success,
           behavior: SnackBarBehavior.floating,
         ),
@@ -636,7 +627,6 @@ class _SupportMessageDetailsPageState
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = context.cs.surface;
     final cardColor = context.cs.surfaceContainerLowest;
     final textPrimary = context.cs.onSurface;
@@ -657,7 +647,8 @@ class _SupportMessageDetailsPageState
         appBar: AppBar(
           backgroundColor: cardColor,
           elevation: DevLinkTokens.elevationNone,
-          leading: IconButton(tooltip: 'Back', 
+          leading: IconButton(
+            tooltip: tr('Back'),
             onPressed: () => Navigator.pop(context, _didReply),
             icon: Icon(
               Icons.arrow_back_rounded,
@@ -665,7 +656,7 @@ class _SupportMessageDetailsPageState
             ),
           ),
           title: Text(
-            'Message details',
+            tr('Message details'),
             style: TextStyle(
               color: textPrimary,
               fontWeight: FontWeight.w700,
@@ -697,7 +688,7 @@ class _SupportMessageDetailsPageState
                           Container(
                             padding: const EdgeInsets.all(DevLinkTokens.spaceSm),
                             decoration: BoxDecoration(
-                              color: statusColor.withOpacity(0.12),
+                              color: statusColor.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                             ),
                             child: Icon(
@@ -737,7 +728,7 @@ class _SupportMessageDetailsPageState
                               vertical: DevLinkTokens.spaceXs,
                             ),
                             decoration: BoxDecoration(
-                              color: statusColor.withOpacity(0.15),
+                              color: statusColor.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                             ),
                             child: Text(
@@ -759,8 +750,7 @@ class _SupportMessageDetailsPageState
                             vertical: DevLinkTokens.spaceXs,
                           ),
                           decoration: BoxDecoration(
-                            color: context.cs.primary
-                                .withOpacity(0.12),
+                            color: context.cs.primary.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                           ),
                           child: Text(
@@ -777,7 +767,6 @@ class _SupportMessageDetailsPageState
                   ),
                 ),
                 const SizedBox(height: DevLinkTokens.spaceLg),
-
                 Container(
                   padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
                   decoration: BoxDecoration(
@@ -792,7 +781,7 @@ class _SupportMessageDetailsPageState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Subject',
+                        tr('Subject'),
                         style: TextStyle(
                           fontSize: DevLinkTokens.fontMicro,
                           color: textSecondary,
@@ -811,7 +800,7 @@ class _SupportMessageDetailsPageState
                       ),
                       const SizedBox(height: DevLinkTokens.spaceLg),
                       Text(
-                        'Message',
+                        tr('Message'),
                         style: TextStyle(
                           fontSize: DevLinkTokens.fontMicro,
                           color: textSecondary,
@@ -840,7 +829,6 @@ class _SupportMessageDetailsPageState
                   ),
                 ),
                 const SizedBox(height: DevLinkTokens.spaceLg),
-
                 if (msg.isReplied && msg.adminReply != null) ...[
                   Container(
                     padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
@@ -848,7 +836,7 @@ class _SupportMessageDetailsPageState
                       color: cardColor,
                       borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                       border: Border.all(
-                        color: context.dl.success.withOpacity(0.3),
+                        color: context.dl.success.withValues(alpha: 0.3),
                         width: 1.8,
                       ),
                     ),
@@ -864,7 +852,7 @@ class _SupportMessageDetailsPageState
                             ),
                             const SizedBox(width: DevLinkTokens.spaceSm),
                             Text(
-                              'Your reply',
+                              tr('Your reply'),
                               style: TextStyle(
                                 fontSize: DevLinkTokens.fontLabel,
                                 fontWeight: FontWeight.w700,
@@ -877,8 +865,7 @@ class _SupportMessageDetailsPageState
                         Container(
                           padding: const EdgeInsets.all(DevLinkTokens.spaceMd),
                           decoration: BoxDecoration(
-                            color: context.dl.success
-                                .withOpacity(0.10),
+                            color: context.dl.success.withValues(alpha: 0.10),
                             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                           ),
                           width: double.infinity,
@@ -894,7 +881,7 @@ class _SupportMessageDetailsPageState
                         if (msg.repliedAt != null) ...[
                           const SizedBox(height: DevLinkTokens.spaceSm),
                           Text(
-                            'Replied at: ${msg.repliedAt.toString().substring(0, 16)}',
+                            trf('Replied at: {when}', {'when': msg.repliedAt.toString().substring(0, 16)}),
                             style: TextStyle(
                               fontSize: DevLinkTokens.fontMicro,
                               color: textSecondary,
@@ -906,7 +893,6 @@ class _SupportMessageDetailsPageState
                   ),
                   const SizedBox(height: DevLinkTokens.spaceLg),
                 ],
-
                 if (!msg.isReplied || _didReply)
                   Container(
                     padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
@@ -922,7 +908,7 @@ class _SupportMessageDetailsPageState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          _didReply ? 'Reply Sent' : 'Write a Reply',
+                          _didReply ? tr('Reply Sent') : tr('Write a Reply'),
                           style: TextStyle(
                             fontSize: DevLinkTokens.fontLabel,
                             fontWeight: FontWeight.w700,
@@ -940,9 +926,7 @@ class _SupportMessageDetailsPageState
                             height: 1.5,
                           ),
                           decoration: InputDecoration(
-                            hintText: _didReply
-                                ? 'Reply sent'
-                                : 'Type your reply to this user...',
+                            hintText: _didReply ? tr('Reply sent') : tr('Type your reply to this user...'),
                             hintStyle: TextStyle(
                               color: textSecondary,
                               fontSize: DevLinkTokens.fontCaption,
@@ -972,15 +956,11 @@ class _SupportMessageDetailsPageState
                           width: double.infinity,
                           height: 52,
                           child: ElevatedButton(
-                            onPressed:
-                                (_isSending || _didReply) ? null : _sendReply,
+                            onPressed: (_isSending || _didReply) ? null : _sendReply,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: context.dl.success,
                               foregroundColor: context.cs.onPrimary,
-                              disabledBackgroundColor: _didReply
-                                  ? context.dl.success
-                                      .withOpacity(0.5)
-                                  : null,
+                              disabledBackgroundColor: _didReply ? context.dl.success.withValues(alpha: 0.5) : null,
                               elevation: DevLinkTokens.elevationNone,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
@@ -996,20 +976,15 @@ class _SupportMessageDetailsPageState
                                     ),
                                   )
                                 : Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.center,
+                                    mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Icon(
-                                        _didReply
-                                            ? Icons.check_rounded
-                                            : Icons.send_rounded,
+                                        _didReply ? Icons.check_rounded : Icons.send_rounded,
                                         size: 20,
                                       ),
                                       const SizedBox(width: DevLinkTokens.spaceSm),
                                       Text(
-                                        _didReply
-                                            ? 'Reply sent'
-                                            : 'Send reply',
+                                        _didReply ? tr('Reply sent') : tr('Send reply'),
                                         style: const TextStyle(
                                           fontSize: DevLinkTokens.fontLabel,
                                           fontWeight: FontWeight.w700,

@@ -86,13 +86,13 @@ namespace Controllers
         // FEED
         // ============================================================
         [HttpGet("feed")]
-        [Authorize(Policy = AuthPolicies.MemberOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
         public async Task<IActionResult> GetFeed(
             [FromQuery] int userId,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20)
         {
-            var callerId = _currentUser.ResolveUserId(userId);
+            var callerId = _currentUser.UserId;
             if (callerId is null or <= 0)
                 return BadRequest(new { message = "userId is required" });
 
@@ -101,12 +101,12 @@ namespace Controllers
         }
 
         [HttpGet("user/{userId}")]
-        [Authorize(Policy = AuthPolicies.MemberOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
         public async Task<IActionResult> GetUserPosts(
             int userId,
             [FromQuery] int currentUserId)
         {
-            var callerId = _currentUser.ResolveUserId(currentUserId);
+            var callerId = _currentUser.UserId;
             if (userId <= 0 || callerId is null or <= 0)
                 return BadRequest(new { message = "Invalid user id" });
 
@@ -115,11 +115,11 @@ namespace Controllers
         }
 
         [HttpPost]
-        [Authorize(Policy = AuthPolicies.NonAdminOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.NonAdmin)]
         public async Task<IActionResult> CreatePost(
             [FromForm] CreatePostDto model)
         {
-            var userId = _currentUser.ResolveUserId(model.UserId);
+            var userId = _currentUser.UserId;
             if (userId is null or <= 0)
                 return BadRequest(new { message = "userId is required" });
 
@@ -161,12 +161,12 @@ namespace Controllers
         }
 
         [HttpDelete("{id}")]
-        [Authorize(Policy = AuthPolicies.MemberOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
         public async Task<IActionResult> DeletePost(
             int id,
             [FromQuery] int userId)
         {
-            var callerId = _currentUser.ResolveUserId(userId);
+            var callerId = _currentUser.UserId;
             if (callerId is null or <= 0)
                 return BadRequest(new { message = "userId is required" });
 
@@ -180,12 +180,12 @@ namespace Controllers
         }
 
         [HttpPost("{id}/like")]
-        [Authorize(Policy = AuthPolicies.MemberOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
         public async Task<IActionResult> ToggleLike(
             int id,
             [FromBody] LikeDto model)
         {
-            var userId = _currentUser.ResolveUserId(model.UserId);
+            var userId = _currentUser.UserId;
             if (userId is null or <= 0)
                 return BadRequest(new { message = "userId is required" });
 
@@ -199,7 +199,7 @@ namespace Controllers
         }
 
         [HttpGet("{id}/comments")]
-        [Authorize(Policy = AuthPolicies.MemberResourceOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
         public async Task<IActionResult> GetComments(int id)
         {
             if (!_currentUser.IsAdmin && !await _postService.CommentsVisibleTo(id, _currentUser.UserId))
@@ -210,12 +210,12 @@ namespace Controllers
         }
 
         [HttpPost("{id}/comments")]
-        [Authorize(Policy = AuthPolicies.MemberOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
         public async Task<IActionResult> AddComment(
             int id,
             [FromBody] AddCommentDto model)
         {
-            var userId = _currentUser.ResolveUserId(model.UserId);
+            var userId = _currentUser.UserId;
             if (userId is null or <= 0)
                 return BadRequest(new { message = "userId is required" });
 
@@ -232,12 +232,12 @@ namespace Controllers
         }
 
         [HttpDelete("comments/{commentId}")]
-        [Authorize(Policy = AuthPolicies.MemberOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
         public async Task<IActionResult> DeleteComment(
             int commentId,
             [FromQuery] int userId)
         {
-            var callerId = _currentUser.ResolveUserId(userId);
+            var callerId = _currentUser.UserId;
             if (callerId is null or <= 0)
                 return BadRequest(new { message = "userId is required" });
 
@@ -269,7 +269,7 @@ namespace Controllers
         }
 
         [HttpGet("search")]
-        [Authorize(Policy = AuthPolicies.MemberResourceOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
         public async Task<IActionResult> Search(
             [FromQuery] string q,
             [FromQuery] string? userType = null)
@@ -283,7 +283,7 @@ namespace Controllers
 
         // A tokenless (development fallback) caller is nobody in particular, so it gets the public fields.
         [HttpGet("profile/{userId}")]
-        [Authorize(Policy = AuthPolicies.MemberResourceOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
         public async Task<IActionResult> GetUserProfile(int userId)
         {
             var profile = await _postService.GetUserProfile(userId, _currentUser.UserId == userId || _currentUser.IsAdmin);
@@ -295,12 +295,12 @@ namespace Controllers
         }
 
         [HttpPost("{id}/apply")]
-        [Authorize(Policy = AuthPolicies.ProgrammerOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.ProgrammerOnly)]
         public async Task<IActionResult> ApplyToPost(
             int id,
             [FromBody] ApplyToPostDto model)
         {
-            var programmerId = _currentUser.ResolveUserId(model.ProgrammerId);
+            var programmerId = _currentUser.UserId;
             if (programmerId is null or <= 0)
                 return BadRequest(new { message = "ProgrammerId is required" });
 
@@ -326,12 +326,12 @@ namespace Controllers
 
         // Post owner only: applicants' emails are visible only to the post owner until M2.12 (D-6, KI-53).
         [HttpGet("{id}/applications")]
-        [Authorize(Policy = AuthPolicies.MemberOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
         public async Task<IActionResult> GetApplications(
             int id,
             [FromQuery] int requesterId)
         {
-            var callerId = _currentUser.ResolveUserId(requesterId);
+            var callerId = _currentUser.UserId;
             if (callerId is null or <= 0)
                 return BadRequest(new { message = "requesterId is required" });
 
@@ -345,13 +345,13 @@ namespace Controllers
 
         // The post owner, who must be a customer (D-11, design 8 #51).
         [HttpPost("{id}/applications/{applicationId}/accept")]
-        [Authorize(Policy = AuthPolicies.CustomerOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.CustomerOnly)]
         public async Task<IActionResult> AcceptApplication(
             int id,
             int applicationId,
             [FromQuery] int requesterId)
         {
-            var callerId = _currentUser.ResolveUserId(requesterId);
+            var callerId = _currentUser.UserId;
             if (callerId is null or <= 0)
                 return BadRequest(new { message = "requesterId is required" });
 
@@ -365,7 +365,7 @@ namespace Controllers
         }
 
         [HttpGet("{id}/applications/count")]
-        [Authorize(Policy = AuthPolicies.MemberResourceOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
         public async Task<IActionResult> GetApplicationsCount(int id)
         {
             var count = await _postService.GetApplicationsCount(id);
@@ -373,12 +373,12 @@ namespace Controllers
         }
 
         [HttpGet("{id}/has-applied")]
-        [Authorize(Policy = AuthPolicies.MemberOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
         public async Task<IActionResult> HasUserApplied(
             int id,
             [FromQuery] int userId)
         {
-            var hasApplied = await _postService.HasUserApplied(id, _currentUser.ResolveUserId(userId) ?? 0);
+            var hasApplied = await _postService.HasUserApplied(id, _currentUser.UserId ?? 0);
             return Ok(new { hasApplied });
         }
 
@@ -387,10 +387,10 @@ namespace Controllers
         // development fallback), members only (no admins), and a saved list is private.
 
         [HttpPost("{id}/save")]
-        [Authorize(Policy = AuthPolicies.NonAdminOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.NonAdmin)]
         public async Task<IActionResult> ToggleSave(int id, [FromBody] SavePostDto? model)
         {
-            var userId = _currentUser.ResolveUserId(model?.UserId);
+            var userId = _currentUser.UserId;
             if (userId is null or <= 0)
                 return BadRequest(new { message = "userId is required" });
 
@@ -402,10 +402,10 @@ namespace Controllers
         }
 
         [HttpGet("saved/{userId}")]
-        [Authorize(Policy = AuthPolicies.NonAdminOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.NonAdmin)]
         public async Task<IActionResult> GetSavedPosts(int userId)
         {
-            var callerId = _currentUser.ResolveUserId(userId);
+            var callerId = _currentUser.UserId;
             if (callerId is null or <= 0)
                 return BadRequest(new { message = "Invalid userId" });
             if (callerId != userId)
@@ -416,10 +416,10 @@ namespace Controllers
         }
 
         [HttpGet("{id}/is-saved")]
-        [Authorize(Policy = AuthPolicies.NonAdminOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.NonAdmin)]
         public async Task<IActionResult> IsPostSaved(int id, [FromQuery] int userId)
         {
-            var callerId = _currentUser.ResolveUserId(userId);
+            var callerId = _currentUser.UserId;
             if (callerId is null or <= 0)
                 return BadRequest(new { message = "userId is required" });
 
@@ -428,7 +428,7 @@ namespace Controllers
         }
 
         [HttpGet("pending")]
-        [Authorize(Policy = AuthPolicies.AdminOrDevFallback)] // M2.7a: Admin token (dev fallback: D-1)
+        [Authorize(Policy = AuthPolicies.AdminOnly)] // M2.7a: Admin token (dev fallback: D-1)
         public async Task<IActionResult> GetPendingPosts()
         {
             var posts = await _postService.GetPendingPosts();
@@ -436,7 +436,7 @@ namespace Controllers
         }
 
         [HttpPost("{id}/approve")]
-        [Authorize(Policy = AuthPolicies.AdminOrDevFallback)] // M2.7a: Admin token (dev fallback: D-1)
+        [Authorize(Policy = AuthPolicies.AdminOnly)] // M2.7a: Admin token (dev fallback: D-1)
         public async Task<IActionResult> ApprovePost(int id)
         {
             var (success, message) = await _postService.ApprovePost(id);
@@ -466,7 +466,7 @@ namespace Controllers
         }
 
         [HttpPost("{id}/reject")]
-        [Authorize(Policy = AuthPolicies.AdminOrDevFallback)] // M2.7a: Admin token (dev fallback: D-1)
+        [Authorize(Policy = AuthPolicies.AdminOnly)] // M2.7a: Admin token (dev fallback: D-1)
         public async Task<IActionResult> RejectPost(
             int id,
             [FromBody] RejectPostDto model)
@@ -505,10 +505,10 @@ namespace Controllers
         // ============================================================
         // Only the user themself: the result reveals the user's city (owner rule, M2.7c).
         [HttpGet("weather/{userId}")]
-        [Authorize(Policy = AuthPolicies.MemberOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
         public async Task<IActionResult> GetWeather(int userId)
         {
-            if (_currentUser.ResolveUserId(userId) != userId)
+            if (_currentUser.UserId != userId)
                 return AuthProblem.Forbidden(HttpContext, "You can only view your own weather");
 
             var user = await _context.Users.FindAsync(userId);
@@ -591,7 +591,7 @@ namespace Controllers
         }
 
         [HttpGet("weather-location")]
-        [Authorize(Policy = AuthPolicies.MemberResourceOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
         public async Task<IActionResult> GetWeatherByLocation([FromQuery] double lat, [FromQuery] double lon)
         {
             try

@@ -1,5 +1,5 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
-import 'package:devlink/main.dart' show themeManager;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../services/api_service.dart';
 import '../../services/session_manager.dart';
@@ -10,8 +10,7 @@ import 'verify_code_page.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_components.dart';
-import '../../widgets/dl/dl_top_bar.dart';
-import '../../widgets/theme_toggle.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -22,14 +21,11 @@ class SignUpPage extends StatefulWidget {
 
 class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
   late AnimationController _controller;
-  late Animation<double> _fade;
-  late Animation<Offset> _slide;
 
   final TextEditingController _emailController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
   // ✅ نفس maxWidth المستخدم في AdminDashboardPage
-  static const double maxWidth = 1200;
 
   String? _selectedUserType;
   bool _isLoading = false;
@@ -41,21 +37,6 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
-    );
-
-    _fade = CurvedAnimation(
-      parent: _controller,
-      curve: const Interval(0.0, 0.7, curve: Curves.easeOut),
-    );
-
-    _slide = Tween<Offset>(
-      begin: const Offset(0, 0.15),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.1, 1.0, curve: Curves.easeOutCubic),
-      ),
     );
 
     _controller.forward();
@@ -71,7 +52,7 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
   Future<void> _onSendCode() async {
     if (!_formKey.currentState!.validate()) return;
     if (_selectedUserType == null) {
-      _showSnack('Please choose account type', isError: true);
+      _showSnack(tr('Please choose account type'), isError: true);
       return;
     }
 
@@ -102,7 +83,7 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
 
   Future<void> _handleGoogleSignUp(String idToken) async {
     if (_selectedUserType == null) {
-      _showSnack('Please choose account type first', isError: true);
+      _showSnack(tr('Please choose account type first'), isError: true);
       return;
     }
 
@@ -149,7 +130,7 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
           );
         }
       } else {
-        _showSnack('Welcome back! Please login', isError: false);
+        _showSnack(tr('Welcome back! Please login'), isError: false);
       }
     } else {
       _showSnack(result.message, isError: true);
@@ -172,8 +153,6 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width >= 900;
-
     final form = Form(
       key: _formKey,
       child: Column(
@@ -181,25 +160,25 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
         children: [
           Padding(
             padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceSm),
-            child: Text('Email', style: context.tt.labelLarge),
+            child: Text(tr('Email'), style: context.tt.labelLarge),
           ),
           TextFormField(
             controller: _emailController,
             keyboardType: TextInputType.emailAddress,
             textDirection: TextDirection.ltr,
             autofillHints: const [AutofillHints.email],
-            decoration: const InputDecoration(
-              hintText: 'you@example.com',
-              prefixIcon: Icon(Icons.mail_outline_rounded),
+            decoration: InputDecoration(
+              hintText: tr('you@example.com'),
+              prefixIcon: const Icon(Icons.mail_outline_rounded),
             ),
             validator: (v) {
-              if (v == null || v.trim().isEmpty) return 'Email is required';
+              if (v == null || v.trim().isEmpty) return tr('Email is required');
               final ok = RegExp(r'^[\w\.\-]+@([\w\-]+\.)+[a-zA-Z]{2,}$').hasMatch(v.trim());
-              return ok ? null : 'Enter a valid email';
+              return ok ? null : tr('Enter a valid email');
             },
           ),
           const SizedBox(height: DevLinkTokens.spaceXl),
-          Text('Account type', style: context.tt.labelLarge),
+          Text(tr('Account type'), style: context.tt.labelLarge),
           const SizedBox(height: DevLinkTokens.spaceSm),
           // Side by side when there is room; stacked on narrow phones so no word breaks.
           LayoutBuilder(
@@ -218,7 +197,7 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
           const SizedBox(height: DevLinkTokens.spaceXl),
           FilledButton(
             onPressed: _isLoading ? null : _onSendCode,
-            child: DLButtonLabel('Send verification code', loading: _isLoading),
+            child: DLButtonLabel(tr('Send verification code'), loading: _isLoading),
           ),
           if (!kIsWeb) ...[
             const SizedBox(height: DevLinkTokens.spaceLg),
@@ -238,66 +217,18 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text('Already have an account?', style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
-              TextButton(onPressed: () => Navigator.pop(context), child: const Text('Sign in')),
+              Text(tr('Already have an account?'), style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
+              TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Sign in'))),
             ],
           ),
         ],
       ),
     );
 
-    final intro = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Semantics(header: true, child: Text('Create your account', style: wide ? context.tt.displaySmall : context.tt.headlineSmall)),
-      const SizedBox(height: DevLinkTokens.spaceSm),
-      Text('We email you a 6-digit code to confirm the address.', style: context.tt.bodyLarge?.copyWith(color: context.cs.onSurfaceVariant)),
-    ]);
-
-    final card = Container(
-      padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
-      decoration: BoxDecoration(
-        color: context.cs.surfaceContainerLowest,
-        border: Border.all(color: context.cs.outlineVariant),
-        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-      ),
-      child: form,
-    );
-
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(tooltip: 'Back', icon: const Icon(Icons.arrow_back_rounded), onPressed: () => Navigator.pop(context)),
-        title: const DLWordmark(size: DevLinkTokens.iconLg),
-        actions: [
-          ThemeToggle(themeManager: themeManager, compact: true),
-          SizedBox(width: context.gutter - DevLinkTokens.spaceSm),
-        ],
-      ),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.space2xl),
-            child: FadeTransition(
-              opacity: _fade,
-              child: SlideTransition(
-                position: _slide,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1000),
-                  child: wide
-                      ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Expanded(child: Padding(padding: const EdgeInsets.only(top: DevLinkTokens.spaceXl), child: intro)),
-                          const SizedBox(width: DevLinkTokens.space3xl),
-                          SizedBox(width: 440, child: card),
-                        ])
-                      : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          intro,
-                          const SizedBox(height: DevLinkTokens.spaceXl),
-                          card,
-                        ]),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+    return DLAuthScaffold(
+      title: tr('Create your account'),
+      subtitle: tr('Post projects with clear requirements, or apply to them as a programmer. We email you a 6-digit code to confirm the address.'),
+      form: form,
     );
   }
 

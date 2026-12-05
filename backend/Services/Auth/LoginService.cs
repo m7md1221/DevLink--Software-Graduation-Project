@@ -360,7 +360,6 @@ namespace Services.Auth
             services.AddScoped<PasswordChangeService>();
             services.AddScoped<OneTimeCodeService>();
             services.AddSingleton<IpFailureWindow>();
-            services.AddSingleton<LegacyFallback>();
             services.AddSingleton(sp => new EmailQueue(EmailQueue.DefaultCapacity,
                 sp.GetRequiredService<ILoggerFactory>().CreateLogger("DevLink.Email")));
             services.AddHostedService<EmailQueueService>();

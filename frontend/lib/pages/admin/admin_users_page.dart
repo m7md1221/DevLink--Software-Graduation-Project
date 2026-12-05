@@ -1,7 +1,9 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class AdminUsersPage extends StatefulWidget {
   const AdminUsersPage({super.key});
@@ -80,24 +82,24 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
       builder: (ctx) => StatefulBuilder(
         builder: (context, setState) {
           return AlertDialog(
-            title: const Text('Add new user', style: TextStyle(fontWeight: FontWeight.w700)),
+            title: Text(tr('Add new user'), style: const TextStyle(fontWeight: FontWeight.w700)),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextField(
                   controller: emailController,
-                  decoration: const InputDecoration(labelText: 'Email'),
+                  decoration: InputDecoration(labelText: tr('Email')),
                 ),
                 const SizedBox(height: DevLinkTokens.spaceSm),
                 TextField(
                   controller: passwordController,
                   obscureText: true,
-                  decoration: const InputDecoration(labelText: 'Password'),
+                  decoration: InputDecoration(labelText: tr('Password')),
                 ),
                 const SizedBox(height: DevLinkTokens.spaceSm),
                 DropdownButtonFormField<String>(
-                  value: selectedType,
-                  decoration: const InputDecoration(labelText: 'User type'),
+                  initialValue: selectedType,
+                  decoration: InputDecoration(labelText: tr('User type')),
                   items: ['Customer', 'Programmer', 'Admin'].map((t) {
                     return DropdownMenuItem(value: t, child: Text(t));
                   }).toList(),
@@ -108,14 +110,14 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancel'),
+                child: Text(tr('Cancel')),
               ),
               ElevatedButton(
                 onPressed: () {
                   if (emailController.text.trim().isEmpty || passwordController.text.isEmpty) return;
                   Navigator.pop(ctx, true);
                 },
-                child: const Text('Create'),
+                child: Text(tr('Create')),
               ),
             ],
           );
@@ -153,24 +155,24 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
       builder: (ctx) => StatefulBuilder(
         builder: (context, setState) {
           return AlertDialog(
-            title: const Text('Update user', style: TextStyle(fontWeight: FontWeight.w700)),
+            title: Text(tr('Update user'), style: const TextStyle(fontWeight: FontWeight.w700)),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextField(
                   controller: emailController,
-                  decoration: const InputDecoration(labelText: 'Email'),
+                  decoration: InputDecoration(labelText: tr('Email')),
                 ),
                 const SizedBox(height: DevLinkTokens.spaceSm),
                 TextField(
                   controller: passwordController,
                   obscureText: true,
-                  decoration: const InputDecoration(labelText: 'New Password (Optional)'),
+                  decoration: InputDecoration(labelText: tr('New Password (Optional)')),
                 ),
                 const SizedBox(height: DevLinkTokens.spaceSm),
                 DropdownButtonFormField<String>(
-                  value: selectedType,
-                  decoration: const InputDecoration(labelText: 'User type'),
+                  initialValue: selectedType,
+                  decoration: InputDecoration(labelText: tr('User type')),
                   items: ['Customer', 'Programmer', 'Admin'].map((t) {
                     return DropdownMenuItem(value: t, child: Text(t));
                   }).toList(),
@@ -181,11 +183,11 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancel'),
+                child: Text(tr('Cancel')),
               ),
               ElevatedButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Update'),
+                child: Text(tr('Update')),
               ),
             ],
           );
@@ -220,17 +222,17 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete user', style: TextStyle(fontWeight: FontWeight.w700)),
-        content: Text('Are you sure you want to delete $email?'),
+        title: Text(tr('Delete user'), style: const TextStyle(fontWeight: FontWeight.w700)),
+        content: Text(trf('Are you sure you want to delete {email}?', {'email': email})),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(tr('Cancel')),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(backgroundColor: context.cs.error),
-            child: Text('Delete', style: TextStyle(color: context.cs.onPrimary)),
+            child: Text(tr('Delete'), style: TextStyle(color: context.cs.onPrimary)),
           ),
         ],
       ),
@@ -276,7 +278,6 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = context.cs.surface;
     final cardColor = context.cs.surfaceContainerLowest;
     final textPrimary = context.cs.onSurface;
@@ -288,20 +289,23 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
       appBar: AppBar(
         backgroundColor: cardColor,
         elevation: DevLinkTokens.elevationNone,
-        leading: IconButton(tooltip: 'Back', 
+        leading: IconButton(
+          tooltip: tr('Back'),
           onPressed: () => Navigator.pop(context),
           icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
         ),
         title: Text(
-          'User management',
+          tr('User management'),
           style: TextStyle(color: textPrimary, fontWeight: FontWeight.w700),
         ),
         actions: [
-          IconButton(tooltip: 'Refresh', 
+          IconButton(
+            tooltip: tr('Refresh'),
             onPressed: _loadUsers,
             icon: Icon(Icons.refresh_rounded, color: textPrimary),
           ),
-          IconButton(tooltip: 'Add user', 
+          IconButton(
+            tooltip: tr('Add user'),
             onPressed: _showAddUserDialog,
             icon: Icon(Icons.add_rounded, color: context.cs.primary),
           ),
@@ -321,7 +325,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                       onChanged: (_) => _applyFilter(),
                       style: TextStyle(color: textPrimary),
                       decoration: InputDecoration(
-                        hintText: 'Search by email or nickname...',
+                        hintText: tr('Search by email or nickname...'),
                         hintStyle: TextStyle(color: textSecondary),
                         prefixIcon: Icon(Icons.search_rounded, color: textSecondary),
                         filled: true,
@@ -360,9 +364,9 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg, vertical: DevLinkTokens.spaceSm),
                               decoration: BoxDecoration(
-                                color: selected ? color : color.withOpacity(0.1),
+                                color: selected ? color : color.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                                border: Border.all(color: color.withOpacity(0.3)),
+                                border: Border.all(color: color.withValues(alpha: 0.3)),
                               ),
                               child: Text(
                                 f,
@@ -380,7 +384,6 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                   ],
                 ),
               ),
-
               Expanded(
                 child: _isLoading
                     ? const Center(child: CircularProgressIndicator())
@@ -392,12 +395,12 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                                 Icon(Icons.people_outline_rounded, size: DevLinkTokens.iconHero, color: textSecondary),
                                 const SizedBox(height: DevLinkTokens.spaceMd),
                                 Text(
-                                  'No users found',
+                                  tr('No users found'),
                                   style: TextStyle(fontSize: DevLinkTokens.fontTitle, fontWeight: FontWeight.w700, color: textPrimary),
                                 ),
                                 const SizedBox(height: DevLinkTokens.spaceXs),
                                 Text(
-                                  'Try adjusting your search or filters',
+                                  tr('Try adjusting your search or filters'),
                                   style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textSecondary),
                                 ),
                               ],
@@ -406,7 +409,8 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                         : RefreshIndicator(
                             color: context.cs.primary,
                             onRefresh: _loadUsers,
-                            child: ListView.builder(
+                            child: DLGridBackdrop(
+                                child: ListView.builder(
                               padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, 0, DevLinkTokens.spaceLg, DevLinkTokens.space2xl),
                               itemCount: _filteredUsers.length,
                               itemBuilder: (_, i) {
@@ -431,7 +435,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                                         height: 46,
                                         decoration: BoxDecoration(
                                           shape: BoxShape.circle,
-                                          color: typeColor.withOpacity(0.12),
+                                          color: typeColor.withValues(alpha: 0.12),
                                           border: Border.all(color: typeColor, width: 2),
                                         ),
                                         child: Icon(_getTypeIcon(type), color: typeColor, size: DevLinkTokens.iconMd),
@@ -458,7 +462,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceSm, vertical: DevLinkTokens.spaceXs),
                                         decoration: BoxDecoration(
-                                          color: typeColor.withOpacity(0.12),
+                                          color: typeColor.withValues(alpha: 0.12),
                                           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                                         ),
                                         child: Text(
@@ -467,11 +471,13 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                                         ),
                                       ),
                                       const SizedBox(width: DevLinkTokens.spaceSm),
-                                      IconButton(tooltip: 'Edit', 
+                                      IconButton(
+                                        tooltip: tr('Edit'),
                                         icon: Icon(Icons.edit_rounded, color: context.cs.primary, size: DevLinkTokens.iconMd),
                                         onPressed: () => _showUpdateUserDialog(user),
                                       ),
-                                      IconButton(tooltip: 'Delete', 
+                                      IconButton(
+                                        tooltip: tr('Delete'),
                                         icon: Icon(Icons.delete_rounded, color: context.cs.error, size: DevLinkTokens.iconMd),
                                         onPressed: () => _deleteUser(user),
                                       ),
@@ -479,7 +485,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                                   ),
                                 );
                               },
-                            ),
+                            )),
                           ),
               ),
             ],

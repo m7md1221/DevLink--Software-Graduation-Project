@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/project_service.dart';
@@ -7,6 +8,8 @@ import '../../widgets/dl/dl_widgets.dart';
 import '../Common/application_details_page.dart';
 import '../../theme/dl_context.dart';
 import '../../widgets/dl/dl_components.dart';
+import '../../widgets/dl/dl_brand.dart';
+import '../../widgets/dl/track_record_widgets.dart';
 
 /// The owner's applicants side by side. Sorting is the customer's choice; there is no ranking.
 class CompareApplicantsPage extends StatefulWidget {
@@ -75,7 +78,7 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
         _rows = ((result.body['applicants'] as List?) ?? []).cast<Map<String, dynamic>>();
         _closed = _closed || _rows.any((r) => r['status'] == 'Accepted');
       } else {
-        _error = "We couldn't load the applicants. Check your connection and try again.";
+        _error = tr("We couldn't load the applicants. Check your connection and try again.");
       }
     });
   }
@@ -122,38 +125,56 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final width = MediaQuery.sizeOf(context).width;
 
     return Scaffold(
       backgroundColor: scheme.surface,
-      appBar: AppBar(title: const Text('Compare applicants')),
+      appBar: AppBar(title: Text(tr('Compare applicants'))),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
           children: [
-            Text(widget.projectTitle, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
-            const SizedBox(height: DevLinkTokens.spaceSm),
-            Text('${_rows.length} ${_rows.length == 1 ? 'applicant' : 'applicants'}', style: theme.textTheme.headlineSmall),
-            const SizedBox(height: DevLinkTokens.spaceXs),
-            Text('Sort by any column. DevLink does not rank applicants. Tap a row to read the full application.',
-                style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
-            const SizedBox(height: DevLinkTokens.spaceLg),
-            if (_loading && _rows.isEmpty)
-              const DLSkeletonList(rows: 3, rowHeight: 56)
-            else if (_error != null)
-              DLErrorState(message: _error!, onRetry: _load)
-            else if (_rows.isEmpty)
-              const DLEmptyState(
-                icon: Icons.people_outline_rounded,
-                title: 'No applications yet',
-                message: 'Programmers who apply appear here with their answer to each requirement.',
-              )
-            else
-              _table(theme),
+            DLPageFrame(
+                child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      Text(widget.projectTitle, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
+                      const SizedBox(height: DevLinkTokens.spaceSm),
+                      Text(_rows.length == 1 ? tr('1 applicant') : trf('{n} applicants', {'n': _rows.length}), style: theme.textTheme.headlineSmall),
+                      const SizedBox(height: DevLinkTokens.spaceXs),
+                      Text(tr('Sort by any column. DevLink does not rank applicants. Tap a row to read the full application.'),
+                          style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                      const SizedBox(height: DevLinkTokens.spaceLg),
+                      if (_loading && _rows.isEmpty)
+                        const DLSkeletonList(rows: 3, rowHeight: 56)
+                      else if (_error != null)
+                        DLErrorState(message: _error!, onRetry: _load)
+                      else if (_rows.isEmpty)
+                        DLEmptyState(
+                          icon: Icons.people_outline_rounded,
+                          title: tr('No applications yet'),
+                          message: tr('Programmers who apply appear here with their answer to each requirement.'),
+                        )
+                      else
+                        _table(theme),
+                    ])))
           ],
         ),
       ),
+    );
+  }
+
+  // The review average, with the track record underneath once the programmer has completed projects.
+  Widget _ratingCell(Map<String, dynamic> r) {
+    final rating = r['rating'] == null ? tr('New') : '${(r['rating'] as num).toStringAsFixed(1)}/5 (${r['ratingCount'] ?? 0})';
+    final record = (r['trackRecord'] as Map?)?.cast<String, dynamic>();
+    if (((record?['completed'] as num?) ?? 0) == 0) return Text(rating);
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text(rating),
+        Text(trackRecordLabel(record, compact: true), style: context.tt.bodySmall?.copyWith(color: context.cs.onSurfaceVariant)),
+      ],
     );
   }
 
@@ -181,7 +202,7 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
               showCheckboxColumn: false,
               columns: [
                 for (var i = 0; i < _columns.length; i++)
-                  DataColumn(label: Text(_columns[i].label), numeric: _columns[i].numeric, onSort: (_, __) => _sortBy(i)),
+                  DataColumn(label: Text(tr(_columns[i].label)), numeric: _columns[i].numeric, onSort: (_, __) => _sortBy(i)),
               ],
               rows: [
                 for (final r in _rows)
@@ -192,16 +213,16 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
                         Text(r['programmerName'] ?? 'Programmer', style: theme.textTheme.labelLarge),
                         if (r['status'] == 'Accepted') ...[
                           const SizedBox(width: DevLinkTokens.spaceSm),
-                          const DLStatusChip(label: 'Accepted', icon: Icons.check_rounded, kind: DLChipKind.success),
+                          DLStatusChip(label: tr('Accepted'), icon: Icons.check_rounded, kind: DLChipKind.success),
                         ],
                       ])),
                       DataCell(Text(_date(r['submittedAt'] as String?))),
                       DataCell(Text(coverageLabel(r['coverage'] as Map<String, dynamic>?))),
                       DataCell(Text(formatBudget((r['amount'] as num?)?.toDouble(), (r['amount'] as num?)?.toDouble()))),
                       DataCell(Text(formatDeadline(r['durationDays'] as int?))),
-                      DataCell(Text(r['rating'] == null ? '—' : '${r['rating']}/5')),
+                      DataCell(_ratingCell(r)),
                       DataCell(r['isVerified'] == true
-                          ? const DLStatusChip(label: 'Verified', icon: Icons.verified_outlined, kind: DLChipKind.info)
+                          ? DLStatusChip(label: tr('Verified'), icon: Icons.verified_outlined, kind: DLChipKind.info)
                           : Text('—', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant))),
                     ],
                   ),

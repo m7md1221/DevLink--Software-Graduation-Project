@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/engagement_service.dart';
@@ -7,6 +8,7 @@ import '../../widgets/dl/engagement_widgets.dart';
 import 'engagement_page.dart';
 import '../../theme/dl_context.dart';
 import '../../widgets/dl/dl_components.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 /// The caller's engagements for either role: open ones first.
 class ActiveWorkPage extends StatefulWidget {
@@ -39,7 +41,7 @@ class _ActiveWorkPageState extends State<ActiveWorkPage> {
       if (result.ok) {
         _rows = ((result.body['engagements'] as List?) ?? []).cast<Map<String, dynamic>>();
       } else {
-        _error = "We couldn't load your work. Check your connection and try again.";
+        _error = tr("We couldn't load your work. Check your connection and try again.");
       }
     });
   }
@@ -48,7 +50,6 @@ class _ActiveWorkPageState extends State<ActiveWorkPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final width = MediaQuery.sizeOf(context).width;
 
     Widget body;
     if (_loading) {
@@ -56,10 +57,10 @@ class _ActiveWorkPageState extends State<ActiveWorkPage> {
     } else if (_error != null) {
       body = DLErrorState(message: _error!, onRetry: _load);
     } else if (_rows.isEmpty) {
-      body = const DLEmptyState(
+      body = DLEmptyState(
         icon: Icons.work_outline_rounded,
-        title: 'No work yet',
-        message: 'When an application is accepted, the engagement appears here for both of you.',
+        title: tr('No work yet'),
+        message: tr('When an application is accepted, the engagement appears here for both of you.'),
       );
     } else {
       body = Container(
@@ -79,12 +80,17 @@ class _ActiveWorkPageState extends State<ActiveWorkPage> {
 
     return Scaffold(
       backgroundColor: scheme.surface,
-      appBar: AppBar(title: const Text('Active work')),
+      appBar: AppBar(), // The page header below carries the title.
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
-          children: [Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 900), child: body))],
+          children: [
+            DLPageHeader(title: tr('Active work'), subtitle: tr('Engagements you are part of. Open one to deliver, review or follow its timeline.')),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
+              child: Column(children: [Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 900), child: body))]),
+            ),
+          ],
         ),
       ),
     );
@@ -113,16 +119,23 @@ class _ActiveWorkPageState extends State<ActiveWorkPage> {
                 children: [
                   Text(r['projectTitle'] ?? '', style: theme.textTheme.titleMedium),
                   const SizedBox(height: DevLinkTokens.spaceXs),
-                  Text('${role == 'customer' ? 'Programmer' : 'Customer'}: ${r['otherPartyName'] ?? ''} · $detail',
+                  Text('${role == 'customer' ? tr('Programmer') : tr('Customer')}: ${r['otherPartyName'] ?? ''} · $detail',
                       style: theme.textTheme.bodyMedium),
-                  Text('Due ${formatWhen(r['deadlineAt'] as String?, withTime: false)}',
+                  Text(trf('Due {date}', {'date': formatWhen(r['deadlineAt'] as String?, withTime: false)}),
                       style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                   // Chips sit under the text so the title keeps the full width on every screen size.
                   const SizedBox(height: DevLinkTokens.spaceSm),
                   Wrap(spacing: DevLinkTokens.spaceSm, runSpacing: DevLinkTokens.spaceXs, children: [
                     engagementStatusChip(r['status'] as String?, role: role, revisionsUsed: r['revisionsUsed'] as int? ?? 0),
-                    if (r['needsMyAction'] == true)
-                      const DLStatusChip(label: 'Your turn', icon: Icons.priority_high_rounded, kind: DLChipKind.warning),
+                    if ((r['unreadMessages'] as int? ?? 0) > 0)
+                      DLStatusChip(
+                          label: r['unreadMessages'] == 1 ? '1 new message' : '${r['unreadMessages']} new messages',
+                          icon: Icons.chat_bubble_outline_rounded,
+                          kind: DLChipKind.info),
+                    if (r['reviewPending'] == true)
+                      DLStatusChip(label: tr('Leave a review'), icon: Icons.star_outline_rounded, kind: DLChipKind.info)
+                    else if (r['needsMyAction'] == true)
+                      DLStatusChip(label: tr('Your turn'), icon: Icons.priority_high_rounded, kind: DLChipKind.warning),
                   ]),
                 ],
               ),

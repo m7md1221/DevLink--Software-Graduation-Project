@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'devlink_tokens.dart';
+import 'dl_transitions.dart';
 
 /// Blueprint theme for the whole app (M2.12-lite, DESIGN_SYSTEM.md §2–§6).
 /// Screens that use theme colours and Material components pick this up as is; the
@@ -211,11 +212,11 @@ class AppTheme {
       highlightColor: scheme.onSurface.withValues(alpha: 0.08),
       splashColor: scheme.primary.withValues(alpha: 0.10),
       pageTransitionsTheme: const PageTransitionsTheme(builders: {
-        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
-        TargetPlatform.iOS: FadeForwardsPageTransitionsBuilder(),
-        TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
-        TargetPlatform.macOS: FadeForwardsPageTransitionsBuilder(),
-        TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.android: DLFadeThroughTransitionsBuilder(),
+        TargetPlatform.iOS: DLFadeThroughTransitionsBuilder(),
+        TargetPlatform.windows: DLFadeThroughTransitionsBuilder(),
+        TargetPlatform.macOS: DLFadeThroughTransitionsBuilder(),
+        TargetPlatform.linux: DLFadeThroughTransitionsBuilder(),
       }),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: scheme.surfaceContainerLowest,

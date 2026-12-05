@@ -60,8 +60,8 @@ Design: [M2_AUTH_DESIGN.md](M2_AUTH_DESIGN.md) revision 3, **approved 2026-11-03
 | M2.11 | Full backend security + regression suite: audit and report | — | **done** (2026-11-10), committed `1e78c69`: `docs/TEST_REPORT.md`; 645 tests pass; T-SP-04, T-AU-04 added; KI-67 | M2-07 |
 | M2.11b | Backend fixes before M2.12: KI-67 (email queue reports the truth) and `change-password` with `Users.HasPassword` | Partner commit check; ≥ 10 GB free; DevLink backup before the migration | **done**, committed and pushed `d7d7db0`: 662 tests (3 runs); T-PW-01c, 05c…12, T-AU-04b…d; KI-67 fixed, KI-68; migration applied to DevLink after a backup (2026-11-13); runtime 10/10 | — |
 | M2.12-lite | Week 1 ([plan](M2_12_PLAN.md)): auth client (F1–F13), signed images (F14–F15), Blueprint theme app-wide, KI-60 / KI-13 / KI-56 in their own commits. The full redesign and Arabic move to week 7 | **Partner review** before merge | **implemented, committed locally, not pushed** (2026-11-21): `d0dda9b` auth client, `58258bb` signed images, `858d1e3` theme, `3f41d93` KI-60, `6ae4fc3` KI-13, `e6e5996` KI-56; 34 Flutter tests (3 runs); runtime check passed with authorization enforced; found KI-69…71 | M2-02 |
-| M2.13 | Remove the migration switch and fallbacks (week 2) | — | todo | — |
-| M2.14 | E2E per role, two-tab check (week 2) | Admin email for `seed-admin` | todo | — |
+| M2.13 | Remove the migration switch and fallbacks (week 2) | — | **done** (2026-12-04, autopilot P5) | KI-69 fixed first (P4); 696 backend tests, all in enforced mode |
+| M2.14 | E2E per role, two-tab check (week 2) | Admin email for `seed-admin` | checklist **done** (2026-12-04, autopilot P5): [ROLE_CHECKLIST.md](ROLE_CHECKLIST.md); the manual pass itself is for the owner | — |
 
 ## M3 — Clear Scope features ([roadmap](ROADMAP_8_WEEKS.md))
 
@@ -70,8 +70,12 @@ Design: [M2_AUTH_DESIGN.md](M2_AUTH_DESIGN.md) revision 3, **approved 2026-11-03
 | M3.1 | Week 3: structured project brief with numbered acceptance criteria and a readiness check | M2.14; partner review of `Post*` changes | todo |
 | M3.2 | Week 4: applications answer each criterion; applicant comparison | M3.1 | todo |
 | M3.3 | Week 5: engagement with agreed-scope snapshot; delivery against criteria, revision, accept | M3.2 | todo |
-| M3.4 | Week 6: reviews with "criteria met n/m"; one message thread per engagement | M3.3 | todo |
-| W7 | Arabic for the key demo screens, demo data, polish | M3.4 | todo |
+| M3.4 | Week 6: reviews with "criteria met n/m"; one message thread per engagement | M3.3 | reviews **done** (2026-12-04, autopilot P2); messages **done** (2026-12-04, autopilot P3) |
+| P7.1 | Standout: programmer track record on profiles and applicants ([STANDOUT_FEATURES.md](STANDOUT_FEATURES.md)) | M3.4 | **done** (2026-12-04, autopilot P7.1) |
+| P7.2 | Standout: project templates in the new-project wizard | M3.1 | **done** (2026-12-04, autopilot P7.2) |
+| P7.3 | Standout: scope change requests with versioned requirements | M3.3 | **done** (2026-12-04, autopilot P7.3) |
+| P7.4 | Standout: verified portfolio from completed engagements (opt-in) | P7.1 | **done** (2026-12-04, autopilot P7.4) |
+| W7 | Arabic for the key demo screens, demo data, polish | M3.4 | Arabic switch and RTL **done** (2026-12-05, autopilot P8; native review and KI-78 open); demo data **done** (2026-12-05, P9, `tools/seed-demo.sql`) |
 | W8 | Testing, report, presentation, buffer | — | todo |
 
 ## UI redesign — Mukhatat / Blueprint
@@ -85,14 +89,17 @@ Spec: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Plan and file lists: [design/IMPLEME
 |---|---|---|---|
 | UI-D | Research, 3 directions, mockups, design system, plan | Owner and partner approval | **done** (approved 2026-11-05) |
 | UI-1 | Foundation: tokens, theme, bundled fonts, localization, contrast test; add `flutter_localizations` and `intl` here, not before | M2.8–M2.11 done; partner commit check | todo |
-| UI-2 | Shared `DL` widgets with golden tests | UI-1 | todo |
-| UI-3 | Batch 1: welcome and shared widgets | With M2.12 F6; partner commit check per screen | todo |
-| UI-4 | Batch 2: account forms | With M2.12 F7–F9, F11, F18; partner commit check per screen | todo |
+| UI-2 | Shared `DL` widgets with golden tests | UI-1 | **done** (design pass 2026-11-30, R1 2026-12-03) |
+| UI-3 | Batch 1: welcome and shared widgets | With M2.12 F6; partner commit check per screen | **done** (welcome redesign 2026-12-01, R1) |
+| UI-4 | Batch 2: account forms | With M2.12 F7–F9, F11, F18; partner commit check per screen | **done** (R1: sign in, sign up, verify, forgot and reset password, /admin) |
 | UI-5 | Batch 3: customer screens, including KI-60 / P-13 | With M2.12 F10, F15, F17; partner commit check per screen | todo |
 | UI-6 | Batch 4: programmer screens | With M2.12 F10, F16; partner commit check per screen | todo |
 | UI-7 | Batch 5: admin screens; hide Add administrator and show that administrators are created via the CLI (UI-9) | With M2.12 F10, F15, F16, F18; partner commit check per screen | todo |
 | UI-8 | Arabic copy: draft, then owner and partner review in one table | Each batch adds its strings | todo |
 | UI-9 | Language switch once 100% of screens are translated, and the final accessibility pass | UI-3 to UI-8 | todo |
+| UI-R1 | Welcome design language across the app, part 1: shared brand widgets, auth screens, copy, fade-through transitions, app shell headers and empty states | Branch merged into `main` first | **done** (2026-12-03) |
+| UI-R2 | Part 2: project, application and engagement screens, profile and setup, support, admin (list in the R1 report) | Owner OK after R1 | **done** (2026-12-03; R2b screens not captured live, KI-74) |
+| UI-P1 | Tour fixes: visible sign out for every role (server session revoked, Back shows no private page), programmer "My profile" in the new design, admin verification accents, welcome footer spacing at 360, weather/clock/tip and fake Communities cards removed | Autopilot P1 | **done** (2026-12-03) |
 
 ## Stage 4 — MVP slice (after M2)
 Structured project fields in posts → moderation with visible feedback → programmer access/apply → accept → delivery against criteria → reviews. **Not started**: protected write workflows require M2 first.

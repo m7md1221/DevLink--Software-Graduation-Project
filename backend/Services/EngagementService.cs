@@ -162,7 +162,7 @@ namespace Services
                 return EngagementOutcome.Invalid($"Add an overall note of {DeliveryNoteMin}–{DeliveryNoteMax} characters.");
 
             var items = input.Items ?? new List<DeliveryItemInput>();
-            var byId = e.Criteria.ToDictionary(c => c.Id);
+            var byId = e.Criteria.Where(c => c.Status != EngagementCriterionStatuses.Removed).ToDictionary(c => c.Id);
             if (items.Any(i => !byId.ContainsKey(i.CriterionId))) return EngagementOutcome.Invalid("An answer refers to a requirement that isn't in this engagement.");
             if (items.GroupBy(i => i.CriterionId).Any(g => g.Count() > 1)) return EngagementOutcome.Invalid("Answer each requirement once.");
 
@@ -173,7 +173,7 @@ namespace Services
             }
 
             // Every requirement not yet accepted needs an answer; on the first delivery that is all of them.
-            var open = e.Criteria.Where(c => c.Status != EngagementCriterionStatuses.Accepted).OrderBy(c => c.SortOrder).ToList();
+            var open = e.Criteria.Where(c => c.Status is not (EngagementCriterionStatuses.Accepted or EngagementCriterionStatuses.Removed)).OrderBy(c => c.SortOrder).ToList();
             foreach (var c in open)
             {
                 var item = items.FirstOrDefault(i => i.CriterionId == c.Id);
@@ -262,7 +262,7 @@ namespace Services
                 e.Status = EngagementStatuses.Completed;
                 e.CompletedAt = now;
                 // A waived requirement was accepted without being met.
-                e.CriteriaMet = e.Criteria.Count(c => !c.Waived);
+                e.CriteriaMet = e.Criteria.Count(c => !c.Waived && c.Status != EngagementCriterionStatuses.Removed);
                 var post = await _context.Posts.FirstOrDefaultAsync(p => p.Id == e.PostId);
                 if (post != null) post.CompletedAt = now;
 
@@ -380,6 +380,7 @@ namespace Services
                 .Include(x => x.Criteria)
                 .Include(x => x.Deliveries).ThenInclude(d => d.Items)
                 .Include(x => x.Events)
+                .Include(x => x.Reviews)
                 .AsSplitQuery()
                 .FirstOrDefaultAsync(x => x.Id == id);
             if (e == null) return EngagementOutcome.NotFound;
@@ -418,6 +419,9 @@ namespace Services
                 criteriaTotal = e.CriteriaTotal,
                 criteriaAccepted = accepted,
                 criteriaMet = e.CriteriaMet,
+                portfolio = await PortfolioService.StateAsync(_context, e, callerId),
+                scopeVersion = 1 + await _context.EngagementChangeRequests.CountAsync(c => c.EngagementId == e.Id && c.Status == ScopeChangeStatuses.Accepted),
+                reviews = ReviewService.Section(e, callerId, IsParty(e, callerId), id => NameOf(id), DateTime.UtcNow),
                 cancellation = e.CancellationRequestedBy == null && e.Status != EngagementStatuses.Cancelled ? null : new
                 {
                     requestedBy = e.CancellationRequestedBy,
@@ -425,7 +429,8 @@ namespace Services
                     reason = e.CancellationReason,
                     requestedAt = e.CancellationRequestedAt
                 },
-                criteria = e.Criteria.OrderBy(c => c.SortOrder).Select(c =>
+                // Removed requirements stay in the scope change history, not in the working list.
+                criteria = e.Criteria.Where(c => c.Status != EngagementCriterionStatuses.Removed).OrderBy(c => c.SortOrder).Select(c =>
                 {
                     var latest = deliveries.SelectMany(d => d.Items.Select(i => (d.Round, i))).Where(x => x.i.CriterionId == c.Id)
                         .OrderByDescending(x => x.Round).Select(x => x.i).FirstOrDefault();
@@ -470,14 +475,42 @@ namespace Services
             });
         }
 
+        /// <summary>For admins: open engagements that used both revision rounds or have a cancellation request, oldest change first.</summary>
+        public async Task<List<object>> NeedingHelp()
+        {
+            var rows = await _context.Engagements.AsNoTracking()
+                .Where(e => (e.Status == EngagementStatuses.Active || e.Status == EngagementStatuses.Delivered) &&
+                            (e.RevisionsUsed >= MaxRevisions || e.CancellationRequestedBy != null))
+                .OrderBy(e => e.UpdatedAt ?? e.CreatedAt)
+                .Take(100)
+                .ToListAsync();
+            var names = await NamesAsync(rows.SelectMany(e => new[] { e.CustomerId, e.ProgrammerId }).Distinct().ToArray());
+            return rows.Select(e => (object)new
+            {
+                id = e.Id,
+                projectTitle = e.ProjectTitle,
+                status = e.Status,
+                customerName = names.GetValueOrDefault(e.CustomerId, "Customer"),
+                programmerName = names.GetValueOrDefault(e.ProgrammerId, "Programmer"),
+                revisionsUsed = e.RevisionsUsed,
+                maxRevisions = MaxRevisions,
+                cancellationPending = e.CancellationRequestedBy != null,
+                updatedAt = e.UpdatedAt ?? e.CreatedAt
+            }).ToList();
+        }
+
         /// <summary>The caller's engagements: open ones first, then the newest.</summary>
         public async Task<List<object>> Mine(int callerId)
         {
             var rows = await _context.Engagements.AsNoTracking()
                 .Include(e => e.Criteria)
+                .Include(e => e.Reviews)
+                .AsSplitQuery()
                 .Where(e => e.CustomerId == callerId || e.ProgrammerId == callerId)
                 .ToListAsync();
             var names = await NamesAsync(rows.SelectMany(e => new[] { e.CustomerId, e.ProgrammerId }).Distinct().ToArray());
+            var now = DateTime.UtcNow;
+            var unread = await MessageService.UnreadCountsAsync(_context, callerId);
 
             return rows
                 .OrderBy(e => IsClosed(e) ? 1 : 0)
@@ -489,6 +522,7 @@ namespace Services
                     var needsMe = (role == "programmer" && e.Status == EngagementStatuses.Active) ||
                                   (role == "customer" && e.Status == EngagementStatuses.Delivered) ||
                                   (!IsClosed(e) && e.CancellationRequestedBy != null && e.CancellationRequestedBy != callerId);
+                    var reviewPending = ReviewService.Pending(e, callerId, now);
                     return (object)new
                     {
                         id = e.Id,
@@ -504,7 +538,9 @@ namespace Services
                         agreedAmount = e.AgreedAmount,
                         deadlineAt = e.DeadlineAt,
                         cancellationPending = !IsClosed(e) && e.CancellationRequestedBy != null,
-                        needsMyAction = needsMe,
+                        reviewPending,
+                        unreadMessages = unread.GetValueOrDefault(e.Id),
+                        needsMyAction = needsMe || reviewPending,
                         updatedAt = e.UpdatedAt ?? e.CreatedAt
                     };
                 }).ToList();

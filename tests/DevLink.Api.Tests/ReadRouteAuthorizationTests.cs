@@ -12,8 +12,8 @@ namespace DevLink.Api.Tests
     //   T-7C-01  enforced: anonymous 401; another user / wrong role refused
     //   T-7C-02  enforced: the rightful caller is allowed
     //   T-7C-03  enforced: the admin outcome of each route
-    //   T-7C-04  fallback: tokenless passes and is logged; tokens stay enforced
-    //   T-7C-05  fallback refused for a non-loopback client / when the switch is not set
+    //   T-7C-04  (removed in M2.13 with the development fallback)
+    //   T-7C-05  tokenless refused, also with the old switch set to false and when it is not set
     //   T-7C-1x  response shapes: email/phone keys kept, null for non-owners, filled for the owner (D-5)
     // ============================================================
     public sealed record ReadRoute(
@@ -289,13 +289,15 @@ namespace DevLink.Api.Tests
         }
 
         [Fact]
-        public async Task T_7C_15_D6_applicant_email_is_visible_only_to_the_post_owner()
+        public async Task T_7C_15_applications_go_only_to_the_post_owner_and_carry_no_email()
         {
             var s = await Scenario();
             var path = $"/api/Posts/{s.PostId}/applications";
 
             var applications = (await ReadRoutes.Json(await Get(path, s.Owner))).GetProperty("applications");
-            ReadRoutes.AssertFilled(applications.EnumerateArray().Single(), "email", s.Programmer.Email);
+            var application = applications.EnumerateArray().Single();
+            Assert.False(application.TryGetProperty("email", out _));
+            Assert.DoesNotContain(s.Programmer.Email, application.GetRawText());
 
             foreach (var caller in new[] { s.Other, s.Programmer, s.OtherProgrammer, s.Admin })
             {
@@ -304,105 +306,18 @@ namespace DevLink.Api.Tests
         }
     }
 
-    public class ReadRouteFallbackTests : IClassFixture<DevFallbackApiFactory>
+    public class ReadRouteSwitchOffTests : IClassFixture<SwitchOffApiFactory>
     {
-        private readonly DevFallbackApiFactory _factory;
-        private readonly HttpClient _client;
+        private readonly SwitchOffApiFactory _factory;
 
-        public ReadRouteFallbackTests(DevFallbackApiFactory factory)
-        {
-            _factory = factory;
-            _client = factory.CreateClient();
-        }
-
-        [Theory]
-        [MemberData(nameof(ReadRoutes.Names), MemberType = typeof(ReadRoutes))]
-        public async Task T_7C_04_tokenless_passes_and_is_logged_tokens_stay_enforced(string name)
-        {
-            var route = ReadRoutes.Get(name);
-            var s = await WriteRoutes.ScenarioAsync(_factory, _client);
-
-            foreach (var caller in route.Refused(s))
-            {
-                Assert.Equal(HttpStatusCode.Forbidden, (await SessionApiFactory.GetWithToken(_client, route.Path(s), caller.Token)).StatusCode);
-            }
-
-            Assert.Equal(HttpStatusCode.Unauthorized, (await SessionApiFactory.GetWithToken(_client, route.Path(s), "not-a-valid-token")).StatusCode);
-
-            var marker = $"Auth.DevFallbackUsed {route.FallbackCase}";
-            var before = _factory.Logs.Entries.Count(e => e.Message.Contains(marker));
-
-            ReadRoutes.AssertAllowed(route, await _client.GetAsync(route.Path(s)));
-
-            var logs = _factory.Logs.Entries.Where(e => e.Message.Contains("Auth.DevFallbackUsed")).ToList();
-            Assert.True(logs.Count(e => e.Message.Contains(marker)) > before);
-            Assert.All(logs, e =>
-            {
-                Assert.DoesNotContain(route.Actor(s).Email, e.Message);
-                Assert.DoesNotContain("?", e.Message);
-                Assert.DoesNotContain($"/{route.Actor(s).Id}", e.Message);
-            });
-        }
-
-        [Fact]
-        public async Task T_7C_06b_tokenless_weather_of_an_unknown_user_is_404_before_any_external_call()
-        {
-            Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync("/api/Posts/weather/999999")).StatusCode);
-        }
-
-        // The unchanged app sends no token, so the member routes treat it as nobody in particular.
-        [Fact]
-        public async Task T_7C_16_tokenless_profile_and_search_return_null_email_and_phone()
-        {
-            var s = await WriteRoutes.ScenarioAsync(_factory, _client);
-            var nickname = await ReadRoutes.UniqueNicknameAsync(_factory, s.Owner.Id);
-
-            var profile = await ReadRoutes.Json(await _client.GetAsync($"/api/Posts/profile/{s.Owner.Id}"));
-            ReadRoutes.AssertNullKey(profile, "email");
-            ReadRoutes.AssertNullKey(profile, "phoneNumber");
-
-            var users = (await ReadRoutes.Json(await _client.GetAsync($"/api/Posts/search?q={nickname}"))).GetProperty("users");
-            ReadRoutes.AssertNullKey(users.EnumerateArray().Single(), "email");
-
-            var byEmail = (await ReadRoutes.Json(await _client.GetAsync($"/api/Posts/search?q={Uri.EscapeDataString(s.Owner.Email)}"))).GetProperty("users");
-            Assert.Empty(byEmail.EnumerateArray());
-        }
-
-        // Their own dashboards call these two with their id: the fallback answers for that id, so the dashboards keep working.
-        [Fact]
-        public async Task T_7C_17_tokenless_dashboard_routes_stay_complete()
-        {
-            var s = await WriteRoutes.ScenarioAsync(_factory, _client);
-
-            ReadRoutes.AssertFilled(await ReadRoutes.Json(await _client.GetAsync($"/api/CustomerProfile/{s.Owner.Id}")), "phoneNumber", "0590000001");
-            ReadRoutes.AssertFilled(await ReadRoutes.Json(await _client.GetAsync($"/api/ProgrammerProfile/{s.Programmer.Id}")), "phoneNumber", "0590000002");
-        }
-
-        [Fact]
-        public async Task T_7C_18_a_token_wins_in_fallback_mode_too()
-        {
-            var s = await WriteRoutes.ScenarioAsync(_factory, _client);
-
-            var other = await ReadRoutes.Json(await SessionApiFactory.GetWithToken(_client, $"/api/Posts/profile/{s.Owner.Id}", s.Other.Token));
-            ReadRoutes.AssertNullKey(other, "email");
-
-            var self = await ReadRoutes.Json(await SessionApiFactory.GetWithToken(_client, $"/api/Posts/profile/{s.Owner.Id}", s.Owner.Token));
-            ReadRoutes.AssertFilled(self, "email", s.Owner.Email);
-        }
-    }
-
-    public class ReadRouteRemoteFallbackTests : IClassFixture<DevFallbackRemoteApiFactory>
-    {
-        private readonly DevFallbackRemoteApiFactory _factory;
-
-        public ReadRouteRemoteFallbackTests(DevFallbackRemoteApiFactory factory)
+        public ReadRouteSwitchOffTests(SwitchOffApiFactory factory)
         {
             _factory = factory;
         }
 
         [Theory]
         [MemberData(nameof(ReadRoutes.Names), MemberType = typeof(ReadRoutes))]
-        public async Task T_7C_05_non_loopback_clients_never_get_the_fallback(string name)
+        public async Task T_7C_05_tokenless_is_refused_with_the_old_switch_off(string name)
         {
             var client = _factory.CreateClient();
             var s = await WriteRoutes.ScenarioAsync(_factory, client);
@@ -430,7 +345,6 @@ namespace DevLink.Api.Tests
             var s = await WriteRoutes.ScenarioAsync(_factory, client);
 
             Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync(ReadRoutes.Get(name).Path(s))).StatusCode);
-            Assert.DoesNotContain(_factory.Logs.Entries, e => e.Message.Contains("Auth.DevFallbackUsed"));
         }
     }
 }

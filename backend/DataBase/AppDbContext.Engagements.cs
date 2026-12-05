@@ -10,6 +10,11 @@ namespace DataBase
         public DbSet<EngagementDelivery> EngagementDeliveries { get; set; }
         public DbSet<EngagementDeliveryItem> EngagementDeliveryItems { get; set; }
         public DbSet<EngagementEvent> EngagementEvents { get; set; }
+        public DbSet<EngagementReview> EngagementReviews { get; set; }
+        public DbSet<EngagementMessage> EngagementMessages { get; set; }
+        public DbSet<EngagementMessageRead> EngagementMessageReads { get; set; }
+        public DbSet<EngagementChangeRequest> EngagementChangeRequests { get; set; }
+        public DbSet<EngagementPortfolioEntry> EngagementPortfolioEntries { get; set; }
 
         private static void ConfigureEngagements(ModelBuilder modelBuilder)
         {
@@ -55,6 +60,49 @@ namespace DataBase
             evt.HasIndex(e => e.EngagementId);
             evt.HasOne(e => e.Engagement).WithMany(e => e.Events).HasForeignKey(e => e.EngagementId)
                 .OnDelete(DeleteBehavior.Cascade).HasConstraintName("FK_EngagementEvents_Engagements");
+
+            var review = modelBuilder.Entity<EngagementReview>();
+            review.ToTable("EngagementReviews");
+            review.HasIndex(r => new { r.EngagementId, r.ReviewerId }).IsUnique();
+            review.HasIndex(r => r.RevieweeId);
+            review.HasOne(r => r.Engagement).WithMany(e => e.Reviews).HasForeignKey(r => r.EngagementId)
+                .OnDelete(DeleteBehavior.Cascade).HasConstraintName("FK_EngagementReviews_Engagements");
+            review.HasOne<User>().WithMany().HasForeignKey(r => r.ReviewerId)
+                .OnDelete(DeleteBehavior.NoAction).HasConstraintName("FK_EngagementReviews_Users_Reviewer");
+            review.HasOne<User>().WithMany().HasForeignKey(r => r.RevieweeId)
+                .OnDelete(DeleteBehavior.NoAction).HasConstraintName("FK_EngagementReviews_Users_Reviewee");
+
+            var message = modelBuilder.Entity<EngagementMessage>();
+            message.ToTable("EngagementMessages");
+            message.HasIndex(m => new { m.EngagementId, m.Id });
+            message.HasOne(m => m.Engagement).WithMany(e => e.Messages).HasForeignKey(m => m.EngagementId)
+                .OnDelete(DeleteBehavior.Cascade).HasConstraintName("FK_EngagementMessages_Engagements");
+            message.HasOne<User>().WithMany().HasForeignKey(m => m.SenderId)
+                .OnDelete(DeleteBehavior.NoAction).HasConstraintName("FK_EngagementMessages_Users_Sender");
+
+            var read = modelBuilder.Entity<EngagementMessageRead>();
+            read.ToTable("EngagementMessageReads");
+            read.HasKey(r => new { r.EngagementId, r.UserId });
+            read.HasOne<Engagement>().WithMany().HasForeignKey(r => r.EngagementId)
+                .OnDelete(DeleteBehavior.Cascade).HasConstraintName("FK_EngagementMessageReads_Engagements");
+            read.HasOne<User>().WithMany().HasForeignKey(r => r.UserId)
+                .OnDelete(DeleteBehavior.NoAction).HasConstraintName("FK_EngagementMessageReads_Users");
+
+            var change = modelBuilder.Entity<EngagementChangeRequest>();
+            change.ToTable("EngagementChangeRequests");
+            change.HasIndex(c => new { c.EngagementId, c.Status });
+            change.HasOne(c => c.Engagement).WithMany(e => e.ChangeRequests).HasForeignKey(c => c.EngagementId)
+                .OnDelete(DeleteBehavior.Cascade).HasConstraintName("FK_EngagementChangeRequests_Engagements");
+            change.HasOne<User>().WithMany().HasForeignKey(c => c.RequestedBy)
+                .OnDelete(DeleteBehavior.NoAction).HasConstraintName("FK_EngagementChangeRequests_Users_Requester");
+
+            var portfolio = modelBuilder.Entity<EngagementPortfolioEntry>();
+            portfolio.ToTable("EngagementPortfolioEntries");
+            portfolio.HasIndex(p => p.ProgrammerId);
+            portfolio.HasOne(p => p.Engagement).WithMany().HasForeignKey(p => p.EngagementId)
+                .OnDelete(DeleteBehavior.Cascade).HasConstraintName("FK_EngagementPortfolioEntries_Engagements");
+            portfolio.HasOne<User>().WithMany().HasForeignKey(p => p.ProgrammerId)
+                .OnDelete(DeleteBehavior.NoAction).HasConstraintName("FK_EngagementPortfolioEntries_Users");
         }
     }
 }

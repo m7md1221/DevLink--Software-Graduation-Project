@@ -1,9 +1,11 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import '../../services/support_service.dart';
 import '../../services/session_manager.dart';
 import 'customer_support_messages_page.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class ContactSupportPage extends StatefulWidget {
   final int userId;
@@ -20,7 +22,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
   final _messageController = TextEditingController();
 
   bool _isSending = false;
-  String _userName = 'User';
+  final String _userName = 'User';
   String _userEmail = '';
   int _unreadRepliesCount = 0;
 
@@ -72,7 +74,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
         builder: (_) => CustomerSupportMessagesPage(userId: widget.userId),
       ),
     );
-    
+
     // أول ما نرجع من صفحة الرسائل، بنحدث العداد عشان لو اتقرت تختفي
     if (mounted) {
       _checkUnreadReplies();
@@ -115,7 +117,6 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
   }
 
   void _showSuccessDialog() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardColor = context.cs.surfaceContainerLowest;
     final textPrimary = context.cs.onSurface;
     final textSecondary = context.cs.onSurfaceVariant;
@@ -136,7 +137,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                 Container(
                   padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
                   decoration: BoxDecoration(
-                    color: context.dl.success.withOpacity(0.12),
+                    color: context.dl.success.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -147,7 +148,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                 ),
                 const SizedBox(height: DevLinkTokens.spaceLg),
                 Text(
-                  'Message Sent!',
+                  tr('Message Sent!'),
                   style: TextStyle(
                     fontSize: DevLinkTokens.fontTitleLarge,
                     fontWeight: FontWeight.w700,
@@ -156,7 +157,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                 ),
                 const SizedBox(height: DevLinkTokens.spaceSm),
                 Text(
-                  'We received your message and will get back to you soon.',
+                  tr('We received your message and will get back to you soon.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textSecondary, height: 1.5),
                 ),
@@ -173,9 +174,9 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                       ),
                     ),
-                    child: const Text(
-                      'Done',
-                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontLabel),
+                    child: Text(
+                      tr('Done'),
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: DevLinkTokens.fontLabel),
                     ),
                   ),
                 ),
@@ -205,13 +206,12 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
         elevation: DevLinkTokens.elevationNone,
         backgroundColor: context.cs.surfaceContainerLowest,
         automaticallyImplyLeading: false,
-        
         title: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(DevLinkTokens.spaceXs),
               decoration: BoxDecoration(
-                color: context.cs.surfaceContainerLowest.withOpacity(0.2),
+                color: context.cs.surfaceContainerLowest.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               ),
               child: Icon(
@@ -222,7 +222,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
             ),
             const SizedBox(width: DevLinkTokens.spaceSm),
             Text(
-              'Contact support',
+              tr('Contact support'),
               style: TextStyle(
                 color: context.cs.onSurface,
                 fontWeight: FontWeight.w700,
@@ -242,9 +242,9 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceMd, vertical: DevLinkTokens.spaceSm),
                   decoration: BoxDecoration(
-                    color: context.cs.surfaceContainerLowest.withOpacity(0.15),
+                    color: context.cs.surfaceContainerLowest.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                    border: Border.all(color: context.cs.surfaceContainerLowest.withOpacity(0.2)),
+                    border: Border.all(color: context.cs.surfaceContainerLowest.withValues(alpha: 0.2)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -279,7 +279,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                       ),
                       const SizedBox(width: DevLinkTokens.spaceXs),
                       Text(
-                        'Received messages',
+                        tr('Received messages'),
                         style: TextStyle(
                           color: context.cs.onSurface,
                           fontWeight: FontWeight.w700,
@@ -305,7 +305,8 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                 onRefresh: _checkUnreadReplies, // سحب للتحديث
                 child: ScrollConfiguration(
                   behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
-                  child: SingleChildScrollView(
+                  child: DLGridBackdrop(
+                      child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
                     padding: EdgeInsets.symmetric(
                       horizontal: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceLg,
@@ -319,14 +320,13 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                             color: cardColor,
                             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                             border: Border.all(color: borderColor, width: 1.2),
-                            
                           ),
                           child: Column(
                             children: [
                               Container(
                                 padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
                                 decoration: BoxDecoration(
-                                  color: context.cs.primary.withOpacity(0.12),
+                                  color: context.cs.primary.withValues(alpha: 0.12),
                                   shape: BoxShape.circle,
                                 ),
                                 child: Icon(
@@ -337,7 +337,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                               ),
                               const SizedBox(height: DevLinkTokens.spaceLg),
                               Text(
-                                'Contact support',
+                                tr('Contact support'),
                                 style: TextStyle(
                                   fontSize: DevLinkTokens.fontTitleLarge,
                                   fontWeight: FontWeight.w700,
@@ -346,7 +346,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                               ),
                               const SizedBox(height: DevLinkTokens.spaceXs),
                               Text(
-                                'We usually respond within 24 hours',
+                                tr('We usually respond within 24 hours'),
                                 style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textSecondary),
                               ),
                             ],
@@ -380,7 +380,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                                           Icon(Icons.check_circle_rounded, color: context.dl.success, size: DevLinkTokens.iconSm),
                                           const SizedBox(width: DevLinkTokens.spaceSm),
                                           Text(
-                                            'Your Account Info',
+                                            tr('Your Account Info'),
                                             style: TextStyle(
                                               fontSize: DevLinkTokens.fontMicro,
                                               fontWeight: FontWeight.w700,
@@ -410,7 +410,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                                 ),
                                 const SizedBox(height: DevLinkTokens.spaceLg),
                                 Text(
-                                  'Subject',
+                                  tr('Subject'),
                                   style: TextStyle(fontSize: DevLinkTokens.fontCaption, fontWeight: FontWeight.w700, color: textPrimary),
                                 ),
                                 const SizedBox(height: DevLinkTokens.spaceSm),
@@ -418,7 +418,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                                   controller: _subjectController,
                                   style: TextStyle(color: textPrimary, fontSize: DevLinkTokens.fontLabel),
                                   decoration: InputDecoration(
-                                    hintText: 'Brief subject of your issue',
+                                    hintText: tr('Brief subject of your issue'),
                                     hintStyle: TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontCaption),
                                     prefixIcon: Icon(Icons.subject_rounded, color: context.cs.primary, size: DevLinkTokens.iconMd),
                                     filled: true,
@@ -434,13 +434,13 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                                     ),
                                   ),
                                   validator: (v) {
-                                    if (v == null || v.trim().isEmpty) return 'Subject is required';
+                                    if (v == null || v.trim().isEmpty) return tr('Subject is required');
                                     return null;
                                   },
                                 ),
                                 const SizedBox(height: DevLinkTokens.spaceLg),
                                 Text(
-                                  'Message',
+                                  tr('Message'),
                                   style: TextStyle(fontSize: DevLinkTokens.fontCaption, fontWeight: FontWeight.w700, color: textPrimary),
                                 ),
                                 const SizedBox(height: DevLinkTokens.spaceSm),
@@ -449,10 +449,10 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                                   maxLines: 6,
                                   style: TextStyle(color: textPrimary, fontSize: DevLinkTokens.fontLabel),
                                   decoration: InputDecoration(
-                                    hintText: 'Describe your issue in detail...',
+                                    hintText: tr('Describe your issue in detail...'),
                                     hintStyle: TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontCaption),
                                     prefixIcon: Padding(
-                                      padding: EdgeInsets.only(bottom: DevLinkTokens.space3xl),
+                                      padding: const EdgeInsets.only(bottom: DevLinkTokens.space3xl),
                                       child: Icon(Icons.message_rounded, color: context.cs.primary, size: DevLinkTokens.iconMd),
                                     ),
                                     filled: true,
@@ -468,7 +468,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                                     ),
                                   ),
                                   validator: (v) {
-                                    if (v == null || v.trim().isEmpty) return 'Message is required';
+                                    if (v == null || v.trim().isEmpty) return tr('Message is required');
                                     if (v.trim().length < 10) return 'Please write at least 10 characters';
                                     return null;
                                   },
@@ -488,10 +488,11 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                                       ),
                                     ),
                                     icon: _isSending
-                                        ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: context.cs.onPrimary))
+                                        ? SizedBox(
+                                            width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: context.cs.onPrimary))
                                         : const Icon(Icons.send_rounded, size: DevLinkTokens.iconMd),
                                     label: Text(
-                                      _isSending ? 'SENDING...' : 'Send message',
+                                      _isSending ? 'SENDING...' : tr('Send message'),
                                       style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0),
                                     ),
                                   ),
@@ -503,7 +504,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                         const SizedBox(height: DevLinkTokens.space2xl),
                       ],
                     ),
-                  ),
+                  )),
                 ),
               ),
             ),
@@ -514,30 +515,11 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
   }
 
   Widget _buildBackgroundDecorations(bool isDark) {
-    return Positioned.fill(
+    return const Positioned.fill(
       child: IgnorePointer(
         child: Stack(
-          children: [
-            
-            
-            
-            
-            
-            
-            
-          ],
+          children: [],
         ),
-      ),
-    );
-  }
-
-  Widget _glowCircle(double size, Color color) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color,
       ),
     );
   }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'l10n/language.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_manager.dart';
 import 'pages/Common/account_suspended_page.dart';
@@ -19,6 +21,7 @@ bool _showingSuspended = false;
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await themeManager.loadTheme();
+  await languageManager.load();
   _wireSessionEvents();
   runApp(const DevLinkApp());
 }
@@ -80,16 +83,30 @@ class _DevLinkAppState extends State<DevLinkApp> {
   void initState() {
     super.initState();
     themeManager.addListener(_onThemeChanged);
+    languageManager.addListener(_onLanguageChanged);
   }
 
   @override
   void dispose() {
     themeManager.removeListener(_onThemeChanged);
+    languageManager.removeListener(_onLanguageChanged);
     super.dispose();
   }
 
   void _onThemeChanged() {
     if (mounted) setState(() {});
+  }
+
+  // Every screen builds its text with tr(), so every element is rebuilt; the navigation stack stays as it is.
+  void _onLanguageChanged() {
+    if (!mounted) return;
+    setState(() {});
+    void rebuild(Element element) {
+      element.markNeedsBuild();
+      element.visitChildren(rebuild);
+    }
+
+    (context as Element).visitChildren(rebuild);
   }
 
   @override
@@ -98,7 +115,16 @@ class _DevLinkAppState extends State<DevLinkApp> {
       behavior: const NoScrollbarBehavior(),
       child: MaterialApp(
         title: 'DevLink',
+        // A themed backdrop under every route, so the moment between two pages never flashes white.
+        builder: (context, child) => Directionality(
+          textDirection: languageManager.direction,
+          child: ColoredBox(color: Theme.of(context).colorScheme.surface, child: child),
+        ),
         debugShowCheckedModeBanner: false,
+        // Material's own labels (date picker, Paste, tooltips) follow the app language, not the browser's.
+        locale: Locale(languageManager.code),
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         navigatorKey: navigatorKey,
         scaffoldMessengerKey: scaffoldMessengerKey,
         theme: AppTheme.lightTheme,

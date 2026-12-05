@@ -28,18 +28,13 @@ namespace DevLink.Api.Tests
         };
     }
 
-    // Development + switch explicitly disabled + loopback client: the fallback is allowed (C1).
-    public class DevFallbackApiFactory : SessionApiFactory
+    // Development + loopback client + the removed M2 switch still set to "false": the most permissive setup the
+    // development fallback used to accept. Since M2.13 it must behave exactly like the enforced default.
+    public class SwitchOffApiFactory : SessionApiFactory
     {
         protected override string? Environment => "Development";
         protected override string RemoteIp => "127.0.0.1";
         protected override IDictionary<string, string?> ExtraSettings => new Dictionary<string, string?> { ["Auth:EnforceAuthorization"] = "false" };
-    }
-
-    // Same, but the client is not on loopback: refused.
-    public class DevFallbackRemoteApiFactory : DevFallbackApiFactory
-    {
-        protected override string RemoteIp => ClientIp;
     }
 
     // Development on loopback, but the switch is not set (the default): enforced.
@@ -142,73 +137,32 @@ namespace DevLink.Api.Tests
         }
     }
 
-    // ---------------- T-SW-07: development fallback for sign-up / reset without proof tokens (C1 case 2) ----------------
+    // ---------------- T-SW-07: sign-up / reset always need the proof token from verify-code (M2.13) ----------------
 
-    public class DevFallbackTests : IClassFixture<DevFallbackApiFactory>
+    public class SignupProofTests : IClassFixture<SwitchOffApiFactory>
     {
-        private readonly DevFallbackApiFactory _factory;
-        private readonly HttpClient _client;
+        private readonly SwitchOffApiFactory _factory;
 
-        public DevFallbackTests(DevFallbackApiFactory factory)
+        public SignupProofTests(SwitchOffApiFactory factory)
         {
             _factory = factory;
-            _client = factory.CreateClient();
         }
 
-        // Exactly the unchanged Flutter app's requests: the proof tokens are ignored.
-        internal static async Task<HttpStatusCode> UnchangedAppSignupAsync(HttpClient client, CapturingEmailSender emails, string email, string password)
+        // A verified email, then sign-up without the signupToken that verify-code returned.
+        internal static async Task<HttpResponseMessage> SignupWithoutProofAsync(HttpClient client, CapturingEmailSender emails, string email, string password)
         {
             await ApiTestHelpers.VerifyEmailAsync(client, emails, email);
-            return (await client.PostAsJsonAsync("/api/Auth/signup", new { email, password, userType = "Customer" })).StatusCode;
+            return await client.PostAsJsonAsync("/api/Auth/signup", new { email, password, userType = "Customer" });
         }
 
         [Fact]
-        public async Task T_SW_07_dev_fallback_lets_the_unchanged_app_sign_up_and_reset_and_logs_each_use()
-        {
-            var email = ApiTestHelpers.UniqueEmail("devflow");
-            Assert.Equal(HttpStatusCode.OK, await UnchangedAppSignupAsync(_client, _factory.Emails, email, "Kq7#mzpw-ok"));
-
-            await ApiTestHelpers.VerifyResetAsync(_client, _factory.Emails, email);
-            var reset = await _client.PostAsJsonAsync("/api/Auth/reset-password", new { email, newPassword = "Brand-New-Pass-42" });
-            Assert.Equal(HttpStatusCode.OK, reset.StatusCode);
-            Assert.Equal(HttpStatusCode.OK, (await SessionApiFactory.LoginAsync(_client, email, "Brand-New-Pass-42", "Customer")).StatusCode);
-
-            var logs = _factory.Logs.Entries.Where(e => e.Message.Contains("Auth.DevFallbackUsed")).Select(e => e.Message).ToList();
-            Assert.Contains(logs, m => m.Contains("SignupResetWithoutProof") && m.Contains("api/Auth/signup"));
-            Assert.Contains(logs, m => m.Contains("SignupResetWithoutProof") && m.Contains("api/Auth/reset-password"));
-            Assert.All(logs, m =>
-            {
-                Assert.DoesNotContain(email, m);
-                Assert.DoesNotContain("Brand-New-Pass-42", m);
-                Assert.DoesNotContain("127.0.0.1", m);
-            });
-        }
-
-        [Fact]
-        public async Task T_SW_07_dev_fallback_still_requires_a_verified_code()
-        {
-            var email = ApiTestHelpers.UniqueEmail("devflow-unverified");
-            var signup = await _client.PostAsJsonAsync("/api/Auth/signup", new { email, password = "Kq7#mzpw-ok", userType = "Customer" });
-            Assert.Equal("VERIFICATION_REQUIRED", await SessionApiFactory.ErrorCode(signup));
-        }
-    }
-
-    public class DevFallbackRemoteTests : IClassFixture<DevFallbackRemoteApiFactory>
-    {
-        private readonly DevFallbackRemoteApiFactory _factory;
-
-        public DevFallbackRemoteTests(DevFallbackRemoteApiFactory factory)
-        {
-            _factory = factory;
-        }
-
-        [Fact]
-        public async Task T_SW_07_dev_fallback_is_refused_for_a_non_loopback_client()
+        public async Task T_SW_07_signup_without_the_proof_token_is_refused_even_with_the_old_switch_off()
         {
             var client = _factory.CreateClient();
-            Assert.Equal(HttpStatusCode.BadRequest,
-                await DevFallbackTests.UnchangedAppSignupAsync(client, _factory.Emails, ApiTestHelpers.UniqueEmail("devflow-remote"), "Kq7#mzpw-ok"));
-            Assert.Contains(_factory.Logs.Entries, e => e.Message.Contains("Auth.DevFallbackRefused"));
+            var response = await SignupWithoutProofAsync(client, _factory.Emails, ApiTestHelpers.UniqueEmail("proof-switchoff"), "Kq7#mzpw-ok");
+
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            Assert.False(response.Headers.Contains("X-DevLink-Auth"));
         }
     }
 
@@ -222,12 +176,12 @@ namespace DevLink.Api.Tests
         }
 
         [Fact]
-        public async Task T_SW_07_dev_fallback_is_off_by_default_even_in_development_on_loopback()
+        public async Task T_SW_07_signup_without_the_proof_token_is_refused_in_development_on_loopback()
         {
             var client = _factory.CreateClient();
-            Assert.Equal(HttpStatusCode.BadRequest,
-                await DevFallbackTests.UnchangedAppSignupAsync(client, _factory.Emails, ApiTestHelpers.UniqueEmail("devflow-default"), "Kq7#mzpw-ok"));
-            Assert.DoesNotContain(_factory.Logs.Entries, e => e.Message.Contains("Auth.DevFallbackUsed"));
+            var response = await SignupProofTests.SignupWithoutProofAsync(client, _factory.Emails, ApiTestHelpers.UniqueEmail("proof-default"), "Kq7#mzpw-ok");
+
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         }
     }
 

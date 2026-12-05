@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
 import '../../theme/devlink_tokens.dart';
@@ -62,10 +63,10 @@ class DLSectionHeader extends StatelessWidget {
       child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Semantics(header: true, child: Text(title, style: context.tt.titleMedium)),
+            Semantics(header: true, child: Text(tr(title), style: context.tt.titleMedium)),
             if (subtitle != null) ...[
               const SizedBox(height: DevLinkTokens.spaceXs),
-              Text(subtitle!, style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
+              Text(tr(subtitle!), style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
             ],
           ]),
         ),
@@ -112,7 +113,7 @@ class DLAvatar extends StatelessWidget {
     );
     final url = imageUrl;
     return Semantics(
-      label: name == null ? null : 'Avatar of $name',
+      label: name == null ? null : trf('Avatar of {name}', {'name': name}),
       image: true,
       excludeSemantics: true,
       child: url == null || url.isEmpty
@@ -135,7 +136,7 @@ class DLAvatar extends StatelessWidget {
 class DLEmptyState extends StatelessWidget {
   final IconData icon;
   final String title;
-  final String message;
+  final String? message;
   final String? actionLabel;
   final VoidCallback? onAction;
 
@@ -143,7 +144,7 @@ class DLEmptyState extends StatelessWidget {
     super.key,
     required this.icon,
     required this.title,
-    required this.message,
+    this.message,
     this.actionLabel,
     this.onAction,
   });
@@ -161,9 +162,11 @@ class DLEmptyState extends StatelessWidget {
       child: Column(children: [
         Icon(icon, size: DevLinkTokens.iconXl, color: context.cs.onSurfaceVariant),
         const SizedBox(height: DevLinkTokens.spaceMd),
-        Semantics(header: true, child: Text(title, textAlign: TextAlign.center, style: context.tt.titleMedium)),
-        const SizedBox(height: DevLinkTokens.spaceXs),
-        Text(message, textAlign: TextAlign.center, style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
+        Semantics(header: true, child: Text(tr(title), textAlign: TextAlign.center, style: context.tt.titleMedium)),
+        if (message != null) ...[
+          const SizedBox(height: DevLinkTokens.spaceXs),
+          Text(message!, textAlign: TextAlign.center, style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
+        ],
         if (actionLabel != null && onAction != null) ...[
           const SizedBox(height: DevLinkTokens.spaceLg),
           OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
@@ -197,7 +200,7 @@ class DLErrorState extends StatelessWidget {
           const SizedBox(height: DevLinkTokens.spaceMd),
           Text(message, textAlign: TextAlign.center, style: context.tt.bodyLarge),
           const SizedBox(height: DevLinkTokens.spaceLg),
-          OutlinedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded), label: const Text('Try again')),
+          OutlinedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded), label: Text(tr('Try again'))),
         ]),
       ),
     );
@@ -216,8 +219,7 @@ class DLSkeletonList extends StatefulWidget {
 }
 
 class _DLSkeletonListState extends State<DLSkeletonList> with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))
-    ..repeat(reverse: true);
+  late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat(reverse: true);
 
   @override
   void dispose() {
@@ -250,15 +252,19 @@ class _DLSkeletonListState extends State<DLSkeletonList> with SingleTickerProvid
             border: Border.all(color: context.cs.outlineVariant),
             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-            bar(0.6, 12),
-            const SizedBox(height: DevLinkTokens.spaceSm),
-            bar(0.35, 10),
-          ]),
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                bar(0.6, 12),
+                const SizedBox(height: DevLinkTokens.spaceSm),
+                bar(0.35, 10),
+              ]),
         ),
     ]);
     return Semantics(
-      label: 'Loading',
+      label: tr('Loading'),
       liveRegion: true,
       child: still ? rows : FadeTransition(opacity: Tween(begin: 0.55, end: 1.0).animate(_pulse), child: rows),
     );
@@ -280,7 +286,7 @@ Future<bool> showDLConfirm(
       title: Text(title),
       content: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: Text(message)),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(cancelLabel)),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr(cancelLabel))),
         FilledButton(
           style: destructive ? DLButtonStyles.dangerFilled(context) : null,
           onPressed: () => Navigator.pop(context, true),

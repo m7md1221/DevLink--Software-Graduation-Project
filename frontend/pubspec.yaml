@@ -9,6 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   cupertino_icons: ^1.0.6
   http: ^1.2.0
   http_parser: ^4.0.2
@@ -62,3 +64,9 @@ flutter:
           weight: 600
         - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
           weight: 700
+    # The web engine fetches Roboto from fonts.gstatic.com as its default font unless the app
+    # bundles a family with that name (KI-70). Copied from the Flutter SDK's material_fonts,
+    # Apache License 2.0 (assets/fonts/Roboto-LICENSE.txt). The UI itself uses Plex.
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf

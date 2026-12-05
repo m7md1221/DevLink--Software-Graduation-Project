@@ -1,17 +1,20 @@
+import '../../l10n/language.dart';
 import 'package:devlink/main.dart';
 import 'package:flutter/material.dart';
 import '../../services/media_url.dart';
 import '../../models/post_model.dart';
 import '../../services/post_service.dart';
 import '../../services/engagement_service.dart';
+import '../../widgets/dl/portfolio_widgets.dart';
+import '../../widgets/dl/review_widgets.dart';
 import '../../widgets/dl/engagement_widgets.dart';
-import '../../theme/theme_manager.dart';
 import '../../widgets/theme_toggle.dart';
 import 'widgets/post_card.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_components.dart';
 import '../../widgets/dl/dl_widgets.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class UserProfilePage extends StatefulWidget {
   final int userId;
@@ -36,6 +39,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
   List<PostModel> _posts = [];
   List<UserSearchResult> _suggestedPeople = [];
   List<Map<String, dynamic>> _completed = [];
+  List<Map<String, dynamic>> _portfolio = [];
   bool _isLoading = true;
 
   @override
@@ -51,13 +55,14 @@ class _UserProfilePageState extends State<UserProfilePage> {
       userId: widget.userId,
       currentUserId: widget.currentUserId,
     );
-    
+
     final people = await PostService.searchUsers(query: 'a');
-    final completed = profile?.userType == 'Programmer' ? await EngagementService.completedFor(widget.userId) : <Map<String, dynamic>>[];
+    final record = profile?.userType == 'Programmer' ? await EngagementService.recordFor(widget.userId) : null;
 
     if (!mounted) return;
     setState(() {
-      _completed = completed;
+      _completed = record?.completed ?? [];
+      _portfolio = record?.portfolio ?? [];
       _profile = profile;
       _posts = posts;
       _suggestedPeople = people.where((p) => p.userId != widget.userId).take(4).toList();
@@ -82,12 +87,13 @@ class _UserProfilePageState extends State<UserProfilePage> {
       appBar: AppBar(
         backgroundColor: cardColor,
         elevation: DevLinkTokens.elevationNone,
-        leading: IconButton(tooltip: 'Back', 
+        leading: IconButton(
+          tooltip: tr('Back'),
           onPressed: () => Navigator.pop(context),
           icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
         ),
         title: Text(
-          'Profile',
+          tr('Profile'),
           style: TextStyle(
             color: textPrimary,
             fontWeight: FontWeight.w700,
@@ -106,14 +112,14 @@ class _UserProfilePageState extends State<UserProfilePage> {
           : _profile == null
               ? Center(
                   child: Text(
-                    'Profile not found',
+                    tr('Profile not found'),
                     style: TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontBodySmall),
                   ),
                 )
               : LayoutBuilder(
                   builder: (context, constraints) {
                     final isDesktop = constraints.maxWidth > 1100;
-                    
+
                     if (!isDesktop) {
                       // 🟢 الموبايل والتابلت (عمود واحد)
                       return _buildMainContent(isDark, cardColor, textPrimary, textSecondary, borderColor, accent);
@@ -127,7 +133,8 @@ class _UserProfilePageState extends State<UserProfilePage> {
                         SizedBox(
                           width: 280,
                           child: SingleChildScrollView(
-                            padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceSm, DevLinkTokens.space3xl),
+                            padding: const EdgeInsetsDirectional.fromSTEB(
+                                DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceSm, DevLinkTokens.space3xl),
                             child: _buildLeftSidebar(cardColor, textPrimary, textSecondary, borderColor, accent),
                           ),
                         ),
@@ -142,11 +149,12 @@ class _UserProfilePageState extends State<UserProfilePage> {
                           ),
                         ),
 
-                        // يمين: Suggested People & Communities
+                        // Right: suggested people
                         SizedBox(
                           width: 280,
                           child: SingleChildScrollView(
-                            padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceSm, DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.space3xl),
+                            padding: const EdgeInsetsDirectional.fromSTEB(
+                                DevLinkTokens.spaceSm, DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.space3xl),
                             child: _buildRightSidebar(cardColor, textPrimary, textSecondary, borderColor, accent),
                           ),
                         ),
@@ -164,7 +172,8 @@ class _UserProfilePageState extends State<UserProfilePage> {
     return RefreshIndicator(
       color: accent,
       onRefresh: _load,
-      child: CustomScrollView(
+      child: DLGridBackdrop(
+          child: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
             child: Column(
@@ -180,6 +189,27 @@ class _UserProfilePageState extends State<UserProfilePage> {
                   padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg),
                   child: _buildLocationRow(cardColor, textPrimary, textSecondary, borderColor),
                 ),
+                if (_profile!.userType != 'Admin') ...[
+                  const SizedBox(height: DevLinkTokens.spaceLg),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg),
+                    child: DLProfileReviews(reviews: _profile!.reviews),
+                  ),
+                ],
+                if (widget.userId == widget.currentUserId) ...[
+                  const SizedBox(height: DevLinkTokens.spaceLg),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg),
+                    child: DLSettingsCard(themeManager: themeManager),
+                  ),
+                ],
+                if (_portfolio.isNotEmpty) ...[
+                  const SizedBox(height: DevLinkTokens.spaceLg),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg),
+                    child: DLPortfolio(entries: _portfolio),
+                  ),
+                ],
                 if (_completed.isNotEmpty) ...[
                   const SizedBox(height: DevLinkTokens.spaceLg),
                   Padding(
@@ -192,9 +222,12 @@ class _UserProfilePageState extends State<UserProfilePage> {
                   padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg),
                   child: Row(
                     children: [
-                      Container(width: 4, height: 18, decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(DevLinkTokens.radiusXs))),
+                      Container(
+                          width: 4,
+                          height: 18,
+                          decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(DevLinkTokens.radiusXs))),
                       const SizedBox(width: DevLinkTokens.spaceSm),
-                      Text('Posts', style: TextStyle(fontSize: DevLinkTokens.fontTitle, fontWeight: FontWeight.w700, color: textPrimary)),
+                      Text(tr('Posts'), style: TextStyle(fontSize: DevLinkTokens.fontTitle, fontWeight: FontWeight.w700, color: textPrimary)),
                     ],
                   ),
                 ),
@@ -206,16 +239,10 @@ class _UserProfilePageState extends State<UserProfilePage> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg),
-                child: Container(
-                  padding: const EdgeInsets.all(DevLinkTokens.space2xl),
-                  decoration: BoxDecoration(color: cardColor, borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd), border: Border.all(color: borderColor, width: 1.2)),
-                  child: Column(
-                    children: [
-                      Icon(Icons.article_outlined, size: DevLinkTokens.iconHero, color: textSecondary.withOpacity(0.4)),
-                      const SizedBox(height: DevLinkTokens.spaceMd),
-                      Text('No posts yet', style: TextStyle(fontSize: DevLinkTokens.fontBody, fontWeight: FontWeight.w700, color: textSecondary)),
-                    ],
-                  ),
+                child: DLEmptyState(
+                  icon: Icons.article_outlined,
+                  title: tr('No posts yet'),
+                  message: tr('Projects and posts this person shares appear here.'),
                 ),
               ),
             )
@@ -235,7 +262,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
               ),
             ),
         ],
-      ),
+      )),
     );
   }
 
@@ -243,11 +270,12 @@ class _UserProfilePageState extends State<UserProfilePage> {
   Widget _buildCompleted(Color cardColor, Color textPrimary, Color textSecondary, Color borderColor, Color accent) {
     return Container(
       padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
-      decoration: BoxDecoration(color: cardColor, borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd), border: Border.all(color: borderColor, width: 1.2)),
+      decoration: BoxDecoration(
+          color: cardColor, borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd), border: Border.all(color: borderColor, width: 1.2)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Completed engagements', style: TextStyle(fontSize: DevLinkTokens.fontBody, fontWeight: FontWeight.w700, color: textPrimary)),
+          Text(tr('Completed engagements'), style: TextStyle(fontSize: DevLinkTokens.fontBody, fontWeight: FontWeight.w700, color: textPrimary)),
           const SizedBox(height: DevLinkTokens.spaceSm),
           for (final c in _completed)
             Padding(
@@ -261,7 +289,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(c['projectTitle'] ?? '', style: TextStyle(fontWeight: FontWeight.w700, color: textPrimary)),
-                        Text('Completed ${formatWhen(c['completedAt'] as String?, withTime: false)}',
+                        Text(trf('Completed {date}', {'date': formatWhen(c['completedAt'] as String?, withTime: false)}),
                             style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary)),
                       ],
                     ),
@@ -296,21 +324,19 @@ class _UserProfilePageState extends State<UserProfilePage> {
                 children: [
                   Icon(Icons.info_outline_rounded, size: DevLinkTokens.iconSm, color: accent),
                   const SizedBox(width: DevLinkTokens.spaceSm),
-                  Text('About', style: TextStyle(fontSize: DevLinkTokens.fontBodySmall, fontWeight: FontWeight.w700, color: textPrimary)),
+                  Text(tr('About'), style: TextStyle(fontSize: DevLinkTokens.fontBodySmall, fontWeight: FontWeight.w700, color: textPrimary)),
                 ],
               ),
               const SizedBox(height: DevLinkTokens.spaceMd),
               Text(
-                _profile?.userType == 'Programmer' 
-                    ? 'Passionate programmer specializing in ${_profile?.specialty ?? "software development"}. Always eager to learn and build great things.'
-                    : 'Active member on DevLink. Looking for talented programmers to bring ideas to life.',
+                _profile?.userType == 'Programmer'
+                    ? trf('Passionate programmer specializing in {field}. Always eager to learn and build great things.', {'field': _profile?.specialty ?? tr('software development')})
+                    : tr('Active member on DevLink. Looking for talented programmers to bring ideas to life.'),
                 style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textSecondary, height: 1.6),
               ),
               const SizedBox(height: DevLinkTokens.spaceMd),
-              if (_profile?.university != null)
-                _aboutRow(Icons.school_rounded, 'Studied at ${_profile!.university!}', textPrimary),
-              if (_profile?.linkedInUrl != null && _profile!.linkedInUrl!.isNotEmpty)
-                _aboutRow(Icons.link_rounded, 'LinkedIn Profile', textPrimary),
+              if (_profile?.university != null) _aboutRow(Icons.school_rounded, trf('Studied at {place}', {'place': _profile!.university!}), textPrimary),
+              if (_profile?.linkedInUrl != null && _profile!.linkedInUrl!.isNotEmpty) _aboutRow(Icons.link_rounded, 'LinkedIn Profile', textPrimary),
             ],
           ),
         ),
@@ -353,39 +379,14 @@ class _UserProfilePageState extends State<UserProfilePage> {
                 children: [
                   Icon(Icons.people_alt_rounded, size: DevLinkTokens.iconSm, color: context.cs.primary),
                   const SizedBox(width: DevLinkTokens.spaceSm),
-                  Text('People you may know', style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: textPrimary)),
+                  Text(tr('People you may know'), style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: textPrimary)),
                 ],
               ),
               const SizedBox(height: DevLinkTokens.spaceMd),
               if (_suggestedPeople.isEmpty)
-                Text('No suggestions', style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary))
+                Text(tr('No suggestions'), style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary))
               else
                 ..._suggestedPeople.map((p) => _personTile(p, textPrimary, textSecondary)),
-            ],
-          ),
-        ),
-        const SizedBox(height: DevLinkTokens.spaceLg),
-        Container(
-          padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
-          decoration: BoxDecoration(
-            color: cardColor,
-            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-            border: Border.all(color: borderColor, width: 1.2),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(Icons.groups_rounded, size: DevLinkTokens.iconSm, color: context.dl.warning),
-                  const SizedBox(width: DevLinkTokens.spaceSm),
-                  Text('Communities', style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: textPrimary)),
-                ],
-              ),
-              const SizedBox(height: DevLinkTokens.spaceMd),
-              _communityTile('Flutter Devs', '12K members', context.dl.success, textPrimary, textSecondary),
-              _communityTile('.NET Community', '8K members', context.cs.primary, textPrimary, textSecondary),
-              _communityTile('UI/UX Design', '5K members', context.dl.warning, textPrimary, textSecondary),
             ],
           ),
         ),
@@ -401,12 +402,13 @@ class _UserProfilePageState extends State<UserProfilePage> {
       child: Row(
         children: [
           Container(
-            width: 36, height: 36,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: color.withOpacity(0.12)),
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: color.withValues(alpha: 0.12)),
             child: ClipOval(
-              child: p.hasImage 
-                ? Image.network(MediaUrl.resolve(p.avatarUrl), fit: BoxFit.cover)
-                : Icon(isProg ? Icons.code_rounded : Icons.person_rounded, size: DevLinkTokens.iconSm, color: color),
+              child: p.hasImage
+                  ? Image.network(MediaUrl.resolve(p.avatarUrl), fit: BoxFit.cover)
+                  : Icon(isProg ? Icons.code_rounded : Icons.person_rounded, size: DevLinkTokens.iconSm, color: color),
             ),
           ),
           const SizedBox(width: DevLinkTokens.spaceSm),
@@ -414,33 +416,11 @@ class _UserProfilePageState extends State<UserProfilePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(p.nickname, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700, color: textPrimary)),
-                Text(p.userType, style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _communityTile(String title, String members, Color color, Color textPrimary, Color textSecondary) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceMd),
-      child: Row(
-        children: [
-          Container(
-            width: 36, height: 36,
-            decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
-            child: Icon(Icons.groups_rounded, size: DevLinkTokens.iconSm, color: color),
-          ),
-          const SizedBox(width: DevLinkTokens.spaceSm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700, color: textPrimary)),
-                Text(members, style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary)),
+                Text(p.nickname,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700, color: textPrimary)),
+                Text(tr(p.userType), style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary)),
               ],
             ),
           ),
@@ -454,14 +434,13 @@ class _UserProfilePageState extends State<UserProfilePage> {
   // ============================================================
   Widget _buildHeader(bool isDark, Color cardColor, Color textPrimary, Color textSecondary, Color borderColor, Color accent) {
     final isMobile = MediaQuery.of(context).size.width < 600;
-    
+
     return Container(
       margin: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, 0),
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
         border: Border.all(color: borderColor, width: 1.2),
-        
       ),
       child: Column(
         children: [
@@ -473,7 +452,8 @@ class _UserProfilePageState extends State<UserProfilePage> {
             ),
           ),
           Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(isMobile ? DevLinkTokens.spaceLg : DevLinkTokens.spaceXl, 0, isMobile ? DevLinkTokens.spaceLg : DevLinkTokens.spaceXl, isMobile ? DevLinkTokens.spaceLg : DevLinkTokens.spaceXl),
+            padding: EdgeInsetsDirectional.fromSTEB(isMobile ? DevLinkTokens.spaceLg : DevLinkTokens.spaceXl, 0,
+                isMobile ? DevLinkTokens.spaceLg : DevLinkTokens.spaceXl, isMobile ? DevLinkTokens.spaceLg : DevLinkTokens.spaceXl),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -516,9 +496,9 @@ class _UserProfilePageState extends State<UserProfilePage> {
                           ),
                           if (_profile!.isVerified == true) ...[
                             const SizedBox(width: DevLinkTokens.spaceSm),
-                            const Tooltip(
-                              message: 'Identity and selected evidence reviewed by DevLink admins — not a skills guarantee',
-                              child: DLStatusChip(label: 'Verified', icon: Icons.verified_outlined, kind: DLChipKind.info),
+                            Tooltip(
+                              message: tr('Identity and selected evidence reviewed by DevLink admins — not a skills guarantee'),
+                              child: DLStatusChip(label: tr('Verified'), icon: Icons.verified_outlined, kind: DLChipKind.info),
                             ),
                           ],
                         ],
@@ -532,7 +512,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                       ),
                       const SizedBox(height: DevLinkTokens.spaceSm),
                       DLStatusChip(
-                        label: _profile!.userType,
+                        label: tr(_profile!.userType),
                         icon: _profile!.userType == 'Programmer' ? Icons.code_rounded : Icons.person_outline_rounded,
                         kind: DLChipKind.neutral,
                       ),
@@ -553,13 +533,14 @@ class _UserProfilePageState extends State<UserProfilePage> {
   Widget _buildStatsRow(Color cardColor, Color textPrimary, Color textSecondary, Color borderColor, Color accent) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: DevLinkTokens.spaceLg, horizontal: DevLinkTokens.spaceLg),
-      decoration: BoxDecoration(color: cardColor, borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd), border: Border.all(color: borderColor, width: 1.2)),
+      decoration: BoxDecoration(
+          color: cardColor, borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd), border: Border.all(color: borderColor, width: 1.2)),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          _statItem(Icons.article_rounded, '${_profile!.postCount}', 'Posts', accent, textPrimary, textSecondary),
+          _statItem(Icons.article_rounded, '${_profile!.postCount}', tr('Posts'), accent, textPrimary, textSecondary),
           Container(width: 1, height: 40, color: borderColor),
-          _statItem(Icons.work_rounded, _profile!.specialty ?? '-', 'Specialty', context.dl.warning, textPrimary, textSecondary),
+          _statItem(Icons.work_rounded, _profile!.specialty ?? '-', tr('Specialty'), context.dl.warning, textPrimary, textSecondary),
         ],
       ),
     );
@@ -570,9 +551,12 @@ class _UserProfilePageState extends State<UserProfilePage> {
       children: [
         Icon(icon, color: color, size: DevLinkTokens.iconMd),
         const SizedBox(height: DevLinkTokens.spaceXs),
-        Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: textPrimary)),
+        Text(value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: textPrimary)),
         const SizedBox(height: DevLinkTokens.space2xs),
-        Text(label, style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary, fontWeight: FontWeight.w600)),
+        Text(tr(label), style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary, fontWeight: FontWeight.w600)),
       ],
     );
   }
@@ -580,12 +564,14 @@ class _UserProfilePageState extends State<UserProfilePage> {
   Widget _buildLocationRow(Color cardColor, Color textPrimary, Color textSecondary, Color borderColor) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: DevLinkTokens.spaceMd, horizontal: DevLinkTokens.spaceLg),
-      decoration: BoxDecoration(color: cardColor, borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd), border: Border.all(color: borderColor, width: 1.2)),
+      decoration: BoxDecoration(
+          color: cardColor, borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd), border: Border.all(color: borderColor, width: 1.2)),
       child: Row(
         children: [
           Icon(Icons.location_on_rounded, size: DevLinkTokens.iconSm, color: textSecondary),
           const SizedBox(width: DevLinkTokens.spaceSm),
-          Text('${_profile!.city ?? 'Unknown'}, ${_profile!.country ?? 'Unknown'}', style: TextStyle(fontSize: DevLinkTokens.fontCaption, fontWeight: FontWeight.w600, color: textPrimary)),
+          Text('${_profile!.city ?? tr('Unknown')}, ${_profile!.country ?? tr('Unknown')}',
+              style: TextStyle(fontSize: DevLinkTokens.fontCaption, fontWeight: FontWeight.w600, color: textPrimary)),
         ],
       ),
     );

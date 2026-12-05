@@ -1,10 +1,11 @@
+import '../../l10n/language.dart';
 import 'package:devlink/main.dart';
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
-import '../../theme/theme_manager.dart';
 import '../../widgets/theme_toggle.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class AdminUserFormPage extends StatefulWidget {
   final Map<String, dynamic>? user;
@@ -15,8 +16,7 @@ class AdminUserFormPage extends StatefulWidget {
   State<AdminUserFormPage> createState() => _AdminUserFormPageState();
 }
 
-class _AdminUserFormPageState extends State<AdminUserFormPage>
-    with SingleTickerProviderStateMixin {
+class _AdminUserFormPageState extends State<AdminUserFormPage> with SingleTickerProviderStateMixin {
   Color get primary => context.cs.primary;
   Color get primaryDark => context.cs.primary;
 
@@ -110,9 +110,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
       result = await ApiService.updateUser(
         id: widget.user!['id'],
         email: _emailController.text.trim(),
-        password: _passwordController.text.trim().isEmpty
-            ? null
-            : _passwordController.text.trim(),
+        password: _passwordController.text.trim().isEmpty ? null : _passwordController.text.trim(),
         userType: _selectedType,
       );
     } else {
@@ -160,8 +158,8 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
           Container(
             width: double.infinity,
             height: double.infinity,
-            decoration: BoxDecoration(color: context.cs.surface, 
-              
+            decoration: BoxDecoration(
+              color: context.cs.surface,
             ),
           ),
 
@@ -174,7 +172,8 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
                 return Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: maxWidth),
-                    child: SingleChildScrollView(
+                    child: DLGridBackdrop(
+                        child: SingleChildScrollView(
                       padding: EdgeInsets.symmetric(
                         horizontal: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceLg,
                         vertical: isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceMd,
@@ -245,7 +244,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
                           ],
                         ),
                       ),
-                    ),
+                    )),
                   ),
                 );
               },
@@ -273,7 +272,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
           color: cardColor,
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           elevation: isDark ? 0 : 2,
-          shadowColor: primary.withOpacity(0.2),
+          shadowColor: primary.withValues(alpha: 0.2),
           child: InkWell(
             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             onTap: () => Navigator.pop(context),
@@ -304,7 +303,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
               Row(
                 children: [
                   Text(
-                    isEditing ? 'Edit User' : 'Add New User',
+                    isEditing ? tr('Edit User') : tr('Add New User'),
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontTitleLarge,
                       fontWeight: FontWeight.w700,
@@ -316,7 +315,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
                   Container(
                     padding: const EdgeInsets.all(DevLinkTokens.spaceXs),
                     decoration: BoxDecoration(
-                      color: primary.withOpacity(0.15),
+                      color: primary.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                     ),
                     child: Icon(
@@ -329,9 +328,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
               ),
               const SizedBox(height: DevLinkTokens.space2xs),
               Text(
-                isEditing
-                    ? 'Update user information'
-                    : 'Create a new user account',
+                isEditing ? tr('Update user information') : tr('Create a new user account'),
                 style: TextStyle(
                   fontSize: DevLinkTokens.fontMicro,
                   color: textSecondary,
@@ -364,14 +361,13 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-        
       ),
       child: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildLabel('Email', isDark),
+            _buildLabel(tr('Email'), isDark),
             const SizedBox(height: DevLinkTokens.spaceSm),
             TextFormField(
               controller: _emailController,
@@ -383,27 +379,24 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
                 color: context.cs.onSurface,
               ),
               decoration: _inputDecoration(
-                hint: 'user@example.com',
+                hint: tr('user@example.com'),
                 icon: Icons.mail_outline_rounded,
                 isDark: isDark,
               ),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) {
-                  return 'Email is required';
+                  return tr('Email is required');
                 }
                 final ok = RegExp(
                   r'^[\w\.\-]+@([\w\-]+\.)+[a-zA-Z]{2,}$',
                 ).hasMatch(v.trim());
-                if (!ok) return 'Enter a valid email';
+                if (!ok) return tr('Enter a valid email');
                 return null;
               },
             ),
             const SizedBox(height: DevLinkTokens.spaceLg),
-
             _buildLabel(
-              isEditing
-                  ? 'Password (leave empty to keep current)'
-                  : 'Password',
+              isEditing ? 'Password (leave empty to keep current)' : tr('Password'),
               isDark,
             ),
             const SizedBox(height: DevLinkTokens.spaceSm),
@@ -417,16 +410,13 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
                 color: context.cs.onSurface,
               ),
               decoration: _inputDecoration(
-                hint: isEditing
-                    ? 'New password (optional)'
-                    : 'At least 8 characters',
+                hint: isEditing ? 'New password (optional)' : 'At least 8 characters',
                 icon: Icons.lock_outline_rounded,
                 isDark: isDark,
-                suffix: IconButton(tooltip: _obscurePassword ? 'Show password' : 'Hide password', 
+                suffix: IconButton(
+                  tooltip: _obscurePassword ? tr('Show password') : tr('Hide password'),
                   icon: Icon(
-                    _obscurePassword
-                        ? Icons.visibility_off_rounded
-                        : Icons.visibility_rounded,
+                    _obscurePassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
                     color: textSecondary,
                     size: 20,
                   ),
@@ -443,7 +433,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
                   return null;
                 }
                 if (v == null || v.isEmpty) {
-                  return 'Password is required';
+                  return tr('Password is required');
                 }
                 if (v.length < 8) {
                   return 'At least 8 characters';
@@ -452,8 +442,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
               },
             ),
             const SizedBox(height: DevLinkTokens.spaceXl),
-
-            _buildLabel('User type', isDark),
+            _buildLabel(tr('User type'), isDark),
             const SizedBox(height: DevLinkTokens.spaceMd),
             Row(
               children: [
@@ -505,9 +494,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(vertical: DevLinkTokens.spaceLg),
         decoration: BoxDecoration(
-          color: selected
-              ? color.withOpacity(isDark ? 0.20 : 0.10)
-              : (context.cs.surface),
+          color: selected ? color.withValues(alpha: isDark ? 0.20 : 0.10) : (context.cs.surface),
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           border: Border.all(
             color: selected ? color : borderColor,
@@ -544,10 +531,9 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
       width: double.infinity,
       height: 58,
       child: Container(
-        decoration: BoxDecoration(color: context.cs.primary, 
+        decoration: BoxDecoration(
+          color: context.cs.primary,
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-          
-          
         ),
         child: ElevatedButton(
           onPressed: _isLoading ? null : _save,
@@ -573,14 +559,12 @@ class _AdminUserFormPageState extends State<AdminUserFormPage>
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
-                      isEditing
-                          ? Icons.save_rounded
-                          : Icons.add_circle_rounded,
+                      isEditing ? Icons.save_rounded : Icons.add_circle_rounded,
                       size: DevLinkTokens.iconMd,
                     ),
                     const SizedBox(width: DevLinkTokens.spaceSm),
                     Text(
-                      isEditing ? 'Save changes' : 'Create user',
+                      isEditing ? tr('Save changes') : tr('Create user'),
                       style: const TextStyle(
                         fontSize: DevLinkTokens.fontLabel,
                         fontWeight: FontWeight.w700,

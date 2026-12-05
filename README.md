@@ -125,7 +125,15 @@ flutter pub get --enforce-lockfile   # Flutter 3.47.x; fails instead of rewritin
 flutter run -d chrome --web-port 5200 --web-hostname localhost   # or -d edge; the port must match Cors:AllowedOrigins
 ```
 
-The Flutter app sends no access token until M2.12, so with the API's default settings it can only sign in. For local use, start the API with `Auth__EnforceAuthorization=false` (Development and loopback only; every use is logged). Never set it anywhere else.
+For a build that runs without internet access (the demo), bundle CanvasKit instead of loading it from Google's CDN:
+
+```powershell
+flutter build web --no-web-resources-cdn   # then serve frontend/build/web on http://localhost:5200
+```
+
+All fonts are bundled (IBM Plex, plus Roboto so the engine does not fetch it). Only "Sign in with Google" needs the internet.
+
+The app signs in and sends its access token on every request; the API always enforces authorization (the old `Auth:EnforceAuthorization` switch and its development fallback were removed in M2.13, so setting it has no effect).
 The web app calls the API at `http://localhost:5133` (Android emulator: `10.0.2.2:5133`, see `lib/api_config.dart`).
 Open it as `http://localhost:5200`, not by `127.0.0.1` or a LAN IP: other origins are rejected by CORS, and from M2
 sign-in also needs a secure context (`localhost` or HTTPS).

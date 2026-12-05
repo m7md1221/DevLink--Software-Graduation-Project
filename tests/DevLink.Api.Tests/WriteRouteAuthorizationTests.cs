@@ -14,8 +14,8 @@ namespace DevLink.Api.Tests
     //   T-7B-01  enforced: anonymous 401; other user / wrong role refused
     //   T-7B-02  enforced: the rightful caller succeeds
     //   T-7B-03  enforced: the admin outcome of each route
-    //   T-7B-04  fallback: tokenless acts with the client id and is logged once; tokens stay enforced
-    //   T-7B-05  fallback refused for a non-loopback client / when the switch is not set
+    //   T-7B-04  (removed in M2.13 with the development fallback)
+    //   T-7B-05  tokenless refused, also with the old switch set to false and when it is not set
     //   T-7B-1x  spoofing and business rules
     // ============================================================
     public sealed record WriteScenario(
@@ -563,132 +563,18 @@ namespace DevLink.Api.Tests
         }
     }
 
-    public class WriteRouteFallbackTests : IClassFixture<DevFallbackApiFactory>
+    public class WriteRouteSwitchOffTests : IClassFixture<SwitchOffApiFactory>
     {
-        private readonly DevFallbackApiFactory _factory;
-        private readonly HttpClient _client;
+        private readonly SwitchOffApiFactory _factory;
 
-        public WriteRouteFallbackTests(DevFallbackApiFactory factory)
-        {
-            _factory = factory;
-            _client = factory.CreateClient();
-        }
-
-        [Theory]
-        [MemberData(nameof(WriteRoutes.Names), MemberType = typeof(WriteRoutes))]
-        public async Task T_7B_04_tokenless_acts_with_the_client_id_and_is_logged_tokens_stay_enforced(string name)
-        {
-            var route = WriteRoutes.Get(name);
-            var s = await WriteRoutes.ScenarioAsync(_factory, _client);
-
-            // A token is present → fully enforced, never the fallback.
-            foreach (var caller in route.Refused(s))
-            {
-                Assert.Equal(HttpStatusCode.Forbidden, (await WriteRoutes.SendAsync(_client, route.Build(s), caller.Token)).StatusCode);
-            }
-
-            Assert.Equal(HttpStatusCode.Unauthorized, (await WriteRoutes.SendAsync(_client, route.Build(s), "not-a-valid-token")).StatusCode);
-
-            var marker = $"Auth.DevFallbackUsed {route.FallbackCase}";
-            var before = _factory.Logs.Entries.Count(e => e.Message.Contains(marker));
-
-            var tokenless = await WriteRoutes.SendAsync(_client, route.Build(s), null);
-
-            Assert.Equal(HttpStatusCode.OK, tokenless.StatusCode);
-            var logs = _factory.Logs.Entries.Where(e => e.Message.Contains("Auth.DevFallbackUsed")).ToList();
-            Assert.True(logs.Count(e => e.Message.Contains(marker)) > before);
-            // Case and route template only: no ids, emails or query strings.
-            Assert.All(logs, e =>
-            {
-                Assert.DoesNotContain(route.Actor(s).Email, e.Message);
-                Assert.DoesNotContain("?", e.Message);
-                Assert.DoesNotContain($"/{route.Actor(s).Id}", e.Message);
-            });
-        }
-
-        [Fact]
-        public async Task T_D11_03_fallback_apply_to_a_programmer_owned_post_is_refused()
-        {
-            var s = await WriteRoutes.ScenarioAsync(_factory, _client);
-            var (postId, _) = await ProgrammerOwnedPost.CreateAsync(_factory, s);
-
-            var response = await WriteRoutes.SendAsync(_client, WriteRoutes.Json(HttpMethod.Post, $"/api/Posts/{postId}/apply",
-                new { programmerId = s.FreshProgrammer.Id, proposal = "I can build it" }), null);
-
-            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-            Assert.Contains("not open for applications", await response.Content.ReadAsStringAsync());
-        }
-
-        [Fact]
-        public async Task T_D11_04_fallback_a_programmer_post_owner_cannot_accept_the_customer_owner_can()
-        {
-            var s = await WriteRoutes.ScenarioAsync(_factory, _client);
-            var (postId, applicationId) = await ProgrammerOwnedPost.CreateAsync(_factory, s);
-
-            var tokenless = await WriteRoutes.SendAsync(_client, WriteRoutes.Json(HttpMethod.Post,
-                $"/api/Posts/{postId}/applications/{applicationId}/accept?requesterId={s.Programmer.Id}"), null);
-            var withToken = await WriteRoutes.SendAsync(_client, WriteRoutes.Json(HttpMethod.Post,
-                $"/api/Posts/{postId}/applications/{applicationId}/accept"), s.Programmer.Token);
-
-            Assert.Equal(HttpStatusCode.Forbidden, tokenless.StatusCode);
-            Assert.Equal(HttpStatusCode.Forbidden, withToken.StatusCode);
-            await ProgrammerOwnedPost.AssertUnchangedAsync(_factory, postId, applicationId);
-
-            Assert.Equal(HttpStatusCode.OK, (await WriteRoutes.SendAsync(_client, WriteRoutes.Get("Posts.Accept").Build(s), null)).StatusCode);
-        }
-
-        [Fact]
-        public async Task T_7B_04b_tokenless_isAdmin_true_is_ignored()
-        {
-            var s = await WriteRoutes.ScenarioAsync(_factory, _client);
-
-            var post = await _client.DeleteAsync($"/api/Posts/{s.PostId}?userId={s.Other.Id}&isAdmin=true");
-            var comment = await _client.DeleteAsync($"/api/Posts/comments/{s.CommentId}?userId={s.FreshCustomer.Id}&isAdmin=true");
-
-            Assert.Equal(HttpStatusCode.Forbidden, post.StatusCode);
-            Assert.Equal(HttpStatusCode.Forbidden, comment.StatusCode);
-        }
-
-        [Fact]
-        public async Task T_7B_04c_a_token_wins_over_the_client_id_in_fallback_mode_too()
-        {
-            var s = await WriteRoutes.ScenarioAsync(_factory, _client);
-
-            Assert.Equal(HttpStatusCode.OK, (await WriteRoutes.SendAsync(_client, WriteRoutes.Get("Posts.Like").Build(s), s.Other.Token)).StatusCode);
-
-            await _factory.WithDbAsync(async db =>
-            {
-                Assert.True(await db.PostLikes.AnyAsync(l => l.PostId == s.PostId && l.UserId == s.Other.Id));
-                Assert.False(await db.PostLikes.AnyAsync(l => l.PostId == s.PostId && l.UserId == s.Owner.Id));
-            });
-        }
-
-        [Fact]
-        public async Task T_7B_04d_one_log_line_per_request()
-        {
-            var s = await WriteRoutes.ScenarioAsync(_factory, _client);
-            var template = "api/Posts/{id}/like";
-            bool Mine(Infrastructure.CapturedLog e) => e.Message.Contains("Auth.DevFallbackUsed IdentityFromClient") && e.Message.Contains(template);
-            var before = _factory.Logs.Entries.Count(Mine);
-
-            await WriteRoutes.SendAsync(_client, WriteRoutes.Get("Posts.Like").Build(s), null);
-
-            Assert.Equal(before + 1, _factory.Logs.Entries.Count(Mine));
-        }
-    }
-
-    public class WriteRouteRemoteFallbackTests : IClassFixture<DevFallbackRemoteApiFactory>
-    {
-        private readonly DevFallbackRemoteApiFactory _factory;
-
-        public WriteRouteRemoteFallbackTests(DevFallbackRemoteApiFactory factory)
+        public WriteRouteSwitchOffTests(SwitchOffApiFactory factory)
         {
             _factory = factory;
         }
 
         [Theory]
         [MemberData(nameof(WriteRoutes.Names), MemberType = typeof(WriteRoutes))]
-        public async Task T_7B_05_non_loopback_clients_never_get_the_fallback(string name)
+        public async Task T_7B_05_tokenless_is_refused_with_the_old_switch_off(string name)
         {
             var client = _factory.CreateClient();
             var s = await WriteRoutes.ScenarioAsync(_factory, client);
@@ -719,7 +605,6 @@ namespace DevLink.Api.Tests
             var s = await WriteRoutes.ScenarioAsync(_factory, client);
 
             Assert.Equal(HttpStatusCode.Unauthorized, (await WriteRoutes.SendAsync(client, WriteRoutes.Get(name).Build(s), null)).StatusCode);
-            Assert.DoesNotContain(_factory.Logs.Entries, e => e.Message.Contains("Auth.DevFallbackUsed"));
         }
     }
 }

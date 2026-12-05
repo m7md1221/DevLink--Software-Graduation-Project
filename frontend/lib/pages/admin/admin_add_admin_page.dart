@@ -1,10 +1,11 @@
+import '../../l10n/language.dart';
 import 'package:devlink/main.dart';
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
-import '../../theme/theme_manager.dart';
 import '../../widgets/theme_toggle.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class AdminAddAdminPage extends StatefulWidget {
   const AdminAddAdminPage({super.key});
@@ -13,8 +14,7 @@ class AdminAddAdminPage extends StatefulWidget {
   State<AdminAddAdminPage> createState() => _AdminAddAdminPageState();
 }
 
-class _AdminAddAdminPageState extends State<AdminAddAdminPage>
-    with TickerProviderStateMixin {
+class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProviderStateMixin {
   Color get primary => context.cs.primary;
   Color get primaryDark => context.cs.primary;
   Color get accentAmber => context.dl.warning;
@@ -127,14 +127,14 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
 
   String _strengthText() {
     if (_passwordStrength == 0) return '';
-    if (_passwordStrength <= 2) return 'Weak';
-    if (_passwordStrength <= 3) return 'Medium';
-    return 'Strong';
+    if (_passwordStrength <= 2) return tr('Weak');
+    if (_passwordStrength <= 3) return tr('Medium');
+    return tr('Strong');
   }
 
   String _getStrengthHint() {
     if (_passwordStrength <= 2) {
-      return 'Add uppercase, numbers, and symbols';
+      return tr('Add uppercase, numbers, and symbols');
     }
     if (_passwordStrength <= 3) {
       return 'Almost there — add more complexity';
@@ -167,7 +167,6 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
   }
 
   void _showSuccessDialog() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardColor = context.cs.surfaceContainerLowest;
     final textPrimary = context.cs.onSurface;
     final textSecondary = context.cs.outline;
@@ -195,10 +194,9 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                 children: [
                   Container(
                     padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
-                    decoration: BoxDecoration(color: context.cs.primary, 
-                      
+                    decoration: BoxDecoration(
+                      color: context.cs.primary,
                       shape: BoxShape.circle,
-                      
                     ),
                     child: Icon(
                       Icons.check_rounded,
@@ -208,7 +206,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                   ),
                   const SizedBox(height: DevLinkTokens.spaceLg),
                   Text(
-                    'Admin Created!',
+                    tr('Admin Created!'),
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontTitleLarge,
                       fontWeight: FontWeight.w700,
@@ -218,7 +216,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                   ),
                   const SizedBox(height: DevLinkTokens.spaceSm),
                   Text(
-                    'The new admin account is ready to use.',
+                    tr('The new admin account is ready to use.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: textSecondary,
@@ -231,10 +229,9 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                     width: double.infinity,
                     height: 52,
                     child: Container(
-                      decoration: BoxDecoration(color: context.cs.primary, 
+                      decoration: BoxDecoration(
+                        color: context.cs.primary,
                         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                        
-                        
                       ),
                       child: ElevatedButton(
                         onPressed: () {
@@ -249,14 +246,14 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                           ),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.done_all_rounded, size: DevLinkTokens.iconMd),
-                            SizedBox(width: DevLinkTokens.spaceSm),
+                            const Icon(Icons.done_all_rounded, size: DevLinkTokens.iconMd),
+                            const SizedBox(width: DevLinkTokens.spaceSm),
                             Text(
-                              'Done',
-                              style: TextStyle(
+                              tr('Done'),
+                              style: const TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: DevLinkTokens.fontLabel,
                                 letterSpacing: 0,
@@ -282,9 +279,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
         content: Row(
           children: [
             Icon(
-              isError
-                  ? Icons.error_outline_rounded
-                  : Icons.check_circle_outline_rounded,
+              isError ? Icons.error_outline_rounded : Icons.check_circle_outline_rounded,
               color: context.cs.onPrimary,
               size: DevLinkTokens.iconMd,
             ),
@@ -327,14 +322,12 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
           Container(
             width: double.infinity,
             height: double.infinity,
-            decoration: BoxDecoration(color: context.cs.surface, 
-              
+            decoration: BoxDecoration(
+              color: context.cs.surface,
             ),
           ),
 
           // ===== Glow Circles =====
-          
-          
 
           // ===== Content =====
           SafeArea(
@@ -345,7 +338,8 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                 return Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: maxWidth),
-                    child: SingleChildScrollView(
+                    child: DLGridBackdrop(
+                        child: SingleChildScrollView(
                       padding: EdgeInsets.symmetric(
                         horizontal: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceLg,
                         vertical: isDesktop ? DevLinkTokens.spaceXl : DevLinkTokens.spaceMd,
@@ -459,7 +453,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                           ],
                         ),
                       ),
-                    ),
+                    )),
                   ),
                 );
               },
@@ -483,26 +477,26 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
     final tips = [
       {
         'icon': Icons.security_rounded,
-        'title': 'Strong password',
+        'title': tr('Strong password'),
         'desc': 'Use 10+ characters with mix of letters, numbers & symbols',
         'color': context.cs.error,
       },
       {
         'icon': Icons.verified_user_rounded,
-        'title': 'Full access',
-        'desc': 'Admins can manage users, posts, and verify programmers',
+        'title': tr('Full access'),
+        'desc': tr('Admins can manage users, posts, and verify programmers'),
         'color': context.dl.success,
       },
       {
         'icon': Icons.share_rounded,
-        'title': 'Share carefully',
-        'desc': 'Never share admin credentials with untrusted people',
+        'title': tr('Share carefully'),
+        'desc': tr('Never share admin credentials with untrusted people'),
         'color': context.cs.primary,
       },
       {
         'icon': Icons.history_rounded,
-        'title': 'Track activity',
-        'desc': 'All admin actions are logged for security purposes',
+        'title': tr('Track activity'),
+        'desc': tr('All admin actions are logged for security purposes'),
         'color': context.dl.warning,
       },
     ];
@@ -516,7 +510,6 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
           color: borderColor,
           width: 1.2,
         ),
-        
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -526,7 +519,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
               Container(
                 padding: const EdgeInsets.all(DevLinkTokens.spaceSm),
                 decoration: BoxDecoration(
-                  color: primary.withOpacity(0.12),
+                  color: primary.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                 ),
                 child: Icon(
@@ -537,7 +530,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
               ),
               const SizedBox(width: DevLinkTokens.spaceSm),
               Text(
-                'Security tips',
+                tr('Security tips'),
                 style: TextStyle(
                   fontSize: DevLinkTokens.fontBodySmall,
                   fontWeight: FontWeight.w700,
@@ -548,7 +541,6 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
             ],
           ),
           const SizedBox(height: DevLinkTokens.spaceLg),
-
           ...tips.asMap().entries.map((entry) {
             final index = entry.key;
             final tip = entry.value;
@@ -562,7 +554,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                   Container(
                     padding: const EdgeInsets.all(DevLinkTokens.spaceSm),
                     decoration: BoxDecoration(
-                      color: (tip['color'] as Color).withOpacity(0.12),
+                      color: (tip['color'] as Color).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                     ),
                     child: Icon(
@@ -623,7 +615,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
           color: cardColor,
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           elevation: isDark ? 0 : 2,
-          shadowColor: primary.withOpacity(0.2),
+          shadowColor: primary.withValues(alpha: 0.2),
           child: InkWell(
             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             onTap: () => Navigator.pop(context),
@@ -654,7 +646,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
               Row(
                 children: [
                   Text(
-                    'Add new admin',
+                    tr('Add new admin'),
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontTitleLarge,
                       fontWeight: FontWeight.w700,
@@ -666,7 +658,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                   Container(
                     padding: const EdgeInsets.all(DevLinkTokens.spaceXs),
                     decoration: BoxDecoration(
-                      color: primary.withOpacity(0.15),
+                      color: primary.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                     ),
                     child: Icon(
@@ -679,7 +671,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
               ),
               const SizedBox(height: DevLinkTokens.space2xs),
               Text(
-                'Create a new admin account',
+                tr('Create a new admin account'),
                 style: TextStyle(
                   fontSize: DevLinkTokens.fontMicro,
                   color: textSecondary,
@@ -711,7 +703,6 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-        
       ),
       child: Form(
         key: _formKey,
@@ -722,13 +713,11 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
               child: Container(
                 padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
                 decoration: BoxDecoration(
-                  
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: primary.withOpacity(0.3),
+                    color: primary.withValues(alpha: 0.3),
                     width: 2,
                   ),
-                  
                 ),
                 child: Icon(
                   Icons.admin_panel_settings_rounded,
@@ -740,7 +729,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
             const SizedBox(height: DevLinkTokens.spaceLg),
             Center(
               child: Text(
-                'Admin account',
+                tr('Admin account'),
                 style: TextStyle(
                   fontSize: DevLinkTokens.fontTitle,
                   fontWeight: FontWeight.w700,
@@ -761,7 +750,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                   ),
                   const SizedBox(width: DevLinkTokens.spaceXs),
                   Text(
-                    'Full system access',
+                    tr('Full system access'),
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontMicro,
                       color: textSecondary,
@@ -774,7 +763,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
             const SizedBox(height: DevLinkTokens.spaceXl),
 
             // Email
-            _buildLabel('Email', isDark),
+            _buildLabel(tr('Email'), isDark),
             const SizedBox(height: DevLinkTokens.spaceSm),
             TextFormField(
               controller: _emailController,
@@ -786,25 +775,25 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                 color: context.cs.onSurface,
               ),
               decoration: _inputDecoration(
-                hint: 'admin@example.com',
+                hint: tr('admin@example.com'),
                 icon: Icons.mail_outline_rounded,
                 isDark: isDark,
               ),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) {
-                  return 'Email is required';
+                  return tr('Email is required');
                 }
                 final ok = RegExp(
                   r'^[\w\.\-]+@([\w\-]+\.)+[a-zA-Z]{2,}$',
                 ).hasMatch(v.trim());
-                if (!ok) return 'Enter a valid email';
+                if (!ok) return tr('Enter a valid email');
                 return null;
               },
             ),
             const SizedBox(height: DevLinkTokens.spaceLg),
 
             // Password
-            _buildLabel('Password', isDark),
+            _buildLabel(tr('Password'), isDark),
             const SizedBox(height: DevLinkTokens.spaceSm),
             TextFormField(
               controller: _passwordController,
@@ -817,24 +806,22 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                 color: context.cs.onSurface,
               ),
               decoration: _inputDecoration(
-                hint: 'At least 6 characters',
+                hint: tr('At least 6 characters'),
                 icon: Icons.lock_outline_rounded,
                 isDark: isDark,
-                suffix: IconButton(tooltip: _obscurePass ? 'Show password' : 'Hide password', 
+                suffix: IconButton(
+                  tooltip: _obscurePass ? tr('Show password') : tr('Hide password'),
                   icon: Icon(
-                    _obscurePass
-                        ? Icons.visibility_off_rounded
-                        : Icons.visibility_rounded,
+                    _obscurePass ? Icons.visibility_off_rounded : Icons.visibility_rounded,
                     color: textSecondary,
                     size: 20,
                   ),
-                  onPressed: () =>
-                      setState(() => _obscurePass = !_obscurePass),
+                  onPressed: () => setState(() => _obscurePass = !_obscurePass),
                 ),
               ),
               validator: (v) {
                 if (v == null || v.isEmpty) {
-                  return 'Password is required';
+                  return tr('Password is required');
                 }
                 if (v.length < 6) {
                   return 'At least 6 characters';
@@ -864,9 +851,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                                     end: index < 3 ? DevLinkTokens.spaceXs : 0,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: isActive
-                                        ? _strengthColor()
-                                        : (context.cs.outlineVariant),
+                                    color: isActive ? _strengthColor() : (context.cs.outlineVariant),
                                     borderRadius: BorderRadius.circular(DevLinkTokens.radiusXs),
                                   ),
                                 ),
@@ -902,7 +887,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
             const SizedBox(height: DevLinkTokens.spaceLg),
 
             // Confirm Password
-            _buildLabel('Confirm password', isDark),
+            _buildLabel(tr('Confirm password'), isDark),
             const SizedBox(height: DevLinkTokens.spaceSm),
             TextFormField(
               controller: _confirmController,
@@ -914,14 +899,13 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                 color: context.cs.onSurface,
               ),
               decoration: _inputDecoration(
-                hint: 'Re-enter password',
+                hint: tr('Re-enter password'),
                 icon: Icons.lock_outline_rounded,
                 isDark: isDark,
-                suffix: IconButton(tooltip: _obscureConfirm ? 'Show password' : 'Hide password', 
+                suffix: IconButton(
+                  tooltip: _obscureConfirm ? tr('Show password') : tr('Hide password'),
                   icon: Icon(
-                    _obscureConfirm
-                        ? Icons.visibility_off_rounded
-                        : Icons.visibility_rounded,
+                    _obscureConfirm ? Icons.visibility_off_rounded : Icons.visibility_rounded,
                     color: textSecondary,
                     size: 20,
                   ),
@@ -932,10 +916,10 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
               ),
               validator: (v) {
                 if (v == null || v.isEmpty) {
-                  return 'Please confirm the password';
+                  return tr('Please confirm the password');
                 }
                 if (v != _passwordController.text) {
-                  return 'Passwords do not match';
+                  return tr('Passwords do not match');
                 }
                 return null;
               },
@@ -954,10 +938,9 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
       width: double.infinity,
       height: 58,
       child: Container(
-        decoration: BoxDecoration(color: context.cs.primary, 
+        decoration: BoxDecoration(
+          color: context.cs.primary,
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-          
-          
         ),
         child: ElevatedButton(
           onPressed: _isLoading ? null : _save,
@@ -979,21 +962,21 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
                     color: context.cs.onPrimary,
                   ),
                 )
-              : const Row(
+              : Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.person_add_rounded, size: DevLinkTokens.iconMd),
-                    SizedBox(width: DevLinkTokens.spaceSm),
+                    const Icon(Icons.person_add_rounded, size: DevLinkTokens.iconMd),
+                    const SizedBox(width: DevLinkTokens.spaceSm),
                     Text(
-                      'Create admin account',
-                      style: TextStyle(
+                      tr('Create admin account'),
+                      style: const TextStyle(
                         fontSize: DevLinkTokens.fontLabel,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0,
                       ),
                     ),
-                    SizedBox(width: DevLinkTokens.spaceSm),
-                    Icon(Icons.arrow_forward_rounded, size: DevLinkTokens.iconSm),
+                    const SizedBox(width: DevLinkTokens.spaceSm),
+                    const Icon(Icons.arrow_forward_rounded, size: DevLinkTokens.iconSm),
                   ],
                 ),
         ),
@@ -1087,17 +1070,6 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage>
           color: context.cs.error,
           width: 2,
         ),
-      ),
-    );
-  }
-
-  Widget _glow(double size, Color color) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color,
       ),
     );
   }

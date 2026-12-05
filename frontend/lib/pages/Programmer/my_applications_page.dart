@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/project_service.dart';
@@ -8,6 +9,7 @@ import '../Common/application_details_page.dart';
 import '../Common/engagement_page.dart';
 import '../../theme/dl_context.dart';
 import '../../widgets/dl/dl_components.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 /// The programmer's applications to customer projects, with their answers one tap away.
 class MyApplicationsPage extends StatefulWidget {
@@ -42,62 +44,66 @@ class _MyApplicationsPageState extends State<MyApplicationsPage> {
       if (result.ok) {
         _rows = ((result.body['applications'] as List?) ?? []).cast<Map<String, dynamic>>();
       } else {
-        _error = "We couldn't load your applications. Check your connection and try again.";
+        _error = tr("We couldn't load your applications. Check your connection and try again.");
       }
     });
   }
 
   static DLStatusChip _chip(Map<String, dynamic> r) {
-    if (r['status'] == 'Accepted') return const DLStatusChip(label: 'Accepted', icon: Icons.check_rounded, kind: DLChipKind.success);
+    if (r['status'] == 'Accepted') return DLStatusChip(label: tr('Accepted'), icon: Icons.check_rounded, kind: DLChipKind.success);
     if (r['status'] == 'Rejected' || r['isClosed'] == true) {
-      return const DLStatusChip(label: 'Not selected', icon: Icons.close_rounded, kind: DLChipKind.neutral);
+      return DLStatusChip(label: tr('Not selected'), icon: Icons.close_rounded, kind: DLChipKind.neutral);
     }
-    return const DLStatusChip(label: 'Submitted', icon: Icons.schedule_rounded, kind: DLChipKind.info);
+    return DLStatusChip(label: tr('Submitted'), icon: Icons.schedule_rounded, kind: DLChipKind.info);
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final width = MediaQuery.sizeOf(context).width;
 
     return Scaffold(
       backgroundColor: scheme.surface,
-      appBar: AppBar(title: const Text('My applications')),
+      appBar: AppBar(), // The page header below carries the title.
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
-          padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
           children: [
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 900),
-                child: _loading
-                    ? const DLSkeletonList(rows: 3)
-                    : _error != null
-                        ? DLErrorState(message: _error!, onRetry: _load)
-                        : _rows.isEmpty
-                            ? const DLEmptyState(
-                                icon: Icons.assignment_outlined,
-                                title: 'No applications yet',
-                                message: 'Projects you apply to appear here with your answers.',
-                              )
-                            : Container(
-                                decoration: BoxDecoration(
-                                  color: scheme.surfaceContainerLowest,
-                                  border: Border.all(color: scheme.outlineVariant),
-                                  borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                                ),
-                                child: Column(
-                                  children: [
-                                    for (var i = 0; i < _rows.length; i++) ...[
-                                      if (i > 0) Divider(height: 1, color: scheme.outlineVariant),
-                                      _row(theme, _rows[i]),
-                                    ],
-                                  ],
-                                ),
-                              ),
-              ),
+            DLPageHeader(title: tr('My applications'), subtitle: tr('Projects you applied to, with your answer to each requirement.')),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
+              child: Column(children: [
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 900),
+                    child: _loading
+                        ? const DLSkeletonList(rows: 3)
+                        : _error != null
+                            ? DLErrorState(message: _error!, onRetry: _load)
+                            : _rows.isEmpty
+                                ? DLEmptyState(
+                                    icon: Icons.assignment_outlined,
+                                    title: tr('No applications yet'),
+                                    message: tr('Projects you apply to appear here with your answers.'),
+                                  )
+                                : Container(
+                                    decoration: BoxDecoration(
+                                      color: scheme.surfaceContainerLowest,
+                                      border: Border.all(color: scheme.outlineVariant),
+                                      borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        for (var i = 0; i < _rows.length; i++) ...[
+                                          if (i > 0) Divider(height: 1, color: scheme.outlineVariant),
+                                          _row(theme, _rows[i]),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                  ),
+                ),
+              ]),
             ),
           ],
         ),
@@ -109,7 +115,7 @@ class _MyApplicationsPageState extends State<MyApplicationsPage> {
     final scheme = theme.colorScheme;
     final submitted = parseServerTime(r['submittedAt'] as String?);
     String two(int v) => v.toString().padLeft(2, '0');
-    final when = submitted == null ? '' : 'Sent ${two(submitted.day)}/${two(submitted.month)}/${submitted.year}';
+    final when = submitted == null ? '' : trf('Sent {date}', {'date': '${two(submitted.day)}/${two(submitted.month)}/${submitted.year}'});
     final amount = (r['amount'] as num?)?.toDouble();
 
     return InkWell(

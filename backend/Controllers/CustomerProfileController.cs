@@ -27,10 +27,10 @@ namespace Controllers
 
         // Holds the phone number: the customer themself or an admin (design 8 #18).
         [HttpGet("{userId}")]
-        [Authorize(Policy = AuthPolicies.MemberOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.MemberOnly)]
         public async Task<IActionResult> GetProfile(int userId)
         {
-            if (_currentUser.ResolveUserId(userId) != userId && !_currentUser.IsAdmin)
+            if (_currentUser.UserId != userId && !_currentUser.IsAdmin)
                 return AuthProblem.Forbidden(HttpContext, "You can only view your own profile");
 
             var profile = await _context.CustomerProfiles
@@ -54,16 +54,17 @@ namespace Controllers
                 phoneNumber = profile.PhoneNumber,
                 hasImage = profile.ProfileImage != null,
                 avatarUrl = profile.ProfileImage != null ? _media.AvatarUrl(profile.UserId) : null,
+                reviews = await ReviewService.ProfileAsync(_context, profile.UserId, DateTime.UtcNow),
                 createdAt = profile.CreatedAt
             });
         }
 
         [HttpPost]
-        [Authorize(Policy = AuthPolicies.CustomerOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.CustomerOnly)]
         public async Task<IActionResult> CreateProfile(
             [FromForm] CreateProfileDto model)
         {
-            var userId = _currentUser.ResolveUserId(model.UserId) ?? 0;
+            var userId = _currentUser.UserId ?? 0;
 
             if (string.IsNullOrWhiteSpace(model.Nickname) ||
                 string.IsNullOrWhiteSpace(model.Country) ||
@@ -157,12 +158,12 @@ namespace Controllers
         }
 
         [HttpPut("{userId}")]
-        [Authorize(Policy = AuthPolicies.CustomerOrDevFallback)]
+        [Authorize(Policy = AuthPolicies.CustomerOnly)]
         public async Task<IActionResult> UpdateProfile(
             int userId,
             [FromForm] UpdateProfileDto model)
         {
-            if (_currentUser.ResolveUserId(userId) != userId)
+            if (_currentUser.UserId != userId)
                 return AuthProblem.Forbidden(HttpContext, "You can only change your own profile");
 
             var profile = await _context.CustomerProfiles

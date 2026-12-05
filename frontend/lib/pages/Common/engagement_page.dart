@@ -1,12 +1,20 @@
+import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
+import '../../services/ai_service.dart';
 import '../../services/engagement_service.dart';
+import '../../widgets/dl/ai_widgets.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
 import '../../widgets/dl/engagement_widgets.dart';
+import '../../widgets/dl/message_widgets.dart';
+import '../../widgets/dl/portfolio_widgets.dart';
+import '../../widgets/dl/review_widgets.dart';
+import '../../widgets/dl/scope_change_widgets.dart';
 import '../Customer/review_delivery_page.dart';
 import '../Programmer/delivery_form_page.dart';
 import '../../theme/dl_context.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 /// One engagement for either party: the requirements checklist, progress, timeline and the caller's actions.
 class EngagementPage extends StatefulWidget {
@@ -43,8 +51,8 @@ class _EngagementPageState extends State<EngagementPage> {
         _e = result.body;
       } else {
         _error = result.statusCode == 403 || result.statusCode == 404
-            ? "This engagement isn't available to you."
-            : "We couldn't load this engagement. Check your connection and try again.";
+            ? tr("This engagement isn't available to you.")
+            : tr("We couldn't load this engagement. Check your connection and try again.");
       }
     });
   }
@@ -70,11 +78,11 @@ class _EngagementPageState extends State<EngagementPage> {
               controller: controller,
               maxLength: 500,
               maxLines: 3,
-              decoration: InputDecoration(labelText: 'Reason', errorText: error),
+              decoration: InputDecoration(labelText: tr('Reason'), errorText: error),
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Keep working')),
+            TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Keep working'))),
             FilledButton(
               onPressed: () {
                 if (controller.text.trim().length < 5) {
@@ -101,13 +109,13 @@ class _EngagementPageState extends State<EngagementPage> {
   }
 
   Future<void> _requestCancellation() async {
-    final reason = await _askReason(title: 'Request cancellation?', action: 'Send request');
+    final reason = await _askReason(title: tr('Request cancellation?'), action: tr('Send request'));
     if (reason == null) return;
     await _run(() => EngagementService.requestCancellation(widget.engagementId, reason));
   }
 
   Future<void> _adminCancel() async {
-    final reason = await _askReason(title: 'Cancel this engagement?', action: 'Cancel engagement');
+    final reason = await _askReason(title: tr('Cancel this engagement?'), action: tr('Cancel engagement'));
     if (reason == null) return;
     await _run(() => EngagementService.adminCancel(widget.engagementId, reason));
   }
@@ -117,11 +125,11 @@ class _EngagementPageState extends State<EngagementPage> {
       final ok = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Agree to cancel?'),
-          content: const Text('The engagement ends for both of you. This cannot be undone.'),
+          title: Text(tr('Agree to cancel?')),
+          content: Text(tr('The engagement ends for both of you. This cannot be undone.')),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Not now')),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Agree to cancel')),
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Not now'))),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Agree to cancel'))),
           ],
         ),
       );
@@ -135,7 +143,7 @@ class _EngagementPageState extends State<EngagementPage> {
     final theme = Theme.of(context);
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
-      appBar: AppBar(title: const Text('Engagement')),
+      appBar: AppBar(title: Text(tr('Engagement'))),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -145,7 +153,7 @@ class _EngagementPageState extends State<EngagementPage> {
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       Text(_error!, textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
                       const SizedBox(height: DevLinkTokens.spaceLg),
-                      OutlinedButton(onPressed: _load, child: const Text('Try again')),
+                      OutlinedButton(onPressed: _load, child: Text(tr('Try again'))),
                     ]),
                   ),
                 )
@@ -163,7 +171,7 @@ class _EngagementPageState extends State<EngagementPage> {
     final criteria = ((e['criteria'] as List?) ?? []).cast<Map<String, dynamic>>();
     final timeline = ((e['timeline'] as List?) ?? []).cast<Map<String, dynamic>>();
     final other = role == 'programmer' ? e['customerName'] : e['programmerName'];
-    final heading = role == 'admin' ? '${e['customerName']} and ${e['programmerName']}' : 'Working with $other';
+    final heading = role == 'admin' ? '${e['customerName']} and ${e['programmerName']}' : trf('Working with {name}', {'name': other});
     final amount = (e['agreedAmount'] as num?)?.toDouble();
     final revisionsUsed = e['revisionsUsed'] as int? ?? 0;
     final maxRevisions = e['maxRevisions'] as int? ?? 2;
@@ -174,31 +182,31 @@ class _EngagementPageState extends State<EngagementPage> {
         children: [
           DLAcceptedProgress(accepted: e['criteriaAccepted'] as int? ?? 0, total: e['criteriaTotal'] as int? ?? 0),
           const SizedBox(height: DevLinkTokens.spaceLg),
-          DLSummaryRow('Agreed amount', formatBudget(amount, amount)),
+          DLSummaryRow(tr('Agreed amount'), formatBudget(amount, amount)),
           const DLDashedDivider(),
-          DLSummaryRow('Deadline', formatWhen(e['deadlineAt'] as String?, withTime: false)),
+          DLSummaryRow(tr('Deadline'), formatWhen(e['deadlineAt'] as String?, withTime: false)),
           const DLDashedDivider(),
-          DLSummaryRow('Revision rounds', '$revisionsUsed of $maxRevisions used'),
+          DLSummaryRow(tr('Revision rounds'), trf('{a} of {b} used', {'a': revisionsUsed, 'b': maxRevisions})),
           if (e['criteriaMet'] != null) ...[
             const DLDashedDivider(),
-            DLSummaryRow('Result', criteriaMetLabel(e['criteriaMet'] as int, e['criteriaTotal'] as int? ?? 0)),
+            DLSummaryRow(tr('Result'), criteriaMetLabel(e['criteriaMet'] as int, e['criteriaTotal'] as int? ?? 0)),
           ],
           const SizedBox(height: DevLinkTokens.spaceLg),
           if (actions['canDeliver'] == true)
             FilledButton(
               onPressed: _busy ? null : () => _open(DeliveryFormPage(engagement: e)),
-              child: Text(revisionsUsed > 0 ? 'Submit revised delivery' : 'Submit delivery'),
+              child: Text(revisionsUsed > 0 ? tr('Submit revised delivery') : tr('Submit delivery')),
             ),
           if (actions['canReview'] == true)
             FilledButton(
               onPressed: _busy ? null : () => _open(ReviewDeliveryPage(engagement: e)),
-              child: const Text('Review delivery'),
+              child: Text(tr('Review delivery')),
             ),
           if (actions['canRequestCancellation'] == true) ...[
             const SizedBox(height: DevLinkTokens.spaceSm),
-            OutlinedButton(onPressed: _busy ? null : _requestCancellation, child: const Text('Request cancellation')),
+            OutlinedButton(onPressed: _busy ? null : _requestCancellation, child: Text(tr('Request cancellation'))),
           ],
-          if (actions['canAdminCancel'] == true) OutlinedButton(onPressed: _busy ? null : _adminCancel, child: const Text('Cancel as admin')),
+          if (actions['canAdminCancel'] == true) OutlinedButton(onPressed: _busy ? null : _adminCancel, child: Text(tr('Cancel as admin'))),
           const SizedBox(height: DevLinkTokens.spaceLg),
           const DLPaymentNotice(),
         ],
@@ -209,7 +217,18 @@ class _EngagementPageState extends State<EngagementPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (_cancellationBanner(theme, e, actions) case final banner?) ...[banner, const SizedBox(height: DevLinkTokens.spaceXl)],
-        Text('Requirements', style: theme.textTheme.titleMedium),
+        if (role == 'admin' && revisionsUsed >= maxRevisions && (e['status'] == EngagementStatus.active || e['status'] == EngagementStatus.delivered))
+          DLAiPanel(
+            title: tr('AI mediation brief'),
+            description: tr('Both revision rounds are used. The AI summarises each side neutrally and suggests ways forward. It decides nothing and changes nothing.'),
+            buttonLabel: tr('Prepare a brief'),
+            unavailableHint: tr('Read the deliveries, notes and messages below to mediate as usual.'),
+            ask: () => AiApi.mediationBrief(widget.engagementId),
+            onAnswer: (_) {},
+            summary: (s) => DLAiMediationBrief(brief: s),
+          ),
+        Text((e['scopeVersion'] as int? ?? 1) > 1 ? trf('Requirements (version {n})', {'n': e['scopeVersion']}) : tr('Requirements'),
+            style: theme.textTheme.titleMedium),
         const SizedBox(height: DevLinkTokens.spaceMd),
         DLCard(
           child: Column(children: [
@@ -220,7 +239,52 @@ class _EngagementPageState extends State<EngagementPage> {
           ]),
         ),
         const SizedBox(height: DevLinkTokens.spaceXl),
-        Text('Timeline', style: theme.textTheme.titleMedium),
+        Text(tr('Scope changes'), style: theme.textTheme.titleMedium),
+        const SizedBox(height: DevLinkTokens.spaceMd),
+        // Keyed on the engagement's state so it reloads after a delivery, review or cancellation.
+        DLScopeChanges(
+          key: ValueKey('${e['status']}-${e['scopeVersion']}-${timeline.length}'),
+          engagementId: widget.engagementId,
+          criteria: criteria,
+          onChanged: _load,
+        ),
+        if (role != 'admin') ...[
+          const SizedBox(height: DevLinkTokens.spaceXl),
+          Text(tr('Messages'), style: theme.textTheme.titleMedium),
+          const SizedBox(height: DevLinkTokens.spaceMd),
+          DLMessageThread(engagementId: widget.engagementId, otherName: '$other'),
+        ],
+        if ((e['portfolio'] as Map?)?.cast<String, dynamic>() case final portfolio?) ...[
+          const SizedBox(height: DevLinkTokens.spaceXl),
+          if (portfolio['role'] == 'customer')
+            DLCustomerPortfolioChoice(
+              key: ValueKey('portfolio-customer-${portfolio['hiddenByCustomer']}'),
+              engagementId: widget.engagementId,
+              state: portfolio,
+              onChanged: _load,
+            )
+          else
+            DLPortfolioToggle(
+              key: ValueKey('portfolio-${portfolio['listed']}-${portfolio['hiddenByCustomer']}'),
+              engagementId: widget.engagementId,
+              state: portfolio,
+              onChanged: _load,
+            ),
+        ],
+        if ((e['reviews'] as Map?)?.cast<String, dynamic>() case final reviews?) ...[
+          const SizedBox(height: DevLinkTokens.spaceXl),
+          Text(tr('Reviews'), style: theme.textTheme.titleMedium),
+          const SizedBox(height: DevLinkTokens.spaceMd),
+          DLEngagementReviews(
+            engagementId: widget.engagementId,
+            reviews: reviews,
+            role: role,
+            otherName: '$other',
+            onChanged: _load,
+          ),
+        ],
+        const SizedBox(height: DevLinkTokens.spaceXl),
+        Text(tr('Timeline'), style: theme.textTheme.titleMedium),
         const SizedBox(height: DevLinkTokens.spaceMd),
         DLCard(child: DLTimeline(events: timeline)),
       ],
@@ -228,42 +292,45 @@ class _EngagementPageState extends State<EngagementPage> {
 
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1200),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(e['projectTitle'] ?? '', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
-              const SizedBox(height: DevLinkTokens.spaceSm),
-              Wrap(
-                spacing: DevLinkTokens.spaceMd,
-                runSpacing: DevLinkTokens.spaceSm,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(heading, style: width < 720 ? theme.textTheme.headlineSmall : theme.textTheme.displaySmall),
-                  engagementStatusChip(e['status'] as String?, role: role, revisionsUsed: revisionsUsed),
-                ],
-              ),
-              const SizedBox(height: DevLinkTokens.spaceXs),
-              Text('Started ${formatWhen(e['createdAt'] as String?)}', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
-              const SizedBox(height: DevLinkTokens.spaceXl),
-              if (wide)
-                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(child: main),
-                  const SizedBox(width: DevLinkTokens.space2xl),
-                  SizedBox(width: 340, child: summary),
-                ])
-              else ...[
-                summary,
-                const SizedBox(height: DevLinkTokens.spaceXl),
-                main,
-              ],
-            ],
-          ),
-        ),
-      ),
+      child: DLPageFrame(
+          child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1200),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(e['projectTitle'] ?? '', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
+                      const SizedBox(height: DevLinkTokens.spaceSm),
+                      Wrap(
+                        spacing: DevLinkTokens.spaceMd,
+                        runSpacing: DevLinkTokens.spaceSm,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(heading, style: width < 720 ? theme.textTheme.headlineSmall : theme.textTheme.displaySmall),
+                          engagementStatusChip(e['status'] as String?, role: role, revisionsUsed: revisionsUsed),
+                        ],
+                      ),
+                      const SizedBox(height: DevLinkTokens.spaceXs),
+                      Text(trf('Started {date}', {'date': formatWhen(e['createdAt'] as String?)}),
+                          style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                      const SizedBox(height: DevLinkTokens.spaceXl),
+                      if (wide)
+                        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Expanded(child: main),
+                          const SizedBox(width: DevLinkTokens.space2xl),
+                          SizedBox(width: 340, child: summary),
+                        ])
+                      else ...[
+                        summary,
+                        const SizedBox(height: DevLinkTokens.spaceXl),
+                        main,
+                      ],
+                    ],
+                  ),
+                ),
+              ))),
     );
   }
 
@@ -274,7 +341,7 @@ class _EngagementPageState extends State<EngagementPage> {
     final cancelled = e['status'] == EngagementStatus.cancelled;
     final text = cancelled
         ? 'Cancelled${(c['reason'] as String?)?.isNotEmpty == true ? ': ${c['reason']}' : '.'}'
-        : '${c['requestedByName']} asked to cancel: ${c['reason']}';
+        : trf('{name} asked to cancel: {reason}', {'name': c['requestedByName'], 'reason': c['reason']});
     return DLCard(
       borderColor: scheme.error,
       child: Column(
@@ -288,12 +355,12 @@ class _EngagementPageState extends State<EngagementPage> {
           if (actions['canAnswerCancellation'] == true) ...[
             const SizedBox(height: DevLinkTokens.spaceMd),
             Wrap(spacing: DevLinkTokens.spaceMd, runSpacing: DevLinkTokens.spaceSm, children: [
-              FilledButton(onPressed: _busy ? null : () => _answer(true), child: const Text('Agree to cancel')),
-              OutlinedButton(onPressed: _busy ? null : () => _answer(false), child: const Text('Decline and keep working')),
+              FilledButton(onPressed: _busy ? null : () => _answer(true), child: Text(tr('Agree to cancel'))),
+              OutlinedButton(onPressed: _busy ? null : () => _answer(false), child: Text(tr('Decline and keep working'))),
             ]),
           ] else if (!cancelled) ...[
             const SizedBox(height: DevLinkTokens.spaceSm),
-            Text('Waiting for the other party to answer.', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+            Text(tr('Waiting for the other party to answer.'), style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
           ],
         ],
       ),
@@ -322,7 +389,7 @@ class _EngagementPageState extends State<EngagementPage> {
                 ],
                 if (claim != null) ...[
                   const SizedBox(height: DevLinkTokens.spaceXs),
-                  Text('${claim == 'Met' ? 'Marked met' : 'Marked not met'} · ${c['evidence'] ?? ''}',
+                  Text('${claim == 'Met' ? tr('Marked met') : tr('Marked not met')} · ${c['evidence'] ?? ''}',
                       style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
                 ],
                 if ((c['reviewNote'] as String?)?.isNotEmpty == true) ...[

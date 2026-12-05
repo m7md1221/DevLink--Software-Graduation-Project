@@ -464,6 +464,7 @@ namespace Services
                     hasImage = p.ProfileImage != null,
                     avatarUrl = p.ProfileImage != null ? _media.AvatarUrl(user.Id) : null,
                     postCount = postCount,
+                    reviews = await ReviewService.ProfileAsync(_context, user.Id, DateTime.UtcNow),
                     createdAt = p.CreatedAt
                 };
             }
@@ -489,6 +490,9 @@ namespace Services
                     hasImage = p.ProfileImage != null,
                     avatarUrl = p.ProfileImage != null ? _media.AvatarUrl(user.Id) : null,
                     postCount = postCount,
+                    reviews = await ReviewService.ProfileAsync(_context, user.Id, DateTime.UtcNow),
+                    trackRecord = (await TrackRecordService.ForAsync(_context, user.Id)).Dto(),
+                    portfolio = await PortfolioService.ForAsync(_context, user.Id),
                     createdAt = p.CreatedAt
                 };
             }
@@ -599,7 +603,6 @@ namespace Services
             foreach (var app in applications)
             {
                 var programmer = await _context.ProgrammerProfiles.FirstOrDefaultAsync(pp => pp.UserId == app.ProgrammerId);
-                var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == app.ProgrammerId);
 
                 result.Add(new
                 {
@@ -612,7 +615,6 @@ namespace Services
                     programmerIsVerified = programmer?.IsVerified ?? false,
                     programmerHasImage = programmer?.ProfileImage != null,
                     programmerAvatarUrl = programmer?.ProfileImage != null ? _media.AvatarUrl(app.ProgrammerId) : null,
-                    email = user?.Email ?? "",
                     proposal = app.Proposal,
                     price = app.Price,
                     duration = app.Duration,

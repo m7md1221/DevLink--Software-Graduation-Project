@@ -1,12 +1,13 @@
+import '../../l10n/language.dart';
 import 'package:devlink/main.dart';
 import 'package:flutter/material.dart';
 import '../../services/media_url.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../services/api_service.dart';
-import '../../theme/theme_manager.dart';
 import '../../widgets/theme_toggle.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class AdminVerificationDetailsPage extends StatefulWidget {
   final Map<String, dynamic> programmer;
@@ -17,12 +18,10 @@ class AdminVerificationDetailsPage extends StatefulWidget {
   });
 
   @override
-  State<AdminVerificationDetailsPage> createState() =>
-      _AdminVerificationDetailsPageState();
+  State<AdminVerificationDetailsPage> createState() => _AdminVerificationDetailsPageState();
 }
 
-class _AdminVerificationDetailsPageState
-    extends State<AdminVerificationDetailsPage> {
+class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsPage> {
   Color get primary => context.cs.primary;
   Color get accentGreen => context.dl.success;
   Color get accentAmber => context.dl.warning;
@@ -42,6 +41,16 @@ class _AdminVerificationDetailsPageState
     _isVerified = widget.programmer['isVerified'] == true;
   }
 
+  Future<void> _openDocument(String kind, String label) async {
+    final link = await ApiService.programmerDocumentLink(userId, kind);
+    if (!mounted) return;
+    if (!link.success) {
+      _showSnack(link.message, isError: true);
+      return;
+    }
+    await _openUrl(link.data!['url'] as String, label);
+  }
+
   Future<void> _openUrl(String url, String label) async {
     try {
       final uri = Uri.parse(url);
@@ -50,7 +59,7 @@ class _AdminVerificationDetailsPageState
         mode: LaunchMode.externalApplication,
       );
       if (!ok && mounted) {
-        _showSnack('Could not open $label', isError: true);
+        _showSnack(trf('Could not open {item}', {'item': tr(label)}), isError: true);
       }
     } catch (e) {
       if (mounted) _showSnack('Error: $e', isError: true);
@@ -60,9 +69,7 @@ class _AdminVerificationDetailsPageState
   Future<void> _toggleVerification() async {
     setState(() => _isLoading = true);
 
-    final result = _isVerified
-        ? await ApiService.unverifyProgrammer(userId)
-        : await ApiService.verifyProgrammer(userId);
+    final result = _isVerified ? await ApiService.unverifyProgrammer(userId) : await ApiService.verifyProgrammer(userId);
 
     if (!mounted) return;
     setState(() => _isLoading = false);
@@ -121,12 +128,10 @@ class _AdminVerificationDetailsPageState
           Container(
             width: double.infinity,
             height: double.infinity,
-            decoration: BoxDecoration(color: context.cs.surface, 
-              
+            decoration: BoxDecoration(
+              color: context.cs.surface,
             ),
           ),
-
-          
 
           // ===== Content (Responsive + maxWidth) =====
           SafeArea(
@@ -134,8 +139,6 @@ class _AdminVerificationDetailsPageState
               builder: (context, constraints) {
                 // ✅ نفس breakpoints الداشبورد
                 final isDesktop = constraints.maxWidth > 1100;
-                final isTablet = constraints.maxWidth > 700 &&
-                    constraints.maxWidth <= 1100;
 
                 final hPad = isDesktop ? 40.0 : 20.0;
                 final vTop = isDesktop ? 24.0 : 12.0;
@@ -144,7 +147,8 @@ class _AdminVerificationDetailsPageState
                 return Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: maxWidth),
-                    child: SingleChildScrollView(
+                    child: DLGridBackdrop(
+                        child: SingleChildScrollView(
                       padding: EdgeInsetsDirectional.fromSTEB(hPad, vTop, hPad, vBottom),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -203,7 +207,7 @@ class _AdminVerificationDetailsPageState
                           ),
                         ],
                       ),
-                    ),
+                    )),
                   ),
                 );
               },
@@ -263,7 +267,7 @@ class _AdminVerificationDetailsPageState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Verification',
+                tr('Verification'),
                 style: TextStyle(
                   fontSize: isDesktop ? DevLinkTokens.fontHeadline : DevLinkTokens.fontTitleLarge,
                   fontWeight: FontWeight.w700,
@@ -273,7 +277,7 @@ class _AdminVerificationDetailsPageState
               ),
               const SizedBox(height: DevLinkTokens.space2xs),
               Text(
-                'Review applicant details',
+                tr('Review applicant details'),
                 style: TextStyle(
                   fontSize: isDesktop ? DevLinkTokens.fontCaption : DevLinkTokens.fontMicro,
                   color: textSecondary,
@@ -312,7 +316,6 @@ class _AdminVerificationDetailsPageState
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-        
       ),
       child: Row(
         children: [
@@ -322,7 +325,6 @@ class _AdminVerificationDetailsPageState
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(color: statusColor, width: 3),
-              
             ),
             child: ClipOval(
               child: hasImage
@@ -330,7 +332,7 @@ class _AdminVerificationDetailsPageState
                       MediaUrl.resolve(widget.programmer['avatarUrl'] as String?),
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => Container(
-                        color: statusColor.withOpacity(0.12),
+                        color: statusColor.withValues(alpha: 0.12),
                         child: Icon(
                           Icons.person_rounded,
                           color: statusColor,
@@ -339,7 +341,7 @@ class _AdminVerificationDetailsPageState
                       ),
                     )
                   : Container(
-                      color: statusColor.withOpacity(0.12),
+                      color: statusColor.withValues(alpha: 0.12),
                       child: Icon(
                         Icons.person_rounded,
                         color: statusColor,
@@ -382,10 +384,10 @@ class _AdminVerificationDetailsPageState
                     vertical: DevLinkTokens.spaceXs,
                   ),
                   decoration: BoxDecoration(
-                    color: statusColor.withOpacity(0.12),
+                    color: statusColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                     border: Border.all(
-                      color: statusColor.withOpacity(0.3),
+                      color: statusColor.withValues(alpha: 0.3),
                       width: 1,
                     ),
                   ),
@@ -393,9 +395,7 @@ class _AdminVerificationDetailsPageState
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        _isVerified
-                            ? Icons.verified_rounded
-                            : Icons.pending_rounded,
+                        _isVerified ? Icons.verified_rounded : Icons.pending_rounded,
                         size: DevLinkTokens.iconSm,
                         color: statusColor,
                       ),
@@ -442,7 +442,6 @@ class _AdminVerificationDetailsPageState
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-        
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -456,7 +455,7 @@ class _AdminVerificationDetailsPageState
               ),
               const SizedBox(width: DevLinkTokens.spaceSm),
               Text(
-                'Profile information',
+                tr('Profile information'),
                 style: TextStyle(
                   fontSize: isDesktop ? DevLinkTokens.fontBody : DevLinkTokens.fontLabel,
                   fontWeight: FontWeight.w700,
@@ -467,21 +466,21 @@ class _AdminVerificationDetailsPageState
             ],
           ),
           const SizedBox(height: DevLinkTokens.spaceMd),
-          _infoRow(Icons.phone_outlined, 'Phone', phone, isDark, textPrimary, textSecondary),
-          _infoRow(Icons.public_outlined, 'Country', country, isDark, textPrimary, textSecondary),
-          _infoRow(Icons.location_city_outlined, 'City', city, isDark, textPrimary, textSecondary),
+          _infoRow(Icons.phone_outlined, tr('Phone'), phone, isDark, textPrimary, textSecondary),
+          _infoRow(Icons.public_outlined, tr('Country'), country, isDark, textPrimary, textSecondary),
+          _infoRow(Icons.location_city_outlined, tr('City'), city, isDark, textPrimary, textSecondary),
           _infoRow(
             Icons.workspace_premium_outlined,
-            'Specialty',
+            tr('Specialty'),
             specialty,
             isDark,
             textPrimary,
             textSecondary,
           ),
-          _infoRow(Icons.school_outlined, 'University', university, isDark, textPrimary, textSecondary),
+          _infoRow(Icons.school_outlined, tr('University'), university, isDark, textPrimary, textSecondary),
           _infoRow(
             Icons.star_outline_rounded,
-            'Rating',
+            tr('Rating'),
             '$rating / 5',
             isDark,
             textPrimary,
@@ -519,7 +518,7 @@ class _AdminVerificationDetailsPageState
           Container(
             padding: const EdgeInsets.all(DevLinkTokens.spaceSm),
             decoration: BoxDecoration(
-              color: primary.withOpacity(isDark ? 0.20 : 0.10),
+              color: primary.withValues(alpha: isDark ? 0.20 : 0.10),
               borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             ),
             child: Icon(
@@ -530,7 +529,7 @@ class _AdminVerificationDetailsPageState
           ),
           const SizedBox(width: DevLinkTokens.spaceMd),
           Text(
-            '$label: ',
+            '${tr(label)}: ',
             style: TextStyle(
               fontSize: DevLinkTokens.fontMicro,
               fontWeight: FontWeight.w700,
@@ -571,7 +570,6 @@ class _AdminVerificationDetailsPageState
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-        
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -585,7 +583,7 @@ class _AdminVerificationDetailsPageState
               ),
               const SizedBox(width: DevLinkTokens.spaceSm),
               Text(
-                'Documents',
+                tr('Documents'),
                 style: TextStyle(
                   fontSize: isDesktop ? DevLinkTokens.fontBody : DevLinkTokens.fontLabel,
                   fontWeight: FontWeight.w700,
@@ -599,25 +597,19 @@ class _AdminVerificationDetailsPageState
           if (hasCV)
             _documentButton(
               icon: Icons.description_rounded,
-              label: 'View CV',
+              label: tr('View CV'),
               color: context.cs.primary,
               isDark: isDark,
-              onTap: () => _openUrl(
-                ApiService.getProgrammerCvUrl(userId),
-                'CV',
-              ),
+              onTap: () => _openDocument('cv', 'CV'),
             ),
           if (hasCV && hasCertificate) const SizedBox(height: DevLinkTokens.spaceSm),
           if (hasCertificate)
             _documentButton(
               icon: Icons.verified_rounded,
-              label: 'View certificate',
+              label: tr('View certificate'),
               color: context.dl.success,
               isDark: isDark,
-              onTap: () => _openUrl(
-                ApiService.getProgrammerCertificateUrl(userId),
-                'Certificate',
-              ),
+              onTap: () => _openDocument('certificate', tr('Certificate')),
             ),
           if (!hasCV && !hasCertificate)
             Container(
@@ -635,7 +627,7 @@ class _AdminVerificationDetailsPageState
                   ),
                   const SizedBox(width: DevLinkTokens.spaceSm),
                   Text(
-                    'No documents uploaded',
+                    tr('No documents uploaded'),
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontMicro,
                       color: textSecondary,
@@ -668,10 +660,10 @@ class _AdminVerificationDetailsPageState
             vertical: DevLinkTokens.spaceMd,
           ),
           decoration: BoxDecoration(
-            color: color.withOpacity(isDark ? 0.15 : 0.08),
+            color: color.withValues(alpha: isDark ? 0.15 : 0.08),
             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             border: Border.all(
-              color: color.withOpacity(isDark ? 0.4 : 0.25),
+              color: color.withValues(alpha: isDark ? 0.4 : 0.25),
               width: 1.5,
             ),
           ),
@@ -680,7 +672,7 @@ class _AdminVerificationDetailsPageState
               Container(
                 padding: const EdgeInsets.all(DevLinkTokens.spaceSm),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.15),
+                  color: color.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                 ),
                 child: Icon(icon, color: color, size: DevLinkTokens.iconSm),
@@ -717,23 +709,19 @@ class _AdminVerificationDetailsPageState
     required bool isDesktop,
   }) {
     final color = _isVerified ? accentRed : accentGreen;
-    final icon = _isVerified
-        ? Icons.cancel_rounded
-        : Icons.verified_rounded;
-    final label = _isVerified ? 'UNVERIFY' : 'Verify programmer';
-    final desc = _isVerified
-        ? 'Remove verification badge from this programmer'
-        : 'Grant verification badge to this programmer';
+    final icon = _isVerified ? Icons.cancel_rounded : Icons.verified_rounded;
+    final label = _isVerified ? 'UNVERIFY' : tr('Verify programmer');
+    final desc = _isVerified ? tr('Remove verification badge from this programmer') : tr('Grant verification badge to this programmer');
 
     return Column(
       children: [
         Container(
           padding: EdgeInsets.all(isDesktop ? DevLinkTokens.spaceLg : DevLinkTokens.spaceMd),
           decoration: BoxDecoration(
-            color: color.withOpacity(isDark ? 0.12 : 0.08),
+            color: color.withValues(alpha: isDark ? 0.12 : 0.08),
             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             border: Border.all(
-              color: color.withOpacity(isDark ? 0.3 : 0.25),
+              color: color.withValues(alpha: isDark ? 0.3 : 0.25),
               width: 1.5,
             ),
           ),
@@ -764,10 +752,9 @@ class _AdminVerificationDetailsPageState
           width: double.infinity,
           height: isDesktop ? 62 : 58,
           child: Container(
-            decoration: BoxDecoration(color: context.cs.primary, 
+            decoration: BoxDecoration(
+              color: context.cs.primary,
               borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-              
-              
             ),
             child: ElevatedButton(
               onPressed: _isLoading ? null : _toggleVerification,
@@ -808,17 +795,6 @@ class _AdminVerificationDetailsPageState
           ),
         ),
       ],
-    );
-  }
-
-  Widget _glow(double size, Color color) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color,
-      ),
     );
   }
 }

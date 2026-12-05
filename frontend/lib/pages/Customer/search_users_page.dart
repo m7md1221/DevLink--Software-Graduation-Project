@@ -1,3 +1,4 @@
+import '../../l10n/language.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../services/media_url.dart';
@@ -6,6 +7,8 @@ import '../../services/post_service.dart';
 import 'user_profile_page.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
+import '../../widgets/dl/dl_components.dart';
+import '../../widgets/dl/dl_brand.dart';
 
 class SearchUsersPage extends StatefulWidget {
   final int currentUserId;
@@ -89,12 +92,13 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceMd),
+              padding:
+                  const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceLg, DevLinkTokens.spaceMd),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Find people',
+                    tr('Find people'),
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontHeadline,
                       fontWeight: FontWeight.w700,
@@ -104,7 +108,7 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
                   ),
                   const SizedBox(height: DevLinkTokens.space2xs),
                   Text(
-                    'Search customers & programmers',
+                    tr('Search customers & programmers'),
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontCaption,
                       color: textSecondary,
@@ -127,7 +131,7 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
                   onChanged: _onChanged,
                   style: TextStyle(color: textPrimary, fontSize: DevLinkTokens.fontLabel),
                   decoration: InputDecoration(
-                    hintText: 'Search by name, email, or specialty...',
+                    hintText: tr('Search by name, email, or specialty...'),
                     hintStyle: TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontCaption),
                     prefixIcon: Icon(Icons.search_rounded, color: context.cs.primary),
                     border: InputBorder.none,
@@ -137,7 +141,8 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
               ),
             ),
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceMd, DevLinkTokens.spaceLg, DevLinkTokens.spaceSm),
+              padding:
+                  const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceMd, DevLinkTokens.spaceLg, DevLinkTokens.spaceSm),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
@@ -155,11 +160,13 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
               child: _isLoading
                   ? Center(child: CircularProgressIndicator(color: context.cs.primary))
                   : _controller.text.isEmpty
-                      ? _empty('Start typing to search', Icons.search_rounded, textSecondary)
+                      ? _empty(tr('Start typing to search'), Icons.search_rounded, textSecondary)
                       : _results.isEmpty
-                          ? _empty('No results found', Icons.person_off_rounded, textSecondary)
-                          : ListView.builder(
-                              padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, DevLinkTokens.spaceSm, DevLinkTokens.spaceLg, DevLinkTokens.space3xl),
+                          ? _empty(tr('No results found'), Icons.person_off_rounded, textSecondary)
+                          : DLGridBackdrop(
+                              child: ListView.builder(
+                              padding: const EdgeInsetsDirectional.fromSTEB(
+                                  DevLinkTokens.spaceLg, DevLinkTokens.spaceSm, DevLinkTokens.spaceLg, DevLinkTokens.space3xl),
                               itemCount: _results.length,
                               itemBuilder: (_, i) => _userTile(
                                 _results[i],
@@ -168,7 +175,7 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
                                 textSecondary,
                                 borderColor,
                               ),
-                            ),
+                            )),
             ),
           ],
         ),
@@ -193,15 +200,15 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
         duration: context.motion(DevLinkTokens.motionShort),
         padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceMd, vertical: DevLinkTokens.spaceSm),
         decoration: BoxDecoration(
-          color: selected ? color : color.withOpacity(isDark ? 0.15 : 0.10),
+          color: selected ? color : color.withValues(alpha: isDark ? 0.15 : 0.10),
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm),
           border: Border.all(
-            color: selected ? color : color.withOpacity(0.25),
+            color: selected ? color : color.withValues(alpha: 0.25),
             width: 1.5,
           ),
         ),
         child: Text(
-          label,
+          tr(label),
           style: TextStyle(
             fontSize: DevLinkTokens.fontMicro,
             fontWeight: FontWeight.w700,
@@ -239,7 +246,7 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
               height: 50,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: accent.withOpacity(0.12),
+                color: accent.withValues(alpha: 0.12),
                 border: Border.all(color: accent, width: 2),
               ),
               child: ClipOval(
@@ -292,7 +299,7 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceSm, vertical: DevLinkTokens.spaceXs),
               decoration: BoxDecoration(
-                color: accent.withOpacity(0.12),
+                color: accent.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               ),
               child: Text(
@@ -311,22 +318,9 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
   }
 
   Widget _empty(String text, IconData icon, Color color) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: DevLinkTokens.iconHero, color: color.withOpacity(0.4)),
-          const SizedBox(height: DevLinkTokens.spaceMd),
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: DevLinkTokens.fontBodySmall,
-              fontWeight: FontWeight.w700,
-              color: color,
-            ),
-          ),
-        ],
-      ),
+    return Padding(
+      padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
+      child: Center(child: DLEmptyState(icon: icon, title: text)),
     );
   }
 }
