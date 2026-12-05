@@ -756,6 +756,8 @@ const Map<String, String> arabic = {
   'You can still write the brief yourself; templates and the readiness check work as usual.': 'يمكنك كتابة الوصف بنفسك، والقوالب وفحص الجاهزية يعملان كالمعتاد.',
   'Check and edit before you use it.': 'راجعه وعدّله قبل أن تستخدمه.',
   'Suggested title': 'العنوان المقترح',
+  'Suggested requirement {n}': 'المتطلب المقترح {n}',
+  'Use suggested requirement {n}': 'استخدم المتطلب المقترح {n}',
   'Suggested requirements': 'المتطلبات المقترحة',
   'Unclear words in your idea': 'كلمات غير واضحة في فكرتك',
   'Questions to answer in your brief': 'أسئلة أجب عنها في وصفك',
@@ -810,4 +812,5 @@ const Map<String, String> arabic = {
   'Both revision rounds used': 'استُخدمت جولتا التعديل',
   'Cancellation requested': 'طُلب الإلغاء',
   '{customer} and {programmer}': '{customer} و{programmer}',
+  'New member': 'عضو جديد',
 };

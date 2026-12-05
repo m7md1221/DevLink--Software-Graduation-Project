@@ -77,6 +77,31 @@ namespace DevLink.Api.Tests
         }
 
         [Fact]
+        public async Task T_LG_BC_03_the_display_name_is_the_nickname_and_never_the_email()
+        {
+            var email = ApiTestHelpers.UniqueEmail("named");
+            var userId = await ApiTestHelpers.RegisterAsync(_client, _factory.Emails, email, "Secret123", "Customer");
+
+            var before = await (await ApiTestHelpers.LoginAsync(_client, email, "Secret123", "Customer")).Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal(JsonValueKind.Null, before.GetProperty("displayName").ValueKind);
+
+            await _factory.WithDbAsync(async db =>
+            {
+                db.CustomerProfiles.Add(new DataBase.CustomerProfile { UserId = userId, Nickname = " Lina ", Country = "PS", City = "Nablus", PhoneNumber = "0590000011" });
+                await db.SaveChangesAsync();
+            });
+
+            var after = await (await ApiTestHelpers.LoginAsync(_client, email, "Secret123", "Customer")).Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal("Lina", after.GetProperty("displayName").GetString());
+
+            using var me = new HttpRequestMessage(HttpMethod.Get, "/api/Auth/me");
+            me.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", after.GetProperty("accessToken").GetString());
+            var meBody = await (await _client.SendAsync(me)).Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal("Lina", meBody.GetProperty("displayName").GetString());
+            Assert.DoesNotContain(email, meBody.GetProperty("displayName").GetString()!);
+        }
+
+        [Fact]
         public async Task T_LG_BC_02_failed_login_keeps_status_401_and_a_message()
         {
             var response = await ApiTestHelpers.LoginAsync(_client, ApiTestHelpers.UniqueEmail("nobody"), "whatever1", "Customer");

@@ -889,15 +889,15 @@ namespace Services
             if (user.UserType == "Customer")
             {
                 var p = await _context.CustomerProfiles.FirstOrDefaultAsync(cp => cp.UserId == userId);
-                return (p?.Nickname ?? "User", user.UserType, p?.ProfileImage != null);
+                return (DisplayNames.OrFallback(p?.Nickname), user.UserType, p?.ProfileImage != null);
             }
             else if (user.UserType == "Programmer")
             {
                 var p = await _context.ProgrammerProfiles.FirstOrDefaultAsync(pp => pp.UserId == userId);
-                return (p?.Nickname ?? "User", user.UserType, p?.ProfileImage != null);
+                return (DisplayNames.OrFallback(p?.Nickname), user.UserType, p?.ProfileImage != null);
             }
 
-            return ("User", user.UserType, false);
+            return (DisplayNames.Fallback, user.UserType, false);
         }
     }
 }

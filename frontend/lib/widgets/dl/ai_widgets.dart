@@ -250,17 +250,21 @@ class _DLScopeCoachState extends State<DLScopeCoach> {
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Checkbox(
                 value: _criteria[i].selected,
+                semanticLabel: trf('Use suggested requirement {n}', {'n': i + 1}),
                 onChanged: (v) => setState(() => _criteria[i].selected = v ?? false),
               ),
               Padding(padding: const EdgeInsets.only(top: DevLinkTokens.spaceMd), child: DLNumberChip(i + 1)),
               const SizedBox(width: DevLinkTokens.spaceSm),
               Expanded(
-                child: TextField(
-                  controller: _criteria[i].controller,
-                  textDirection: contentDirection(_criteria[i].controller.text),
-                  maxLines: null,
-                  maxLength: 300,
-                  decoration: const InputDecoration(isDense: true, counterText: ''),
+                child: Semantics(
+                  label: trf('Suggested requirement {n}', {'n': i + 1}),
+                  child: TextField(
+                    controller: _criteria[i].controller,
+                    textDirection: contentDirection(_criteria[i].controller.text),
+                    maxLines: null,
+                    maxLength: 300,
+                    decoration: const InputDecoration(isDense: true, counterText: ''),
+                  ),
                 ),
               ),
             ]),

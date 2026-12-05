@@ -209,13 +209,18 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
                   DataRow(
                     onSelectChanged: (_) => _open(r),
                     cells: [
-                      DataCell(Row(mainAxisSize: MainAxisSize.min, children: [
-                        Text(r['programmerName'] ?? 'Programmer', style: theme.textTheme.labelLarge),
-                        if (r['status'] == 'Accepted') ...[
-                          const SizedBox(width: DevLinkTokens.spaceSm),
-                          DLStatusChip(label: tr('Accepted'), icon: Icons.check_rounded, kind: DLChipKind.success),
-                        ],
-                      ])),
+                      // The name is the row's button for screen readers; the whole row opens it by pointer.
+                      DataCell(Semantics(
+                        button: true,
+                        onTap: () => _open(r),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Text(r['programmerName'] ?? 'Programmer', style: theme.textTheme.labelLarge),
+                          if (r['status'] == 'Accepted') ...[
+                            const SizedBox(width: DevLinkTokens.spaceSm),
+                            DLStatusChip(label: tr('Accepted'), icon: Icons.check_rounded, kind: DLChipKind.success),
+                          ],
+                        ]),
+                      )),
                       DataCell(Text(_date(r['submittedAt'] as String?))),
                       DataCell(Text(coverageLabel(r['coverage'] as Map<String, dynamic>?))),
                       DataCell(Text(formatBudget((r['amount'] as num?)?.toDouble(), (r['amount'] as num?)?.toDouble()))),

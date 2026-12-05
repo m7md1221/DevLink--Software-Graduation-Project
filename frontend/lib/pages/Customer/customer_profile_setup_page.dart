@@ -1,3 +1,4 @@
+import '../../services/display_name.dart';
 import '../../l10n/language.dart';
 import 'dart:io';
 import 'dart:typed_data';
@@ -239,7 +240,7 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
                             MaterialPageRoute(
                               builder: (_) => CustomerHomePage(
                                 userId: widget.userId,
-                                authorName: _nicknameController.text.trim(),
+                                authorName: nameOrFallback(_nicknameController.text),
                                 authorType: 'Customer',
                               ),
                             ),

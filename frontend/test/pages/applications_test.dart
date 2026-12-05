@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' show SemanticsAction;
 
 import 'package:devlink/pages/Customer/compare_applicants_page.dart';
 import 'package:devlink/pages/Programmer/project_apply_page.dart';
@@ -91,6 +92,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Step 2 of 3'), findsOneWidget);
     expect(find.text('Your approach'), findsOneWidget);
+
+    // Screen readers hear each offer field by its visible label.
+    final handle = tester.ensureSemantics();
+    for (final label in ['Your amount', 'Duration', 'Your approach']) {
+      expect(tester.getSemantics(find.bySemanticsLabel(label)).getSemanticsData().flagsCollection.isTextField, isTrue, reason: label);
+    }
+    handle.dispose();
   });
 
   testWidgets('the comparison starts oldest first and sorts by coverage on request', (tester) async {
@@ -115,5 +123,14 @@ void main() {
     expect(requested.last.queryParameters['dir'], 'desc');
     final names = tester.widgetList<Text>(find.byType(Text)).map((t) => t.data).where((d) => d == 'Hala' || d == 'Yousef').toList();
     expect(names, ['Hala', 'Yousef']);
+
+    // Each applicant can be opened with a screen reader too.
+    final handle = tester.ensureSemantics();
+    for (final name in ['Hala', 'Yousef']) {
+      final data = tester.getSemantics(find.bySemanticsLabel(name)).getSemanticsData();
+      expect(data.flagsCollection.isButton, isTrue, reason: name);
+      expect(data.hasAction(SemanticsAction.tap), isTrue, reason: name);
+    }
+    handle.dispose();
   });
 }
