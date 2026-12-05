@@ -475,3 +475,51 @@ class DLAiCriterionSummary extends StatelessWidget {
     );
   }
 }
+
+/// The admin's mediation brief: a neutral summary, each side per disputed requirement, and options.
+class DLAiMediationBrief extends StatelessWidget {
+  final Map<String, dynamic> brief;
+
+  const DLAiMediationBrief({super.key, required this.brief});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final points = ((brief['points'] as List?) ?? const []).cast<Map<String, dynamic>>();
+    final options = ((brief['options'] as List?) ?? const []).cast<String>();
+    Widget line(String label, String text) => Padding(
+          padding: const EdgeInsets.only(top: DevLinkTokens.spaceXs),
+          child: Text.rich(TextSpan(children: [
+            TextSpan(text: '$label: ', style: const TextStyle(fontWeight: FontWeight.w600)),
+            TextSpan(text: text),
+          ]), style: theme.textTheme.bodyMedium),
+        );
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(brief['summary'] as String, style: theme.textTheme.bodyLarge),
+      for (final p in points) ...[
+        const SizedBox(height: DevLinkTokens.spaceMd),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          DLNumberChip(p['order'] as int),
+          const SizedBox(width: DevLinkTokens.spaceSm),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              line(tr('Customer'), p['customerView'] as String),
+              line(tr('Programmer'), p['programmerView'] as String),
+              line(tr('Gap'), p['gap'] as String),
+            ]),
+          ),
+        ]),
+      ],
+      const SizedBox(height: DevLinkTokens.spaceMd),
+      Text(tr('Options to consider'), style: theme.textTheme.titleSmall),
+      for (final o in options)
+        Padding(
+          padding: const EdgeInsets.only(top: DevLinkTokens.spaceXs),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('• '),
+            Expanded(child: Text(o, style: theme.textTheme.bodyMedium)),
+          ]),
+        ),
+    ]);
+  }
+}

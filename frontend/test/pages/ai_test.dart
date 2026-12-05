@@ -1,6 +1,7 @@
 import 'package:devlink/services/ai_service.dart';
 import 'package:devlink/theme/app_theme.dart';
 import 'package:devlink/widgets/dl/ai_widgets.dart';
+import 'package:devlink/widgets/dl/scope_change_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -177,5 +178,87 @@ void main() {
     expect(field.getSemanticsData().flagsCollection.isTextField, isTrue);
     expect(find.bySemanticsLabel('Scope Coach'), findsOneWidget);
     handle.dispose();
+  });
+
+  testWidgets('an AI draft fills the scope change form, which the person still sends', (tester) async {
+    tester.view.physicalSize = const Size(1280, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final ideas = <String>[];
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.lightTheme,
+      home: Scaffold(
+        body: ScopeChangeDialog(
+          engagementId: 7,
+          criteria: const [
+            {'id': 11, 'order': 1, 'text': 'Staff can record stock from a phone.', 'status': 'Open'},
+            {'id': 12, 'order': 2, 'text': 'A low-stock list shows what to order.', 'status': 'Accepted'},
+          ],
+          aiAvailable: () async => true,
+          aiDraft: (idea) async {
+            ideas.add(idea);
+            return const AiAnswer.suggestion({
+              'kind': 'Edit',
+              'criterionId': 11,
+              'criterionOrder': 1,
+              'text': 'Staff can record stock and expiry dates from a phone.',
+              'reason': 'Expiry dates matter for dairy products.',
+              'extraDays': 2,
+              'newAmount': 230,
+              'impact': 'About two more days and 30 USD more.',
+            });
+          },
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const ValueKey('change-idea')), 'we also need expiry dates for the dairy');
+    await tester.tap(find.text('Draft with AI'));
+    await tester.pumpAndSettle();
+
+    expect(ideas, ['we also need expiry dates for the dairy']);
+    expect(find.text('AI suggestion'), findsOneWidget);
+    expect(find.text('About two more days and 30 USD more.'), findsOneWidget);
+    expect(find.text('Change a requirement'), findsOneWidget);
+    expect(find.text('1. Staff can record stock from a phone.'), findsOneWidget);
+    expect(find.text('Staff can record stock and expiry dates from a phone.'), findsOneWidget);
+    expect(find.text('Expiry dates matter for dairy products.'), findsOneWidget);
+    expect(find.text('230'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('Send proposal'), findsOneWidget);
+  });
+
+  testWidgets('without an AI key the scope change form is unchanged', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: ScopeChangeDialog(engagementId: 7, criteria: const [], aiAvailable: () async => false),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Draft with AI'), findsNothing);
+    expect(find.text('Send proposal'), findsOneWidget);
+  });
+
+  testWidgets('the mediation brief shows both sides and options, and nothing to click', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.lightTheme,
+      home: const Scaffold(
+        body: SingleChildScrollView(
+          child: DLAiMediationBrief(brief: {
+            'summary': 'Both rounds were used on the low-stock list.',
+            'points': [
+              {'criterionId': 12, 'order': 2, 'customerView': 'Some items are missing.', 'programmerView': 'The list follows each minimum.', 'gap': 'Which minimum applies.'},
+            ],
+            'options': ['Agree the minimum and allow one final fix.', 'Waive the requirement.'],
+          }),
+        ),
+      ),
+    ));
+    expect(find.text('Both rounds were used on the low-stock list.'), findsOneWidget);
+    expect(find.textContaining('Some items are missing.'), findsOneWidget);
+    expect(find.textContaining('Which minimum applies.'), findsOneWidget);
+    expect(find.text('Waive the requirement.'), findsOneWidget);
+    expect(find.byType(ButtonStyleButton), findsNothing);
   });
 }

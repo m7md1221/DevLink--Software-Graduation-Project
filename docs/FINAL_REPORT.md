@@ -63,6 +63,10 @@ Upwork's AI helps with hiring: job posts, interviews and shortlists. None of the
 
    Neither submits, accepts nor rejects anything.
 
+3. **AI scope change drafts and mediation briefs.**
+   - **Drafts.** Either party describes a change in their own words, and the AI fills in the proposal form: kind, requirement, wording, reason, days and amount, plus the impact. The form is checked against the proposal rules before it is shown.
+   - **Mediation briefs.** Once both revision rounds are used, an admin can get a neutral brief: each side's view per disputed requirement, the gap between them, and options to consider.
+
 All AI output follows these rules:
 - It is labelled "AI suggestion".
 - It is advisory only and never changes state.
@@ -110,7 +114,7 @@ Before you start, the API runs on port 5133, the web build on port 5200, and the
 | 5:45 | Customer | *Website for a carpentry workshop in Jenin* → requirements (version 2) and the scope changes | "A requirement was added after the start, and only because both sides agreed." |
 | 6:30 | Customer | *Online ordering for a falafel shop* and *صفحة قائمة طعام لمخبز مناقيش* | "Completed work: criteria met 4/4, a timeline and double-blind reviews, shown once both reviewed." |
 | 7:15 | Programmer | Sign in. Home → open *Stock tracker for a family pharmacy* → **Apply with your plan**; answer the requirements; don't send | "Programmers commit to each requirement before they name a price." |
-| 8:15 | Programmer | Active work → carpentry → **Propose a change** (cancel). Then *Menu and table QR codes* → **Submit revised delivery** → type "Fixed it." as evidence → **Check my evidence** (don't send) | "Delivery is evidence per requirement, and changes are proposals, not edits. Before sending, the AI flags weak or missing evidence. No big platform checks deliveries like this." |
+| 8:15 | Programmer | Active work → carpentry → **Propose a change** → type "customers also need the stock list on a tablet" → **Draft with AI** (show the filled form and the impact line, then cancel). Then *Menu and table QR codes* → **Submit revised delivery** → type "Fixed it." as evidence → **Check my evidence** (don't send) | "Delivery is evidence per requirement, and changes are proposals, not edits. Before sending, the AI flags weak or missing evidence. No big platform checks deliveries like this." |
 | 9:00 | Programmer | Profile: track record, verified portfolio, reviews | "The portfolio shows only what a customer accepted on DevLink, without the customer's name." |
 | 9:40 | Either | Switch to Arabic on the profile | "The whole app turns right-to-left; money and dates stay readable." |
 

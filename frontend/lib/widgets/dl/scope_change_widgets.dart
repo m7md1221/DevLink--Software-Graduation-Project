@@ -2,7 +2,10 @@ import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../services/ai_service.dart';
 import '../../services/engagement_service.dart';
+import 'ai_widgets.dart';
+import 'dl_components.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../theme/dl_context.dart';
 import 'dl_widgets.dart';
@@ -188,8 +191,11 @@ class _DLScopeChangesState extends State<DLScopeChanges> {
 class ScopeChangeDialog extends StatefulWidget {
   final int engagementId;
   final List<Map<String, dynamic>> criteria;
+  final Future<bool> Function() aiAvailable;
+  final Future<AiAnswer> Function(String idea) aiDraft;
 
-  const ScopeChangeDialog({super.key, required this.engagementId, required this.criteria});
+  ScopeChangeDialog({super.key, required this.engagementId, required this.criteria, this.aiAvailable = AiApi.available, Future<AiAnswer> Function(String idea)? aiDraft})
+      : aiDraft = aiDraft ?? ((idea) => AiApi.changeDraft(engagementId, idea, languageManager.code));
 
   @override
   State<ScopeChangeDialog> createState() => _ScopeChangeDialogState();
@@ -204,15 +210,91 @@ class _ScopeChangeDialogState extends State<ScopeChangeDialog> {
   final _amount = TextEditingController();
   final _days = TextEditingController();
   final _reason = TextEditingController();
+  final _idea = TextEditingController();
+  late final Future<bool> _aiAvailable = widget.aiAvailable();
+  bool _drafting = false;
+  AiAnswer? _draft;
   String? _error;
   bool _sending = false;
+
+  // Copies an AI draft into the form; the person still reads, edits and sends it.
+  Future<void> _askDraft() async {
+    if (_idea.text.trim().length < 10) {
+      setState(() => _draft = AiAnswer.unavailable(tr('Describe the change in at least 10 characters.')));
+      return;
+    }
+    setState(() => _drafting = true);
+    final answer = await widget.aiDraft(_idea.text.trim());
+    if (!mounted) return;
+    setState(() {
+      _drafting = false;
+      _draft = answer;
+      final d = answer.suggestion;
+      if (d == null) return;
+      _kind = d['kind'] as String;
+      _criterionId = d['criterionId'] as int?;
+      _text.text = (d['text'] as String?) ?? '';
+      _reason.text = (d['reason'] as String?) ?? '';
+      final amount = d['newAmount'] as num?;
+      _amount.text = amount == null ? '' : (amount == amount.roundToDouble() ? amount.toStringAsFixed(0) : amount.toString());
+      _days.text = d['extraDays']?.toString() ?? '';
+      _error = null;
+    });
+  }
+
+  Widget _aiSection(BuildContext context) => FutureBuilder<bool>(
+        future: _aiAvailable,
+        builder: (context, snapshot) {
+          if (snapshot.data != true) return const SizedBox.shrink();
+          final theme = Theme.of(context);
+          final small = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+          return Padding(
+            padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceMd),
+            child: Semantics(
+              explicitChildNodes: true,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                TextField(
+                  key: const ValueKey('change-idea'),
+                  controller: _idea,
+                  maxLength: 1000,
+                  minLines: 2,
+                  maxLines: 4,
+                  textDirection: contentDirection(_idea.text),
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    labelText: tr('Describe the change in your own words'),
+                    helperText: tr('The AI fills in the form below. You check it before sending.'),
+                    helperMaxLines: 2,
+                  ),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton.icon(
+                    onPressed: _drafting ? null : _askDraft,
+                    icon: const Icon(Icons.auto_awesome_outlined, size: DevLinkTokens.iconMd),
+                    label: DLButtonLabel(tr('Draft with AI'), loading: _drafting),
+                  ),
+                ),
+                if (_draft case final d?)
+                  d.available
+                      ? Wrap(spacing: DevLinkTokens.spaceSm, runSpacing: DevLinkTokens.spaceXs, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                          const DLAiLabel(),
+                          Text(d.suggestion!['impact'] as String, style: small, textDirection: contentDirection(d.suggestion!['impact'] as String)),
+                        ])
+                      : DLAiUnavailable(message: d.message, hint: tr('Fill in the form yourself; nothing changes until the other side accepts.')),
+                const Divider(height: DevLinkTokens.spaceXl),
+              ]),
+            ),
+          );
+        },
+      );
 
   // Accepted requirements are done and can't be changed.
   List<Map<String, dynamic>> get _changeable => widget.criteria.where((c) => c['status'] != 'Accepted').toList();
 
   @override
   void dispose() {
-    for (final c in [_text, _amount, _days, _reason]) {
+    for (final c in [_text, _amount, _days, _reason, _idea]) {
       c.dispose();
     }
     super.dispose();
@@ -277,7 +359,10 @@ class _ScopeChangeDialogState extends State<ScopeChangeDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            _aiSection(context),
             DropdownButtonFormField<String>(
+              // Keyed so an AI draft that changes the kind is shown.
+              key: ValueKey('kind-$_kind'),
               initialValue: _kind,
               isExpanded: true,
               decoration: InputDecoration(labelText: tr('What changes')),
@@ -290,6 +375,7 @@ class _ScopeChangeDialogState extends State<ScopeChangeDialog> {
             if (needsCriterion) ...[
               const SizedBox(height: DevLinkTokens.spaceMd),
               DropdownButtonFormField<int>(
+                key: ValueKey('criterion-$_kind-$_criterionId'),
                 initialValue: _criterionId,
                 isExpanded: true,
                 decoration: InputDecoration(labelText: tr('Requirement')),

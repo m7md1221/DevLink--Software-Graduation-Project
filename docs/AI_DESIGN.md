@@ -15,8 +15,8 @@ This lets the AI help at both ends of a project: writing a testable brief, and c
 | 1 | Scope Coach | Customer | New-project wizard, step 1 (card above the title) | `POST api/Ai/scope-coach` | built (P11.1) |
 | 2a | Delivery pre-check | Programmer | Delivery form, before "Submit" | `POST api/Ai/engagements/{id}/precheck` | built (P11.2) |
 | 2b | Delivery summary | Customer | Review form | `POST api/Ai/engagements/{id}/review-summary` | built (P11.2) |
-| 3a | Scope change draft | Either party | Scope change dialog | `POST api/Ai/engagements/{id}/change-draft` | P11.3 |
-| 3b | Mediation brief | Admin | Engagement page, once revision rounds run out | `POST api/Ai/engagements/{id}/mediation-brief` | P11.3 |
+| 3a | Scope change draft | Either party | Scope change dialog | `POST api/Ai/engagements/{id}/change-draft` | built (P11.3) |
+| 3b | Mediation brief | Admin | Engagement page, once revision rounds run out | `POST api/Ai/engagements/{id}/mediation-brief` | built (P11.3) |
 
 There is also `GET api/Ai/status`, which returns `{available}` and lets the app hide AI buttons when no key is set.
 
@@ -49,6 +49,23 @@ The reply gives exactly one verdict per requirement, `supported`, `weak` or `mis
 The reply has a short overall summary and, for each requirement, a plain-language summary plus one way the customer can check it themselves. The instructions forbid recommending accept or reject. The summary is allowed only while a delivery waits for review and only for the engagement's customer. It never accepts or rejects anything.
 
 The server numbers the requirements 1…n in the prompt. A reply must cover each number exactly once, and the server maps the numbers back to requirement ids. Requirement ids, names and accounts are not sent.
+
+**Scope change draft (either party).** In the **Propose a scope change** dialog, the person describes the change in their own words and presses **Draft with AI**. The AI fills in the form: the kind (add, edit, remove or terms), the requirement, the wording, the reason, any extra days and a new total amount, plus a one-line impact. The person reads and edits it, then sends it as before, and nothing changes until the other side accepts.
+
+The server checks the draft against the same rules as the proposal route before showing it:
+- Add has no requirement number;
+- Edit and Remove point to a requirement that isn't accepted;
+- the wording is 10–300 characters;
+- Terms changes money or time.
+
+Drafting is allowed only while the engagement is Active, and only for its two parties.
+
+**Mediation brief (admin).** When an engagement has used both revision rounds and is still open, an admin viewing it sees **Prepare a brief**. The brief has:
+- a neutral summary;
+- for each disputed requirement, the customer's view, the programmer's view and the gap between them;
+- 1–3 options to consider.
+
+The brief has no buttons and calls no action, so the admin still mediates and decides. It is built from the requirements, their statuses, every delivery round (claims, evidence, decisions, the customer's notes) and any cancellation reason. Messages between the parties are not sent.
 
 ## Architecture
 
@@ -141,6 +158,17 @@ The backend tests are in `tests/DevLink.Api.Tests/AiTests.cs`.
 | T_AI_16 | Summary per requirement; links lose their query string and emails are replaced in the prompt; nothing is decided |
 | T_AI_17 | A summary missing a field, or arriving late, is unavailable |
 
+**`AiChangeTests`**
+
+| Test | Checks |
+|---|---|
+| T_AI_18 | Either party drafts, only while the work is in progress; admins, outsiders and short ideas are refused |
+| T_AI_19 | A draft maps to the requirement id; terms of 0 become null; no emails in the prompt; nothing is proposed |
+| T_AI_20 | Six drafts the proposal route would refuse are unavailable |
+| T_AI_20b | An accepted requirement can't be drafted for removal |
+| T_AI_21 | Only admins get a brief, and only when the rounds are used up; the prompt holds both rounds and the customer's notes; nothing changes |
+| T_AI_22 | A brief with repeated points is unavailable |
+
 **`GeminiClientTests`**
 
 | Test | Checks |
@@ -156,8 +184,10 @@ The Flutter tests are in `test/pages/ai_test.dart`:
 - the unavailable state is calm;
 - screen readers hear the idea field by its own label;
 - the shared AI panel is hidden without a key, labels its answer, and passes on nothing when unavailable;
-- verdict and summary widgets.
+- verdict and summary widgets;
+- an AI draft fills the scope change form, and without a key the form is unchanged;
+- the mediation brief shows both sides and offers nothing to click.
 
 `test/pages/language_test.dart` checks `contentDirection`: Arabic AI or user text reads right-to-left on an English page.
 
-**Live check without a key.** `.local/tools/fake-gemini.mjs` (not committed) answers like `generateContent`, and the API was pointed at it with `AI__Endpoint` and a dummy `AI__ApiKey`. The real `GeminiAiClient` then ran end to end in the browser for the Scope Coach (Arabic idea → Arabic suggestion → "Use selected" filled the wizard) and for the delivery summary on the juice bar project. The programmer sign-in was stopped by the field-check guard, so the pre-check was not seen in the browser; its tests cover it.
+**Live check without a key.** `.local/tools/fake-gemini.mjs` (not committed) answers like `generateContent`, and the API was pointed at it with `AI__Endpoint` and a dummy `AI__ApiKey`. The real `GeminiAiClient` then ran end to end in the browser for the Scope Coach (Arabic idea → Arabic suggestion → "Use selected" filled the wizard) and for the delivery summary on the juice bar project. The scope change draft was also checked, on the cafe engagement as the customer. The programmer sign-in was stopped by the field-check guard, so the pre-check was not seen in the browser; its tests cover it. Admin browser checks are paused (`STOP-admin`), so the mediation brief is covered by its tests only.

@@ -58,5 +58,19 @@ namespace Controllers
         [EnableRateLimiting(RateLimitPolicies.AiCall)]
         public async Task<IActionResult> ReviewSummary(int id, [FromBody] AiLanguageInput? input) =>
             Reply(await _ai.ReviewSummary(id, CallerId, input ?? new AiLanguageInput(), HttpContext.RequestAborted));
+
+        // Either party, while the work is in progress. The draft only fills the proposal form; sending stays a separate step.
+        [HttpPost("engagements/{id}/change-draft")]
+        [Authorize(Policy = AuthPolicies.NonAdmin)]
+        [EnableRateLimiting(RateLimitPolicies.AiCall)]
+        public async Task<IActionResult> ChangeDraft(int id, [FromBody] ChangeDraftInput input) =>
+            Reply(await _ai.ChangeDraft(id, CallerId, input, HttpContext.RequestAborted));
+
+        // Admins, once both revision rounds are used. Read-only: it never cancels or decides anything.
+        [HttpPost("engagements/{id}/mediation-brief")]
+        [Authorize(Policy = AuthPolicies.AdminOnly)]
+        [EnableRateLimiting(RateLimitPolicies.AiCall)]
+        public async Task<IActionResult> MediationBrief(int id) =>
+            Reply(await _ai.MediationBrief(id, CallerId, HttpContext.RequestAborted));
     }
 }

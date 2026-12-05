@@ -1,7 +1,9 @@
 import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
+import '../../services/ai_service.dart';
 import '../../services/engagement_service.dart';
+import '../../widgets/dl/ai_widgets.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
 import '../../widgets/dl/engagement_widgets.dart';
@@ -215,6 +217,16 @@ class _EngagementPageState extends State<EngagementPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (_cancellationBanner(theme, e, actions) case final banner?) ...[banner, const SizedBox(height: DevLinkTokens.spaceXl)],
+        if (role == 'admin' && revisionsUsed >= maxRevisions && (e['status'] == EngagementStatus.active || e['status'] == EngagementStatus.delivered))
+          DLAiPanel(
+            title: tr('AI mediation brief'),
+            description: tr('Both revision rounds are used. The AI summarises each side neutrally and suggests ways forward. It decides nothing and changes nothing.'),
+            buttonLabel: tr('Prepare a brief'),
+            unavailableHint: tr('Read the deliveries, notes and messages below to mediate as usual.'),
+            ask: () => AiApi.mediationBrief(widget.engagementId),
+            onAnswer: (_) {},
+            summary: (s) => DLAiMediationBrief(brief: s),
+          ),
         Text((e['scopeVersion'] as int? ?? 1) > 1 ? trf('Requirements (version {n})', {'n': e['scopeVersion']}) : tr('Requirements'),
             style: theme.textTheme.titleMedium),
         const SizedBox(height: DevLinkTokens.spaceMd),

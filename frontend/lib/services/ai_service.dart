@@ -63,4 +63,9 @@ class AiApi {
 
   static Future<AiAnswer> reviewSummary(int engagementId, String language) =>
       _post('/engagements/$engagementId/review-summary', {'language': language});
+
+  static Future<AiAnswer> changeDraft(int engagementId, String idea, String language) =>
+      _post('/engagements/$engagementId/change-draft', {'idea': idea.trim(), 'language': language});
+
+  static Future<AiAnswer> mediationBrief(int engagementId) => _post('/engagements/$engagementId/mediation-brief', {});
 }

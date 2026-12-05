@@ -203,3 +203,18 @@ Four standout features shipped: track record, project templates, scope change re
 - Runtime: the API was pointed at a local Gemini stub (`.local/tools/fake-gemini.mjs`, dummy key in an environment variable, not committed), so the real client ran end to end.
   - Customer: the Scope Coach (Arabic idea → Arabic suggestion → "Use selected" filled the requirements step) and the juice bar delivery summary. Three runs; each sign-in succeeded at the first attempt. The re-runs were for script fixes and for the accessibility fix (the first runs could not find the idea field because its label had merged with the card text).
   - Programmer: the sign-in was stopped by the field-check guard (KI-79). It was not retried, so the pre-check was checked by tests only.
+
+### P11.3 AI scope change drafts and mediation briefs — done (2026-12-05)
+
+- Built:
+  - `POST api/Ai/engagements/{id}/change-draft`: either party (NonAdmin), while the engagement is Active.
+  - `POST api/Ai/engagements/{id}/mediation-brief`: AdminOnly, once revision rounds are used up.
+  - "Draft with AI" in the scope change dialog, which fills the form and shows the impact.
+  - `DLAiMediationBrief` in an AI panel on the admin's engagement view.
+  - Arabic labels.
+- Tests:
+  - Backend: the new `AiChangeTests` pass with the route reflection and admin route tests (52 in that run); route pin 117. Full suite: 769/769.
+  - Flutter: 139/139 (3 new). Analyzer 21. Web build OK.
+- Runtime, against the local stub: as the customer on the cafe engagement, **Draft with AI** filled the kind, requirement, wording and amount, and the "AI suggestion" impact line showed. One sign-in, which succeeded.
+- Screenshots: 8 JPEGs in `design/after/p11/`. The coach captures were retaken after the direction fix (one more customer sign-in, which succeeded). Afterwards the API was restarted without a key and the stub was stopped.
+- Not checked in the browser: the mediation brief, because admin checks are paused (`STOP-admin`) and no demo engagement has used both rounds. Its tests cover it.
