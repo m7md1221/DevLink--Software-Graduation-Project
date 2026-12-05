@@ -49,13 +49,13 @@ namespace Services.Ai
             "\"supported\" when the evidence lets the customer check the criterion (a specific link, screen, steps or a clear description that matches the criterion); " +
             "\"weak\" when the evidence is vague, generic, does not cover the whole criterion, or only says it is done; " +
             "\"missing\" when there is no evidence or it is unrelated. " +
-            "Judge only whether the evidence supports the criterion; you cannot open links. In the reason, say what to add. " + LanguageRule;
+            "Judge only whether the evidence supports the criterion; you cannot open links. In the reason, say what to add.";
 
         private const string ReviewSummaryTask =
             "You help a small-business customer with no technical background review a delivery. " +
             "The field \"criteria\" lists the numbered acceptance criteria under review, each with the programmer's claim and evidence; \"note\" is the programmer's overall note. " +
             "For every criterion return its number, a plain-language summary of what the programmer says was done, and one concrete way the customer can check it themselves. " +
-            "Then give a short overall summary. Do not recommend accepting or rejecting; the customer decides. " + LanguageRule;
+            "Then give a short overall summary. Do not recommend accepting or rejecting; the customer decides.";
 
         // Unique numbers 1..count, each once, so every criterion gets exactly one answer.
         private static bool CoversEach(JsonElement items, int count)
@@ -89,7 +89,7 @@ namespace Services.Ai
                 return new { number = index + 1, criterion = Scrub(c.Text), claim = item?.Claim ?? "none", evidence = Scrub(item?.Evidence) };
             }).ToList();
 
-            var prompt = new AiPrompt("delivery-precheck", Instructions(PrecheckTask, input.Language), Encode(new { criteria = data }), PrecheckSchema(open.Count));
+            var prompt = new AiPrompt("delivery-precheck", Instructions(PrecheckTask, input.Language == "ar"), Encode(new { criteria = data }), PrecheckSchema(open.Count));
             var (refused, value) = await CallAsync(userId, prompt, v => CoversEach(v.GetProperty("items"), open.Count), cancellationToken);
             if (refused != null) return refused;
 
@@ -129,7 +129,7 @@ namespace Services.Ai
                 return new { number = index + 1, criterion = Scrub(c.Text), claim = item?.Claim ?? "none", evidence = Scrub(item?.Evidence) };
             }).ToList();
 
-            var prompt = new AiPrompt("delivery-summary", Instructions(ReviewSummaryTask, input.Language),
+            var prompt = new AiPrompt("delivery-summary", Instructions(ReviewSummaryTask, input.Language == "ar"),
                 Encode(new { note = Scrub(delivery.Note), criteria = data }), ReviewSummarySchema(inReview.Count));
             var (refused, value) = await CallAsync(userId, prompt, v => CoversEach(v.GetProperty("items"), inReview.Count), cancellationToken);
             if (refused != null) return refused;

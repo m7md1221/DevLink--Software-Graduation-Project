@@ -43,15 +43,18 @@ namespace Services.Ai
             "text: for Add and Edit the new requirement, one testable sentence of 10 to 300 characters, otherwise an empty string; " +
             "reason: a short, polite explanation for the other side; " +
             "extraDays: extra days the change needs, 0 if none; newAmount: the new total amount in US dollars if the price should change, 0 if not; " +
-            "impact: one line on what the change means for time and budget. Be realistic and modest. " + LanguageRule;
+            "impact: one line on what the change means for time and budget. Be realistic and modest.";
 
         private const string MediationTask =
             "You prepare a neutral brief for a marketplace admin. The customer and the programmer of an engagement have used every revision round and still disagree. " +
             "\"requirements\" lists the numbered requirements with their status; \"rounds\" lists each delivery with the programmer's claim and evidence and the customer's decision and note per requirement. " +
             "Return: summary: what happened, neutrally, in a few sentences; " +
-            "points: for each requirement still in dispute, the customer's view, the programmer's view and the gap between them; " +
-            "options: 1 to 3 fair ways forward for the admin to consider (for example a final small revision, waiving one requirement, or a partial cancellation). " +
-            "Do not decide who is right and do not take any action. Write in English.";
+            "points: for each requirement still in dispute, the customer's view, the programmer's view and the gap between them; in the gap, compare the complaint with the requirement's exact wording and say plainly when the complaint asks for something the wording does not cover; " +
+            "options: 1 to 3 fair ways forward, each specific to this dispute (name the requirement and what exactly would be checked or changed), using only what DevLink allows: " +
+            "the two sides agree a precise wording and one final fix; the customer waives the requirement; a scope change both sides accept (wording, amount or deadline); " +
+            "or cancelling the engagement by agreement or by the admin. " +
+            "DevLink does not hold, move or refund money and has no escrow, so never suggest refunds, payments, penalties or bringing in another developer. " +
+            "Use only facts in the data; where something is unclear, say so instead of guessing. Do not decide who is right and do not take any action.";
 
         // ------------------------------------------------------------ Scope change draft (either party)
 
@@ -76,7 +79,7 @@ namespace Services.Ai
                 requestedChange = Scrub(idea)
             };
 
-            var prompt = new AiPrompt("change-draft", Instructions(ChangeDraftTask, input.Language), Encode(data), ChangeDraftSchema(current.Count));
+            var prompt = new AiPrompt("change-draft", Instructions(ChangeDraftTask, ReplyInArabic(input.Idea, input.Language)), Encode(data), ChangeDraftSchema(current.Count));
             var (refused, value) = await CallAsync(userId, prompt, v => DraftMakesSense(v, current), cancellationToken);
             if (refused != null) return refused;
 
@@ -151,7 +154,7 @@ namespace Services.Ai
                 cancellationReason = Scrub(e.CancellationReason)
             };
 
-            var prompt = new AiPrompt("mediation-brief", Instructions(MediationTask, null), Encode(data), MediationSchema(criteria.Count));
+            var prompt = new AiPrompt("mediation-brief", Instructions(MediationTask, arabic: false), Encode(data), MediationSchema(criteria.Count));
             var (refused, value) = await CallAsync(adminId, prompt, v =>
             {
                 var numbers = v.GetProperty("points").EnumerateArray().Select(p => p.GetProperty("number").GetInt32()).ToList();
