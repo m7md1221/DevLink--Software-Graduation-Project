@@ -63,9 +63,11 @@ Drafting is allowed only while the engagement is Active, and only for its two pa
 **Mediation brief (admin).** When an engagement has used both revision rounds and is still open, an admin viewing it sees **Prepare a brief**. The brief has:
 - a neutral summary;
 - for each disputed requirement, the customer's view, the programmer's view and the gap between them;
-- 1–3 options to consider.
+- 1–3 options to consider, limited to what DevLink allows: an agreed wording and one final fix, a waiver, a scope change both sides accept, or cancellation. It never suggests refunds, escrow or another developer, because DevLink holds no money.
 
 The brief has no buttons and calls no action, so the admin still mediates and decides. It is built from the requirements, their statuses, every delivery round (claims, evidence, decisions, the customer's notes) and any cancellation reason. Messages between the parties are not sent.
+
+**Reply language.** The server picks it and states it in the prompt. For the Scope Coach and change drafts, it follows the person's own words: mostly Arabic letters gives clear Modern Standard Arabic, otherwise English. For the pre-check and delivery summary, it follows the app language. The mediation brief is always in English for admins. The live test showed that leaving this to the model gave Arabic answers to English ideas (see `AI_QUALITY.md`).
 
 ## Architecture
 
