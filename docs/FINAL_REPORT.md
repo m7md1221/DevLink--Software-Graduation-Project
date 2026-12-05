@@ -57,6 +57,12 @@ Upwork's AI helps with hiring: job posts, interviews and shortlists. None of the
 
 1. **AI Scope Coach** (customer, step 1 of the new-project wizard). The customer writes the idea in English, Arabic or Palestinian dialect. The AI suggests a title, 3–8 testable criteria, the vague words it found, 2–3 clarifying questions and a budget and time range with a reason. The customer edits the suggestion, picks what to use, and then goes through the readiness check as before.
 
+2. **AI delivery pre-check and summary.**
+   - **Pre-check (programmer).** Before sending, the programmer asks the AI to read the evidence for each requirement. It marks each one as supported, weak or missing, with what to add.
+   - **Summary (customer).** When reviewing, the customer gets a plain-language summary of each requirement and one way to check it themselves.
+
+   Neither submits, accepts nor rejects anything.
+
 All AI output follows these rules:
 - It is labelled "AI suggestion".
 - It is advisory only and never changes state.
@@ -99,12 +105,12 @@ Before you start, the API runs on port 5133, the web build on port 5200, and the
 | 1:15 | Customer | **New project** → **Scope Coach**: type "بدي موقع للصالون عشان الزباين يحجزوا دور بدل ما يتصلوا طول اليوم" → **Suggest requirements** → untick one, edit one → **Use selected in my draft** → walk to the readiness check; don't submit. (Without an AI key the card is hidden: pick the *Clinic or salon booking* template instead.) | "The customer writes the idea in their own words, even in dialect. The AI suggests testable requirements, points out vague words and asks what's missing, but it's only a suggestion: the customer edits it, and the readiness check still decides." |
 | 2:30 | Customer | Open *Booking app for a dental clinic* → **Compare applicants** → open one application | "Each applicant answers every requirement. The track record counts only completed DevLink work." |
 | 3:30 | Customer | Open *تطبيق حجز مواعيد لصالون حلاقة في الخليل* | "Arabic projects work the same way; one applicant asked for a clarification." |
-| 4:00 | Customer | **Active work** → *Menu and ordering page for a juice bar* → **Review delivery**; show the evidence per requirement; don't decide | "The customer reviews requirement by requirement, with up to two revision rounds." |
+| 4:00 | Customer | **Active work** → *Menu and ordering page for a juice bar* → **Review delivery** → **Summarise this delivery**; show the "AI suggestion" box under each requirement; don't decide | "The customer reviews requirement by requirement, with up to two revision rounds. The AI explains each one in plain words and says how to check it, but the decision stays with the customer." |
 | 5:00 | Customer | *Menu and table QR codes for a small cafe* | "A revision round: two requirements accepted and one sent back, discussed in the engagement's messages." |
 | 5:45 | Customer | *Website for a carpentry workshop in Jenin* → requirements (version 2) and the scope changes | "A requirement was added after the start, and only because both sides agreed." |
 | 6:30 | Customer | *Online ordering for a falafel shop* and *صفحة قائمة طعام لمخبز مناقيش* | "Completed work: criteria met 4/4, a timeline and double-blind reviews, shown once both reviewed." |
 | 7:15 | Programmer | Sign in. Home → open *Stock tracker for a family pharmacy* → **Apply with your plan**; answer the requirements; don't send | "Programmers commit to each requirement before they name a price." |
-| 8:15 | Programmer | Active work → carpentry → **Propose a change** (cancel) → **Submit delivery** form (don't send) | "Delivery is evidence per requirement, and changes are proposals, not edits." |
+| 8:15 | Programmer | Active work → carpentry → **Propose a change** (cancel). Then *Menu and table QR codes* → **Submit revised delivery** → type "Fixed it." as evidence → **Check my evidence** (don't send) | "Delivery is evidence per requirement, and changes are proposals, not edits. Before sending, the AI flags weak or missing evidence. No big platform checks deliveries like this." |
 | 9:00 | Programmer | Profile: track record, verified portfolio, reviews | "The portfolio shows only what a customer accepted on DevLink, without the customer's name." |
 | 9:40 | Either | Switch to Arabic on the profile | "The whole app turns right-to-left; money and dates stay readable." |
 

@@ -13,8 +13,8 @@ This lets the AI help at both ends of a project: writing a testable brief, and c
 | # | Feature | Who | Where | Route | Status |
 |---|---|---|---|---|---|
 | 1 | Scope Coach | Customer | New-project wizard, step 1 (card above the title) | `POST api/Ai/scope-coach` | built (P11.1) |
-| 2a | Delivery pre-check | Programmer | Delivery form, before "Submit" | `POST api/Ai/engagements/{id}/precheck` | P11.2 |
-| 2b | Delivery summary | Customer | Review form | `POST api/Ai/engagements/{id}/review-summary` | P11.2 |
+| 2a | Delivery pre-check | Programmer | Delivery form, before "Submit" | `POST api/Ai/engagements/{id}/precheck` | built (P11.2) |
+| 2b | Delivery summary | Customer | Review form | `POST api/Ai/engagements/{id}/review-summary` | built (P11.2) |
 | 3a | Scope change draft | Either party | Scope change dialog | `POST api/Ai/engagements/{id}/change-draft` | P11.3 |
 | 3b | Mediation brief | Admin | Engagement page, once revision rounds run out | `POST api/Ai/engagements/{id}/mediation-brief` | P11.3 |
 
@@ -33,6 +33,22 @@ The customer then works through the suggestion:
 - "Use selected in my draft" fills the wizard fields. The customer's own requirements are kept.
 
 Nothing is saved until they submit, and the server's readiness check still decides whether the project can be posted.
+
+**Delivery pre-check (programmer).** On the delivery form, **Check my evidence** sends:
+- every requirement still open;
+- the claim chosen so far (Met, Not met or none);
+- the evidence typed so far.
+
+The reply gives exactly one verdict per requirement, `supported`, `weak` or `missing`, with a short reason saying what to add. The verdict appears under that requirement's evidence box and disappears when the evidence is edited, because it no longer matches the text. The pre-check is allowed only while the engagement is Active and only for its programmer. It never submits anything.
+
+**Delivery summary (customer).** On the review page, **Summarise this delivery** sends:
+- the requirements in review;
+- the programmer's claims and evidence;
+- the delivery note.
+
+The reply has a short overall summary and, for each requirement, a plain-language summary plus one way the customer can check it themselves. The instructions forbid recommending accept or reject. The summary is allowed only while a delivery waits for review and only for the engagement's customer. It never accepts or rejects anything.
+
+The server numbers the requirements 1…n in the prompt. A reply must cover each number exactly once, and the server maps the numbers back to requirement ids. Requirement ids, names and accounts are not sent.
 
 ## Architecture
 
@@ -78,7 +94,7 @@ IAiClient             GeminiAiClient (REST, HttpClient)  |  FakeAiClient (tests)
 | Minimal data | Only project text, criteria and evidence text are sent. Emails, phone numbers, URL query strings and fragments, JWTs and long token-like strings are replaced before sending: `[email]`, `[phone]`, the bare link, `[token]`. Names, user ids, emails from the database, tokens and files are never read into a prompt. |
 | Untrusted content | User text is JSON-encoded as the user message. Our instructions are a separate `systemInstruction`, and they say to treat every value as data and never follow instructions found inside it. Because injected text cannot add fields, an "approve this" reply fails the schema. |
 | Never changes state | `AiController` has no write path. The UI labels the output "AI suggestion" and only copies chosen parts into a form; the person still submits through the normal, validated routes. |
-| Rate limit and size limits | Per user: 10 calls per hour (429 with a plain message). Per IP: `AiCall`. Input limits: an idea of 20–2000 characters. Evidence limits come with P11.2. |
+| Rate limit and size limits | Per user: 10 calls per hour (429 with a plain message). Per IP: `AiCall`. Input limits: an idea of 20–2000 characters; evidence up to 500 characters per requirement (the delivery limit); only open requirements of the engagement, each once. |
 | Call log without content | One line per call in category `DevLink.Ai`, in the form `Ai.Call user {UserId} feature {Feature} took {DurationMs} ms: {Result}`. Result is one of `ok`, `invalid`, `timeout`, `failed`, `blocked`, `error`, `not-configured` or `quota`. Prompts, replies and the key are never logged; a test checks this. |
 
 ## Adding the key and testing it live
@@ -88,6 +104,8 @@ IAiClient             GeminiAiClient (REST, HttpClient)  |  FakeAiClient (tests)
 3. Restart the API with `dotnet run --launch-profile http`. User secrets load in Development.
 4. Check: `GET /api/Ai/status` with a signed-in token should return `{"available":true}`.
 5. In the app, sign in as a customer, open **New project**, and type an idea into the Scope Coach card, for example: "بدي موقع للصالون عشان الزباين يحجزوا دور بدل ما يتصلوا طول اليوم". Then press **Suggest requirements**.
+   - Delivery summary: as the customer, go to **Active work** → *Menu and ordering page for a juice bar* → **Review delivery** → **Summarise this delivery**.
+   - Pre-check: as the programmer, go to **Active work** → *Menu and table QR codes* → **Submit revised delivery**, type evidence, then press **Check my evidence**.
 6. The API log shows one line, `Ai.Call user … feature scope-coach took … ms: ok`. If the result is `failed`, check the key and the model name (`AI:Model`).
 7. To turn AI off again, run `dotnet user-secrets remove "AI:ApiKey"` and restart the API.
 
@@ -110,6 +128,19 @@ The backend tests are in `tests/DevLink.Api.Tests/AiTests.cs`.
 | T_AI_07, T_AI_07b | Per-user quota and its reset |
 | T_AI_08 | Call log without content |
 
+**`AiDeliveryTests`**
+
+| Test | Checks |
+|---|---|
+| T_AI_10 | Only the engagement's programmer can run the pre-check, and only before sending |
+| T_AI_11 | One verdict per requirement, mapped to its id; no emails in the prompt; nothing changes |
+| T_AI_12 | Six broken replies are refused: a missing, repeated or out-of-range number, an unknown verdict, an extra field, cut-off JSON |
+| T_AI_13 | Prompt-injection text in the evidence stays data; an "obeying" reply with an extra field is refused; a valid reply changes nothing |
+| T_AI_14 | Input checks: another engagement's requirement, duplicates, evidence over 500 characters, an unknown claim; nothing is sent |
+| T_AI_15 | Only the engagement's customer gets a summary, and only while a delivery waits for review |
+| T_AI_16 | Summary per requirement; links lose their query string and emails are replaced in the prompt; nothing is decided |
+| T_AI_17 | A summary missing a field, or arriving late, is unavailable |
+
 **`GeminiClientTests`**
 
 | Test | Checks |
@@ -118,4 +149,15 @@ The backend tests are in `tests/DevLink.Api.Tests/AiTests.cs`.
 | T_AI_09b | Blocked, cut-off and failed replies |
 | T_AI_09c | No request without a key |
 
-The Flutter tests are in `test/pages/ai_test.dart`: the card is hidden without a key, a short idea is not sent, a suggestion is labelled and editable and only the chosen parts are used, and the unavailable state is calm.
+The Flutter tests are in `test/pages/ai_test.dart`:
+- the coach card is hidden without a key;
+- a short idea is not sent;
+- a suggestion is labelled and editable, and only the chosen parts are used;
+- the unavailable state is calm;
+- screen readers hear the idea field by its own label;
+- the shared AI panel is hidden without a key, labels its answer, and passes on nothing when unavailable;
+- verdict and summary widgets.
+
+`test/pages/language_test.dart` checks `contentDirection`: Arabic AI or user text reads right-to-left on an English page.
+
+**Live check without a key.** `.local/tools/fake-gemini.mjs` (not committed) answers like `generateContent`, and the API was pointed at it with `AI__Endpoint` and a dummy `AI__ApiKey`. The real `GeminiAiClient` then ran end to end in the browser for the Scope Coach (Arabic idea → Arabic suggestion → "Use selected" filled the wizard) and for the delivery summary on the juice bar project. The programmer sign-in was stopped by the field-check guard, so the pre-check was not seen in the browser; its tests cover it.

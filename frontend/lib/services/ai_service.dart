@@ -47,7 +47,7 @@ class AiApi {
       if (response.statusCode == 200 && map['available'] == true && map['suggestion'] is Map<String, dynamic>) {
         return AiAnswer.suggestion(map['suggestion'] as Map<String, dynamic>);
       }
-      if (response.statusCode == 429 || response.statusCode == 400) return AiAnswer.unavailable(map['message'] as String?);
+      if (const {400, 409, 429}.contains(response.statusCode)) return AiAnswer.unavailable(map['message'] as String?);
       return const AiAnswer.unavailable();
     } catch (_) {
       return const AiAnswer.unavailable();
@@ -56,4 +56,11 @@ class AiApi {
 
   static Future<AiAnswer> scopeCoach(String idea, String language) =>
       _post('/scope-coach', {'idea': idea.trim(), 'language': language});
+
+  /// items: criterionId, claim (or null) and the evidence typed so far.
+  static Future<AiAnswer> precheck(int engagementId, List<Map<String, dynamic>> items, String language) =>
+      _post('/engagements/$engagementId/precheck', {'items': items, 'language': language});
+
+  static Future<AiAnswer> reviewSummary(int engagementId, String language) =>
+      _post('/engagements/$engagementId/review-summary', {'language': language});
 }

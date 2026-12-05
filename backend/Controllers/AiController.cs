@@ -44,5 +44,19 @@ namespace Controllers
         [EnableRateLimiting(RateLimitPolicies.AiCall)]
         public async Task<IActionResult> ScopeCoach([FromBody] ScopeCoachInput input) =>
             Reply(await _ai.ScopeCoach(CallerId, input, HttpContext.RequestAborted));
+
+        // The engagement's programmer, before sending a delivery. Advisory: it never submits anything.
+        [HttpPost("engagements/{id}/precheck")]
+        [Authorize(Policy = AuthPolicies.ProgrammerOnly)]
+        [EnableRateLimiting(RateLimitPolicies.AiCall)]
+        public async Task<IActionResult> Precheck(int id, [FromBody] PrecheckInput input) =>
+            Reply(await _ai.Precheck(id, CallerId, input, HttpContext.RequestAborted));
+
+        // The engagement's customer, while a delivery waits for review. Advisory: it never accepts or rejects.
+        [HttpPost("engagements/{id}/review-summary")]
+        [Authorize(Policy = AuthPolicies.CustomerOnly)]
+        [EnableRateLimiting(RateLimitPolicies.AiCall)]
+        public async Task<IActionResult> ReviewSummary(int id, [FromBody] AiLanguageInput? input) =>
+            Reply(await _ai.ReviewSummary(id, CallerId, input ?? new AiLanguageInput(), HttpContext.RequestAborted));
     }
 }

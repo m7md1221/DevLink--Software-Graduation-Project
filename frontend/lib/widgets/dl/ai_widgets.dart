@@ -161,7 +161,8 @@ class _DLScopeCoachState extends State<DLScopeCoach> {
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        // Keeps the title and help text out of the idea field's spoken label.
+        child: Semantics(explicitChildNodes: true, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Icon(Icons.auto_awesome_outlined, color: scheme.primary, size: DevLinkTokens.iconMd),
             const SizedBox(width: DevLinkTokens.spaceSm),
@@ -176,6 +177,8 @@ class _DLScopeCoachState extends State<DLScopeCoach> {
           TextField(
             key: const ValueKey('scope-coach-idea'),
             controller: _idea,
+            textDirection: contentDirection(_idea.text),
+            onChanged: (_) => setState(() {}),
             minLines: 3,
             maxLines: 6,
             maxLength: 2000,
@@ -203,7 +206,7 @@ class _DLScopeCoachState extends State<DLScopeCoach> {
                 hint: tr('You can still write the brief yourself; templates and the readiness check work as usual.'),
               ),
           ],
-        ]),
+        ])),
       ),
     );
   }
@@ -235,7 +238,7 @@ class _DLScopeCoachState extends State<DLScopeCoach> {
           controlAffinity: ListTileControlAffinity.leading,
           value: _useTitle,
           onChanged: (v) => setState(() => _useTitle = v ?? false),
-          title: Text(s['title'] as String),
+          title: Text(s['title'] as String, textDirection: contentDirection(s['title'] as String)),
           subtitle: Text(tr('Suggested title'), style: small),
         ),
         const SizedBox(height: DevLinkTokens.spaceSm),
@@ -254,6 +257,7 @@ class _DLScopeCoachState extends State<DLScopeCoach> {
               Expanded(
                 child: TextField(
                   controller: _criteria[i].controller,
+                  textDirection: contentDirection(_criteria[i].controller.text),
                   maxLines: null,
                   maxLength: 300,
                   decoration: const InputDecoration(isDense: true, counterText: ''),
@@ -271,7 +275,7 @@ class _DLScopeCoachState extends State<DLScopeCoach> {
               child: Text.rich(TextSpan(children: [
                 TextSpan(text: '“${v['word']}”', style: const TextStyle(fontWeight: FontWeight.w600)),
                 TextSpan(text: ' — ${v['why']}'),
-              ]), style: theme.textTheme.bodyMedium),
+              ]), style: theme.textTheme.bodyMedium, textDirection: contentDirection('${v['word']} ${v['why']}')),
             ),
         ],
         const SizedBox(height: DevLinkTokens.spaceSm),
@@ -283,7 +287,7 @@ class _DLScopeCoachState extends State<DLScopeCoach> {
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Icon(Icons.help_outline_rounded, size: DevLinkTokens.iconSm, color: scheme.onSurfaceVariant),
               const SizedBox(width: DevLinkTokens.spaceSm),
-              Expanded(child: Text(q, style: theme.textTheme.bodyMedium)),
+              Expanded(child: Text(q, style: theme.textTheme.bodyMedium, textDirection: contentDirection(q))),
             ]),
           ),
         const SizedBox(height: DevLinkTokens.spaceSm),
@@ -296,7 +300,7 @@ class _DLScopeCoachState extends State<DLScopeCoach> {
             'b': formatBudget((estimate['budgetMin'] as num).toDouble(), (estimate['budgetMax'] as num).toDouble()),
             'd': formatDeadline((estimate['days'] as num).toInt()),
           })),
-          subtitle: Text(estimate['reason'] as String, style: small),
+          subtitle: Text(estimate['reason'] as String, style: small, textDirection: contentDirection(estimate['reason'] as String)),
         ),
         const SizedBox(height: DevLinkTokens.spaceSm),
         Wrap(spacing: DevLinkTokens.spaceSm, runSpacing: DevLinkTokens.spaceSm, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -308,6 +312,165 @@ class _DLScopeCoachState extends State<DLScopeCoach> {
           TextButton(onPressed: _dismiss, child: Text(tr('Dismiss'))),
           if (_used) Text(tr('Added to your draft. Check each step; nothing is saved until you submit.'), style: small?.copyWith(color: scheme.primary)),
         ]),
+      ]),
+    );
+  }
+}
+
+/// An AI action on a page: a button, then either a labelled result or a calm "unavailable" note.
+/// Hidden when the server has no AI key. The page shows per-requirement results itself.
+class DLAiPanel extends StatefulWidget {
+  final String title;
+  final String description;
+  final String buttonLabel;
+  final String unavailableHint;
+  final Future<AiAnswer> Function() ask;
+  final ValueChanged<Map<String, dynamic>?> onAnswer;
+  final Widget Function(Map<String, dynamic> suggestion)? summary;
+  final Future<bool> Function() available;
+
+  const DLAiPanel({
+    super.key,
+    required this.title,
+    required this.description,
+    required this.buttonLabel,
+    required this.unavailableHint,
+    required this.ask,
+    required this.onAnswer,
+    this.summary,
+    this.available = AiApi.available,
+  });
+
+  @override
+  State<DLAiPanel> createState() => _DLAiPanelState();
+}
+
+class _DLAiPanelState extends State<DLAiPanel> {
+  late final Future<bool> _available = widget.available();
+  bool _asking = false;
+  AiAnswer? _answer;
+
+  Future<void> _ask() async {
+    setState(() => _asking = true);
+    final answer = await widget.ask();
+    if (!mounted) return;
+    setState(() {
+      _asking = false;
+      _answer = answer;
+    });
+    widget.onAnswer(answer.suggestion);
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<bool>(
+        future: _available,
+        builder: (context, snapshot) => snapshot.data == true ? _panel(context) : const SizedBox.shrink(),
+      );
+
+  Widget _panel(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final small = theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
+    final answer = _answer;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceLg),
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Icon(Icons.auto_awesome_outlined, color: scheme.primary, size: DevLinkTokens.iconMd),
+              const SizedBox(width: DevLinkTokens.spaceSm),
+              Expanded(child: Text(widget.title, style: theme.textTheme.titleMedium)),
+            ]),
+            const SizedBox(height: DevLinkTokens.spaceXs),
+            Text(widget.description, style: small),
+            const SizedBox(height: DevLinkTokens.spaceMd),
+            FilledButton.tonal(
+              onPressed: _asking ? null : _ask,
+              child: DLButtonLabel(answer?.available == true ? tr('Check again') : widget.buttonLabel,
+                  icon: Icons.auto_awesome_outlined, loading: _asking),
+            ),
+            if (answer != null) ...[
+              const SizedBox(height: DevLinkTokens.spaceMd),
+              if (answer.available) ...[
+                Row(children: [
+                  const DLAiLabel(),
+                  const SizedBox(width: DevLinkTokens.spaceSm),
+                  Expanded(child: Text(tr('Advisory only. You decide.'), style: small)),
+                ]),
+                if (widget.summary != null) ...[
+                  const SizedBox(height: DevLinkTokens.spaceSm),
+                  widget.summary!(answer.suggestion!),
+                ],
+              ] else
+                DLAiUnavailable(message: answer.message == null ? null : tr(answer.message!), hint: widget.unavailableHint),
+            ],
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// The pre-check's verdict on one requirement's evidence.
+class DLAiVerdict extends StatelessWidget {
+  final String verdict;
+  final String reason;
+
+  const DLAiVerdict({super.key, required this.verdict, required this.reason});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final chip = switch (verdict) {
+      'supported' => DLStatusChip(label: tr('Evidence supports it'), icon: Icons.check_rounded, kind: DLChipKind.success),
+      'weak' => DLStatusChip(label: tr('Evidence is weak'), icon: Icons.error_outline_rounded, kind: DLChipKind.warning),
+      _ => DLStatusChip(label: tr('Evidence is missing'), icon: Icons.close_rounded, kind: DLChipKind.danger),
+    };
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Wrap(spacing: DevLinkTokens.spaceSm, runSpacing: DevLinkTokens.spaceXs, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        const Icon(Icons.auto_awesome_outlined, size: DevLinkTokens.iconSm),
+        chip,
+      ]),
+      const SizedBox(height: DevLinkTokens.spaceXs),
+      Text(reason, style: theme.textTheme.bodyMedium, textDirection: contentDirection(reason)),
+    ]);
+  }
+}
+
+/// The AI's plain-language summary of one delivered requirement, with a way to check it.
+class DLAiCriterionSummary extends StatelessWidget {
+  final String summary;
+  final String howToCheck;
+
+  const DLAiCriterionSummary({super.key, required this.summary, required this.howToCheck});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(DevLinkTokens.spaceMd),
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const DLAiLabel(),
+        const SizedBox(height: DevLinkTokens.spaceSm),
+        Text(summary, style: theme.textTheme.bodyMedium, textDirection: contentDirection(summary)),
+        const SizedBox(height: DevLinkTokens.spaceXs),
+        Text.rich(
+          TextSpan(children: [
+            TextSpan(text: '${tr('How to check')}: ', style: const TextStyle(fontWeight: FontWeight.w600)),
+            TextSpan(text: howToCheck),
+          ]),
+          style: theme.textTheme.bodyMedium,
+          textDirection: contentDirection(howToCheck),
+        ),
       ]),
     );
   }

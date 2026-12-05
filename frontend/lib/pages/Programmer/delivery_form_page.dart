@@ -1,7 +1,9 @@
 import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
+import '../../services/ai_service.dart';
 import '../../services/engagement_service.dart';
+import '../../widgets/dl/ai_widgets.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
 import '../../widgets/dl/engagement_widgets.dart';
@@ -25,6 +27,7 @@ class _DeliveryFormPageState extends State<DeliveryFormPage> {
   String? _error;
   int? _errorCriterion;
   bool _sending = false;
+  Map<int, Map<String, dynamic>> _verdicts = {};
 
   late final List<Map<String, dynamic>> _open =
       ((widget.engagement['criteria'] as List?) ?? []).cast<Map<String, dynamic>>().where((c) => c['status'] != CriterionStatus.accepted).toList();
@@ -39,6 +42,19 @@ class _DeliveryFormPageState extends State<DeliveryFormPage> {
   }
 
   TextEditingController _evidenceFor(int id) => _evidence.putIfAbsent(id, TextEditingController.new);
+
+  Future<AiAnswer> _precheck() => AiApi.precheck(
+        widget.engagement['id'] as int,
+        [
+          for (final c in _open)
+            {'criterionId': c['id'], 'claim': _draft.claims[c['id'] as int], 'evidence': _evidenceFor(c['id'] as int).text.trim()},
+        ],
+        languageManager.code,
+      );
+
+  void _showVerdicts(Map<String, dynamic>? suggestion) => setState(() => _verdicts = {
+        for (final i in ((suggestion?['items'] as List?) ?? const []).cast<Map<String, dynamic>>()) i['criterionId'] as int: i,
+      });
 
   // Mirrors the server rules so the programmer sees the first problem before sending.
   (String, int?)? _check() {
@@ -127,6 +143,14 @@ class _DeliveryFormPageState extends State<DeliveryFormPage> {
                           ),
                         ),
                         const SizedBox(height: DevLinkTokens.spaceLg),
+                        DLAiPanel(
+                          title: tr('AI pre-check'),
+                          description: tr('Before you send, the AI reads your evidence for each requirement and says whether it supports it. It only advises: nothing is sent until you press Submit delivery.'),
+                          buttonLabel: tr('Check my evidence'),
+                          unavailableHint: tr('You can still submit; the customer reviews each requirement as usual.'),
+                          ask: _precheck,
+                          onAnswer: _showVerdicts,
+                        ),
                         if (_error != null && _errorCriterion == null) ...[
                           Text(_error!, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.error)),
                           const SizedBox(height: DevLinkTokens.spaceMd),
@@ -183,12 +207,20 @@ class _DeliveryFormPageState extends State<DeliveryFormPage> {
           const SizedBox(height: DevLinkTokens.spaceMd),
           TextField(
             controller: _evidenceFor(id),
+            // A verdict is about the text it read; editing makes it stale.
+            onChanged: (_) {
+              if (_verdicts.remove(id) != null) setState(() {});
+            },
             maxLength: 500,
             decoration: InputDecoration(
               labelText: trf('Evidence for requirement {n}', {'n': c['order']}),
               hintText: claim == 'NotMet' ? 'Explain what is missing and why.' : 'A link or a short note the customer can check.',
             ),
           ),
+          if (_verdicts[id] case final v?) ...[
+            const SizedBox(height: DevLinkTokens.spaceSm),
+            DLAiVerdict(verdict: v['verdict'] as String, reason: v['reason'] as String),
+          ],
         ],
       ),
     );

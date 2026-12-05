@@ -187,3 +187,19 @@ Four standout features shipped: track record, project templates, scope change re
   - Backend 744/744; the 30 new tests include theories and use a fake client and a stub HTTP handler, and the route pin is now 113.
   - Flutter 130/130 (4 new). Analyzer 21. Web build OK.
 - Runtime, with no key: `api/Ai/status` returns `{available:false}`, the wizard hides the coach card, and templates work. The customer signed in once.
+
+### P11.2 AI delivery pre-check and summary — done (2026-12-05)
+
+- Built:
+  - `POST api/Ai/engagements/{id}/precheck`: programmer only, while the engagement is Active. It gives one verdict per requirement (supported, weak or missing) with a reason.
+  - `POST api/Ai/engagements/{id}/review-summary`: customer only, while a delivery is waiting. It gives an overall summary, plus a summary and "how to check" per requirement.
+  - A shared `DLAiPanel` on the delivery form and the review page; verdicts disappear when their evidence is edited.
+  - `contentDirection` for Arabic AI text on English pages.
+  - An accessibility fix: the coach card's text no longer merges into the idea field's label.
+  - Arabic labels for all of the above.
+- Tests:
+  - Backend: the 14 new `AiDeliveryTests` (with theories) pass, and the route pin is now 115. Full suite: 758/758.
+  - Flutter: 136/136 (6 new). Analyzer 21. Web build OK.
+- Runtime: the API was pointed at a local Gemini stub (`.local/tools/fake-gemini.mjs`, dummy key in an environment variable, not committed), so the real client ran end to end.
+  - Customer: the Scope Coach (Arabic idea → Arabic suggestion → "Use selected" filled the requirements step) and the juice bar delivery summary. Three runs; each sign-in succeeded at the first attempt. The re-runs were for script fixes and for the accessibility fix (the first runs could not find the idea field because its label had merged with the card text).
+  - Programmer: the sign-in was stopped by the field-check guard (KI-79). It was not retried, so the pre-check was checked by tests only.

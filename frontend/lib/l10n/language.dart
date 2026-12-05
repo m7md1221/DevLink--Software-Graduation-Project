@@ -55,3 +55,13 @@ String trf(String english, Map<String, Object?> args) {
 
 /// Keeps numbers, money and dates left-to-right inside Arabic text (Unicode isolate). A no-op in English.
 String ltr(String value) => languageManager.isArabic && value.isNotEmpty ? '\u2066$value\u2069' : value;
+
+/// Direction of user or AI text from its first strong letter, so Arabic reads right-to-left on an English page and English
+/// reads left-to-right on an Arabic one. Null when there is no letter (numbers, links), so the page direction applies.
+TextDirection? contentDirection(String text) {
+  for (final r in text.runes) {
+    if ((r >= 0x0590 && r <= 0x08FF) || (r >= 0xFB1D && r <= 0xFDFF) || (r >= 0xFE70 && r <= 0xFEFF)) return TextDirection.rtl;
+    if ((r >= 0x41 && r <= 0x5A) || (r >= 0x61 && r <= 0x7A) || (r >= 0xC0 && r <= 0x24F)) return TextDirection.ltr;
+  }
+  return null;
+}

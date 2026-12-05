@@ -101,4 +101,81 @@ void main() {
     expect(find.byKey(const ValueKey('scope-coach-use')), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  Future<void> panel(WidgetTester tester, {required bool available, required AiAnswer answer, List<Map<String, dynamic>?>? answers}) async {
+    tester.view.physicalSize = const Size(1280, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.lightTheme,
+      home: Scaffold(
+        body: DLAiPanel(
+          title: 'AI pre-check',
+          description: 'Advice only.',
+          buttonLabel: 'Check my evidence',
+          unavailableHint: 'You can still submit; the customer reviews each requirement as usual.',
+          available: () async => available,
+          ask: () async => answer,
+          onAnswer: (s) => answers?.add(s),
+          summary: (s) => Text(s['overall'] as String),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the AI panel is hidden without a key', (tester) async {
+    await panel(tester, available: false, answer: const AiAnswer.unavailable());
+    expect(find.text('Check my evidence'), findsNothing);
+  });
+
+  testWidgets('the AI panel labels its answer and hands it to the page', (tester) async {
+    final answers = <Map<String, dynamic>?>[];
+    await panel(tester, available: true, answer: const AiAnswer.suggestion({'overall': 'Two of three are clear.', 'items': []}), answers: answers);
+    await tester.tap(find.text('Check my evidence'));
+    await tester.pumpAndSettle();
+    expect(find.text('AI suggestion'), findsOneWidget);
+    expect(find.text('Advisory only. You decide.'), findsOneWidget);
+    expect(find.text('Two of three are clear.'), findsOneWidget);
+    expect(find.text('Check again'), findsOneWidget);
+    expect(answers.single?['overall'], 'Two of three are clear.');
+  });
+
+  testWidgets('when the AI panel gets no answer it says so calmly and passes nothing on', (tester) async {
+    final answers = <Map<String, dynamic>?>[];
+    await panel(tester, available: true, answer: const AiAnswer.unavailable('A delivery can be checked only before it is sent.'), answers: answers);
+    await tester.tap(find.text('Check my evidence'));
+    await tester.pumpAndSettle();
+    expect(find.text('A delivery can be checked only before it is sent.'), findsOneWidget);
+    expect(find.textContaining('customer reviews each requirement'), findsOneWidget);
+    expect(answers.single, isNull);
+  });
+
+  testWidgets('verdicts and summaries read clearly', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.lightTheme,
+      home: const Scaffold(
+        body: Column(children: [
+          DLAiVerdict(verdict: 'supported', reason: 'The link shows the booking form.'),
+          DLAiVerdict(verdict: 'weak', reason: 'Say where the owner sees the bookings.'),
+          DLAiVerdict(verdict: 'missing', reason: 'Add a link or steps.'),
+          DLAiCriterionSummary(summary: 'Customers can book from a phone.', howToCheck: 'Open the link on your phone.'),
+        ]),
+      ),
+    ));
+    expect(find.text('Evidence supports it'), findsOneWidget);
+    expect(find.text('Evidence is weak'), findsOneWidget);
+    expect(find.text('Evidence is missing'), findsOneWidget);
+    expect(find.textContaining('Open the link on your phone.'), findsOneWidget);
+    expect(find.text('AI suggestion'), findsOneWidget);
+  });
+
+  testWidgets('screen readers hear the idea field by its own label', (tester) async {
+    final handle = tester.ensureSemantics();
+    await open(tester, available: true);
+    final field = tester.getSemantics(find.bySemanticsLabel('Your idea'));
+    expect(field.getSemanticsData().flagsCollection.isTextField, isTrue);
+    expect(find.bySemanticsLabel('Scope Coach'), findsOneWidget);
+    handle.dispose();
+  });
 }

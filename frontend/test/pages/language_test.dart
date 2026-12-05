@@ -107,4 +107,12 @@ void main() {
     expect(languageManager.isArabic, isTrue);
     expect((await SharedPreferences.getInstance()).getString('language'), 'ar');
   });
+
+  test('content direction follows the first letter, not the page language', () {
+    expect(contentDirection('يستطيع الزبون الحجز من هاتفه.'), TextDirection.rtl);
+    expect(contentDirection('  300\$ – يستطيع'), TextDirection.rtl);
+    expect(contentDirection('A customer can book from a phone.'), TextDirection.ltr);
+    expect(contentDirection('https://x.example.test/menu'), TextDirection.ltr);
+    expect(contentDirection('300 – 550'), isNull);
+  });
 }

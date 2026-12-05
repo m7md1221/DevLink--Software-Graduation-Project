@@ -4,6 +4,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using DataBase;
 using Microsoft.Extensions.Options;
 
 namespace Services.Ai
@@ -68,13 +69,15 @@ namespace Services.Ai
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase
         };
 
+        private readonly AppDbContext _db;
         private readonly IAiClient _client;
         private readonly AiQuota _quota;
         private readonly AiOptions _options;
         private readonly ILogger _log;
 
-        public AiService(IAiClient client, AiQuota quota, IOptions<AiOptions> options, ILoggerFactory logs)
+        public AiService(AppDbContext db, IAiClient client, AiQuota quota, IOptions<AiOptions> options, ILoggerFactory logs)
         {
+            _db = db;
             _client = client;
             _quota = quota;
             _options = options.Value;

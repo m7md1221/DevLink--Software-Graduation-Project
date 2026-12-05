@@ -1,7 +1,9 @@
 import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
+import '../../services/ai_service.dart';
 import '../../services/engagement_service.dart';
+import '../../widgets/dl/ai_widgets.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
 import '../../widgets/dl/engagement_widgets.dart';
@@ -24,6 +26,7 @@ class _ReviewDeliveryPageState extends State<ReviewDeliveryPage> {
   String? _error;
   int? _errorCriterion;
   bool _sending = false;
+  Map<int, Map<String, dynamic>> _summaries = {};
 
   late final List<Map<String, dynamic>> _items =
       ((widget.engagement['criteria'] as List?) ?? []).cast<Map<String, dynamic>>().where((c) => c['status'] == CriterionStatus.inReview).toList();
@@ -143,6 +146,17 @@ class _ReviewDeliveryPageState extends State<ReviewDeliveryPage> {
                           ),
                         ],
                         const SizedBox(height: DevLinkTokens.spaceXl),
+                        DLAiPanel(
+                          title: tr('AI summary'),
+                          description: tr('The AI explains in plain words what the programmer says was done for each requirement, and how you can check it yourself. It never accepts or rejects anything.'),
+                          buttonLabel: tr('Summarise this delivery'),
+                          unavailableHint: tr('You can still review each requirement with the evidence below.'),
+                          ask: () => AiApi.reviewSummary(widget.engagement['id'] as int, languageManager.code),
+                          onAnswer: (s) => setState(() => _summaries = {
+                                for (final i in ((s?['items'] as List?) ?? const []).cast<Map<String, dynamic>>()) i['criterionId'] as int: i,
+                              }),
+                          summary: (s) => Text(s['overall'] as String, style: theme.textTheme.bodyLarge, textDirection: contentDirection(s['overall'] as String)),
+                        ),
                         for (final c in _items) ...[_card(theme, c), const SizedBox(height: DevLinkTokens.spaceLg)],
                         if (_error != null && _errorCriterion == null) ...[
                           Text(_error!, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.error)),
@@ -193,6 +207,10 @@ class _ReviewDeliveryPageState extends State<ReviewDeliveryPage> {
           Text(tr('Evidence'), style: theme.textTheme.labelLarge),
           const SizedBox(height: DevLinkTokens.spaceXs),
           SelectableText(c['evidence'] ?? '', style: theme.textTheme.bodyMedium),
+          if (_summaries[id] case final s?) ...[
+            const SizedBox(height: DevLinkTokens.spaceMd),
+            DLAiCriterionSummary(summary: s['summary'] as String, howToCheck: s['howToCheck'] as String),
+          ],
           const SizedBox(height: DevLinkTokens.spaceMd),
           Wrap(spacing: DevLinkTokens.spaceSm, children: [
             ChoiceChip(
