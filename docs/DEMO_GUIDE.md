@@ -1,0 +1,208 @@
+# DevLink demo guide
+
+How to run the live demo: reset the data, check the setup, give the 10-minute or the 2-minute
+version, and what to do if the internet or the AI fails.
+
+## Accounts
+
+Use these roles. Each person is shown by their profile name, never by email.
+
+| Role | Shown as | Used for |
+|---|---|---|
+| Customer | Salon Owner | posting a project, comparing applicants, reviewing a delivery, a scope change |
+| Programmer | Hala Codes | applying to a project |
+| Programmer | Yousef Dev | profile, track record and verified portfolio |
+| Admin | (staff sign-in at `/#/admin`) | approving projects, verifications, engagements that need help |
+
+The sign-in details are in the team's private `.local/dev-accounts.json`. That file is never
+committed and is never shown on screen.
+
+**Sign in to every window before you share your screen.** Use three browser windows, each
+already signed in:
+
+1. a normal window as the Customer;
+2. a private window as Programmer Hala;
+3. a second browser (for example Edge) as the Admin.
+
+## Reset the demo data
+
+Run this before every rehearsal and before the real demo, and again afterwards:
+
+```powershell
+powershell -File tools\reset-demo.ps1
+```
+
+The script:
+
+1. takes a verified backup of the current database into `%USERPROFILE%\DevLink-backups\devlink-db-<time>\`
+   (with checksum, VERIFYONLY, CHECKDB and SHA-256);
+2. restores the clean demo snapshot `%USERPROFILE%\DevLink-backups\demo-clean\devlink-demo-clean.bak`,
+   after checking its SHA-256;
+3. runs `tools/seed-demo.sql`, which only adds missing rows;
+4. prints the counts.
+
+Running it twice gives the same result. A clean reset prints:
+
+| Item | Count |
+|---|---|
+| Customers | 8 |
+| Programmers | 5 |
+| Projects (posts) | 21 |
+| Applications | 21 |
+| Engagements active | 3 |
+| Engagements delivered | 1 |
+| Engagements completed | 2 |
+| Engagements needing help | 1 |
+| Reviews | 4 |
+| Messages | 4 |
+| Scope changes | 1 |
+
+The snapshot is made once with `tools\reset-demo.ps1 -SaveClean`. Only run that on a database you
+have checked is in its clean demo state.
+
+## Checklist for the day
+
+Check each item about 30 minutes before you start.
+
+- [ ] **Internet:** it works, and a phone hotspot is ready as a backup.
+- [ ] **Docker:** Docker Desktop is running and `docker start devlink-sql` reports the container.
+- [ ] **API:** in `backend`, run `dotnet run --launch-profile http`, then check that
+      http://localhost:5133/swagger opens.
+- [ ] **Web:** in `frontend`, run `flutter run -d chrome --web-port 5200 --web-hostname localhost`,
+      or serve `frontend/build/web` on port 5200. The welcome page opens.
+- [ ] **AI status:** sign in as the Customer and open **New project**.
+  - [ ] The **Scope Coach** box is shown. If it is missing, there is no AI key.
+  - [ ] Try one idea and check that suggestions come back.
+  - [ ] Each person has 10 AI calls per hour, and the count resets when the API restarts. Restart
+        the API after rehearsing.
+- [ ] **Reset done:** `tools\reset-demo.ps1` printed the counts above.
+- [ ] **Browser:**
+  - [ ] Zoom is 100% (Ctrl+0), the window is maximized, and the bookmarks bar is hidden.
+  - [ ] Notifications and pop-ups from other apps are muted.
+- [ ] **Light theme:** the moon icon is visible in the top bar. If you see a sun, click it.
+- [ ] **Language:** the app is in English, so the button in the top bar reads "العربية".
+- [ ] **Three windows** are signed in (see Accounts) and closed on the home page.
+- [ ] **Fallback video:** `devlink-demo.mp4` and `devlink-highlights.mp4` are copied to the desktop
+      and open in the video player.
+
+## The 10-minute demo
+
+Times are cumulative. **Bold** words are the exact buttons and labels to click.
+
+### 0:00 Welcome (30 s), any window, signed out or in a fresh private window
+
+- On the welcome page, show the three promises: numbered requirements, side-by-side comparison
+  and acceptance requirement by requirement.
+- Say: "DevLink helps small businesses hire freelance programmers with requirements anyone can check."
+
+### 0:30 A clear project (2 min 30 s), Customer window
+
+1. Click **New project**.
+2. In **Your idea**, type: *I want customers to book a haircut online instead of calling me all day,
+   and to stop double bookings.*
+3. Click **Suggest requirements**. The answer is labelled **AI suggestion**.
+4. Show the testable requirements, the unclear word, the questions and the budget estimate. Untick
+   one suggestion, then click **Use selected in my draft**.
+5. Under **Start from a template (optional)**, click **Clinic or salon booking**. The template fills
+   only the empty fields.
+6. Change **Project title** to *Online booking for a barber shop in Nablus*, then click **Next**.
+7. Show the **Problem and users** step and click **Next**.
+8. On **Acceptance criteria**, show that each requirement is one sentence. Click **Next**.
+9. On **Budget and review**, the **Readiness check** shows **Ready to submit**.
+10. Click **Submit for review**.
+
+### 3:00 Moderation (30 s), Admin window
+
+1. Open **Posts management**. The new project is at the top.
+2. Click **Approve**, then **Approve** again in the dialog.
+
+### 3:30 Applying (1 min 30 s), Programmer Hala window
+
+1. On the home feed, click the barber shop project, then **Apply with your plan**.
+2. Answer each requirement: **Will meet** for most. Choose **Needs clarification** on one and type
+   a question.
+3. Click **Next**. Fill in **Your amount** (360), **Duration** (14) and **Your approach** (at least
+   100 characters), then click **Next**.
+4. Click **Send application**.
+
+### 5:00 Choosing (1 min), Customer window
+
+1. Open the project and click **Compare applicants**.
+2. Show that the table can be sorted and that DevLink never ranks applicants.
+3. Click **Hala Codes**, show the answers and the **Track record**, then click **Accept this
+   application** and **Accept**.
+
+### 6:00 Reviewing a delivery (1 min 30 s), Customer window
+
+1. Click **Active work** and open **Menu and ordering page for a juice bar** (delivered by Hala).
+2. Click **Review delivery**, then **Summarise this delivery**. The AI explains each requirement and
+   how to check it, marked advisory.
+3. Mark the first requirements **Accept**. Mark one **Needs revision** and fill in **What needs to
+   change**.
+4. Click **Send review**. One revision round is now used, out of two.
+
+### 7:30 Scope change (1 min), Customer window
+
+1. Open **Website for a carpentry workshop in Jenin** from **Active work**.
+2. Click **Propose a change**. In **Describe the change in your own words**, type *add a page with
+   photos of finished kitchens*.
+3. Click **Draft with AI**. Check the wording, the extra days and the new amount, then click
+   **Send proposal**.
+4. Say: "Nothing changes until the programmer accepts."
+
+### 8:30 Reputation (30 s), Customer window
+
+- Open Yousef Dev's profile, for example from an application or the **Suggested people** list.
+- Show the **Track record**, which counts only completed DevLink work, and the **Verified portfolio**.
+
+### 9:00 Arabic and dark mode (20 s), any window
+
+1. Click **العربية**. The whole app switches to right-to-left.
+2. Click the moon icon for dark mode.
+3. Switch both back: **English**, then the sun icon.
+
+### 9:20 For the DevLink team (40 s), Admin window
+
+1. On the dashboard, show **Verifications** and **Statistics**.
+2. Open **Engagements that need help**, then **Price list page for a car wash**. Both revision
+   rounds are used.
+3. Click **Prepare a brief**. The AI lists each side's view, the real gap and fair options. It
+   decides nothing.
+
+### 10:00 Close
+
+- Say: "Clear requirements, fair applications, and work you can check."
+- Afterwards, run `tools\reset-demo.ps1`.
+
+## The 2-minute version
+
+Use one Customer window and one Admin window, both signed in.
+
+1. **0:00 Welcome (10 s):** the three promises.
+2. **0:10 Scope Coach (40 s):** click **New project**, type the barber shop idea, click **Suggest
+   requirements**, then **Use selected in my draft**. Show the **Readiness check** on the last step,
+   but do not submit.
+3. **0:50 Compare (20 s):** click **Active work**, open a project with applicants, then **Compare
+   applicants**.
+4. **1:10 Review with AI (30 s):** open the juice bar engagement, click **Review delivery**, then
+   **Summarise this delivery**.
+5. **1:40 Arabic (10 s):** click **العربية**, then switch back.
+6. **1:50 Mediation (10 s):** in the Admin window, open **Engagements that need help**, the car wash
+   project, then **Prepare a brief**.
+
+## If something fails
+
+| Problem | What to do |
+|---|---|
+| The internet is down | Play `devlink-demo.mp4` (the full story, with voice-over), or `devlink-highlights.mp4` (90 seconds) if time is short. Every feature works without the internet except the AI. |
+| The AI fails or is slow (no **Scope Coach** box, or **AI suggestion unavailable**) | Say "the AI only advises; everything works without it". Continue by hand: use the template instead of the Scope Coach, and review the delivery without the summary. For the AI features, play the matching chapter of the video. |
+| You hit the AI quota (10 calls per person per hour) | Restart the API, which resets the count, or play the video chapter. |
+| The API or the database stops | Run `docker start devlink-sql`, then restart the API. If it does not recover within a minute, play the video. |
+| You are signed out | Sign in again *off screen*. Never type a password while sharing your screen. |
+| The data looks wrong after a rehearsal | Run `powershell -File tools\reset-demo.ps1`. It takes about a minute. |
+
+The videos are made with the story recorder after a reset, with the AI key on. They are kept in
+`.local/videos/`, which is not committed, so copy them to the demo laptop.
+
+**Not recorded yet.** The final video will be recorded after P17 (the Android app), so it shows the
+finished product. Until then there is no fallback video: rehearse the live demo instead.
