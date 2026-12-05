@@ -810,4 +810,5 @@ const Map<String, String> arabic = {
   'Both revision rounds used': 'استُخدمت جولتا التعديل',
   'Cancellation requested': 'طُلب الإلغاء',
   '{customer} and {programmer}': '{customer} و{programmer}',
+  'New member': 'عضو جديد',
 };

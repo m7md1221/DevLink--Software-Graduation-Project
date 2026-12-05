@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../services/api_service.dart';
+import '../../services/display_name.dart';
 import '../../services/auth_http.dart' show AuthHttp;
 import '../Customer/customer_home_page.dart';
 import '../Programmer/programmer_home_page.dart';
@@ -15,14 +16,14 @@ Widget homeForSignedInUser({
   required String userType,
   required int userId,
   required bool hasProfile,
-  required String email,
+  required String displayName,
 }) {
   switch (userType) {
     case 'Customer':
-      return CustomerHomePage(userId: userId, authorName: email, authorType: 'Customer');
+      return CustomerHomePage(userId: userId, authorName: displayName, authorType: 'Customer');
     case 'Programmer':
       return hasProfile
-          ? ProgrammerHomePage(userId: userId, authorName: email, authorType: 'Programmer')
+          ? ProgrammerHomePage(userId: userId, authorName: displayName, authorType: 'Programmer')
           : ProgrammerProfileSetupPage(userId: userId);
     case 'Admin':
       return AdminDashboardPage(userId: userId);
@@ -67,7 +68,7 @@ class _AppStartPageState extends State<AppStartPage> {
                 userType: userType,
                 userId: (data['userId'] ?? 0) as int,
                 hasProfile: userType == 'Programmer' ? (data['hasProgrammerProfile'] ?? false) as bool : (data['hasProfile'] ?? false) as bool,
-                email: (data['email'] ?? '') as String,
+                displayName: displayNameOf(data),
               );
       }
     }

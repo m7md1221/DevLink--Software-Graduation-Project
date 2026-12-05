@@ -256,7 +256,7 @@ namespace Services
             {
                 id = post.Id,
                 userId = post.UserId,
-                authorName = author?.nickname ?? "User",
+                authorName = author?.nickname ?? DisplayNames.Fallback,
                 avatarUrl = author?.hasImage == true ? _media.AvatarUrl(post.UserId) : null,
                 title = post.Title,
                 problemStatement = post.ProblemStatement,

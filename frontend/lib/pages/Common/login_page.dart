@@ -1,3 +1,4 @@
+import '../../services/display_name.dart';
 import '../../l10n/language.dart';
 import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -184,7 +185,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
         );
 
         if (!mounted) return;
-        _navigateByUserType(userType, userId, hasProfile, email);
+        _navigateByUserType(userType, userId, hasProfile, displayNameOf(data));
       } else {
         showMessage(result.message, false);
       }
@@ -223,7 +224,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
       );
 
       if (!mounted) return;
-      _navigateByUserType(userType, userId, hasProfile, email);
+      _navigateByUserType(userType, userId, hasProfile, displayNameOf(data));
     } else {
       showMessage(result.message, false);
     }
@@ -233,7 +234,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
     String userType,
     int userId,
     bool hasProfile,
-    String email,
+    String displayName,
   ) {
     if (userType == 'Customer') {
       Navigator.pushReplacement(
@@ -241,7 +242,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
         MaterialPageRoute(
           builder: (_) => CustomerHomePage(
             userId: userId,
-            authorName: email,
+            authorName: displayName,
             authorType: 'Customer',
           ),
         ),
@@ -260,7 +261,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
           MaterialPageRoute(
             builder: (_) => ProgrammerHomePage(
               userId: userId,
-              authorName: email,
+              authorName: displayName,
               authorType: 'Programmer',
             ),
           ),

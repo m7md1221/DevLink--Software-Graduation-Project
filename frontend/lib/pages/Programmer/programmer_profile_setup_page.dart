@@ -1,3 +1,4 @@
+import '../../services/display_name.dart';
 import '../../l10n/language.dart';
 import 'dart:io';
 import 'dart:typed_data';
@@ -342,7 +343,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                             MaterialPageRoute(
                               builder: (_) => ProgrammerHomePage(
                                 userId: widget.userId,
-                                authorName: 'Programmer',
+                                authorName: nameOrFallback(_nicknameController.text),
                                 authorType: 'Programmer',
                               ),
                             ),
