@@ -3,6 +3,14 @@
 **Status:** audit of the backend tests against `docs/M2_AUTH_DESIGN.md` and `docs/M2_7_ENDPOINT_PLAN.md`, at commit `1e78c69` (M2.11) plus the M2.11b fixes and tests.
 **Result of the last full runs (2026-11-11, M2.11b):** 3 consecutive runs, each 662 passed, 0 failed, 0 skipped (5 m 2 s, 5 m 20 s, 4 m 51 s). The M2.11 run before this: 645 passed in 4 m 37 s.
 
+## Audit run (2026-12-05)
+
+Commit `e3ec020`. Results:
+- Backend: 714 passed, 0 failed (6 m 55 s). The 3 new tests are T_PF_05–07, which check that the customer can hide a project from portfolios. The route pin is now 111.
+- Flutter: 126/126. The 5 new tests check the Arabic coverage of every literal key, Material labels in Arabic with RTL, the settings card, and the customer's portfolio choice (×2). Analyzer: 21 issues, none of them errors.
+
+The audit explains why the count went from 790 to 711 (P5 removed the fallback tests): [AUDIT_2026-12-05.md](AUDIT_2026-12-05.md) §b.
+
 ## Final regression (autopilot P10, 2026-12-05)
 
 Commit `b29892c` plus the P10 docs. All runs against throwaway databases; the `DevLink` dev database was only read.

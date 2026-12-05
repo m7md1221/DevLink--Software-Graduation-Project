@@ -161,3 +161,15 @@ Four standout features shipped: track record, project templates, scope change re
 - Tour script: sign-in now types more slowly, reads the field after the last key and waits for the login answer. A dry run (dummy credentials, nothing submitted) passed for both roles, then every real sign-in succeeded at once (programmer once; customer twice, because the first take missed every "Active work" step and was recorded again). Its finder also accepts a button whose name starts with a badge count: "Active work" reads "1 Active work 1 unread message" when there are unread messages. That explains the P9 miss.
 - Skipped in the programmer tour: the apply form's third step (a click timed out; the stall was cut) and the Arabic switch (the programmer profile has no language button; added to KI-78 with the English sidebar labels seen in Arabic mode).
 - Docs: `TEST_REPORT.md` (final regression section), `FINAL_REPORT.md` (architecture, security, features, standout features, results, limitations, 10-minute demo script).
+
+### Audit — done (2026-12-05)
+
+- Report: [AUDIT_2026-12-05.md](AUDIT_2026-12-05.md).
+- NEEDS_YOU #5: the customer can hide a completed project from the programmer's portfolio (`bf88d1c`). The migration `AddPortfolioHiddenByCustomer` was applied after a verified backup and a clean CHECKDB; row counts were unchanged.
+- NEEDS_YOU #6: `flutter_localizations` added, about 230 Arabic labels added, and a settings card with the language and theme switches (`e3ec020`). User roles are now shown in Arabic (`e1660e2`).
+- Tests: backend 714/714, Flutter 126/126, analyzer 21, web build OK.
+- RTL browser check (Arabic, 1280 and 360):
+  - Customer: home and revision checked. Portfolio choice and profile stopped on navigation; the sign-in was not repeated, and widget tests cover that card.
+  - Programmer: home, revision, and profile in light and dark with the settings card. One more run with a fixed click helper; its sign-in had succeeded.
+  - 8 JPEGs in `design/after/audit/`.
+- Admin capture waits for the owner's "done" and the removal of `STOP-admin`.

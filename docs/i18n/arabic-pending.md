@@ -3,6 +3,23 @@
 **For:** whoever adds the Arabic translation and the language switch.
 **Why this file:** the UI now shows one language at a time. The small Arabic lines that sat under English text were removed in R1 and are kept here, with their English counterpart, so nothing is lost. A native speaker reviews all Arabic before release (DESIGN_SYSTEM.md §7).
 
+## Status after the audit (2026-12-05)
+
+The P8 to-do list below is mostly done. Every literal `tr()`/`trf()` key now has an Arabic entry, and a test enforces this. About 720 entries in total.
+
+Also done:
+- The interpolated strings use `trf()`.
+- Material's own labels come from `flutter_localizations`.
+- The home sidebar, statistics, roles and validators are translated.
+- The programmer profile and the customer's own profile have a settings card with the language and theme switches.
+
+Still English:
+- Server messages: timeline, notifications and errors.
+- User content.
+- AM/PM in post times.
+
+All of the Arabic still needs a native speaker's review.
+
 ## Status after P8 (2026-12-05)
 
 **Built:** an English/Arabic switch (a button labelled "العربية" / "English" next to the theme button on the welcome, sign-in, profile and admin screens), remembered on the device. Arabic turns the whole app right-to-left. Text goes through `tr()` with the dictionary in `frontend/lib/l10n/ar.dart` (about 510 entries: every plain UI string in `lib/pages` and `lib/widgets`, the shared formatters, the project templates). Missing entries fall back to English.
