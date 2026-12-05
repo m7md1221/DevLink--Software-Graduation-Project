@@ -97,10 +97,10 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> with SingleTick
             decoration: InputDecoration(hintText: tr('you@example.com'), prefixIcon: const Icon(Icons.mail_outline_rounded)),
             validator: (v) {
               if (v == null || v.trim().isEmpty) {
-                return 'Email is required';
+                return tr('Email is required');
               }
               final ok = RegExp(r'^[\w\.\-]+@([\w\-]+\.)+[a-zA-Z]{2,}$').hasMatch(v.trim());
-              if (!ok) return 'Enter a valid email';
+              if (!ok) return tr('Enter a valid email');
               return null;
             },
           ),

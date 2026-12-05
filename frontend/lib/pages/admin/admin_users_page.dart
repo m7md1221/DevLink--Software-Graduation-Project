@@ -223,7 +223,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(tr('Delete user'), style: const TextStyle(fontWeight: FontWeight.w700)),
-        content: Text('Are you sure you want to delete $email?'),
+        content: Text(trf('Are you sure you want to delete {email}?', {'email': email})),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),

@@ -1,8 +1,12 @@
+import 'dart:io';
+
 import 'package:devlink/l10n/ar.dart';
 import 'package:devlink/l10n/language.dart';
 import 'package:devlink/widgets/dl/dl_widgets.dart';
+import 'package:devlink/theme/theme_manager.dart';
 import 'package:devlink/widgets/theme_toggle.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -40,6 +44,57 @@ void main() {
       expect(got, want, reason: en);
       expect(ar.trim(), isNotEmpty, reason: en);
     });
+  });
+
+  test('every literal tr()/trf() key in the app has an Arabic entry', () {
+    // Names, addresses and file types that read the same in both languages.
+    const same = {'DevLink', 'Hala Codes', 'PDF', 'admin@example.com', 'user@example.com', 'you@example.com'};
+    const single = r"'(?:[^'\\]|\\.)*'";
+    const double = r'"(?:[^"\\]|\\.)*"';
+    final literal = RegExp('$single|$double');
+    final call = RegExp(r'\btrf?\(\s*((?:(?:' '$single|$double' r')\s*)+)[,)]');
+    String unquote(String l) => l.substring(1, l.length - 1).replaceAll(r"\'", "'").replaceAll(r'\"', '"').replaceAll(r'\n', '\n');
+    final missing = <String>{};
+    for (final file in Directory('lib').listSync(recursive: true).whereType<File>()) {
+      if (!file.path.endsWith('.dart') || file.path.contains('l10n')) continue;
+      for (final m in call.allMatches(file.readAsStringSync())) {
+        final key = literal.allMatches(m[1]!).map((l) => unquote(l[0]!)).join();
+        if (key.contains(r'$') || same.contains(key)) continue;
+        if (!arabic.containsKey(key)) missing.add('${file.path}: $key');
+      }
+    }
+    expect(missing, isEmpty);
+  });
+
+  testWidgets("Material's own labels follow the app language", (tester) async {
+    await languageManager.setLanguage('ar');
+    late BuildContext captured;
+    await tester.pumpWidget(MaterialApp(
+      locale: Locale(languageManager.code),
+      supportedLocales: const [Locale('en'), Locale('ar')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      home: Builder(builder: (context) {
+        captured = context;
+        return const SizedBox();
+      }),
+    ));
+    expect(MaterialLocalizations.of(captured).cancelButtonLabel, 'الإلغاء');
+    expect(Directionality.of(captured), TextDirection.rtl);
+  });
+
+  testWidgets('the settings card switches language and theme and shows the current choice', (tester) async {
+    await languageManager.load();
+    final theme = ThemeManager();
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: DLSettingsCard(themeManager: theme))));
+    expect(find.text('Settings'), findsOneWidget);
+
+    await tester.tap(find.text('العربية'));
+    await tester.pump();
+    expect(languageManager.isArabic, isTrue);
+
+    await tester.tap(find.text('Dark'));
+    await tester.pump();
+    expect(theme.isDark, isTrue);
   });
 
   testWidgets('the switch is labelled in the language it switches to and remembers the choice', (tester) async {

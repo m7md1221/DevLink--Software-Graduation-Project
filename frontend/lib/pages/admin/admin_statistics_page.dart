@@ -300,7 +300,7 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
           ),
           const SizedBox(height: DevLinkTokens.space2xs),
           Text(
-            title,
+            tr(title),
             style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w600, color: textSecondary),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -432,9 +432,9 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _legendItem('Customers', context.dl.success, textSecondary),
+              _legendItem(tr('Customers'), context.dl.success, textSecondary),
               const SizedBox(width: DevLinkTokens.spaceLg),
-              _legendItem('Programmers', context.cs.primary, textSecondary),
+              _legendItem(tr('Programmers'), context.cs.primary, textSecondary),
             ],
           ),
         ],

@@ -44,7 +44,7 @@ class _MyApplicationsPageState extends State<MyApplicationsPage> {
       if (result.ok) {
         _rows = ((result.body['applications'] as List?) ?? []).cast<Map<String, dynamic>>();
       } else {
-        _error = "We couldn't load your applications. Check your connection and try again.";
+        _error = tr("We couldn't load your applications. Check your connection and try again.");
       }
     });
   }
@@ -115,7 +115,7 @@ class _MyApplicationsPageState extends State<MyApplicationsPage> {
     final scheme = theme.colorScheme;
     final submitted = parseServerTime(r['submittedAt'] as String?);
     String two(int v) => v.toString().padLeft(2, '0');
-    final when = submitted == null ? '' : 'Sent ${two(submitted.day)}/${two(submitted.month)}/${submitted.year}';
+    final when = submitted == null ? '' : trf('Sent {date}', {'date': '${two(submitted.day)}/${two(submitted.month)}/${submitted.year}'});
     final amount = (r['amount'] as num?)?.toDouble();
 
     return InkWell(

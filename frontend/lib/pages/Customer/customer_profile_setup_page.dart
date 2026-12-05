@@ -122,7 +122,7 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
     } catch (e) {
       if (!mounted) return;
       setState(() => _isPickingImage = false);
-      _showSnack("We couldn't open that photo. Try another file.", isError: true);
+      _showSnack(tr("We couldn't open that photo. Try another file."), isError: true);
     }
   }
 
@@ -429,7 +429,7 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
                                       SizedBox(
                                         height: isDesktop ? 32 : 28,
                                       ),
-                                      _buildLabel('Nickname', isDark),
+                                      _buildLabel(tr('Nickname'), isDark),
                                       const SizedBox(height: DevLinkTokens.spaceSm),
                                       TextFormField(
                                         controller: _nicknameController,
@@ -447,7 +447,7 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
                                         ),
                                         validator: (v) {
                                           if (v == null || v.trim().isEmpty) {
-                                            return 'Nickname is required';
+                                            return tr('Nickname is required');
                                           }
                                           if (v.trim().length < 3) {
                                             return 'At least 3 characters';
@@ -460,7 +460,7 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
                                       ),
                                       const SizedBox(height: DevLinkTokens.spaceLg),
                                       _buildLabel(
-                                        'Phone Number',
+                                        tr('Phone Number'),
                                         isDark,
                                       ),
                                       const SizedBox(height: DevLinkTokens.spaceSm),
@@ -526,16 +526,16 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
                                         },
                                         validator: (phone) {
                                           if (phone == null || phone.number.trim().isEmpty) {
-                                            return 'Phone is required';
+                                            return tr('Phone is required');
                                           }
                                           if (phone.number.trim().length < 7) {
-                                            return 'Enter a valid phone number';
+                                            return tr('Enter a valid phone number');
                                           }
                                           return null;
                                         },
                                       ),
                                       const SizedBox(height: DevLinkTokens.spaceLg),
-                                      _buildLabel('Country', isDark),
+                                      _buildLabel(tr('Country'), isDark),
                                       const SizedBox(height: DevLinkTokens.spaceSm),
                                       TextFormField(
                                         controller: _countryController,
@@ -553,7 +553,7 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
                                         ),
                                         validator: (v) {
                                           if (v == null || v.trim().isEmpty) {
-                                            return 'Country is required';
+                                            return tr('Country is required');
                                           }
                                           if (v.trim().length < 2) {
                                             return 'At least 2 characters';
@@ -586,7 +586,7 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
                                         ),
                                         validator: (v) {
                                           if (v == null || v.trim().isEmpty) {
-                                            return 'City or village is required';
+                                            return tr('City or village is required');
                                           }
                                           if (v.trim().length < 2) {
                                             return 'At least 2 characters';
@@ -755,7 +755,7 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
         ),
         const SizedBox(height: DevLinkTokens.spaceMd),
         Text(
-          hasImage ? 'Tap to change photo' : 'Tap to add a profile photo',
+          hasImage ? tr('Tap to change photo') : tr('Tap to add a profile photo'),
           style: TextStyle(
             fontSize: isDesktop ? DevLinkTokens.fontCaption : DevLinkTokens.fontMicro,
             color: hasImage ? accentColor : textSecondary,

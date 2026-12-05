@@ -57,7 +57,7 @@ class DLPortfolio extends StatelessWidget {
           ],
         ),
         Text(
-          'Completed ${formatWhen(e['completedAt'] as String?, withTime: false)} · '
+          '${trf('Completed {date}', {'date': formatWhen(e['completedAt'] as String?, withTime: false)})} · '
           '${criteriaMetLabel(e['criteriaMet'] as int? ?? 0, e['criteriaTotal'] as int? ?? 0)}',
           style: muted,
         ),
@@ -78,7 +78,7 @@ class DLPortfolio extends StatelessWidget {
         if (requirements.length > shown.length)
           Padding(
             padding: const EdgeInsets.only(top: DevLinkTokens.spaceXs),
-            child: Text('and ${requirements.length - shown.length} more', style: muted),
+            child: Text(trf('and {n} more', {'n': requirements.length - shown.length}), style: muted),
           ),
       ],
     );

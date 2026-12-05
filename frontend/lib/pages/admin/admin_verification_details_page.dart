@@ -59,7 +59,7 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
         mode: LaunchMode.externalApplication,
       );
       if (!ok && mounted) {
-        _showSnack('Could not open $label', isError: true);
+        _showSnack(trf('Could not open {item}', {'item': tr(label)}), isError: true);
       }
     } catch (e) {
       if (mounted) _showSnack('Error: $e', isError: true);
@@ -466,21 +466,21 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
             ],
           ),
           const SizedBox(height: DevLinkTokens.spaceMd),
-          _infoRow(Icons.phone_outlined, 'Phone', phone, isDark, textPrimary, textSecondary),
-          _infoRow(Icons.public_outlined, 'Country', country, isDark, textPrimary, textSecondary),
-          _infoRow(Icons.location_city_outlined, 'City', city, isDark, textPrimary, textSecondary),
+          _infoRow(Icons.phone_outlined, tr('Phone'), phone, isDark, textPrimary, textSecondary),
+          _infoRow(Icons.public_outlined, tr('Country'), country, isDark, textPrimary, textSecondary),
+          _infoRow(Icons.location_city_outlined, tr('City'), city, isDark, textPrimary, textSecondary),
           _infoRow(
             Icons.workspace_premium_outlined,
-            'Specialty',
+            tr('Specialty'),
             specialty,
             isDark,
             textPrimary,
             textSecondary,
           ),
-          _infoRow(Icons.school_outlined, 'University', university, isDark, textPrimary, textSecondary),
+          _infoRow(Icons.school_outlined, tr('University'), university, isDark, textPrimary, textSecondary),
           _infoRow(
             Icons.star_outline_rounded,
-            'Rating',
+            tr('Rating'),
             '$rating / 5',
             isDark,
             textPrimary,
@@ -529,7 +529,7 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
           ),
           const SizedBox(width: DevLinkTokens.spaceMd),
           Text(
-            '$label: ',
+            '${tr(label)}: ',
             style: TextStyle(
               fontSize: DevLinkTokens.fontMicro,
               fontWeight: FontWeight.w700,
@@ -609,7 +609,7 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
               label: tr('View certificate'),
               color: context.dl.success,
               isDark: isDark,
-              onTap: () => _openDocument('certificate', 'Certificate'),
+              onTap: () => _openDocument('certificate', tr('Certificate')),
             ),
           if (!hasCV && !hasCertificate)
             Container(
@@ -710,8 +710,8 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
   }) {
     final color = _isVerified ? accentRed : accentGreen;
     final icon = _isVerified ? Icons.cancel_rounded : Icons.verified_rounded;
-    final label = _isVerified ? 'UNVERIFY' : 'Verify programmer';
-    final desc = _isVerified ? 'Remove verification badge from this programmer' : 'Grant verification badge to this programmer';
+    final label = _isVerified ? 'UNVERIFY' : tr('Verify programmer');
+    final desc = _isVerified ? tr('Remove verification badge from this programmer') : tr('Grant verification badge to this programmer');
 
     return Column(
       children: [

@@ -172,28 +172,28 @@ class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStat
       const SizedBox(height: DevLinkTokens.spaceLg),
       Wrap(spacing: DevLinkTokens.spaceMd, runSpacing: DevLinkTokens.spaceSm, children: [
         FilledButton(onPressed: () => openSignUp(context), child: DLButtonLabel(tr('Get started'), icon: Icons.arrow_forward_rounded)),
-        OutlinedButton(onPressed: () => openLoginWithLoading(context, _role), child: Text('Sign in as ${_role.toLowerCase()}')),
+        OutlinedButton(onPressed: () => openLoginWithLoading(context, _role), child: Text(tr('Sign in as ${_role.toLowerCase()}'))),
       ]),
     ]);
   }
 
   Widget _howItWorks(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 900;
-    const steps = [
+    final steps = [
       (
         Icons.edit_note_rounded,
-        'Describe your project',
-        'Write what you need as numbered requirements that anyone can check. DevLink helps you make them clear before you post.'
+        tr('Describe your project'),
+        tr('Write what you need as numbered requirements that anyone can check. DevLink helps you make them clear before you post.')
       ),
       (
         Icons.compare_arrows_rounded,
-        'Compare applicants',
+        tr('Compare applicants'),
         'Each programmer answers every requirement. Sort and compare them side by side; DevLink never ranks them.'
       ),
-      (Icons.fact_check_outlined, 'Review the delivery', 'Accept the work requirement by requirement, or ask for a revision with a note.'),
+      (Icons.fact_check_outlined, tr('Review the delivery'), tr('Accept the work requirement by requirement, or ask for a revision with a note.')),
     ];
     final cards = [
-      for (var i = 0; i < steps.length; i++) DLStepTile(label: 'Step ${i + 1}', icon: steps[i].$1, title: steps[i].$2, body: steps[i].$3),
+      for (var i = 0; i < steps.length; i++) DLStepTile(label: trf('Step {n}', {'n': i + 1}), icon: steps[i].$1, title: steps[i].$2, body: steps[i].$3),
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Semantics(header: true, child: Text(tr('How it works'), style: context.tt.headlineSmall)),
@@ -220,10 +220,10 @@ class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStat
   }
 
   Widget _trustStrip(BuildContext context) {
-    const items = [
-      (Icons.handshake_outlined, 'You agree the amount and pay each other directly'),
-      (Icons.format_list_numbered_rounded, 'Every requirement is checked one by one'),
-      (Icons.balance_rounded, 'Applicants are compared side by side, never ranked'),
+    final items = [
+      (Icons.handshake_outlined, tr('You agree the amount and pay each other directly')),
+      (Icons.format_list_numbered_rounded, tr('Every requirement is checked one by one')),
+      (Icons.balance_rounded, tr('Applicants are compared side by side, never ranked')),
     ];
     return Container(
       decoration: BoxDecoration(
@@ -264,11 +264,11 @@ class _ProjectPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const reqs = [
+    final reqs = [
       ('A patient can book a visit from a phone in under two minutes.', true),
       ('The clinic gets a reminder list every evening at 6 pm.', true),
-      ('Two patients cannot book the same slot at once.', true),
-      ('Patients get an SMS reminder the day before their visit.', false),
+      (tr('Two patients cannot book the same slot at once.'), true),
+      (tr('Patients get an SMS reminder the day before their visit.'), false),
     ];
     final card = DLDepthCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -278,7 +278,7 @@ class _ProjectPreview extends StatelessWidget {
           DLStatusChip(label: tr('In progress'), icon: Icons.schedule_rounded, kind: DLChipKind.info),
         ]),
         const SizedBox(height: DevLinkTokens.spaceXs),
-        Text('${formatBudget(600, 900)} · 21 days · ${requirementsLabel(reqs.length)}',
+        Text('${formatBudget(600, 900)} · ${formatDeadline(21)} · ${requirementsLabel(reqs.length)}',
             style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
         const SizedBox(height: DevLinkTokens.spaceLg),
         for (var i = 0; i < reqs.length; i++) ...[
@@ -362,7 +362,7 @@ class _LoadingOverlay extends StatelessWidget {
               ),
               const SizedBox(height: DevLinkTokens.spaceXl),
               Text(
-                'Opening $userType sign-in',
+                trf('Opening {role} sign-in', {'role': tr(userType)}),
                 style: context.tt.titleMedium,
               ),
               const SizedBox(height: DevLinkTokens.spaceLg),

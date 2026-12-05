@@ -18,7 +18,7 @@ class DLStars extends StatelessWidget {
   Widget build(BuildContext context) {
     final full = rating.round();
     return Semantics(
-      label: 'Rated ${rating is int ? rating : rating.toStringAsFixed(1)} out of 5',
+      label: trf('Rated {n} out of 5', {'n': rating is int ? rating : rating.toStringAsFixed(1)}),
       child: ExcludeSemantics(
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           for (var i = 1; i <= 5; i++)
@@ -184,7 +184,7 @@ class _DLEngagementReviewsState extends State<DLEngagementReviews> {
   Future<void> _submit() async {
     final text = _comment.text.trim();
     if (_rating == 0) return setState(() => _error = 'Choose a rating from 1 to 5.');
-    if (text.length < _min) return setState(() => _error = 'Write a comment of $_min–$_max characters.');
+    if (text.length < _min) return setState(() => _error = trf('Write a comment of {min}–{max} characters.', {'min': _min, 'max': _max}));
     setState(() {
       _busy = true;
       _error = null;
@@ -209,15 +209,15 @@ class _DLEngagementReviewsState extends State<DLEngagementReviews> {
 
     String status;
     if (revealed) {
-      status = 'Reviews are visible to both of you.';
+      status = tr('Reviews are visible to both of you.');
     } else if (r['mineSubmitted'] == true) {
-      status = 'Your review shows once ${widget.otherName} reviews, or on $closes.';
+      status = trf('Your review shows once {name} reviews, or on {date}.', {'name': widget.otherName, 'date': closes});
     } else if (r['otherSubmitted'] == true) {
-      status = '${widget.otherName} has reviewed you. Add yours by $closes to see it; both show together.';
+      status = trf('{name} has reviewed you. Add yours by {date} to see it; both show together.', {'name': widget.otherName, 'date': closes});
     } else if (isParty) {
-      status = 'Rate the engagement by $closes. Neither of you sees the other\'s review until both are in.';
+      status = trf("Rate the engagement by {date}. Neither of you sees the other's review until both are in.", {'date': closes});
     } else {
-      status = 'Reviews stay hidden until both sides review or the window ends on $closes.';
+      status = trf('Reviews stay hidden until both sides review or the window ends on {date}.', {'date': closes});
     }
 
     return DLCard(

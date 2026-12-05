@@ -41,7 +41,7 @@ class _ActiveWorkPageState extends State<ActiveWorkPage> {
       if (result.ok) {
         _rows = ((result.body['engagements'] as List?) ?? []).cast<Map<String, dynamic>>();
       } else {
-        _error = "We couldn't load your work. Check your connection and try again.";
+        _error = tr("We couldn't load your work. Check your connection and try again.");
       }
     });
   }
@@ -119,9 +119,9 @@ class _ActiveWorkPageState extends State<ActiveWorkPage> {
                 children: [
                   Text(r['projectTitle'] ?? '', style: theme.textTheme.titleMedium),
                   const SizedBox(height: DevLinkTokens.spaceXs),
-                  Text('${role == 'customer' ? 'Programmer' : 'Customer'}: ${r['otherPartyName'] ?? ''} · $detail',
+                  Text('${role == 'customer' ? tr('Programmer') : tr('Customer')}: ${r['otherPartyName'] ?? ''} · $detail',
                       style: theme.textTheme.bodyMedium),
-                  Text('Due ${formatWhen(r['deadlineAt'] as String?, withTime: false)}',
+                  Text(trf('Due {date}', {'date': formatWhen(r['deadlineAt'] as String?, withTime: false)}),
                       style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                   // Chips sit under the text so the title keeps the full width on every screen size.
                   const SizedBox(height: DevLinkTokens.spaceSm),

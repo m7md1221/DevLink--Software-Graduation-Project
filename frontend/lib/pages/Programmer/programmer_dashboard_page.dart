@@ -1,4 +1,6 @@
 import '../../l10n/language.dart';
+import 'package:devlink/main.dart' show themeManager;
+import '../../widgets/theme_toggle.dart';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -84,9 +86,9 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
     try {
       final uri = Uri.parse(url);
       final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (!ok && mounted) _showSnack('Could not open $label', isError: true);
+      if (!ok && mounted) _showSnack(trf('Could not open {item}', {'item': tr(label)}), isError: true);
     } catch (e) {
-      if (mounted) _showSnack('Error opening $label: $e', isError: true);
+      if (mounted) _showSnack(trf('Error opening {item}: {error}', {'item': tr(label), 'error': e}), isError: true);
     }
   }
 
@@ -133,7 +135,7 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _isPickingCv = false);
-      _showSnack('Could not pick CV: $e', isError: true);
+      _showSnack(trf('Could not pick CV: {error}', {'error': e}), isError: true);
     }
   }
 
@@ -156,7 +158,7 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
   }
 
   Future<void> _deleteCv() async {
-    final confirmed = await _confirmDelete('Delete CV?', 'Are you sure?');
+    final confirmed = await _confirmDelete(tr('Delete CV?'), tr('Are you sure?'));
     if (confirmed != true) return;
     setState(() => _isUploadingCv = true);
     final result = await ApiService.deleteProgrammerCV(widget.userId);
@@ -202,7 +204,7 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _isPickingCert = false);
-      _showSnack('Could not pick certificate: $e', isError: true);
+      _showSnack(trf('Could not pick certificate: {error}', {'error': e}), isError: true);
     }
   }
 
@@ -225,7 +227,7 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
   }
 
   Future<void> _deleteCertificate() async {
-    final confirmed = await _confirmDelete('Delete Certificate?', 'Your verification will be removed.');
+    final confirmed = await _confirmDelete(tr('Delete Certificate?'), tr('Your verification will be removed.'));
     if (confirmed != true) return;
     setState(() => _isUploadingCert = true);
     final result = await ApiService.deleteProgrammerCertificate(widget.userId);
@@ -301,6 +303,8 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
                             ]),
                           ),
                           const SizedBox(width: DevLinkTokens.spaceMd),
+                          ThemeToggle(themeManager: themeManager, compact: true),
+                          const SizedBox(width: DevLinkTokens.spaceSm),
                           OutlinedButton.icon(
                             onPressed: _logout,
                             icon: const Icon(Icons.logout_rounded, size: DevLinkTokens.iconSm),
@@ -322,9 +326,9 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(name?.isNotEmpty == true ? name! : 'Your name', style: context.tt.titleLarge),
+                                  Text(name?.isNotEmpty == true ? name! : tr('Your name'), style: context.tt.titleLarge),
                                   const SizedBox(height: DevLinkTokens.spaceXs),
-                                  Text(specialty?.isNotEmpty == true ? specialty! : 'Add your specialty',
+                                  Text(specialty?.isNotEmpty == true ? specialty! : tr('Add your specialty'),
                                       style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
                                   const SizedBox(height: DevLinkTokens.spaceSm),
                                   _profile?['isVerified'] == true
@@ -388,13 +392,15 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
                               hasFile: _profile?['hasCertificate'] == true,
                               fileName: _profile?['certificateName'] ?? 'certificate.pdf',
                               isLoading: _isUploadingCert || _isPickingCert,
-                              onView: () => _openDocument('certificate', 'Certificate'),
+                              onView: () => _openDocument('certificate', tr('Certificate')),
                               onUpload: _pickCertificate,
                               onDelete: _deleteCertificate,
                             ),
                           ],
                         ),
                       ),
+                      const SizedBox(height: DevLinkTokens.spaceXl),
+                      DLSettingsCard(themeManager: themeManager),
                     ],
                   ),
                 ),
@@ -432,7 +438,7 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title, style: context.tt.titleSmall),
-                Text(hasFile ? fileName : 'No file uploaded',
+                Text(hasFile ? fileName : tr('No file uploaded'),
                     style: context.tt.bodySmall?.copyWith(color: context.cs.onSurfaceVariant), maxLines: 1, overflow: TextOverflow.ellipsis),
               ],
             ),
@@ -444,10 +450,10 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
               spacing: DevLinkTokens.spaceXs,
               children: [
                 if (hasFile) TextButton(onPressed: onView, child: Text(tr('View'))),
-                TextButton(onPressed: onUpload, child: Text(hasFile ? 'Replace' : 'Upload')),
+                TextButton(onPressed: onUpload, child: Text(hasFile ? tr('Replace') : tr('Upload'))),
                 if (hasFile)
                   IconButton(
-                    tooltip: 'Delete $title',
+                    tooltip: trf('Delete {item}', {'item': title}),
                     onPressed: onDelete,
                     icon: Icon(Icons.delete_outline_rounded, color: context.cs.error, size: DevLinkTokens.iconMd),
                   ),

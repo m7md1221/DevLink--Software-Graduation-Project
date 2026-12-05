@@ -54,7 +54,7 @@ class _CustomerSupportMessagesPageState extends State<CustomerSupportMessagesPag
       case 'New':
         return 'Pending';
       case 'Read':
-        return 'In Review';
+        return tr('In Review');
       case 'Replied':
         return 'Replied';
       default:
@@ -130,7 +130,7 @@ class _CustomerSupportMessagesPageState extends State<CustomerSupportMessagesPag
       child: DLEmptyState(
         icon: Icons.inbox_rounded,
         title: tr('No messages yet'),
-        message: "You haven't contacted support yet",
+        message: tr("You haven't contacted support yet"),
       ),
     );
   }
@@ -209,7 +209,7 @@ class _CustomerSupportMessagesPageState extends State<CustomerSupportMessagesPag
                     borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                   ),
                   child: Text(
-                    _statusLabel(msg.status),
+                    tr(_statusLabel(msg.status)),
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontMicro,
                       fontWeight: FontWeight.w700,

@@ -167,7 +167,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   Widget build(BuildContext context) {
     return DLAuthScaffold(
       title: tr('New password'),
-      subtitle: 'Choose a new password of at least 8 characters for ${widget.email}.',
+      subtitle: trf('Choose a new password of at least 8 characters for {email}.', {'email': widget.email}),
       form: Form(
         key: _formKey,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -181,14 +181,14 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
               hintText: tr('Enter new password'),
               prefixIcon: const Icon(Icons.lock_outline_rounded),
               suffixIcon: IconButton(
-                tooltip: _obscurePass ? 'Show password' : 'Hide password',
+                tooltip: _obscurePass ? tr('Show password') : tr('Hide password'),
                 onPressed: () => setState(() => _obscurePass = !_obscurePass),
                 icon: Icon(_obscurePass ? Icons.visibility_outlined : Icons.visibility_off_outlined),
               ),
             ),
             validator: (v) {
               if (v == null || v.isEmpty) {
-                return 'Password is required';
+                return tr('Password is required');
               }
               if (v.length < 8) {
                 return 'At least 8 characters';
@@ -207,17 +207,17 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
               hintText: tr('Re-enter new password'),
               prefixIcon: const Icon(Icons.lock_outline_rounded),
               suffixIcon: IconButton(
-                tooltip: _obscureConfirm ? 'Show password' : 'Hide password',
+                tooltip: _obscureConfirm ? tr('Show password') : tr('Hide password'),
                 onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
                 icon: Icon(_obscureConfirm ? Icons.visibility_outlined : Icons.visibility_off_outlined),
               ),
             ),
             validator: (v) {
               if (v == null || v.isEmpty) {
-                return 'Please confirm your password';
+                return tr('Please confirm your password');
               }
               if (v != _passController.text) {
-                return 'Passwords do not match';
+                return tr('Passwords do not match');
               }
               return null;
             },

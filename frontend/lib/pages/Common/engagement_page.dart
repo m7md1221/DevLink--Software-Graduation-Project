@@ -49,8 +49,8 @@ class _EngagementPageState extends State<EngagementPage> {
         _e = result.body;
       } else {
         _error = result.statusCode == 403 || result.statusCode == 404
-            ? "This engagement isn't available to you."
-            : "We couldn't load this engagement. Check your connection and try again.";
+            ? tr("This engagement isn't available to you.")
+            : tr("We couldn't load this engagement. Check your connection and try again.");
       }
     });
   }
@@ -107,13 +107,13 @@ class _EngagementPageState extends State<EngagementPage> {
   }
 
   Future<void> _requestCancellation() async {
-    final reason = await _askReason(title: tr('Request cancellation?'), action: 'Send request');
+    final reason = await _askReason(title: tr('Request cancellation?'), action: tr('Send request'));
     if (reason == null) return;
     await _run(() => EngagementService.requestCancellation(widget.engagementId, reason));
   }
 
   Future<void> _adminCancel() async {
-    final reason = await _askReason(title: tr('Cancel this engagement?'), action: 'Cancel engagement');
+    final reason = await _askReason(title: tr('Cancel this engagement?'), action: tr('Cancel engagement'));
     if (reason == null) return;
     await _run(() => EngagementService.adminCancel(widget.engagementId, reason));
   }
@@ -329,7 +329,7 @@ class _EngagementPageState extends State<EngagementPage> {
     final cancelled = e['status'] == EngagementStatus.cancelled;
     final text = cancelled
         ? 'Cancelled${(c['reason'] as String?)?.isNotEmpty == true ? ': ${c['reason']}' : '.'}'
-        : '${c['requestedByName']} asked to cancel: ${c['reason']}';
+        : trf('{name} asked to cancel: {reason}', {'name': c['requestedByName'], 'reason': c['reason']});
     return DLCard(
       borderColor: scheme.error,
       child: Column(
@@ -377,7 +377,7 @@ class _EngagementPageState extends State<EngagementPage> {
                 ],
                 if (claim != null) ...[
                   const SizedBox(height: DevLinkTokens.spaceXs),
-                  Text('${claim == 'Met' ? 'Marked met' : 'Marked not met'} · ${c['evidence'] ?? ''}',
+                  Text('${claim == 'Met' ? tr('Marked met') : tr('Marked not met')} · ${c['evidence'] ?? ''}',
                       style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
                 ],
                 if ((c['reviewNote'] as String?)?.isNotEmpty == true) ...[

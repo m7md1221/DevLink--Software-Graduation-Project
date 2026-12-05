@@ -76,7 +76,7 @@ class DLCriteriaList extends StatelessWidget {
           for (var i = 0; i < criteria.length; i++) ...[
             if (i > 0) const DLDashedDivider(),
             Semantics(
-              label: 'Requirement ${i + 1}: ${criteria[i]}',
+              label: trf('Requirement {n}: {text}', {'n': i + 1, 'text': criteria[i]}),
               excludeSemantics: true,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg, vertical: DevLinkTokens.spaceMd),
@@ -270,7 +270,7 @@ class DLReadinessPanel extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: DevLinkTokens.spaceXs),
-                  Text('Clarity score ${r.score}/100. It helps you, and never approves or rejects a project.',
+                  Text(trf('Clarity score {n}/100. It helps you, and never approves or rejects a project.', {'n': r.score}),
                       style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                   if (r.blocking.isNotEmpty) ...[
                     const SizedBox(height: DevLinkTokens.spaceMd),

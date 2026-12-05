@@ -122,7 +122,7 @@ class DLStepTile extends StatelessWidget {
           if (label != null) Text(label!, style: context.tt.labelLarge?.copyWith(color: context.cs.onSurfaceVariant)),
         ]),
         const SizedBox(height: DevLinkTokens.spaceLg),
-        Text(title, style: context.tt.titleMedium),
+        Text(tr(title), style: context.tt.titleMedium),
         const SizedBox(height: DevLinkTokens.spaceSm),
         Text(body, style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
       ]),
@@ -258,10 +258,11 @@ class DLBrandPanel extends StatelessWidget {
 
   const DLBrandPanel({super.key, this.compact = false});
 
-  static const points = [
-    (Icons.format_list_numbered_rounded, 'Every project lists numbered requirements anyone can check.'),
+  // A getter, so the points follow a language switch.
+  static List<(IconData, String)> get points => [
+    (Icons.format_list_numbered_rounded, tr('Every project lists numbered requirements anyone can check.')),
     (Icons.compare_arrows_rounded, 'Customers compare applicants side by side; DevLink never ranks them.'),
-    (Icons.fact_check_outlined, 'Work is accepted requirement by requirement.'),
+    (Icons.fact_check_outlined, tr('Work is accepted requirement by requirement.')),
   ];
 
   @override
@@ -311,10 +312,10 @@ class DLAuthScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 1024;
     final formSide = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-      Semantics(header: true, child: Text(title, style: wide ? context.tt.displaySmall : context.tt.headlineSmall)),
+      Semantics(header: true, child: Text(tr(title), style: wide ? context.tt.displaySmall : context.tt.headlineSmall)),
       if (subtitle != null) ...[
         const SizedBox(height: DevLinkTokens.spaceSm),
-        Text(subtitle!, style: context.tt.bodyLarge?.copyWith(color: context.cs.onSurfaceVariant)),
+        Text(tr(subtitle!), style: context.tt.bodyLarge?.copyWith(color: context.cs.onSurfaceVariant)),
       ],
       if (badge != null) ...[const SizedBox(height: DevLinkTokens.spaceMd), Align(alignment: AlignmentDirectional.centerStart, child: badge!)],
       const SizedBox(height: DevLinkTokens.spaceXl),
@@ -460,10 +461,10 @@ class DLPageHeader extends StatelessWidget {
           bottom: DevLinkTokens.spaceXl,
           maxWidth: 900,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Semantics(header: true, child: Text(title, style: context.tt.headlineSmall)),
+            Semantics(header: true, child: Text(tr(title), style: context.tt.headlineSmall)),
             if (subtitle != null) ...[
               const SizedBox(height: DevLinkTokens.spaceXs),
-              Text(subtitle!, style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
+              Text(tr(subtitle!), style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
             ],
           ]),
         ),

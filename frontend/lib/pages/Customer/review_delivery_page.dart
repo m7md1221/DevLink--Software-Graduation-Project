@@ -45,12 +45,12 @@ class _ReviewDeliveryPageState extends State<ReviewDeliveryPage> {
       final id = c['id'] as int;
       final order = c['order'] as int;
       final decision = _draft.decisions[id];
-      if (decision == null) return ('Decide on requirement $order.', id);
+      if (decision == null) return (trf('Decide on requirement {n}.', {'n': order}), id);
       if (decision == 'Revise' && _noteFor(id).text.trim().length < 5) {
-        return ('Requirement $order: explain what needs revision in 5–500 characters.', id);
+        return (trf('Requirement {n}: explain what needs revision in 5–500 characters.', {'n': order}), id);
       }
       if (decision == 'Accept' && c['claim'] == 'NotMet' && !_draft.waived.contains(id)) {
-        return ('Requirement $order was marked not met. Confirm the waiver to accept it.', id);
+        return (trf('Requirement {n} was marked not met. Confirm the waiver to accept it.', {'n': order}), id);
       }
     }
     return null;
@@ -124,19 +124,19 @@ class _ReviewDeliveryPageState extends State<ReviewDeliveryPage> {
                       children: [
                         Text(widget.engagement['projectTitle'] ?? '', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
                         const SizedBox(height: DevLinkTokens.spaceSm),
-                        Text('Delivery ${latest?['round'] ?? ''} from ${widget.engagement['programmerName'] ?? 'the programmer'}',
+                        Text(trf('Delivery {n} from {name}', {'n': latest?['round'] ?? '', 'name': widget.engagement['programmerName'] ?? tr('the programmer')}),
                             style: theme.textTheme.headlineSmall),
                         const SizedBox(height: DevLinkTokens.spaceXs),
                         Text(
                             _canRevise
-                                ? 'Accept each requirement or ask for a revision. Revision rounds used: $used of $max.'
-                                : 'No revision rounds are left. Accept the remaining requirements, or request cancellation from the engagement page.',
+                                ? trf('Accept each requirement or ask for a revision. Revision rounds used: {used} of {max}.', {'used': used, 'max': max})
+                                : tr('No revision rounds are left. Accept the remaining requirements, or request cancellation from the engagement page.'),
                             style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
                         if (latest != null) ...[
                           const SizedBox(height: DevLinkTokens.spaceLg),
                           DLCard(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text("Programmer's note", style: theme.textTheme.labelLarge),
+                              Text(tr("Programmer's note"), style: theme.textTheme.labelLarge),
                               const SizedBox(height: DevLinkTokens.spaceXs),
                               Text(latest['note'] ?? '', style: theme.textTheme.bodyLarge),
                             ]),

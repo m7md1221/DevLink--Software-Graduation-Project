@@ -63,10 +63,10 @@ class DLSectionHeader extends StatelessWidget {
       child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Semantics(header: true, child: Text(title, style: context.tt.titleMedium)),
+            Semantics(header: true, child: Text(tr(title), style: context.tt.titleMedium)),
             if (subtitle != null) ...[
               const SizedBox(height: DevLinkTokens.spaceXs),
-              Text(subtitle!, style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
+              Text(tr(subtitle!), style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
             ],
           ]),
         ),
@@ -113,7 +113,7 @@ class DLAvatar extends StatelessWidget {
     );
     final url = imageUrl;
     return Semantics(
-      label: name == null ? null : 'Avatar of $name',
+      label: name == null ? null : trf('Avatar of {name}', {'name': name}),
       image: true,
       excludeSemantics: true,
       child: url == null || url.isEmpty
@@ -162,7 +162,7 @@ class DLEmptyState extends StatelessWidget {
       child: Column(children: [
         Icon(icon, size: DevLinkTokens.iconXl, color: context.cs.onSurfaceVariant),
         const SizedBox(height: DevLinkTokens.spaceMd),
-        Semantics(header: true, child: Text(title, textAlign: TextAlign.center, style: context.tt.titleMedium)),
+        Semantics(header: true, child: Text(tr(title), textAlign: TextAlign.center, style: context.tt.titleMedium)),
         if (message != null) ...[
           const SizedBox(height: DevLinkTokens.spaceXs),
           Text(message!, textAlign: TextAlign.center, style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
@@ -286,7 +286,7 @@ Future<bool> showDLConfirm(
       title: Text(title),
       content: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: Text(message)),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(cancelLabel)),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr(cancelLabel))),
         FilledButton(
           style: destructive ? DLButtonStyles.dangerFilled(context) : null,
           onPressed: () => Navigator.pop(context, true),

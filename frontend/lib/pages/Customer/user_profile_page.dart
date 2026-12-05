@@ -196,6 +196,13 @@ class _UserProfilePageState extends State<UserProfilePage> {
                     child: DLProfileReviews(reviews: _profile!.reviews),
                   ),
                 ],
+                if (widget.userId == widget.currentUserId) ...[
+                  const SizedBox(height: DevLinkTokens.spaceLg),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg),
+                    child: DLSettingsCard(themeManager: themeManager),
+                  ),
+                ],
                 if (_portfolio.isNotEmpty) ...[
                   const SizedBox(height: DevLinkTokens.spaceLg),
                   Padding(
@@ -282,7 +289,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(c['projectTitle'] ?? '', style: TextStyle(fontWeight: FontWeight.w700, color: textPrimary)),
-                        Text('Completed ${formatWhen(c['completedAt'] as String?, withTime: false)}',
+                        Text(trf('Completed {date}', {'date': formatWhen(c['completedAt'] as String?, withTime: false)}),
                             style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary)),
                       ],
                     ),
@@ -323,12 +330,12 @@ class _UserProfilePageState extends State<UserProfilePage> {
               const SizedBox(height: DevLinkTokens.spaceMd),
               Text(
                 _profile?.userType == 'Programmer'
-                    ? 'Passionate programmer specializing in ${_profile?.specialty ?? "software development"}. Always eager to learn and build great things.'
-                    : 'Active member on DevLink. Looking for talented programmers to bring ideas to life.',
+                    ? trf('Passionate programmer specializing in {field}. Always eager to learn and build great things.', {'field': _profile?.specialty ?? tr('software development')})
+                    : tr('Active member on DevLink. Looking for talented programmers to bring ideas to life.'),
                 style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textSecondary, height: 1.6),
               ),
               const SizedBox(height: DevLinkTokens.spaceMd),
-              if (_profile?.university != null) _aboutRow(Icons.school_rounded, 'Studied at ${_profile!.university!}', textPrimary),
+              if (_profile?.university != null) _aboutRow(Icons.school_rounded, trf('Studied at {place}', {'place': _profile!.university!}), textPrimary),
               if (_profile?.linkedInUrl != null && _profile!.linkedInUrl!.isNotEmpty) _aboutRow(Icons.link_rounded, 'LinkedIn Profile', textPrimary),
             ],
           ),
@@ -531,9 +538,9 @@ class _UserProfilePageState extends State<UserProfilePage> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          _statItem(Icons.article_rounded, '${_profile!.postCount}', 'Posts', accent, textPrimary, textSecondary),
+          _statItem(Icons.article_rounded, '${_profile!.postCount}', tr('Posts'), accent, textPrimary, textSecondary),
           Container(width: 1, height: 40, color: borderColor),
-          _statItem(Icons.work_rounded, _profile!.specialty ?? '-', 'Specialty', context.dl.warning, textPrimary, textSecondary),
+          _statItem(Icons.work_rounded, _profile!.specialty ?? '-', tr('Specialty'), context.dl.warning, textPrimary, textSecondary),
         ],
       ),
     );
@@ -549,7 +556,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: DevLinkTokens.fontLabel, fontWeight: FontWeight.w700, color: textPrimary)),
         const SizedBox(height: DevLinkTokens.space2xs),
-        Text(label, style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary, fontWeight: FontWeight.w600)),
+        Text(tr(label), style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary, fontWeight: FontWeight.w600)),
       ],
     );
   }
@@ -563,7 +570,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
         children: [
           Icon(Icons.location_on_rounded, size: DevLinkTokens.iconSm, color: textSecondary),
           const SizedBox(width: DevLinkTokens.spaceSm),
-          Text('${_profile!.city ?? 'Unknown'}, ${_profile!.country ?? 'Unknown'}',
+          Text('${_profile!.city ?? tr('Unknown')}, ${_profile!.country ?? tr('Unknown')}',
               style: TextStyle(fontSize: DevLinkTokens.fontCaption, fontWeight: FontWeight.w600, color: textPrimary)),
         ],
       ),

@@ -77,7 +77,7 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
         final response = _draft.responses[id];
         final note = (_draft.notes[id] ?? '').trim();
         if (response == null) {
-          errors['c$id'] = 'Choose an answer for requirement ${c['order']}.';
+          errors['c$id'] = trf('Choose an answer for requirement {n}.', {'n': c['order']});
         } else if (response != CriterionResponse.willMeet && note.length < 5) {
           errors['c$id'] = 'Add a note of at least 5 characters.';
         }
@@ -88,9 +88,9 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
       final d = _draft.durationDays;
       if (d == null || d < 1 || d > 365) errors['duration'] = 'Enter 1–365 days.';
       final a = _draft.approach.trim().length;
-      if (a < 100 || a > 1500) errors['approach'] = 'Use 100–1500 characters ($a now).';
+      if (a < 100 || a > 1500) errors['approach'] = trf('Use 100–1500 characters ({n} now).', {'n': a});
       if (_requiredFramework != null && _draft.framework!.trim().isEmpty) {
-        errors['framework'] = 'This project requires $_requiredFramework.';
+        errors['framework'] = trf('This project requires {name}.', {'name': _requiredFramework});
       }
     }
     return errors;
@@ -160,9 +160,9 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
                               children: [
                                 Text(widget.project['title'] ?? '', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
                                 const SizedBox(height: DevLinkTokens.spaceXs),
-                                Text('Step ${_step + 1} of ${_steps.length}',
+                                Text(trf('Step {a} of {b}', {'a': _step + 1, 'b': _steps.length}),
                                     style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
-                                Text(_steps[_step], style: theme.textTheme.headlineSmall),
+                                Text(tr(_steps[_step]), style: theme.textTheme.headlineSmall),
                                 const SizedBox(height: DevLinkTokens.spaceXl),
                                 if (_banner != null) ...[
                                   Semantics(
@@ -201,7 +201,7 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
                         onPressed: _submitting ? null : (_step == _steps.length - 1 ? _submit : () => _go(_step + 1)),
                         child: _submitting
                             ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                            : Text(_step == _steps.length - 1 ? 'Send application' : 'Next'),
+                            : Text(_step == _steps.length - 1 ? tr('Send application') : tr('Next')),
                       ),
                     ],
                   ),
@@ -276,7 +276,7 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
               minLines: 1,
               onChanged: (_) => setState(() => _errors.remove('c$id')),
               decoration: InputDecoration(
-                labelText: selected == CriterionResponse.needsClarification ? 'What do you need to know?' : 'What do you propose instead?',
+                labelText: selected == CriterionResponse.needsClarification ? tr('What do you need to know?') : tr('What do you propose instead?'),
                 helperText: tr('5–300 characters'),
               ),
             ),
@@ -333,15 +333,15 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: field('Your amount', _amount, 'amount',
+              child: field(tr('Your amount'), _amount, 'amount',
                   prefix: '\$ ',
-                  helper: 'Budget ${formatBudget(min, max)}',
+                  helper: trf('Budget {range}', {'range': formatBudget(min, max)}),
                   keyboard: const TextInputType.numberWithOptions(decimal: true),
                   formatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))]),
             ),
             const SizedBox(width: DevLinkTokens.spaceMd),
             Expanded(
-              child: field('Duration', _duration, 'duration',
+              child: field(tr('Duration'), _duration, 'duration',
                   suffix: 'days', helper: tr('1–365 days'), keyboard: TextInputType.number, formatters: [FilteringTextInputFormatter.digitsOnly]),
             ),
           ],
@@ -353,8 +353,8 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
                 style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
           ),
         if (_requiredFramework != null)
-          field('Framework you will use', _framework, 'framework', helper: 'This project requires $_requiredFramework.'),
-        field('Your approach', _approach, 'approach',
+          field(tr('Framework you will use'), _framework, 'framework', helper: trf('This project requires {name}.', {'name': _requiredFramework})),
+        field(tr('Your approach'), _approach, 'approach',
             helper: tr('100–1500 characters. How you will build it, and how you will check each requirement.'), maxLines: 8, maxLength: 1500),
         const DLPaymentNotice(),
       ],

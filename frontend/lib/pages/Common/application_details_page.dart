@@ -55,8 +55,8 @@ class _ApplicationDetailsPageState extends State<ApplicationDetailsPage> {
         _app = result.body;
       } else {
         _error = result.statusCode == 403 || result.statusCode == 404
-            ? "This application isn't available to you."
-            : "We couldn't load this application. Check your connection and try again.";
+            ? tr("This application isn't available to you.")
+            : tr("We couldn't load this application. Check your connection and try again.");
       }
     });
   }
@@ -66,7 +66,7 @@ class _ApplicationDetailsPageState extends State<ApplicationDetailsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Accept $name?'),
+        title: Text(trf('Accept {name}?', {'name': name})),
         content: Text(tr('The project is assigned to this programmer and closes to new applications.')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Keep looking'))),

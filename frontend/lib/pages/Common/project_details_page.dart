@@ -49,8 +49,8 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
         _project = result.body;
       } else {
         _error = result.statusCode == 404
-            ? "This project isn't available. It may be under review or removed."
-            : "We couldn't load this project. Check your connection and try again.";
+            ? tr("This project isn't available. It may be under review or removed.")
+            : tr("We couldn't load this project. Check your connection and try again.");
       }
     });
   }
@@ -174,7 +174,7 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
         ),
         if (parseServerTime(p['createdAt'] as String?) case final posted?) ...[
           const SizedBox(height: DevLinkTokens.spaceXs),
-          Text('Posted ${_formatLocal(posted)}', style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+          Text(trf('Posted {when}', {'when': _formatLocal(posted)}), style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
         ],
         if (status == 'Rejected' && reason != null) ...[
           const SizedBox(height: DevLinkTokens.spaceLg),
@@ -259,7 +259,7 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
         borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm),
         border: BorderDirectional(start: BorderSide(color: dl.warning, width: 4)),
       ),
-      child: Text('Reviewer note: $reason', style: theme.textTheme.bodyMedium?.copyWith(color: dl.onWarningC)),
+      child: Text(trf('Reviewer note: {note}', {'note': reason}), style: theme.textTheme.bodyMedium?.copyWith(color: dl.onWarningC)),
     );
   }
 
@@ -283,7 +283,7 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
       if (p['myApplicationId'] is int) {
         action = 'View my application';
       } else if (isClosed) {
-        reason = 'This project has already been assigned.';
+        reason = tr('This project has already been assigned.');
       } else {
         action = 'Apply with your plan';
       }
@@ -309,7 +309,7 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
           for (var i = 0; i < rows.length; i++) ...[rows[i], const DLDashedDivider()],
           const SizedBox(height: DevLinkTokens.spaceLg),
           if (action != null)
-            FilledButton(onPressed: _primaryAction, child: Text(action))
+            FilledButton(onPressed: _primaryAction, child: Text(tr(action)))
           else if (reason != null)
             Text(reason, textAlign: TextAlign.center, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
           const SizedBox(height: DevLinkTokens.spaceLg),
@@ -328,7 +328,7 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(name, style: theme.textTheme.titleMedium),
-                    Text(isMine ? 'Your project' : 'Customer', style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                    Text(isMine ? tr('Your project') : 'Customer', style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                   ],
                 ),
               ),

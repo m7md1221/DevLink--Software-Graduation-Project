@@ -242,7 +242,7 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
                     ),
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) {
-                        return 'Proposal is required';
+                        return tr('Proposal is required');
                       }
                       if (v.trim().length < 20) {
                         return 'Please write at least 20 characters';

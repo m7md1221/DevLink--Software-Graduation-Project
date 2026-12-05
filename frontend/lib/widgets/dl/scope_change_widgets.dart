@@ -107,7 +107,7 @@ class _DLScopeChangesState extends State<DLScopeChanges> {
       return DLCard(
         child: _failed
             ? Row(children: [
-                Expanded(child: Text("We couldn't load the scope changes.", style: context.tt.bodyMedium)),
+                Expanded(child: Text(tr("We couldn't load the scope changes."), style: context.tt.bodyMedium)),
                 TextButton(onPressed: _load, child: Text(tr('Try again'))),
               ])
             : const LinearProgressIndicator(),
@@ -221,7 +221,7 @@ class _ScopeChangeDialogState extends State<ScopeChangeDialog> {
   String? _validate() {
     final needsText = _kind == 'Add' || _kind == 'Edit';
     final needsCriterion = _kind == 'Edit' || _kind == 'Remove';
-    if (needsCriterion && _criterionId == null) return 'Choose a requirement.';
+    if (needsCriterion && _criterionId == null) return tr('Choose a requirement.');
     final text = _text.text.trim();
     if (needsText && (text.length < 10 || text.length > 300)) return 'Write the requirement in 10–300 characters.';
     final amount = _amount.text.trim().isEmpty ? null : double.tryParse(_amount.text.trim());

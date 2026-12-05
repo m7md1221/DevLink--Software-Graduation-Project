@@ -380,11 +380,11 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> with SingleTick
                 children: [
                   _heroPill(
                     Icons.bolt_rounded,
-                    'Platform management',
+                    tr('Platform management'),
                   ),
                   _heroPill(
                     Icons.verified_user_rounded,
-                    'Admin access',
+                    tr('Admin access'),
                   ),
                 ],
               ),

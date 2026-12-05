@@ -114,8 +114,8 @@ class _ResetVerifyPageState extends State<ResetVerifyPage> {
   Widget build(BuildContext context) {
     return DLAuthScaffold(
       title: tr('Check your email'),
-      subtitle: 'We sent a 6-digit reset code to ${widget.email}.',
-      badge: DLInfoBadge(icon: Icons.timer_outlined, text: 'Code valid for ${widget.expiresInMinutes} minutes'),
+      subtitle: trf('We sent a 6-digit reset code to {email}.', {'email': widget.email}),
+      badge: DLInfoBadge(icon: Icons.timer_outlined, text: trf('Code valid for {n} minutes', {'n': widget.expiresInMinutes})),
       form: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceMd), child: Text(tr('Enter the code'), style: context.tt.labelLarge)),
         DLCodeInputRow(controllers: _controllers, focusNodes: _focusNodes, onChanged: _onDigitChanged),

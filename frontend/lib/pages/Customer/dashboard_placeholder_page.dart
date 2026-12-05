@@ -488,7 +488,7 @@ class _DashboardPlaceholderPageState extends State<DashboardPlaceholderPage> wit
           ),
           const SizedBox(height: DevLinkTokens.space2xs),
           Text(
-            label,
+            tr(label),
             style: TextStyle(
               fontSize: isDesktop ? DevLinkTokens.fontMicro : DevLinkTokens.fontMicro,
               color: textSecondary,

@@ -78,7 +78,7 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
         _rows = ((result.body['applicants'] as List?) ?? []).cast<Map<String, dynamic>>();
         _closed = _closed || _rows.any((r) => r['status'] == 'Accepted');
       } else {
-        _error = "We couldn't load the applicants. Check your connection and try again.";
+        _error = tr("We couldn't load the applicants. Check your connection and try again.");
       }
     });
   }
@@ -139,7 +139,7 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       Text(widget.projectTitle, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
                       const SizedBox(height: DevLinkTokens.spaceSm),
-                      Text('${_rows.length} ${_rows.length == 1 ? 'applicant' : 'applicants'}', style: theme.textTheme.headlineSmall),
+                      Text(_rows.length == 1 ? tr('1 applicant') : trf('{n} applicants', {'n': _rows.length}), style: theme.textTheme.headlineSmall),
                       const SizedBox(height: DevLinkTokens.spaceXs),
                       Text(tr('Sort by any column. DevLink does not rank applicants. Tap a row to read the full application.'),
                           style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
@@ -165,7 +165,7 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
 
   // The review average, with the track record underneath once the programmer has completed projects.
   Widget _ratingCell(Map<String, dynamic> r) {
-    final rating = r['rating'] == null ? 'New' : '${(r['rating'] as num).toStringAsFixed(1)}/5 (${r['ratingCount'] ?? 0})';
+    final rating = r['rating'] == null ? tr('New') : '${(r['rating'] as num).toStringAsFixed(1)}/5 (${r['ratingCount'] ?? 0})';
     final record = (r['trackRecord'] as Map?)?.cast<String, dynamic>();
     if (((record?['completed'] as num?) ?? 0) == 0) return Text(rating);
     return Column(
@@ -202,7 +202,7 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
               showCheckboxColumn: false,
               columns: [
                 for (var i = 0; i < _columns.length; i++)
-                  DataColumn(label: Text(_columns[i].label), numeric: _columns[i].numeric, onSort: (_, __) => _sortBy(i)),
+                  DataColumn(label: Text(tr(_columns[i].label)), numeric: _columns[i].numeric, onSort: (_, __) => _sortBy(i)),
               ],
               rows: [
                 for (final r in _rows)

@@ -122,7 +122,7 @@ class _DLMessageThreadState extends State<DLMessageThread> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Only you and ${widget.otherName} see these messages. Plain text only.', style: muted),
+          Text(trf('Only you and {name} see these messages. Plain text only.', {'name': widget.otherName}), style: muted),
           const SizedBox(height: DevLinkTokens.spaceMd),
           ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 360),
@@ -191,7 +191,7 @@ class _DLMessageThreadState extends State<DLMessageThread> {
             children: [
               Text(m['body'] as String? ?? '', style: context.tt.bodyMedium?.copyWith(color: mine ? scheme.onPrimaryContainer : scheme.onSurface)),
               const SizedBox(height: DevLinkTokens.space2xs),
-              Text('${mine ? 'You' : widget.otherName} · ${formatWhen(m['createdAt'] as String?)}',
+              Text('${mine ? tr('You') : widget.otherName} · ${formatWhen(m['createdAt'] as String?)}',
                   style: context.tt.labelSmall?.copyWith(color: mine ? scheme.onPrimaryContainer : scheme.onSurfaceVariant)),
             ],
           ),
@@ -236,7 +236,7 @@ class _DLUnreadMessagesBadgeState extends State<DLUnreadMessagesBadge> {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      value: _count > 0 ? '$_count unread ${_count == 1 ? 'message' : 'messages'}' : null,
+      value: _count > 0 ? (_count == 1 ? tr('1 unread message') : trf('{n} unread messages', {'n': _count})) : null,
       child: Badge(
         isLabelVisible: _count > 0,
         label: Text(_count > 99 ? '99+' : '$_count'),

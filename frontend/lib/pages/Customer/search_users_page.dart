@@ -160,9 +160,9 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
               child: _isLoading
                   ? Center(child: CircularProgressIndicator(color: context.cs.primary))
                   : _controller.text.isEmpty
-                      ? _empty('Start typing to search', Icons.search_rounded, textSecondary)
+                      ? _empty(tr('Start typing to search'), Icons.search_rounded, textSecondary)
                       : _results.isEmpty
-                          ? _empty('No results found', Icons.person_off_rounded, textSecondary)
+                          ? _empty(tr('No results found'), Icons.person_off_rounded, textSecondary)
                           : DLGridBackdrop(
                               child: ListView.builder(
                               padding: const EdgeInsetsDirectional.fromSTEB(
@@ -208,7 +208,7 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
           ),
         ),
         child: Text(
-          label,
+          tr(label),
           style: TextStyle(
             fontSize: DevLinkTokens.fontMicro,
             fontWeight: FontWeight.w700,

@@ -100,7 +100,7 @@ class _ProgrammerSavedPostsPageState extends State<ProgrammerSavedPostsPage> {
                             ),
                           ),
                           Text(
-                            '${_savedPosts.length} saved ${_savedPosts.length == 1 ? "item" : "items"}',
+                            _savedPosts.length == 1 ? tr('1 saved item') : trf('{n} saved items', {'n': _savedPosts.length}),
                             style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary, fontWeight: FontWeight.w500),
                           ),
                         ],

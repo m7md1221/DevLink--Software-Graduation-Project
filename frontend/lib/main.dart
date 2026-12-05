@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'l10n/language.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_manager.dart';
@@ -120,6 +121,10 @@ class _DevLinkAppState extends State<DevLinkApp> {
           child: ColoredBox(color: Theme.of(context).colorScheme.surface, child: child),
         ),
         debugShowCheckedModeBanner: false,
+        // Material's own labels (date picker, Paste, tooltips) follow the app language, not the browser's.
+        locale: Locale(languageManager.code),
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         navigatorKey: navigatorKey,
         scaffoldMessengerKey: scaffoldMessengerKey,
         theme: AppTheme.lightTheme,

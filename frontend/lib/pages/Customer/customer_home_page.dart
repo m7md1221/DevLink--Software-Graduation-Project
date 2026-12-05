@@ -344,7 +344,7 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
                           const SizedBox(width: DevLinkTokens.spaceMd),
                           Expanded(
                             child: Text(
-                              "What's on your mind?",
+                              tr("What's on your mind?"),
                               style: TextStyle(
                                 fontSize: DevLinkTokens.fontLabel,
                                 color: textSecondary,
@@ -473,10 +473,10 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
           ),
           child: Column(
             children: [
-              _quickLink(Icons.home_rounded, 'Home', true, textPrimary, textSecondary),
-              _quickLink(Icons.search_rounded, 'Search', false, textPrimary, textSecondary),
-              _quickLink(Icons.support_agent_rounded, 'Support', false, textPrimary, textSecondary),
-              _quickLink(Icons.person_rounded, 'Profile', false, textPrimary, textSecondary),
+              _quickLink(Icons.home_rounded, tr('Home'), true, textPrimary, textSecondary),
+              _quickLink(Icons.search_rounded, tr('Search'), false, textPrimary, textSecondary),
+              _quickLink(Icons.support_agent_rounded, tr('Support'), false, textPrimary, textSecondary),
+              _quickLink(Icons.person_rounded, tr('Profile'), false, textPrimary, textSecondary),
             ],
           ),
         ),
@@ -501,9 +501,9 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
                 ),
               ),
               const SizedBox(height: DevLinkTokens.spaceMd),
-              _statRow(Icons.article_rounded, 'Posts', '${_posts.length}', context.cs.primary, textPrimary),
+              _statRow(Icons.article_rounded, tr('Posts'), '${_posts.length}', context.cs.primary, textPrimary),
               const SizedBox(height: DevLinkTokens.spaceSm),
-              _statRow(Icons.favorite_rounded, 'Likes', '$totalLikes', context.cs.error, textPrimary),
+              _statRow(Icons.favorite_rounded, tr('Likes'), '$totalLikes', context.cs.error, textPrimary),
             ],
           ),
         ),
@@ -535,7 +535,7 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
               ),
               const SizedBox(width: DevLinkTokens.spaceMd),
               Text(
-                label,
+                tr(label),
                 style: TextStyle(
                   fontSize: DevLinkTokens.fontCaption,
                   fontWeight: active ? FontWeight.w700 : FontWeight.w600,
@@ -573,7 +573,7 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
         ),
         const SizedBox(width: DevLinkTokens.spaceSm),
         Text(
-          label,
+          tr(label),
           style: TextStyle(
             fontSize: DevLinkTokens.fontMicro,
             fontWeight: FontWeight.w600,

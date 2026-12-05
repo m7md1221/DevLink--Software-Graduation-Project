@@ -127,8 +127,8 @@ class _VerifyCodePageState extends State<VerifyCodePage> with TickerProviderStat
   Widget build(BuildContext context) {
     return DLAuthScaffold(
       title: tr('Verify your email'),
-      subtitle: 'We sent a 6-digit code to ${widget.email}.',
-      badge: DLInfoBadge(icon: Icons.timer_outlined, text: 'Code valid for ${widget.expiresInMinutes} minutes'),
+      subtitle: trf('We sent a 6-digit code to {email}.', {'email': widget.email}),
+      badge: DLInfoBadge(icon: Icons.timer_outlined, text: trf('Code valid for {n} minutes', {'n': widget.expiresInMinutes})),
       form: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(padding: const EdgeInsets.only(bottom: DevLinkTokens.spaceMd), child: Text(tr('Enter the 6-digit code'), style: context.tt.labelLarge)),
         DLCodeInputRow(controllers: _controllers, focusNodes: _focusNodes, onChanged: _onDigitChanged),

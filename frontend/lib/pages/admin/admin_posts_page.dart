@@ -43,8 +43,8 @@ class _ProjectReview extends StatelessWidget {
           style: theme.textTheme.labelLarge,
         ),
         const SizedBox(height: DevLinkTokens.spaceMd),
-        block('The problem', post.problemStatement),
-        block('Who will use it', post.targetUsers),
+        block(tr('The problem'), post.problemStatement),
+        block(tr('Who will use it'), post.targetUsers),
         Text(tr('Acceptance criteria'), style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurfaceVariant)),
         const SizedBox(height: DevLinkTokens.spaceSm),
         DLCriteriaList(criteria: post.criteria.map((c) => c.text).toList()),
@@ -111,7 +111,7 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
         title: Text(tr('Approve Post?'), style: const TextStyle(fontWeight: FontWeight.w700)),
-        content: Text('Approve this post by ${post.authorName}?', style: const TextStyle(height: 1.5)),
+        content: Text(trf('Approve this post by {name}?', {'name': post.authorName}), style: const TextStyle(height: 1.5)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -155,7 +155,7 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Reject post by ${post.authorName}?', style: const TextStyle(height: 1.5)),
+            Text(trf('Reject post by {name}?', {'name': post.authorName}), style: const TextStyle(height: 1.5)),
             const SizedBox(height: DevLinkTokens.spaceSm),
             Text(tr('Leave a note explaining the reason. The user will receive it via email.'),
                 style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: context.cs.onSurfaceVariant)),
@@ -296,7 +296,7 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
                             children: [
                               Expanded(
                                 child: _buildStatCard(
-                                  'Pending Posts',
+                                  tr('Pending Posts'),
                                   '$_totalPending',
                                   Icons.pending_actions_rounded,
                                   context.dl.warning,
@@ -309,7 +309,7 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
                               const SizedBox(width: DevLinkTokens.spaceMd),
                               Expanded(
                                 child: _buildStatCard(
-                                  'Total Images',
+                                  tr('Total Images'),
                                   '$_totalImages',
                                   Icons.image_rounded,
                                   context.cs.primary,
@@ -323,8 +323,8 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
                                 const SizedBox(width: DevLinkTokens.spaceMd),
                                 Expanded(
                                   child: _buildStatCard(
-                                    'Status',
-                                    'Needs Review',
+                                    tr('Status'),
+                                    tr('Needs Review'),
                                     Icons.info_outline_rounded,
                                     context.cs.error,
                                     cardColor,
@@ -430,7 +430,7 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
             ),
             const SizedBox(height: DevLinkTokens.spaceMd),
             Text(value, style: TextStyle(fontSize: DevLinkTokens.fontTitleLarge, fontWeight: FontWeight.w700, color: textPrimary)),
-            Text(title, style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w600, color: textSecondary)),
+            Text(tr(title), style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w600, color: textSecondary)),
           ],
         ),
       ),

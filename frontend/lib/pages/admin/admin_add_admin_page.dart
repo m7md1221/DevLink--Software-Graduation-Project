@@ -127,14 +127,14 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
 
   String _strengthText() {
     if (_passwordStrength == 0) return '';
-    if (_passwordStrength <= 2) return 'Weak';
-    if (_passwordStrength <= 3) return 'Medium';
-    return 'Strong';
+    if (_passwordStrength <= 2) return tr('Weak');
+    if (_passwordStrength <= 3) return tr('Medium');
+    return tr('Strong');
   }
 
   String _getStrengthHint() {
     if (_passwordStrength <= 2) {
-      return 'Add uppercase, numbers, and symbols';
+      return tr('Add uppercase, numbers, and symbols');
     }
     if (_passwordStrength <= 3) {
       return 'Almost there — add more complexity';
@@ -477,26 +477,26 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
     final tips = [
       {
         'icon': Icons.security_rounded,
-        'title': 'Strong password',
+        'title': tr('Strong password'),
         'desc': 'Use 10+ characters with mix of letters, numbers & symbols',
         'color': context.cs.error,
       },
       {
         'icon': Icons.verified_user_rounded,
-        'title': 'Full access',
-        'desc': 'Admins can manage users, posts, and verify programmers',
+        'title': tr('Full access'),
+        'desc': tr('Admins can manage users, posts, and verify programmers'),
         'color': context.dl.success,
       },
       {
         'icon': Icons.share_rounded,
-        'title': 'Share carefully',
-        'desc': 'Never share admin credentials with untrusted people',
+        'title': tr('Share carefully'),
+        'desc': tr('Never share admin credentials with untrusted people'),
         'color': context.cs.primary,
       },
       {
         'icon': Icons.history_rounded,
-        'title': 'Track activity',
-        'desc': 'All admin actions are logged for security purposes',
+        'title': tr('Track activity'),
+        'desc': tr('All admin actions are logged for security purposes'),
         'color': context.dl.warning,
       },
     ];
@@ -763,7 +763,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
             const SizedBox(height: DevLinkTokens.spaceXl),
 
             // Email
-            _buildLabel('Email', isDark),
+            _buildLabel(tr('Email'), isDark),
             const SizedBox(height: DevLinkTokens.spaceSm),
             TextFormField(
               controller: _emailController,
@@ -781,19 +781,19 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
               ),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) {
-                  return 'Email is required';
+                  return tr('Email is required');
                 }
                 final ok = RegExp(
                   r'^[\w\.\-]+@([\w\-]+\.)+[a-zA-Z]{2,}$',
                 ).hasMatch(v.trim());
-                if (!ok) return 'Enter a valid email';
+                if (!ok) return tr('Enter a valid email');
                 return null;
               },
             ),
             const SizedBox(height: DevLinkTokens.spaceLg),
 
             // Password
-            _buildLabel('Password', isDark),
+            _buildLabel(tr('Password'), isDark),
             const SizedBox(height: DevLinkTokens.spaceSm),
             TextFormField(
               controller: _passwordController,
@@ -810,7 +810,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
                 icon: Icons.lock_outline_rounded,
                 isDark: isDark,
                 suffix: IconButton(
-                  tooltip: _obscurePass ? 'Show password' : 'Hide password',
+                  tooltip: _obscurePass ? tr('Show password') : tr('Hide password'),
                   icon: Icon(
                     _obscurePass ? Icons.visibility_off_rounded : Icons.visibility_rounded,
                     color: textSecondary,
@@ -821,7 +821,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
               ),
               validator: (v) {
                 if (v == null || v.isEmpty) {
-                  return 'Password is required';
+                  return tr('Password is required');
                 }
                 if (v.length < 6) {
                   return 'At least 6 characters';
@@ -887,7 +887,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
             const SizedBox(height: DevLinkTokens.spaceLg),
 
             // Confirm Password
-            _buildLabel('Confirm password', isDark),
+            _buildLabel(tr('Confirm password'), isDark),
             const SizedBox(height: DevLinkTokens.spaceSm),
             TextFormField(
               controller: _confirmController,
@@ -903,7 +903,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
                 icon: Icons.lock_outline_rounded,
                 isDark: isDark,
                 suffix: IconButton(
-                  tooltip: _obscureConfirm ? 'Show password' : 'Hide password',
+                  tooltip: _obscureConfirm ? tr('Show password') : tr('Hide password'),
                   icon: Icon(
                     _obscureConfirm ? Icons.visibility_off_rounded : Icons.visibility_rounded,
                     color: textSecondary,
@@ -916,10 +916,10 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
               ),
               validator: (v) {
                 if (v == null || v.isEmpty) {
-                  return 'Please confirm the password';
+                  return tr('Please confirm the password');
                 }
                 if (v != _passwordController.text) {
-                  return 'Passwords do not match';
+                  return tr('Passwords do not match');
                 }
                 return null;
               },

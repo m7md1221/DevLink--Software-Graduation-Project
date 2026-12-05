@@ -72,7 +72,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
         title: Text(tr('Delete Replied Messages?'), style: const TextStyle(fontWeight: FontWeight.w700)),
         content: Text(
-          'Are you sure you want to delete all ${replied.length} replied messages? This cannot be undone.',
+          trf('Are you sure you want to delete all {n} replied messages? This cannot be undone.', {'n': replied.length}),
           style: const TextStyle(height: 1.5),
         ),
         actions: [
@@ -104,7 +104,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${replied.length} messages deleted'),
+          content: Text(trf('{n} messages deleted', {'n': replied.length})),
           backgroundColor: context.dl.success,
           behavior: SnackBarBehavior.floating,
         ),
@@ -881,7 +881,7 @@ class _SupportMessageDetailsPageState extends State<_SupportMessageDetailsPage> 
                         if (msg.repliedAt != null) ...[
                           const SizedBox(height: DevLinkTokens.spaceSm),
                           Text(
-                            'Replied at: ${msg.repliedAt.toString().substring(0, 16)}',
+                            trf('Replied at: {when}', {'when': msg.repliedAt.toString().substring(0, 16)}),
                             style: TextStyle(
                               fontSize: DevLinkTokens.fontMicro,
                               color: textSecondary,
@@ -908,7 +908,7 @@ class _SupportMessageDetailsPageState extends State<_SupportMessageDetailsPage> 
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          _didReply ? 'Reply Sent' : 'Write a Reply',
+                          _didReply ? tr('Reply Sent') : tr('Write a Reply'),
                           style: TextStyle(
                             fontSize: DevLinkTokens.fontLabel,
                             fontWeight: FontWeight.w700,
@@ -926,7 +926,7 @@ class _SupportMessageDetailsPageState extends State<_SupportMessageDetailsPage> 
                             height: 1.5,
                           ),
                           decoration: InputDecoration(
-                            hintText: _didReply ? 'Reply sent' : 'Type your reply to this user...',
+                            hintText: _didReply ? tr('Reply sent') : tr('Type your reply to this user...'),
                             hintStyle: TextStyle(
                               color: textSecondary,
                               fontSize: DevLinkTokens.fontCaption,
@@ -984,7 +984,7 @@ class _SupportMessageDetailsPageState extends State<_SupportMessageDetailsPage> 
                                       ),
                                       const SizedBox(width: DevLinkTokens.spaceSm),
                                       Text(
-                                        _didReply ? 'Reply sent' : 'Send reply',
+                                        _didReply ? tr('Reply sent') : tr('Send reply'),
                                         style: const TextStyle(
                                           fontSize: DevLinkTokens.fontLabel,
                                           fontWeight: FontWeight.w700,

@@ -123,7 +123,7 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
       setState(() => _isSaved = result['isSaved'] == true);
       CustomToast.show(
         context,
-        _isSaved ? 'Post saved' : 'Post unsaved',
+        _isSaved ? tr('Post saved') : tr('Post unsaved'),
       );
     } else {
       CustomToast.show(
@@ -244,7 +244,7 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
     if (!mounted) return;
 
     if (result['success'] == true) {
-      CustomToast.show(context, 'Post deleted successfully');
+      CustomToast.show(context, tr('Post deleted successfully'));
       widget.onChanged();
     } else {
       CustomToast.show(context, result['message'] ?? 'Failed to delete post', isError: true);
@@ -613,7 +613,7 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
           isMobile ? DevLinkTokens.spaceMd : DevLinkTokens.spaceLg, isMobile ? DevLinkTokens.spaceMd : DevLinkTokens.spaceMd),
       child: Semantics(
         button: true,
-        label: 'Open project ${post.title}',
+        label: trf('Open project {title}', {'title': post.title}),
         child: InkWell(
           onTap: _openProject,
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),

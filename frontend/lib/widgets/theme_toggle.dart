@@ -100,3 +100,62 @@ class LanguageToggle extends StatelessWidget {
     );
   }
 }
+
+/// Language and theme in one place on the member's own profile. Both choices are remembered on this device.
+class DLSettingsCard extends StatelessWidget {
+  final ThemeManager themeManager;
+
+  const DLSettingsCard({super.key, required this.themeManager});
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = context.tt.bodySmall?.copyWith(color: context.cs.onSurfaceVariant);
+    Widget row(String label, Widget control) => Wrap(
+          spacing: DevLinkTokens.spaceMd,
+          runSpacing: DevLinkTokens.spaceSm,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          alignment: WrapAlignment.spaceBetween,
+          children: [Text(label, style: context.tt.bodyLarge), control],
+        );
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(header: true, child: Text(tr('Settings'), style: context.tt.titleMedium)),
+            const SizedBox(height: DevLinkTokens.spaceXs),
+            Text(tr('Saved on this device.'), style: muted),
+            const SizedBox(height: DevLinkTokens.spaceMd),
+            row(
+              tr('Language'),
+              SegmentedButton<String>(
+                showSelectedIcon: false,
+                segments: const [
+                  // Each name is written in its own language so it can be found from either.
+                  ButtonSegment(value: 'en', label: Text('English')),
+                  ButtonSegment(value: 'ar', label: Text('العربية')),
+                ],
+                selected: {languageManager.code},
+                onSelectionChanged: (s) => languageManager.setLanguage(s.first),
+              ),
+            ),
+            const SizedBox(height: DevLinkTokens.spaceMd),
+            row(
+              tr('Theme'),
+              SegmentedButton<ThemeMode>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(value: ThemeMode.light, label: Text(tr('Light')), icon: const Icon(Icons.light_mode_outlined)),
+                  ButtonSegment(value: ThemeMode.dark, label: Text(tr('Dark')), icon: const Icon(Icons.dark_mode_outlined)),
+                ],
+                selected: {themeManager.isDark ? ThemeMode.dark : ThemeMode.light},
+                onSelectionChanged: (s) => themeManager.setThemeMode(s.first),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

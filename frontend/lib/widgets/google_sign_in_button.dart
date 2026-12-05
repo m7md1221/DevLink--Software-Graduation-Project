@@ -77,7 +77,7 @@ class _GoogleButtonState extends State<_GoogleButton> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Google sign-in failed: $e'),
+            content: Text(trf('Google sign-in failed: {error}', {'error': e})),
             backgroundColor: const Color(0xFFEF4444),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(

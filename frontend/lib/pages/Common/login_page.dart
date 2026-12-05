@@ -125,13 +125,13 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
   String get roleSubtitleEn {
     switch (widget.userType) {
       case 'Admin':
-        return 'Review projects, accounts and support requests.';
+        return tr('Review projects, accounts and support requests.');
       case 'Customer':
-        return 'Post projects with clear requirements and compare applicants.';
+        return tr('Post projects with clear requirements and compare applicants.');
       case 'Programmer':
-        return 'Find projects, apply with your plan and deliver against each requirement.';
+        return tr('Find projects, apply with your plan and deliver against each requirement.');
       default:
-        return 'Sign in to continue to DevLink.';
+        return tr('Sign in to continue to DevLink.');
     }
   }
 
@@ -144,14 +144,14 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
       case 'Programmer':
         return 'dev@devlink.com';
       default:
-        return 'Enter your email';
+        return tr('Enter your email');
     }
   }
 
   // ✅ التعديل الأساسي: استخدام ApiService.login بدلاً من http.post
   Future<void> login() async {
     if (emailController.text.trim().isEmpty || passwordController.text.isEmpty) {
-      showMessage('Enter your email and password.', false);
+      showMessage(tr('Enter your email and password.'), false);
       return;
     }
 
@@ -191,7 +191,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
     } catch (e) {
       if (!mounted) return;
       setState(() => isLoading = false);
-      showMessage("We couldn't reach DevLink. Check your connection and try again.", false);
+      showMessage(tr("We couldn't reach DevLink. Check your connection and try again."), false);
     }
   }
 
@@ -338,7 +338,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
     final form = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _label('Email'),
+        _label(tr('Email')),
         TextField(
           controller: emailController,
           focusNode: emailFocus,
@@ -353,7 +353,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
           ),
         ),
         const SizedBox(height: DevLinkTokens.spaceLg),
-        _label('Password'),
+        _label(tr('Password')),
         TextField(
           controller: passwordController,
           focusNode: passwordFocus,
@@ -368,7 +368,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
             hintText: tr('Enter your password'),
             prefixIcon: const Icon(Icons.lock_outline_rounded),
             suffixIcon: IconButton(
-              tooltip: hidePassword ? 'Show password' : 'Hide password',
+              tooltip: hidePassword ? tr('Show password') : tr('Hide password'),
               onPressed: () => setState(() => hidePassword = !hidePassword),
               icon: Icon(hidePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
             ),
@@ -402,7 +402,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text("Don't have an account?", style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
+              Text(tr("Don't have an account?"), style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
               TextButton(
                 onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SignUpPage())),
                 child: Text(tr('Sign up')),
@@ -414,7 +414,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
     );
 
     return DLAuthScaffold(
-      title: 'Sign in as ${widget.userType.toLowerCase()}',
+      title: tr('Sign in as ${widget.userType.toLowerCase()}'),
       subtitle: roleSubtitleEn,
       // Opened directly from /admin there is nothing to go back to, so go to the welcome page.
       onBack: () => Navigator.canPop(context)

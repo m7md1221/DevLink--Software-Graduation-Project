@@ -434,7 +434,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                                     ),
                                   ),
                                   validator: (v) {
-                                    if (v == null || v.trim().isEmpty) return 'Subject is required';
+                                    if (v == null || v.trim().isEmpty) return tr('Subject is required');
                                     return null;
                                   },
                                 ),
@@ -468,7 +468,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                                     ),
                                   ),
                                   validator: (v) {
-                                    if (v == null || v.trim().isEmpty) return 'Message is required';
+                                    if (v == null || v.trim().isEmpty) return tr('Message is required');
                                     if (v.trim().length < 10) return 'Please write at least 10 characters';
                                     return null;
                                   },
@@ -492,7 +492,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                                             width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: context.cs.onPrimary))
                                         : const Icon(Icons.send_rounded, size: DevLinkTokens.iconMd),
                                     label: Text(
-                                      _isSending ? 'SENDING...' : 'Send message',
+                                      _isSending ? 'SENDING...' : tr('Send message'),
                                       style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0),
                                     ),
                                   ),

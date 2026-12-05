@@ -303,7 +303,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage> with SingleTicker
               Row(
                 children: [
                   Text(
-                    isEditing ? 'Edit User' : 'Add New User',
+                    isEditing ? tr('Edit User') : tr('Add New User'),
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontTitleLarge,
                       fontWeight: FontWeight.w700,
@@ -328,7 +328,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage> with SingleTicker
               ),
               const SizedBox(height: DevLinkTokens.space2xs),
               Text(
-                isEditing ? 'Update user information' : 'Create a new user account',
+                isEditing ? tr('Update user information') : tr('Create a new user account'),
                 style: TextStyle(
                   fontSize: DevLinkTokens.fontMicro,
                   color: textSecondary,
@@ -367,7 +367,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage> with SingleTicker
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildLabel('Email', isDark),
+            _buildLabel(tr('Email'), isDark),
             const SizedBox(height: DevLinkTokens.spaceSm),
             TextFormField(
               controller: _emailController,
@@ -385,18 +385,18 @@ class _AdminUserFormPageState extends State<AdminUserFormPage> with SingleTicker
               ),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) {
-                  return 'Email is required';
+                  return tr('Email is required');
                 }
                 final ok = RegExp(
                   r'^[\w\.\-]+@([\w\-]+\.)+[a-zA-Z]{2,}$',
                 ).hasMatch(v.trim());
-                if (!ok) return 'Enter a valid email';
+                if (!ok) return tr('Enter a valid email');
                 return null;
               },
             ),
             const SizedBox(height: DevLinkTokens.spaceLg),
             _buildLabel(
-              isEditing ? 'Password (leave empty to keep current)' : 'Password',
+              isEditing ? 'Password (leave empty to keep current)' : tr('Password'),
               isDark,
             ),
             const SizedBox(height: DevLinkTokens.spaceSm),
@@ -414,7 +414,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage> with SingleTicker
                 icon: Icons.lock_outline_rounded,
                 isDark: isDark,
                 suffix: IconButton(
-                  tooltip: _obscurePassword ? 'Show password' : 'Hide password',
+                  tooltip: _obscurePassword ? tr('Show password') : tr('Hide password'),
                   icon: Icon(
                     _obscurePassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
                     color: textSecondary,
@@ -433,7 +433,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage> with SingleTicker
                   return null;
                 }
                 if (v == null || v.isEmpty) {
-                  return 'Password is required';
+                  return tr('Password is required');
                 }
                 if (v.length < 8) {
                   return 'At least 8 characters';
@@ -442,7 +442,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage> with SingleTicker
               },
             ),
             const SizedBox(height: DevLinkTokens.spaceXl),
-            _buildLabel('User type', isDark),
+            _buildLabel(tr('User type'), isDark),
             const SizedBox(height: DevLinkTokens.spaceMd),
             Row(
               children: [
@@ -564,7 +564,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage> with SingleTicker
                     ),
                     const SizedBox(width: DevLinkTokens.spaceSm),
                     Text(
-                      isEditing ? 'Save changes' : 'Create user',
+                      isEditing ? tr('Save changes') : tr('Create user'),
                       style: const TextStyle(
                         fontSize: DevLinkTokens.fontLabel,
                         fontWeight: FontWeight.w700,

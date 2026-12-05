@@ -226,7 +226,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
             content:
-                Text(_editing ? 'Changes saved. Your project is back in review.' : 'Project submitted. We review projects within 2 working days.')),
+                Text(_editing ? tr('Changes saved. Your project is back in review.') : 'Project submitted. We review projects within 2 working days.')),
       );
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => ProjectDetailsPage(projectId: id, currentUserId: widget.userId, currentUserType: 'Customer')),
@@ -236,7 +236,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
     setState(() {
       _readiness = result.readiness ?? _readiness;
       _fieldErrors = result.fieldErrors;
-      _banner = result.statusCode == 422 ? 'Fix the items in the readiness check before submitting.' : result.message;
+      _banner = result.statusCode == 422 ? tr('Fix the items in the readiness check before submitting.') : result.message;
       final first = _fieldErrors.keys.firstOrNull;
       if (first != null) {
         _step = first.startsWith('title')
@@ -260,7 +260,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
 
     return Scaffold(
       backgroundColor: scheme.surface,
-      appBar: AppBar(title: Text(_editing ? 'Edit project' : 'New project')),
+      appBar: AppBar(title: Text(_editing ? tr('Edit project') : tr('New project'))),
       body: SafeArea(
         child: Column(
           children: [
@@ -464,7 +464,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
                         minLines: 1,
                         onChanged: (_) => setState(() => _fieldErrors.remove('criteria[$i]')),
                         decoration: InputDecoration(
-                          labelText: 'Requirement ${i + 1}',
+                          labelText: trf('Requirement {n}', {'n': i + 1}),
                           floatingLabelBehavior: FloatingLabelBehavior.never,
                           hintText: i == 0 ? 'A customer can book a 30-minute slot from a phone.' : null,
                           errorText: _fieldErrors['criteria[$i]'],
@@ -489,17 +489,17 @@ class _NewProjectPageState extends State<NewProjectPage> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Move requirement ${i + 1} up',
+                  tooltip: trf('Move requirement {n} up', {'n': i + 1}),
                   onPressed: i == 0 ? null : () => setState(() => _criteria.insert(i - 1, _criteria.removeAt(i))),
                   icon: const Icon(Icons.arrow_upward_rounded),
                 ),
                 IconButton(
-                  tooltip: 'Move requirement ${i + 1} down',
+                  tooltip: trf('Move requirement {n} down', {'n': i + 1}),
                   onPressed: i == _criteria.length - 1 ? null : () => setState(() => _criteria.insert(i + 1, _criteria.removeAt(i))),
                   icon: const Icon(Icons.arrow_downward_rounded),
                 ),
                 IconButton(
-                  tooltip: 'Remove requirement ${i + 1}',
+                  tooltip: trf('Remove requirement {n}', {'n': i + 1}),
                   onPressed: _criteria.length == 1
                       ? null
                       : () => setState(() {
@@ -583,9 +583,9 @@ class _NewProjectPageState extends State<NewProjectPage> {
         const SizedBox(height: DevLinkTokens.spaceXl),
         Text(tr('Review'), style: theme.textTheme.headlineSmall),
         const SizedBox(height: DevLinkTokens.spaceMd),
-        section('Title', draft.title),
-        section('The problem', draft.problemStatement),
-        section('Who will use it', draft.targetUsers),
+        section(tr('Title'), draft.title),
+        section(tr('The problem'), draft.problemStatement),
+        section(tr('Who will use it'), draft.targetUsers),
         Text(tr('Acceptance criteria'), style: theme.textTheme.titleMedium),
         const SizedBox(height: DevLinkTokens.spaceSm),
         criteria.isEmpty
@@ -626,7 +626,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
                 onPressed: _submitting || (last && (blocked || _checking)) ? null : (last ? _submit : () => _go(_step + 1)),
                 child: _submitting
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                    : Text(tr(last ? (_editing ? 'Save and resubmit' : 'Submit for review') : 'Next')),
+                    : Text(tr(last ? (_editing ? tr('Save and resubmit') : tr('Submit for review')) : 'Next')),
               ),
             ],
           ),

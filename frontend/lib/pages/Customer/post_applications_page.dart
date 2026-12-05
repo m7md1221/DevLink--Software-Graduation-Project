@@ -61,7 +61,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         content: Text(
-          'Accept ${app.programmerName} for this post?\n\nThis will reject all other applications and close the post.',
+          trf('Accept {name} for this post?\n\nThis will reject all other applications and close the post.', {'name': app.programmerName}),
           style: const TextStyle(fontSize: DevLinkTokens.fontLabel, height: 1.5),
         ),
         actions: [
@@ -145,7 +145,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
           icon: Icon(Icons.arrow_back_rounded, color: textPrimary),
         ),
         title: Text(
-          'Applications (${_applications.length})',
+          trf('Applications ({n})', {'n': _applications.length}),
           style: TextStyle(
             color: textPrimary,
             fontWeight: FontWeight.w700,

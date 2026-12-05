@@ -342,7 +342,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                         maxLength: 5000,
                         style: TextStyle(color: textPrimary, fontSize: DevLinkTokens.fontBodySmall, height: 1.5),
                         decoration: InputDecoration(
-                          hintText: "What's on your mind?",
+                          hintText: tr("What's on your mind?"),
                           hintStyle: TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontBodySmall),
                           filled: true,
                           fillColor: inputFill,
@@ -452,9 +452,9 @@ class _CreatePostPageState extends State<CreatePostPage> {
             ],
           ),
           const SizedBox(height: DevLinkTokens.spaceMd),
-          _guidelineItem('No political, religious, or offensive content.', textSecondary),
-          _guidelineItem('No hate speech, discrimination, or harassment.', textSecondary),
-          _guidelineItem('No spam, scams, or misleading information.', textSecondary),
+          _guidelineItem(tr('No political, religious, or offensive content.'), textSecondary),
+          _guidelineItem(tr('No hate speech, discrimination, or harassment.'), textSecondary),
+          _guidelineItem(tr('No spam, scams, or misleading information.'), textSecondary),
           _guidelineItem('Content must align with ethical & community standards.', textSecondary),
           const SizedBox(height: DevLinkTokens.spaceSm),
           Text(

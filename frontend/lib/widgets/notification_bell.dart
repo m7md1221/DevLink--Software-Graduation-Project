@@ -217,7 +217,7 @@ class _NotificationBellState extends State<NotificationBell> {
         return Stack(
           children: [
             IconButton(
-              tooltip: _unreadCount > 0 ? 'Notifications, $_unreadCount unread' : 'Notifications',
+              tooltip: _unreadCount > 0 ? 'Notifications, $_unreadCount unread' : tr('Notifications'),
               onPressed: () {
                 if (controller.isOpen) {
                   controller.close();

@@ -142,7 +142,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
     } catch (e) {
       if (!mounted) return;
       setState(() => _isPickingImage = false);
-      _showSnack("We couldn't open that photo. Try another file.", isError: true);
+      _showSnack(tr("We couldn't open that photo. Try another file."), isError: true);
     }
   }
 
@@ -183,7 +183,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
     } catch (e) {
       if (!mounted) return;
       setState(() => _isPickingCv = false);
-      _showSnack("We couldn't open that CV. Try another file.", isError: true);
+      _showSnack(tr("We couldn't open that CV. Try another file."), isError: true);
     }
   }
 
@@ -224,7 +224,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
     } catch (e) {
       if (!mounted) return;
       setState(() => _isPickingCert = false);
-      _showSnack("We couldn't open that certificate. Try another file.", isError: true);
+      _showSnack(tr("We couldn't open that certificate. Try another file."), isError: true);
     }
   }
 
@@ -530,7 +530,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                       SizedBox(
                                         height: isDesktop ? 32 : 28,
                                       ),
-                                      _buildLabel('Nickname', isDark),
+                                      _buildLabel(tr('Nickname'), isDark),
                                       const SizedBox(height: DevLinkTokens.spaceSm),
                                       TextFormField(
                                         controller: _nicknameController,
@@ -548,7 +548,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                         ),
                                         validator: (v) {
                                           if (v == null || v.trim().isEmpty) {
-                                            return 'Nickname is required';
+                                            return tr('Nickname is required');
                                           }
                                           if (v.trim().length < 3) {
                                             return 'At least 3 characters';
@@ -561,7 +561,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                       ),
                                       const SizedBox(height: DevLinkTokens.spaceLg),
                                       _buildLabel(
-                                        'Phone Number',
+                                        tr('Phone Number'),
                                         isDark,
                                       ),
                                       const SizedBox(height: DevLinkTokens.spaceSm),
@@ -627,16 +627,16 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                         },
                                         validator: (phone) {
                                           if (phone == null || phone.number.trim().isEmpty) {
-                                            return 'Phone is required';
+                                            return tr('Phone is required');
                                           }
                                           if (phone.number.trim().length < 7) {
-                                            return 'Enter a valid phone number';
+                                            return tr('Enter a valid phone number');
                                           }
                                           return null;
                                         },
                                       ),
                                       const SizedBox(height: DevLinkTokens.spaceLg),
-                                      _buildLabel('Country', isDark),
+                                      _buildLabel(tr('Country'), isDark),
                                       const SizedBox(height: DevLinkTokens.spaceSm),
                                       TextFormField(
                                         controller: _countryController,
@@ -654,7 +654,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                         ),
                                         validator: (v) {
                                           if (v == null || v.trim().isEmpty) {
-                                            return 'Country is required';
+                                            return tr('Country is required');
                                           }
                                           if (v.trim().length < 2) {
                                             return 'At least 2 characters';
@@ -687,7 +687,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                         ),
                                         validator: (v) {
                                           if (v == null || v.trim().isEmpty) {
-                                            return 'City or village is required';
+                                            return tr('City or village is required');
                                           }
                                           if (v.trim().length < 2) {
                                             return 'At least 2 characters';
@@ -699,7 +699,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                         },
                                       ),
                                       const SizedBox(height: DevLinkTokens.spaceLg),
-                                      _buildLabel('Specialty', isDark),
+                                      _buildLabel(tr('Specialty'), isDark),
                                       const SizedBox(height: DevLinkTokens.spaceSm),
                                       TextFormField(
                                         controller: _specialtyController,
@@ -717,7 +717,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                         ),
                                         validator: (v) {
                                           if (v == null || v.trim().isEmpty) {
-                                            return 'Specialty is required';
+                                            return tr('Specialty is required');
                                           }
                                           if (v.trim().length < 2) {
                                             return 'At least 2 characters';
@@ -729,7 +729,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                         },
                                       ),
                                       const SizedBox(height: DevLinkTokens.spaceLg),
-                                      _buildLabel('University', isDark),
+                                      _buildLabel(tr('University'), isDark),
                                       const SizedBox(height: DevLinkTokens.spaceSm),
                                       TextFormField(
                                         controller: _universityController,
@@ -747,7 +747,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                         ),
                                         validator: (v) {
                                           if (v == null || v.trim().isEmpty) {
-                                            return 'University is required';
+                                            return tr('University is required');
                                           }
                                           if (v.trim().length < 2) {
                                             return 'At least 2 characters';
@@ -799,7 +799,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                       _buildLabel('CV (PDF)', isDark),
                                       const SizedBox(height: DevLinkTokens.spaceSm),
                                       _buildFilePicker(
-                                        label: _cvName ?? 'Choose CV file',
+                                        label: _cvName ?? tr('Choose CV file'),
                                         icon: Icons.description_outlined,
                                         hasFile: _cvFile != null || _cvBytes != null,
                                         isLoading: _isPickingCv,
@@ -821,7 +821,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                       ),
                                       const SizedBox(height: DevLinkTokens.spaceSm),
                                       _buildFilePicker(
-                                        label: _certName ?? 'Choose certificate file',
+                                        label: _certName ?? tr('Choose certificate file'),
                                         icon: Icons.verified_outlined,
                                         hasFile: _certFile != null || _certBytes != null,
                                         isLoading: _isPickingCert,
@@ -994,7 +994,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
         ),
         const SizedBox(height: DevLinkTokens.spaceMd),
         Text(
-          hasImage ? 'Tap to change photo' : 'Tap to add a profile photo',
+          hasImage ? tr('Tap to change photo') : tr('Tap to add a profile photo'),
           style: TextStyle(
             fontSize: isDesktop ? DevLinkTokens.fontCaption : DevLinkTokens.fontMicro,
             color: hasImage ? accentColor : textSecondary,

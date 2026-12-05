@@ -45,10 +45,10 @@ class _DeliveryFormPageState extends State<DeliveryFormPage> {
     for (final c in _open) {
       final id = c['id'] as int;
       final order = c['order'] as int;
-      if (_draft.claims[id] == null) return ('Answer requirement $order.', id);
+      if (_draft.claims[id] == null) return (trf('Answer requirement {n}.', {'n': order}), id);
       final evidence = _evidenceFor(id).text.trim();
       if (evidence.length < 5 || evidence.length > 500) {
-        return ('Requirement $order: add evidence of 5–500 characters, such as a note or a link.', id);
+        return (trf('Requirement {n}: add evidence of 5–500 characters, such as a note or a link.', {'n': order}), id);
       }
     }
     final note = _noteController.text.trim();
@@ -93,7 +93,7 @@ class _DeliveryFormPageState extends State<DeliveryFormPage> {
 
     return Scaffold(
       backgroundColor: scheme.surface,
-      appBar: AppBar(title: Text(revisionsUsed > 0 ? 'Revised delivery' : 'Submit delivery')),
+      appBar: AppBar(title: Text(revisionsUsed > 0 ? tr('Revised delivery') : tr('Submit delivery'))),
       body: SingleChildScrollView(
         child: DLPageFrame(
             child: Padding(
@@ -110,8 +110,8 @@ class _DeliveryFormPageState extends State<DeliveryFormPage> {
                         const SizedBox(height: DevLinkTokens.spaceXs),
                         Text(
                             revisionsUsed > 0
-                                ? 'Answer the requirements that still need work. Accepted ones stay accepted.'
-                                : 'Answer every requirement. Add a note or a link the customer can check.',
+                                ? tr('Answer the requirements that still need work. Accepted ones stay accepted.')
+                                : tr('Answer every requirement. Add a note or a link the customer can check.'),
                             style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
                         const SizedBox(height: DevLinkTokens.spaceXl),
                         for (final c in _open) ...[_card(theme, c), const SizedBox(height: DevLinkTokens.spaceLg)],
@@ -185,7 +185,7 @@ class _DeliveryFormPageState extends State<DeliveryFormPage> {
             controller: _evidenceFor(id),
             maxLength: 500,
             decoration: InputDecoration(
-              labelText: 'Evidence for requirement ${c['order']}',
+              labelText: trf('Evidence for requirement {n}', {'n': c['order']}),
               hintText: claim == 'NotMet' ? 'Explain what is missing and why.' : 'A link or a short note the customer can check.',
             ),
           ),

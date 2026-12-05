@@ -172,9 +172,9 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
               prefixIcon: const Icon(Icons.mail_outline_rounded),
             ),
             validator: (v) {
-              if (v == null || v.trim().isEmpty) return 'Email is required';
+              if (v == null || v.trim().isEmpty) return tr('Email is required');
               final ok = RegExp(r'^[\w\.\-]+@([\w\-]+\.)+[a-zA-Z]{2,}$').hasMatch(v.trim());
-              return ok ? null : 'Enter a valid email';
+              return ok ? null : tr('Enter a valid email');
             },
           ),
           const SizedBox(height: DevLinkTokens.spaceXl),
