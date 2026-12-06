@@ -149,6 +149,10 @@ namespace Controllers
         public async Task<IActionResult> EngagementsNeedingHelp([FromServices] EngagementService engagements)
             => Ok(new { engagements = await engagements.NeedingHelp() });
 
+        // Agreed amounts across the platform (P16). Reporting only: no payment passes through DevLink.
+        [HttpGet("finance")]
+        public async Task<IActionResult> Finance([FromServices] FinanceService finance) => Ok(await finance.Overview());
+
         // ============================================================
         // ✅ NEW: STATISTICS ENDPOINT
         // ============================================================

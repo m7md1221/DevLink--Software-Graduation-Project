@@ -290,3 +290,16 @@ Four standout features shipped: track record, project templates, scope change re
 - Fixed during the check: the decision event had no icon (now a gavel), and a decision text ending in a full stop got a second one after the closing quote (now exactly one; test added).
 - Sign-ins: admin 2, customer 2, programmer 2 (one session kept alive for the second capture). No failed logins.
 - Screenshots: 4 JPEGs in `design/after/p15-disputes/`; the admin email lines are pixelated.
+
+## Proposal P16: financial overview, reporting only (2026-12-06)
+
+- Built:
+  - `FinanceService`: groups engagements in the database by state, domain and start month. `GET api/Admin/finance` (admin only) returns active, completed and cancelled totals, averages, value by domain and the last 12 months. `GET api/Engagements/totals` (customers and programmers) returns only the caller's own totals.
+  - Statistics page: a new **Agreed amounts** section (four tiles, a bar chart of agreed value by start month with hover figures and a "Show as table" view, and a table by domain); the PDF export gains the same figures. Members see **Your agreed amounts** on their own profile only.
+  - "DevLink does not process payments…" appears with every figure (statistics page, profile card, PDF) and in the README.
+  - Removed the statistics page's "Total users growth" chart, which drew made-up points. Its place shows real counts (pending posts, verified programmers, support messages) that the endpoint already returned.
+- Database: no change (reporting only).
+- Tests: backend 836/836 (new `FinanceTests` T_FN_01–03; admin route matrix and route pin 125). Flutter 173 (new `finance_test.dart`). Analyzer 21. Web build OK.
+- Browser check: the admin figures match the demo data ($1,460 active over 4, $750 completed over 2, average $368.33, $300 cancelled); the November bar shows $2,210 and 6 started; the customer's card shows the same totals, in English and Arabic. No email on any captured screen. Note: a member's own profile header shows their own email (existing behaviour); keep that header out of the final video.
+- Sign-ins: admin 1, customer 1, each in a kept-alive session. No failed logins.
+- Screenshots: 6 JPEGs in `design/after/p16-finance/`.
