@@ -53,6 +53,7 @@ namespace Controllers
                 country = profile.Country,
                 city = profile.City,
                 specialty = profile.Specialty,
+                domains = ProjectDomains.Split(profile.Domains),
                 university = profile.University,
                 hasCertificate = profile.Certificate != null,
                 hasCV = profile.CV != null,
@@ -128,6 +129,9 @@ namespace Controllers
                     message = "All required fields must be filled"
                 });
             }
+
+            if (ProjectDomains.NormalizeList(new[] { model.Domains }) == null)
+                return BadRequest(new { message = "Specialties can be Web, Mobile, Embedded or Other." });
 
             var user = await _context.Users
                 .FirstOrDefaultAsync(u => u.Id == userId);
@@ -249,6 +253,7 @@ namespace Controllers
                 City = model.City.Trim(),
                 Specialty = model.Specialty.Trim(),
                 University = model.University.Trim(),
+                Domains = ProjectDomains.Join(ProjectDomains.NormalizeList(new[] { model.Domains }) ?? new List<string>()),
                 Certificate = certBytes,
                 CertificateType = certType,
                 CertificateName = certName,
@@ -311,6 +316,15 @@ namespace Controllers
 
             if (!string.IsNullOrWhiteSpace(model.University))
                 profile.University = model.University.Trim();
+
+            // Sent as a comma-separated list; an empty value clears the specialties.
+            if (model.Domains != null)
+            {
+                var domains = ProjectDomains.NormalizeList(new[] { model.Domains });
+                if (domains == null)
+                    return BadRequest(new { message = "Specialties can be Web, Mobile, Embedded or Other." });
+                profile.Domains = ProjectDomains.Join(domains);
+            }
 
             if (model.LinkedInUrl != null)
                 profile.LinkedInUrl = string.IsNullOrWhiteSpace(model.LinkedInUrl)
@@ -777,6 +791,7 @@ namespace Controllers
         public string Specialty { get; set; }
         public string University { get; set; }
         public string? LinkedInUrl { get; set; }
+        public string? Domains { get; set; }
         public IFormFile? Certificate { get; set; }
         public IFormFile? CV { get; set; }
         public IFormFile? ProfileImage { get; set; }
@@ -791,6 +806,9 @@ namespace Controllers
         public string? Specialty { get; set; }
         public string? University { get; set; }
         public string? LinkedInUrl { get; set; }
+        // Kept as "" (not null) so an empty value can clear the specialties.
+        [System.ComponentModel.DataAnnotations.DisplayFormat(ConvertEmptyStringToNull = false)]
+        public string? Domains { get; set; }
         public IFormFile? Certificate { get; set; }
         public IFormFile? CV { get; set; }
         public IFormFile? ProfileImage { get; set; }

@@ -15,6 +15,7 @@ namespace Services
         public decimal? BudgetMax { get; set; }
         public int? DeadlineDays { get; set; }
         public List<string>? Criteria { get; set; }
+        public string? Domain { get; set; }
     }
 
     public sealed class CriterionAnswerInput
@@ -95,6 +96,8 @@ namespace Services
             if (input.BudgetMin is < 0 or > BudgetLimit) errors["budgetMin"] = "Enter an amount between 0 and 1,000,000.";
             if (input.BudgetMax is < 0 or > BudgetLimit) errors["budgetMax"] = "Enter an amount between 0 and 1,000,000.";
             if (input.DeadlineDays is < 1 or > DeadlineMaxDays) errors["deadlineDays"] = $"Enter 1–{DeadlineMaxDays} days.";
+            if (!string.IsNullOrWhiteSpace(input.Domain) && ProjectDomains.Normalize(input.Domain) == null)
+                errors["domain"] = "Choose Web, Mobile, Embedded or Other.";
 
             return errors;
         }
@@ -125,6 +128,10 @@ namespace Services
                     warnings.Add(new("VAGUE_CRITERION", $"criteria[{i}]",
                         $"Criterion {i + 1} uses \"{match.Value.ToLowerInvariant()}\", which is hard to check. Describe what you will test."));
             }
+
+            // Without a domain the project is filed under Other, where fewer programmers look.
+            if (ProjectDomains.Normalize(input.Domain) == null)
+                warnings.Add(new("DOMAIN_MISSING", "domain", "Choose a domain (Web, Mobile, Embedded or Other) so the right programmers find it."));
 
             var score = Math.Max(0, 100 - 10 * blocking.Count - 4 * warnings.Count);
             return new ReadinessReport(blocking.Count == 0, score, blocking, warnings);
@@ -173,6 +180,7 @@ namespace Services
             post.BudgetMin = input.BudgetMin;
             post.BudgetMax = input.BudgetMax;
             post.DeadlineDays = input.DeadlineDays;
+            post.Domain = ProjectDomains.Normalize(input.Domain) ?? ProjectDomains.Other;
             // Older screens show Content, so it carries the problem statement.
             post.Content = post.ProblemStatement;
         }
@@ -249,6 +257,7 @@ namespace Services
             var input = new ProjectInput
             {
                 Title = post.Title, ProblemStatement = post.ProblemStatement, BudgetMin = post.BudgetMin, BudgetMax = post.BudgetMax,
+                Domain = post.Domain,
                 Criteria = post.Criteria.OrderBy(c => c.SortOrder).Select(c => c.Text).ToList()
             };
 
@@ -277,6 +286,7 @@ namespace Services
                 criteria,
                 applicationsCount = await _context.PostApplications.CountAsync(a => a.PostId == post.Id),
                 framework = post.Framework,
+                domain = post.Domain,
                 myApplicationId = await _context.PostApplications
                     .Where(a => a.PostId == post.Id && a.ProgrammerId == callerId)
                     .Select(a => (int?)a.Id)

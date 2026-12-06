@@ -34,9 +34,10 @@ namespace DevLink.Api.Tests
         };
 
         private static object Body(string? title = "Booking site for a salon", string? problem = null, decimal? min = 300, decimal? max = 500,
-            int? deadline = 18, IEnumerable<string>? criteria = null) => new
+            int? deadline = 18, IEnumerable<string>? criteria = null, string? domain = "Web") => new
         {
             title,
+            domain,
             problemStatement = problem ?? "Clients call to book today, and two people sometimes get the same time slot.",
             targetUsers = "Salon customers on their phones, and the owner on a laptop.",
             budgetMin = min,

@@ -87,7 +87,7 @@ namespace DevLink.Api.Tests
         }
 
         internal const string GoodCoach = """
-            {"title":"Booking site for a barber shop","criteria":["A customer can book a time slot from a phone.","The owner sees all bookings for the day on one screen.","A customer gets a confirmation message after booking."],
+            {"title":"Booking site for a barber shop","domain":"Web","criteria":["A customer can book a time slot from a phone.","The owner sees all bookings for the day on one screen.","A customer gets a confirmation message after booking."],
              "vagueWords":[{"word":"fast","why":"Say how fast, for example under 3 seconds."}],
              "questions":["Which days and hours do you take bookings?","Should customers be able to cancel?"],
              "estimate":{"budgetMin":300,"budgetMax":550,"days":21,"reason":"A small booking site with one admin screen."}}
@@ -154,6 +154,7 @@ namespace DevLink.Api.Tests
             var suggestion = body.GetProperty("suggestion");
             Assert.Equal(3, suggestion.GetProperty("criteria").GetArrayLength());
             Assert.Equal(21, suggestion.GetProperty("estimate").GetProperty("days").GetInt32());
+            Assert.Equal("Web", suggestion.GetProperty("domain").GetString());
 
             var prompt = Assert.Single(_factory.Ai.Prompts);
             Assert.Equal("scope-coach", prompt.Feature);
@@ -193,6 +194,8 @@ namespace DevLink.Api.Tests
             new object[] { GoodCoach.Replace("\"days\":21", "\"days\":\"21\"") },
             new object[] { GoodCoach.Replace("\"days\":21", "\"days\":400") },
             new object[] { GoodCoach.Replace("Should customers be able to cancel?", new string('x', 301)) },
+            new object[] { GoodCoach.Replace("\"domain\":\"Web\"", "\"domain\":\"Desktop\"") },
+            new object[] { GoodCoach.Replace("\"domain\":\"Web\",", "") },
             new object[] { "[]" }
         };
 

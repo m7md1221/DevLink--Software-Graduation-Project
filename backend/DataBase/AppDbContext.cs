@@ -125,6 +125,10 @@ namespace DataBase
                 .HasMaxLength(100);
 
             modelBuilder.Entity<ProgrammerProfile>()
+                .Property(pp => pp.Domains)
+                .HasMaxLength(60);
+
+            modelBuilder.Entity<ProgrammerProfile>()
                 .Property(pp => pp.University)
                 .IsRequired()
                 .HasMaxLength(150);

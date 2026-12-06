@@ -18,6 +18,9 @@ namespace DataBase
 
         public string University { get; set; }
 
+        // Specialties: any of ProjectDomains, comma-separated in a fixed order; null when none are chosen.
+        public string? Domains { get; set; }
+
         public byte[]? Certificate { get; set; }
 
         public string? CertificateType { get; set; }

@@ -20,6 +20,10 @@ namespace DataBase
         [MaxLength(50)]
         public string? Framework { get; set; }   // ✅ جديد
 
+        // Web, Mobile, Embedded or Other (ProjectDomains). Social posts have none.
+        [MaxLength(20)]
+        public string? Domain { get; set; }
+
         // Customer projects have a title; social posts don't.
         [MaxLength(120)]
         public string? Title { get; set; }
