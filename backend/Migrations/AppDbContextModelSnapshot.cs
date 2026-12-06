@@ -274,6 +274,49 @@ namespace DotnetAPI.Migrations
                     b.ToTable("Engagements", (string)null);
                 });
 
+            modelBuilder.Entity("DataBase.Models.EngagementAdminEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AdminId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("CriterionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DecisionKind")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("EngagementId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdminId");
+
+                    b.HasIndex("EngagementId", "Id");
+
+                    b.ToTable("EngagementAdminEntries", (string)null);
+                });
+
             modelBuilder.Entity("DataBase.Models.EngagementChangeRequest", b =>
                 {
                     b.Property<int>("Id")
@@ -1462,6 +1505,23 @@ namespace DotnetAPI.Migrations
                     b.Navigation("Application");
 
                     b.Navigation("Post");
+                });
+
+            modelBuilder.Entity("DataBase.Models.EngagementAdminEntry", b =>
+                {
+                    b.HasOne("DataBase.User", null)
+                        .WithMany()
+                        .HasForeignKey("AdminId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("FK_EngagementAdminEntries_Users_Admin");
+
+                    b.HasOne("DataBase.Models.Engagement", null)
+                        .WithMany()
+                        .HasForeignKey("EngagementId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_EngagementAdminEntries_Engagements");
                 });
 
             modelBuilder.Entity("DataBase.Models.EngagementChangeRequest", b =>

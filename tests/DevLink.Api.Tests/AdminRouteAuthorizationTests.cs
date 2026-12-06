@@ -40,6 +40,11 @@ namespace DevLink.Api.Tests
             new("Admin.UnverifyProgrammer", HttpMethod.Post, s => $"/api/Admin/programmers/{s.Programmer.Id}/unverify", _ => null, ProgrammerIsOwner: true, AlwaysSucceedsForAdmin: false),
             new("Admin.Statistics", HttpMethod.Get, s => "/api/Admin/statistics", _ => null),
             new("Admin.Engagements", HttpMethod.Get, s => "/api/Admin/engagements", _ => null),
+            // P15 dispute tools: no engagement here, so an admin gets 404, never 401 or 403.
+            new("AdminEngagements.Case", HttpMethod.Get, s => "/api/Admin/engagements/2147483647/case", _ => null, AlwaysSucceedsForAdmin: false),
+            new("AdminEngagements.AddNote", HttpMethod.Post, s => "/api/Admin/engagements/2147483647/notes", _ => new { text = "A private note." }, AlwaysSucceedsForAdmin: false),
+            new("AdminEngagements.MessageBoth", HttpMethod.Post, s => "/api/Admin/engagements/2147483647/message", _ => new { text = "Hello both." }, AlwaysSucceedsForAdmin: false),
+            new("AdminEngagements.Decide", HttpMethod.Post, s => "/api/Admin/engagements/2147483647/decisions", _ => new { kind = "ScopeChange", text = "Both agree to add a page." }, AlwaysSucceedsForAdmin: false),
             new("ProgrammerProfile.Verify", HttpMethod.Post, s => $"/api/ProgrammerProfile/{s.Programmer.Id}/verify", _ => null, ProgrammerIsOwner: true, AlwaysSucceedsForAdmin: false),
             new("ProgrammerProfile.Unverify", HttpMethod.Post, s => $"/api/ProgrammerProfile/{s.Programmer.Id}/unverify", _ => null, ProgrammerIsOwner: true, AlwaysSucceedsForAdmin: false),
             new("Posts.Pending", HttpMethod.Get, s => "/api/Posts/pending", _ => null),

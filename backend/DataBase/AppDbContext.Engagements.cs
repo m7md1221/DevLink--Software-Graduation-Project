@@ -15,6 +15,7 @@ namespace DataBase
         public DbSet<EngagementMessageRead> EngagementMessageReads { get; set; }
         public DbSet<EngagementChangeRequest> EngagementChangeRequests { get; set; }
         public DbSet<EngagementPortfolioEntry> EngagementPortfolioEntries { get; set; }
+        public DbSet<EngagementAdminEntry> EngagementAdminEntries { get; set; }
 
         private static void ConfigureEngagements(ModelBuilder modelBuilder)
         {
@@ -103,6 +104,14 @@ namespace DataBase
                 .OnDelete(DeleteBehavior.Cascade).HasConstraintName("FK_EngagementPortfolioEntries_Engagements");
             portfolio.HasOne<User>().WithMany().HasForeignKey(p => p.ProgrammerId)
                 .OnDelete(DeleteBehavior.NoAction).HasConstraintName("FK_EngagementPortfolioEntries_Users");
+
+            var adminEntry = modelBuilder.Entity<EngagementAdminEntry>();
+            adminEntry.ToTable("EngagementAdminEntries");
+            adminEntry.HasIndex(a => new { a.EngagementId, a.Id });
+            adminEntry.HasOne<Engagement>().WithMany().HasForeignKey(a => a.EngagementId)
+                .OnDelete(DeleteBehavior.Cascade).HasConstraintName("FK_EngagementAdminEntries_Engagements");
+            adminEntry.HasOne<User>().WithMany().HasForeignKey(a => a.AdminId)
+                .OnDelete(DeleteBehavior.NoAction).HasConstraintName("FK_EngagementAdminEntries_Users_Admin");
         }
     }
 }

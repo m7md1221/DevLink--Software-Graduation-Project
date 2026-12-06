@@ -122,6 +122,7 @@ namespace Services.Realtime
                                 engagementId = m.EngagementId,
                                 id = m.Id,
                                 mine = m.SenderId == userId,
+                                fromTeam = m.SenderId != e.CustomerId && m.SenderId != e.ProgrammerId,
                                 body = m.Body,
                                 createdAt = m.CreatedAt
                             }, cancellationToken);
