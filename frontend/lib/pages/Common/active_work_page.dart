@@ -1,7 +1,10 @@
 import '../../l10n/language.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../services/engagement_service.dart';
+import '../../services/realtime_service.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
 import '../../widgets/dl/engagement_widgets.dart';
@@ -22,11 +25,23 @@ class _ActiveWorkPageState extends State<ActiveWorkPage> {
   List<Map<String, dynamic>> _rows = [];
   bool _loading = true;
   String? _error;
+  StreamSubscription<RealtimeEvent>? _live;
 
   @override
   void initState() {
     super.initState();
     _load();
+    // New messages and status changes (which come with a notification) refresh the list.
+    _live = Realtime.instance.events
+        .where((e) => e.type == RealtimeEvent.unread || e.type == RealtimeEvent.notification)
+        .listen((_) => _load());
+    Realtime.instance.ensureStarted();
+  }
+
+  @override
+  void dispose() {
+    _live?.cancel();
+    super.dispose();
   }
 
   Future<void> _load() async {

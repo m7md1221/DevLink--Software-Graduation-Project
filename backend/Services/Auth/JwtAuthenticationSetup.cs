@@ -10,8 +10,10 @@ using Microsoft.IdentityModel.Tokens;
 namespace Services.Auth
 {
     // ============================================================
-    // JWT Bearer authentication (M2.2). Tokens are read ONLY from the
-    // Authorization header: no cookie or query-string handler exists.
+    // JWT Bearer authentication (M2.2). Tokens are read from the
+    // Authorization header. The one exception is the live connection
+    // (P14): on the hub path only, a browser WebSocket may send it as
+    // the access_token query parameter. No cookie handler exists.
     // No endpoint is protected yet — [Authorize] arrives in M2.7.
     // ============================================================
     public static class JwtAuthenticationSetup
@@ -73,6 +75,17 @@ namespace Services.Auth
 
             bearer.Events = new JwtBearerEvents
             {
+                OnMessageReceived = context =>
+                {
+                    var request = context.Request;
+                    if (Realtime.RealtimeSetup.IsHubRequest(request) && request.Headers.Authorization.Count == 0 &&
+                        request.Query[Realtime.RealtimeSetup.TokenQuery] is { Count: 1 } token)
+                    {
+                        context.Token = token.ToString();
+                    }
+
+                    return Task.CompletedTask;
+                },
                 OnTokenValidated = async context =>
                 {
                     // Reject tokens that live longer than an access token may (or carry no iat).

@@ -4,11 +4,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../services/engagement_service.dart';
+import '../../services/project_service.dart' show ProjectResponse;
+import '../../services/realtime_service.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../theme/dl_context.dart';
 import 'engagement_widgets.dart';
 
-/// The engagement's message thread for its two parties. Polls for new messages while it is on screen.
+/// The engagement's message thread for its two parties. New messages arrive over the live connection; it polls
+/// every [pollEvery] while that is down, and once a minute as a safety net while it is up.
 class DLMessageThread extends StatefulWidget {
   final int engagementId;
   final String otherName;
@@ -25,6 +28,8 @@ class _DLMessageThreadState extends State<DLMessageThread> {
   final _scroll = ScrollController();
   final List<Map<String, dynamic>> _messages = [];
   Timer? _timer;
+  StreamSubscription<RealtimeEvent>? _live;
+  int _ticks = 0;
   bool _loading = true;
   bool _sending = false;
   bool _polling = false;
@@ -39,12 +44,37 @@ class _DLMessageThreadState extends State<DLMessageThread> {
   void initState() {
     super.initState();
     _fetch(initial: true);
-    _timer = Timer.periodic(widget.pollEvery, (_) => _fetch());
+    _timer = Timer.periodic(widget.pollEvery, (_) {
+      if (Realtime.instance.connected.value && ++_ticks % _livePollEvery != 0) return;
+      _fetch();
+    });
+    _live = Realtime.instance.events.listen(_onLive);
+    Realtime.instance.ensureStarted();
+  }
+
+  // While connected, poll every 12th tick (once a minute at the default rate).
+  static const _livePollEvery = 12;
+
+  void _onLive(RealtimeEvent event) {
+    if (event.type == RealtimeEvent.reconnected) {
+      if (!_loading) _fetch();
+      return;
+    }
+    final m = event.data;
+    if (event.type != RealtimeEvent.message || m == null || m['engagementId'] != widget.engagementId) return;
+    if (_messages.any((x) => x['id'] == m['id'])) return;
+    setState(() {
+      _messages.add({'id': m['id'], 'mine': m['mine'] == true, 'body': m['body'], 'createdAt': m['createdAt']});
+      _messages.sort((x, y) => (x['id'] as int? ?? 0).compareTo(y['id'] as int? ?? 0));
+    });
+    _scrollToEnd();
+    _markRead();
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _live?.cancel();
     _input.dispose();
     _scroll.dispose();
     super.dispose();
@@ -98,7 +128,13 @@ class _DLMessageThreadState extends State<DLMessageThread> {
       _sending = true;
       _error = null;
     });
-    final result = await EngagementService.sendMessage(widget.engagementId, text);
+    ProjectResponse result;
+    try {
+      final live = await Realtime.instance.sendMessage(widget.engagementId, text);
+      result = live != null ? ProjectResponse(200, live) : await EngagementService.sendMessage(widget.engagementId, text);
+    } on RealtimeRefusal catch (e) {
+      result = ProjectResponse(400, {'message': e.message});
+    }
     if (!mounted) return;
     setState(() {
       _sending = false;
@@ -201,7 +237,8 @@ class _DLMessageThreadState extends State<DLMessageThread> {
   }
 }
 
-/// Wraps an icon with the number of unread engagement messages, refreshed every 30 seconds.
+/// Wraps an icon with the number of unread engagement messages. Updated live; polled every 30 seconds while the
+/// live connection is down and every 2 minutes while it is up.
 class DLUnreadMessagesBadge extends StatefulWidget {
   final Widget child;
 
@@ -213,18 +250,28 @@ class DLUnreadMessagesBadge extends StatefulWidget {
 
 class _DLUnreadMessagesBadgeState extends State<DLUnreadMessagesBadge> {
   Timer? _timer;
+  StreamSubscription<RealtimeEvent>? _live;
+  int _ticks = 0;
   int _count = 0;
 
   @override
   void initState() {
     super.initState();
     _load();
-    _timer = Timer.periodic(const Duration(seconds: 30), (_) => _load());
+    _timer = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (Realtime.instance.connected.value && ++_ticks % 4 != 0) return;
+      _load();
+    });
+    _live = Realtime.instance.events
+        .where((e) => e.type == RealtimeEvent.unread || e.type == RealtimeEvent.reconnected)
+        .listen((_) => _load());
+    Realtime.instance.ensureStarted();
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _live?.cancel();
     super.dispose();
   }
 

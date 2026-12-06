@@ -154,6 +154,8 @@ Times are cumulative. **Bold** words are the exact buttons and labels to click.
 3. Click **Draft with AI**. Check the wording, the extra days and the new amount, then click
    **Send proposal**.
 4. Say: "Nothing changes until the programmer accepts."
+5. Optional, with the Programmer Yousef window side by side: type a message in the thread on one side.
+   It appears on the other side at once, with no refresh.
 
 ### 8:30 Reputation (30 s), Customer window
 
@@ -206,6 +208,7 @@ Use one Customer window and one Admin window, both signed in.
 | You hit the AI quota (10 calls per person per hour) | Restart the API, which resets the count, or play the video chapter. |
 | The API or the database stops | Run `docker start devlink-sql`, then restart the API. If it does not recover within a minute, play the video. |
 | You are signed out | Sign in again *off screen*. Never type a password while sharing your screen. |
+| Messages or the bell do not update at once | The live connection is down (for example a proxy that blocks WebSockets). The app falls back to checking every few seconds, so wait a moment or continue. |
 | The data looks wrong after a rehearsal | Run `powershell -File tools\reset-demo.ps1`. It takes about a minute. |
 
 The videos are made with the story recorder after a reset, with the AI key on. They are kept in

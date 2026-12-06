@@ -4,6 +4,7 @@ using Services;
 using Services.Ai;
 using Services.Auth;
 using Services.Files;
+using Services.Realtime;
 using Services.Security;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -34,10 +35,10 @@ builder.Services.AddSwaggerGen(options =>
     options.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement { [bearer] = Array.Empty<string>() });
 });
 
-builder.Services.AddDbContext<AppDbContext>(options =>
+builder.Services.AddDbContext<AppDbContext>((services, options) =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")
-    ));
+    ).AddInterceptors(services.GetRequiredService<RealtimeSaveInterceptor>()));
 
 // ============================================================
 // Services (DI)
@@ -58,6 +59,9 @@ builder.Services.AddScoped<ReviewService>();
 builder.Services.AddScoped<MessageService>();
 builder.Services.AddScoped<ScopeChangeService>();
 builder.Services.AddScoped<PortfolioService>();
+
+// Live updates (P14): SignalR hub for messages, unread counts and notifications. Clients poll when it is down.
+builder.Services.AddDevLinkRealtime();
 
 // AI suggestions (P11). Without AI:ApiKey the client reports "not configured" and the app works as before.
 builder.Services.Configure<AiOptions>(builder.Configuration.GetSection(AiOptions.SectionName));
@@ -102,16 +106,19 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors(CorsSetup.PolicyName);
+app.UseDevLinkHubOriginCheck();
 
 app.UseHttpsRedirection();
 
 app.UseRateLimiter();
 
 app.UseAuthentication();
+app.UseDevLinkHubTokenScrub();
 app.UseDevLinkSuspendedAccountGate();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapDevLinkRealtime();
 
 app.Run();
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/notification_model.dart';
 import '../services/notification_service.dart';
+import '../services/realtime_service.dart';
 import '../pages/Common/engagement_page.dart';
 import '../theme/dl_context.dart';
 import '../theme/devlink_tokens.dart';
@@ -26,21 +27,29 @@ class _NotificationBellState extends State<NotificationBell> {
   List<NotificationModel> _notifications = [];
   int _unreadCount = 0;
   Timer? _timer;
+  StreamSubscription<RealtimeEvent>? _live;
+  int _ticks = 0;
 
   @override
   void initState() {
     super.initState();
     _loadNotifications();
 
-    // ✅ فحص الإشعارات كل 30 ثانية عشان تظهر النقطة الحمراء أول ما يجي إشعار جديد
+    // New notifications arrive over the live connection. Poll every 30 seconds while it is down, every 2 minutes while up.
     _timer = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (Realtime.instance.connected.value && ++_ticks % 4 != 0) return;
       _loadNotifications();
     });
+    _live = Realtime.instance.events
+        .where((e) => e.type == RealtimeEvent.notification || e.type == RealtimeEvent.reconnected)
+        .listen((_) => _loadNotifications());
+    Realtime.instance.ensureStarted();
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _live?.cancel();
     super.dispose();
   }
 
