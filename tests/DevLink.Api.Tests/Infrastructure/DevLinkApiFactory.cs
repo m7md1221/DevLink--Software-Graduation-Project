@@ -46,8 +46,9 @@ namespace DevLink.Api.Tests.Infrastructure
                 // configuration actions, so both service types must be removed).
                 services.RemoveAll<DbContextOptions<AppDbContext>>();
                 services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
-                services.AddDbContext<AppDbContext>(options =>
-                    options.UseSqlServer(ConnectionString));
+                // Keeps the app's live-update interceptor (P14), as Program.cs does.
+                services.AddDbContext<AppDbContext>((sp, options) =>
+                    options.UseSqlServer(ConnectionString).AddInterceptors(sp.GetRequiredService<Services.Realtime.RealtimeSaveInterceptor>()));
 
                 services.RemoveAll<IEmailSender>();
                 services.AddSingleton<IEmailSender>(_ => EmailSenderOverride ?? Emails);

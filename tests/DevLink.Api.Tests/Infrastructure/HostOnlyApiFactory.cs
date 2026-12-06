@@ -82,8 +82,9 @@ namespace DevLink.Api.Tests.Infrastructure
             {
                 services.RemoveAll<DbContextOptions<AppDbContext>>();
                 services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
-                services.AddDbContext<AppDbContext>(options =>
-                    options.UseSqlServer(TestDatabase.BuildConnectionString(TestDatabase.NewDatabaseName())));
+                services.AddDbContext<AppDbContext>((sp, options) =>
+                    options.UseSqlServer(TestDatabase.BuildConnectionString(TestDatabase.NewDatabaseName()))
+                        .AddInterceptors(sp.GetRequiredService<Services.Realtime.RealtimeSaveInterceptor>()));
 
                 services.AddSingleton<ILoggerProvider>(Logs);
                 services.AddControllers().AddApplicationPart(typeof(AuthProbeController).Assembly);

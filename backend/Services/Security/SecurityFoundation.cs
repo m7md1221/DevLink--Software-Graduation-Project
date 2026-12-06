@@ -48,7 +48,10 @@ namespace Services.Security
         public static readonly string[] GuardedCategories =
         {
             "Microsoft.AspNetCore.Hosting.Diagnostics",
-            "Microsoft.AspNetCore.Routing"
+            "Microsoft.AspNetCore.Routing",
+            // The live connection (P14): its URL carries the access token for WebSockets.
+            "Microsoft.AspNetCore.Http.Connections",
+            "Microsoft.AspNetCore.SignalR"
         };
 
         public static void Apply(LoggerFilterOptions options)
