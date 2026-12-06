@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../data/project_domains.dart';
 import '../../l10n/language.dart';
 import '../../services/ai_service.dart';
 import '../../theme/devlink_tokens.dart';
@@ -55,8 +56,9 @@ class ScopeCoachChoice {
   final double? budgetMin;
   final double? budgetMax;
   final int? days;
+  final String? domain;
 
-  const ScopeCoachChoice({required this.idea, this.title, required this.criteria, this.budgetMin, this.budgetMax, this.days});
+  const ScopeCoachChoice({required this.idea, this.title, required this.criteria, this.budgetMin, this.budgetMax, this.days, this.domain});
 }
 
 class _Criterion {
@@ -89,6 +91,7 @@ class _DLScopeCoachState extends State<DLScopeCoach> {
   final List<_Criterion> _criteria = [];
   bool _useTitle = true;
   bool _useEstimate = true;
+  bool _useDomain = true;
 
   @override
   void dispose() {
@@ -123,6 +126,7 @@ class _DLScopeCoachState extends State<DLScopeCoach> {
         ..addAll([for (final c in (answer.suggestion?['criteria'] as List? ?? const [])) _Criterion(c.toString())]);
       _useTitle = true;
       _useEstimate = true;
+      _useDomain = true;
     });
   }
 
@@ -136,6 +140,7 @@ class _DLScopeCoachState extends State<DLScopeCoach> {
       budgetMin: _useEstimate ? (estimate['budgetMin'] as num).toDouble() : null,
       budgetMax: _useEstimate ? (estimate['budgetMax'] as num).toDouble() : null,
       days: _useEstimate ? (estimate['days'] as num).toInt() : null,
+      domain: _useDomain ? domainById(s['domain'] as String?)?.id : null,
     ));
     setState(() => _used = true);
   }
@@ -241,6 +246,15 @@ class _DLScopeCoachState extends State<DLScopeCoach> {
           title: Text(s['title'] as String, textDirection: contentDirection(s['title'] as String)),
           subtitle: Text(tr('Suggested title'), style: small),
         ),
+        if (domainById(s['domain'] as String?) != null)
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: _useDomain,
+            onChanged: (v) => setState(() => _useDomain = v ?? false),
+            title: Align(alignment: AlignmentDirectional.centerStart, child: DomainBadge(s['domain'] as String?)),
+            subtitle: Text(tr('Suggested domain'), style: small),
+          ),
         const SizedBox(height: DevLinkTokens.spaceSm),
         Text(tr('Suggested requirements'), style: theme.textTheme.titleSmall),
         const SizedBox(height: DevLinkTokens.spaceXs),

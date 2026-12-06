@@ -1,5 +1,6 @@
 import '../../services/display_name.dart';
 import '../../l10n/language.dart';
+import '../../data/project_domains.dart';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -33,6 +34,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
   final _countryController = TextEditingController();
   final _cityController = TextEditingController();
   final _specialtyController = TextEditingController();
+  final Set<String> _domains = {};
   final _universityController = TextEditingController();
   final _linkedInController = TextEditingController();
 
@@ -245,6 +247,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
       city: _cityController.text.trim(),
       specialty: _specialtyController.text.trim(),
       university: _universityController.text.trim(),
+      domains: [for (final d in projectDomains) if (_domains.contains(d.id)) d.id],
       linkedInUrl: _linkedInController.text.trim().isEmpty ? null : _linkedInController.text.trim(),
       imageFile: _imageFile,
       imageBytes: _webImageBytes,
@@ -728,6 +731,23 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                           }
                                           return null;
                                         },
+                                      ),
+                                      const SizedBox(height: DevLinkTokens.spaceLg),
+                                      _buildLabel(tr('Project domains you take on (optional)'), isDark),
+                                      const SizedBox(height: DevLinkTokens.spaceSm),
+                                      Wrap(
+                                        spacing: DevLinkTokens.spaceSm,
+                                        runSpacing: DevLinkTokens.spaceSm,
+                                        children: [
+                                          for (final d in projectDomains)
+                                            FilterChip(
+                                              avatar: Icon(d.icon, size: 18),
+                                              showCheckmark: false,
+                                              label: Text(tr(d.label)),
+                                              selected: _domains.contains(d.id),
+                                              onSelected: (on) => setState(() => on ? _domains.add(d.id) : _domains.remove(d.id)),
+                                            ),
+                                        ],
                                       ),
                                       const SizedBox(height: DevLinkTokens.spaceLg),
                                       _buildLabel(tr('University'), isDark),

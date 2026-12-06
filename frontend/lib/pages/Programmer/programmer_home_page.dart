@@ -2,6 +2,7 @@ import '../../l10n/language.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:devlink/main.dart';
+import '../../data/project_domains.dart';
 import '../../models/post_model.dart';
 import '../../services/post_service.dart';
 import '../../services/media_url.dart';
@@ -38,6 +39,7 @@ class ProgrammerHomePage extends StatefulWidget {
 class _ProgrammerHomePageState extends State<ProgrammerHomePage> {
   int _currentIndex = 0;
   List<PostModel> _posts = [];
+  String? _domain;  // feed filter; null shows every post
   List<UserSearchResult> _suggestedPeople = [];
   bool _isLoading = true;
 
@@ -67,7 +69,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> {
 
   Future<void> _loadFeed() async {
     setState(() => _isLoading = true);
-    final posts = await PostService.getFeed(userId: widget.userId);
+    final posts = await PostService.getFeed(userId: widget.userId, domain: _domain);
     if (!mounted) return;
     setState(() {
       _posts = posts;
@@ -110,7 +112,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> {
 
     final pages = [
       _buildFeedTab(),
-      SearchUsersPage(currentUserId: widget.userId),
+      SearchUsersPage(currentUserId: widget.userId, currentUserType: 'Programmer'),
       ProgrammerSavedPostsPage(userId: widget.userId, authorType: widget.authorType),
       ProgrammerDashboardPage(userId: widget.userId),
     ];
@@ -284,6 +286,18 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> {
                       ),
                     ],
                   ),
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, 0, DevLinkTokens.spaceLg, DevLinkTokens.spaceMd),
+              sliver: SliverToBoxAdapter(
+                child: DomainFilter(
+                  selected: _domain,
+                  onChanged: (d) {
+                    setState(() => _domain = d);
+                    _loadFeed();
+                  },
                 ),
               ),
             ),
@@ -515,7 +529,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> {
           ),
           const SizedBox(height: DevLinkTokens.spaceLg),
           Text(
-            tr('No projects yet'),
+            tr(_domain == null ? 'No projects yet' : 'No projects in this domain yet'),
             style: TextStyle(fontSize: DevLinkTokens.fontTitle, fontWeight: FontWeight.w700, color: textPrimary),
           ),
           const SizedBox(height: DevLinkTokens.spaceXs),

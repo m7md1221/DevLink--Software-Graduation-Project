@@ -17,6 +17,7 @@ import '../../widgets/dl/dl_components.dart';
 import '../../widgets/dl/dl_widgets.dart';
 import '../../widgets/dl/engagement_widgets.dart';
 import '../../widgets/dl/review_widgets.dart';
+import '../../widgets/dl/specialties_editor.dart';
 import '../../widgets/dl/portfolio_widgets.dart';
 import '../../widgets/dl/track_record_widgets.dart';
 
@@ -363,6 +364,15 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
                             ],
                           ],
                         ),
+                      ),
+                      const SizedBox(height: DevLinkTokens.spaceXl),
+                      DLSpecialtiesEditor(
+                        key: ValueKey('specialties-${_profile?['domains']}'),
+                        initial: [for (final d in (_profile?['domains'] as List? ?? const [])) '$d'],
+                        save: (domains) async {
+                          final result = await ApiService.updateProgrammerDomains(widget.userId, domains);
+                          return result.success ? null : result.message;
+                        },
                       ),
                       const SizedBox(height: DevLinkTokens.spaceXl),
                       DLTrackRecord(record: (_profile?['trackRecord'] as Map?)?.cast<String, dynamic>()),

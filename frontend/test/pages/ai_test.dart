@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 const _coach = {
   'title': 'Booking site for a barber shop',
+  'domain': 'Web',
   'criteria': [
     'A customer can book a time slot from a phone.',
     'The owner sees all bookings for the day on one screen.',
@@ -84,7 +85,7 @@ void main() {
     // Edit the first requirement, drop the second, keep the estimate.
     await tester.enterText(find.text('A customer can book a time slot from a phone.'), 'A customer can book a 30-minute slot from a phone.');
     final boxes = find.byType(Checkbox);
-    await tester.tap(boxes.at(2)); // title, criterion 1, criterion 2, criterion 3, estimate
+    await tester.tap(boxes.at(3)); // title, domain, criterion 1, criterion 2, criterion 3, estimate
     await tester.pumpAndSettle();
     expect(used, isNull);
 
@@ -96,6 +97,8 @@ void main() {
     expect(used!.budgetMin, 300);
     expect(used!.budgetMax, 550);
     expect(used!.days, 21);
+    expect(used!.domain, 'Web');
+    expect(find.text('Suggested domain'), findsOneWidget);
     expect(find.textContaining('nothing is saved until you submit'), findsOneWidget);
   });
 

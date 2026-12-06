@@ -19,10 +19,13 @@ class ProjectTemplateText {
 
 class ProjectTemplate {
   final String id;
+
+  /// The suggested domain (see project_domains.dart); the customer can change it.
+  final String domain;
   final ProjectTemplateText en;
   final ProjectTemplateText ar;
 
-  const ProjectTemplate({required this.id, required this.en, required this.ar});
+  const ProjectTemplate({required this.id, required this.domain, required this.en, required this.ar});
 
   ProjectTemplateText text(String languageCode) => languageCode == 'ar' ? ar : en;
 }
@@ -30,6 +33,7 @@ class ProjectTemplate {
 const projectTemplates = <ProjectTemplate>[
   ProjectTemplate(
     id: 'clinic-booking',
+    domain: 'Web',
     en: ProjectTemplateText(
       name: 'Clinic or salon booking',
       title: 'Appointment booking website for a clinic',
@@ -61,6 +65,7 @@ const projectTemplates = <ProjectTemplate>[
   ),
   ProjectTemplate(
     id: 'menu-qr',
+    domain: 'Web',
     en: ProjectTemplateText(
       name: 'Restaurant menu with QR codes',
       title: 'Online menu with table QR codes for a restaurant',
@@ -92,6 +97,7 @@ const projectTemplates = <ProjectTemplate>[
   ),
   ProjectTemplate(
     id: 'shop-catalogue',
+    domain: 'Web',
     en: ProjectTemplateText(
       name: 'Shop catalogue with WhatsApp orders',
       title: 'Product catalogue website with WhatsApp ordering for a shop',
@@ -123,6 +129,7 @@ const projectTemplates = <ProjectTemplate>[
   ),
   ProjectTemplate(
     id: 'business-site',
+    domain: 'Web',
     en: ProjectTemplateText(
       name: 'Business information website',
       title: 'Information website for a small local business',
@@ -154,6 +161,7 @@ const projectTemplates = <ProjectTemplate>[
   ),
   ProjectTemplate(
     id: 'loyalty-card',
+    domain: 'Mobile',
     en: ProjectTemplateText(
       name: 'Digital loyalty card',
       title: 'Digital loyalty card page for a cafe',
@@ -180,6 +188,36 @@ const projectTemplates = <ProjectTemplate>[
         'بعد عدد الأختام المحدد تُظهر البطاقة صنفاً مجانياً يعلّمه الكاشير كمستخدَم.',
         'لا يمكن استخدام المكافأة نفسها مرة ثانية.',
         'يرى المالك عدد الأختام والمكافآت الممنوحة كل أسبوع.',
+      ],
+    ),
+  ),
+  ProjectTemplate(
+    id: 'cold-room-alarm',
+    domain: 'Embedded',
+    en: ProjectTemplateText(
+      name: 'Fridge or cold room alarm',
+      title: 'Temperature alarm for a shop cold room',
+      problem: 'When the cold room warms up at night nobody notices until the morning, and the shop throws '
+          'away food it cannot sell. Checking the thermometer by hand is easy to forget.',
+      users: 'The shop owner and staff, who get the alarm on their phones.',
+      criteria: [
+        'A device in the cold room reads the temperature at least once a minute.',
+        'The owner gets an SMS within two minutes when the temperature stays above the set limit for ten minutes.',
+        'The owner can change the temperature limit without help from a programmer.',
+        'After a power cut the device starts again by itself and keeps sending alarms.',
+      ],
+    ),
+    ar: ProjectTemplateText(
+      name: 'إنذار حرارة لثلاجة أو غرفة تبريد',
+      title: 'جهاز إنذار حرارة لغرفة التبريد في متجر',
+      problem: 'عندما ترتفع حرارة غرفة التبريد ليلاً لا يلاحظ أحد حتى الصباح، فيرمي المتجر بضاعة لا يمكن '
+          'بيعها. فحص ميزان الحرارة يدوياً يُنسى بسهولة.',
+      users: 'صاحب المتجر والعاملون، ويصلهم الإنذار على هواتفهم.',
+      criteria: [
+        'يقرأ جهاز داخل غرفة التبريد الحرارة مرة كل دقيقة على الأقل.',
+        'تصل صاحب المتجر رسالة نصية خلال دقيقتين إذا بقيت الحرارة فوق الحد المحدد عشر دقائق.',
+        'يستطيع صاحب المتجر تغيير حد الحرارة دون مساعدة مبرمج.',
+        'بعد انقطاع الكهرباء يعمل الجهاز من جديد وحده ويستمر في إرسال الإنذارات.',
       ],
     ),
   ),

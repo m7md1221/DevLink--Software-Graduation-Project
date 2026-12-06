@@ -572,6 +572,7 @@ class ApiService {
     required String specialty,
     required String university,
     String? linkedInUrl,
+    List<String> domains = const [],
     File? imageFile,
     Uint8List? imageBytes,
     String? imageName,
@@ -593,6 +594,7 @@ class ApiService {
       request.fields['city'] = city;
       request.fields['specialty'] = specialty;
       request.fields['university'] = university;
+      if (domains.isNotEmpty) request.fields['domains'] = domains.join(',');
 
       if (linkedInUrl != null && linkedInUrl.isNotEmpty) {
         request.fields['linkedInUrl'] = linkedInUrl;
@@ -667,6 +669,20 @@ class ApiService {
         success: false,
         message: 'Connection error: $e',
       );
+    }
+  }
+
+  /// Saves the programmer's specialties (project domains); an empty list clears them.
+  static Future<ApiResult> updateProgrammerDomains(int userId, List<String> domains) async {
+    try {
+      final request = http.MultipartRequest('PUT', Uri.parse('$baseUrl/api/ProgrammerProfile/$userId'));
+      request.fields['domains'] = domains.join(',');
+      final response = await http.Response.fromStream(await http.send(request));
+      if (response.statusCode == 200) return ApiResult(success: true, message: 'OK');
+      final body = jsonDecode(response.body);
+      return ApiResult(success: false, message: body['message'] ?? 'Could not save your specialties.');
+    } catch (e) {
+      return ApiResult(success: false, message: 'Connection error: $e');
     }
   }
 
