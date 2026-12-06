@@ -297,7 +297,7 @@ namespace Services
 
         // ---------------- applications ----------------
 
-        public static readonly string[] ApplicantSorts = { "submitted", "coverage", "amount", "duration", "rating", "verified" };
+        public static readonly string[] ApplicantSorts = { "submitted", "coverage", "amount", "duration", "rating", "verified", "points" };
 
         private sealed record Coverage(int WillMeet, int NeedsClarification, int ProposeChange);
 
@@ -338,6 +338,7 @@ namespace Services
                 .ToDictionaryAsync(p => p.UserId);
             var reviews = await ReviewService.SummariesAsync(_context, programmerIds, DateTime.UtcNow);
             var records = await TrackRecordService.ForAsync(_context, programmerIds);
+            var points = await PointsService.ForAsync(_context, programmerIds);
 
             var rows = applications.Select(a =>
             {
@@ -349,6 +350,7 @@ namespace Services
                     Rating = reviews[a.ProgrammerId].Average,
                     RatingCount = reviews[a.ProgrammerId].Count,
                     TrackRecord = records[a.ProgrammerId],
+                    Points = points[a.ProgrammerId],
                     Verified = profile?.IsVerified == true,
                     Name = profile?.Nickname ?? "Programmer",
                     HasImage = profile?.ProfileImage != null
@@ -366,6 +368,7 @@ namespace Services
                 "amount" => descending ? rows.OrderByDescending(r => r.Application.Price ?? decimal.MaxValue) : rows.OrderBy(r => r.Application.Price ?? decimal.MaxValue),
                 "duration" => descending ? rows.OrderByDescending(r => r.Application.DurationDays ?? int.MaxValue) : rows.OrderBy(r => r.Application.DurationDays ?? int.MaxValue),
                 "rating" => ascending ? rows.OrderBy(r => r.Rating ?? -1) : rows.OrderByDescending(r => r.Rating ?? -1),
+                "points" => ascending ? rows.OrderBy(r => r.Points.Points) : rows.OrderByDescending(r => r.Points.Points),
                 "record" => ascending
                     ? rows.OrderBy(r => r.TrackRecord.Completed).ThenBy(r => r.TrackRecord.FirstRound)
                     : rows.OrderByDescending(r => r.TrackRecord.Completed).ThenByDescending(r => r.TrackRecord.FirstRound),
@@ -388,6 +391,7 @@ namespace Services
                 rating = r.Rating,
                 ratingCount = r.RatingCount,
                 trackRecord = r.TrackRecord.Dto(),
+                points = r.Points.Dto(),
                 isVerified = r.Verified
             }).ToList());
         }
@@ -419,6 +423,7 @@ namespace Services
                 rating = reviews.Average,
                 ratingCount = reviews.Count,
                 trackRecord = (await TrackRecordService.ForAsync(_context, application.ProgrammerId)).Dto(),
+                points = (await PointsService.ForAsync(_context, application.ProgrammerId)).Dto(),
                 status = application.Status,
                 submittedAt = application.CreatedAt,
                 amount = application.Price,

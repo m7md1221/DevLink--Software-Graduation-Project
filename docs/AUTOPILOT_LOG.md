@@ -250,3 +250,16 @@ Four standout features shipped: track record, project templates, scope change re
 - Browser check found and fixed: a stale Debug API (`run-api.mjs` uses `--no-build`), checkmarks covering the chip icons, and "Web · Web" when the specialty text equals a domain.
 - Screenshots: 5 JPEGs in `design/after/p12-domains/`.
 - Left behind: two temp copies (`/tmp/p12.bak`, `/tmp/seed.sql`) in the `devlink-sql-test` container; removing them was blocked by a safety check.
+
+## Proposal P13: progressive point system (2026-12-06)
+
+- Built:
+  - `PointsService` works points out from Completed and Cancelled engagements each time they are shown; nothing is stored, so points are always recomputable and cannot be set by a client.
+  - Rules: +10 completed, +5 per accepted requirement, +20 no revision round, +15 on time, +15 five stars, +8 four stars, −30 for a cancellation the programmer asked for. Never below zero. A review counts only once it is visible.
+  - Levels New (0), Rising (100), Trusted (300), Expert (700).
+  - Shown on the programmer's dashboard and public profile (card with breakdown), in the compare view (sortable Level column) and on the application page. New members-only route `GET api/Points/rules` feeds the "How points work" page. Route pin 119.
+  - The compare view's Rating column says "No reviews" instead of "New" so it no longer clashes with the level.
+- Database: no change.
+- Tests: backend 807/807 (new `PointsTests` unit tests per rule and level, `PointsRouteTests` T_PT_01–06). Flutter 159 (new `points_test.dart`; compare goldens updated for the new column). Analyzer 21. Web build OK.
+- Browser check: dev data gives Yousef 53 (New) and Hala 45 (75 for her completed project, −30 for the engagement she asked to cancel), matching the rules by hand. Fixed: the rules page now keeps its 720 px width. Not captured: the sort click on the Level header and the public profile card (the widget is the one on the dashboard, and both are covered by tests).
+- Screenshots: 5 JPEGs in `design/after/p13-points/`.

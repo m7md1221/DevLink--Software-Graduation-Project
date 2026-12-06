@@ -234,6 +234,9 @@ class UserPublicProfile {
   /// Visible reviews about this person: average, count and the newest reviews.
   final Map<String, dynamic>? reviews;
 
+  /// Programmers only: level and points, computed by the server.
+  final Map<String, dynamic>? points;
+
   UserPublicProfile({
     required this.userId,
     required this.email,
@@ -252,6 +255,7 @@ class UserPublicProfile {
     required this.postCount,
     this.createdAt,
     this.reviews,
+    this.points,
   });
 
   factory UserPublicProfile.fromJson(Map<String, dynamic> json) {
@@ -273,6 +277,7 @@ class UserPublicProfile {
       postCount: json['postCount'] ?? 0,
       createdAt: parseServerTime(json['createdAt'] ?? ''),
       reviews: (json['reviews'] as Map?)?.cast<String, dynamic>(),
+      points: (json['points'] as Map?)?.cast<String, dynamic>(),
     );
   }
 }

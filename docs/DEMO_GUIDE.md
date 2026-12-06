@@ -132,7 +132,8 @@ Times are cumulative. **Bold** words are the exact buttons and labels to click.
 ### 5:00 Choosing (1 min), Customer window
 
 1. Open the project and click **Compare applicants**.
-2. Show that the table can be sorted and that DevLink never ranks applicants.
+2. Show that the table can be sorted and that DevLink never ranks applicants. The **Level** column
+   shows each programmer's points; sort by it to show the highest first.
 3. Click **Hala Codes**, show the answers and the **Track record**, then click **Accept this
    application** and **Accept**.
 
@@ -158,6 +159,8 @@ Times are cumulative. **Bold** words are the exact buttons and labels to click.
 
 - Open Yousef Dev's profile, for example from an application or the **Suggested people** list.
 - Show the **Track record**, which counts only completed DevLink work, and the **Verified portfolio**.
+- Show the **Level** card with its points, then click **How points work**: the rules come from the
+  server, and nobody can set points by hand.
 
 ### 9:00 Arabic and dark mode (20 s), any window
 

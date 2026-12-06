@@ -68,6 +68,7 @@ namespace Controllers
                 completedEngagements = await EngagementService.CompletedFor(_context, profile.UserId).ToListAsync(),
                 reviews = await ReviewService.ProfileAsync(_context, profile.UserId, DateTime.UtcNow),
                 trackRecord = (await TrackRecordService.ForAsync(_context, profile.UserId)).Dto(),
+                points = (await PointsService.ForAsync(_context, profile.UserId)).Dto(),
                 portfolio = await PortfolioService.ForAsync(_context, profile.UserId)
             });
         }

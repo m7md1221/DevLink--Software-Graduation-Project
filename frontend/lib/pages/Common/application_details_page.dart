@@ -8,6 +8,7 @@ import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
 import '../../theme/dl_context.dart';
 import '../../widgets/dl/dl_brand.dart';
+import '../../widgets/dl/points_widgets.dart';
 import '../../widgets/dl/track_record_widgets.dart';
 
 /// One application with every requirement and its answer. The owner may accept it from here.
@@ -154,6 +155,8 @@ class _ApplicationDetailsPageState extends State<ApplicationDetailsPage> {
           DLSummaryRow(tr('Rating'), ratingLabel(a['rating'] as num?, a['ratingCount'] as int? ?? 0)),
           const DLDashedDivider(),
           DLSummaryRow(tr('Track record'), trackRecordLabel((a['trackRecord'] as Map?)?.cast<String, dynamic>())),
+          const DLDashedDivider(),
+          DLSummaryRow(tr('Level'), pointsLabel((a['points'] as Map?)?.cast<String, dynamic>())),
           const SizedBox(height: DevLinkTokens.spaceLg),
           if (canAccept)
             FilledButton(
