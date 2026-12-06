@@ -187,6 +187,7 @@ namespace Services.Ai
 
         public static readonly JsonObject ScopeCoachSchema = AiSchema.Object(
             ("title", AiSchema.String(10, 120)),
+            ("domain", AiSchema.Enum(ProjectDomains.All)),
             ("criteria", AiSchema.Array(AiSchema.String(10, 300), 3, 8)),
             ("vagueWords", AiSchema.Array(AiSchema.Object(
                 ("word", AiSchema.String(1, 60)),
@@ -202,6 +203,7 @@ namespace Services.Ai
             "You help a small-business customer turn a rough idea into a clear brief for a freelance programmer. " +
             "The field \"idea\" holds the customer's own words. Return: " +
             "title: a short, specific project title (10 to 120 characters); " +
+            "domain: Web for a website or web app, Mobile for a phone app, Embedded for software on a device or hardware, Other for anything else; " +
             "criteria: 3 to 8 acceptance criteria, each one testable by the customer without technical knowledge (who does what, and what they will see), one sentence each, no vague words; cover the main tasks and the rules that stop things going wrong (for example a time slot cannot be booked twice); " +
             "vagueWords: words or phrases from the idea that cannot be tested as written (for example fast, modern, easy, nice), each with a short reason; " +
             "questions: 2 or 3 clarifying questions the customer should answer before posting; " +

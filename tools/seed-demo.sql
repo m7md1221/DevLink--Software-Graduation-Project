@@ -218,6 +218,77 @@ BEGIN
      (@bakeryEng, @hala, @customer, 5, N'متطلبات واضحة وردود سريعة على كل سؤال.', DATEADD(hour, 5, @bc));
 END
 
+-- 5. Project domains and programmer specialties (P12) ------------------------------------------
+-- Every project gets the domain that fits its brief; two Embedded projects show the third domain.
+
+DECLARE @domains TABLE (Title nvarchar(120), Domain nvarchar(20));
+INSERT @domains VALUES
+ (N'Appointment booking site for a salon in Nablus', N'Web'),
+ (N'Online ordering for a falafel shop in Ramallah', N'Web'),
+ (N'Loyalty card page for a coffee kiosk', N'Web'),
+ (N'Booking and reminders website for a physiotherapy clinic with three branches across Nablus, Ramallah and Jenin', N'Web'),
+ (N'Price list page for a car wash', N'Web'),
+ (N'Menu and table QR codes for a small cafe', N'Web'),
+ (N'Booking app for a dental clinic in Nablus', N'Mobile'),
+ (N'Stock tracker for a family pharmacy', N'Mobile'),
+ (N'Website for a carpentry workshop in Jenin', N'Web'),
+ (N'Menu and ordering page for a juice bar', N'Web'),
+ (N'A very long project title that keeps going to test wrapping on narrow screens for an olive oil cooperative', N'Web'),
+ (N'Stock sheet for a family bakery', N'Other'),
+ (N'تطبيق حجز مواعيد لصالون حلاقة في الخليل', N'Mobile'),
+ (N'موقع تعريفي لمكتب محاماة في رام الله', N'Web'),
+ (N'صفحة قائمة طعام لمخبز مناقيش في نابلس', N'Web');
+UPDATE p SET Domain = d.Domain
+FROM Posts p JOIN @domains d ON d.Title = p.Title
+WHERE p.UserId = @customer AND (p.Domain IS NULL OR p.Domain = N'Other') AND d.Domain <> N'Other';
+
+DECLARE @fridge nvarchar(120) = N'Temperature alarm for the cold room of a dairy shop';
+IF NOT EXISTS (SELECT 1 FROM Posts WHERE Title = @fridge AND UserId = @customer)
+BEGIN
+    DECLARE @f0 datetime2 = DATEADD(day, -2, @now);
+    INSERT Posts (UserId, Title, Content, ProblemStatement, TargetUsers, BudgetMin, BudgetMax, DeadlineDays, CreatedAt, IsDeleted, IsClosed, Status, Domain)
+    VALUES (@customer, @fridge,
+        N'Last summer the cold room warmed up overnight and we threw away a week of cheese and labneh. Nobody knew until the morning.',
+        N'Last summer the cold room warmed up overnight and we threw away a week of cheese and labneh. Nobody knew until the morning.',
+        N'The shop owner and one night worker, on their phones.',
+        250, 450, 25, @f0, 0, 0, N'Approved', N'Embedded');
+    DECLARE @fridgeId int = SCOPE_IDENTITY();
+    INSERT AcceptanceCriteria (PostId, SortOrder, Text) VALUES
+     (@fridgeId, 1, N'A small device in the cold room reads the temperature every minute.'),
+     (@fridgeId, 2, N'The owner gets an SMS within 2 minutes when it stays above 6 °C for 10 minutes.'),
+     (@fridgeId, 3, N'The device keeps working and sends the alarm after a power cut of up to 4 hours.'),
+     (@fridgeId, 4, N'A screen on the device shows the current temperature in large numbers.');
+
+    INSERT PostApplications (PostId, ProgrammerId, Proposal, Price, DurationDays, Status, CreatedAt) VALUES
+     (@fridgeId, @hala, N'I will use an ESP32 with a waterproof sensor, a small battery for power cuts and an SMS module, and test the alarm in a fridge before delivery.', 390, 20, N'Pending', DATEADD(hour, 20, @f0));
+    INSERT ApplicationCriterionResponses (ApplicationId, CriterionId, Response, Note)
+    SELECT a.Id, c.Id,
+        CASE WHEN c.SortOrder = 3 THEN N'ProposeChange' ELSE N'WillMeet' END,
+        CASE WHEN c.SortOrder = 3 THEN N'A battery for 4 hours fits; I suggest 2 hours to keep the cost under your budget.' END
+    FROM PostApplications a JOIN AcceptanceCriteria c ON c.PostId = a.PostId
+    WHERE a.PostId = @fridgeId;
+END
+
+DECLARE @tank nvarchar(120) = N'Water tank level display for a family building';
+IF NOT EXISTS (SELECT 1 FROM Posts WHERE Title = @tank AND UserId = @customer)
+BEGIN
+    INSERT Posts (UserId, Title, Content, ProblemStatement, TargetUsers, BudgetMin, BudgetMax, DeadlineDays, CreatedAt, IsDeleted, IsClosed, Status, Domain)
+    VALUES (@customer, @tank,
+        N'We find out the rooftop tanks are empty only when the taps stop. Climbing up to check every day is not safe for my parents.',
+        N'We find out the rooftop tanks are empty only when the taps stop. Climbing up to check every day is not safe for my parents.',
+        N'Three families in one building, including older parents.',
+        150, 300, 20, DATEADD(hour, -10, @now), 0, 0, N'Approved', N'Embedded');
+    DECLARE @tankId int = SCOPE_IDENTITY();
+    INSERT AcceptanceCriteria (PostId, SortOrder, Text) VALUES
+     (@tankId, 1, N'A display by the main door shows the level of each tank as a percentage.'),
+     (@tankId, 2, N'A light turns red when a tank is below 20 percent.'),
+     (@tankId, 3, N'The sensors on the roof keep working in rain and summer heat.');
+END
+
+-- Specialties: Yousef builds web and phone apps; Hala builds websites and small devices.
+UPDATE ProgrammerProfiles SET Domains = N'Web,Mobile' WHERE UserId = @yousef AND Domains IS NULL;
+UPDATE ProgrammerProfiles SET Domains = N'Web,Embedded' WHERE UserId = @hala AND Domains IS NULL;
+
 COMMIT TRANSACTION;
 
 SELECT

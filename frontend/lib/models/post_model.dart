@@ -22,6 +22,7 @@ class PostModel {
   final String authorType;
   final String? content;
   final String? framework;
+  final String? domain;
   final DateTime createdAt;
   final int imageCount;
   final int likeCount;
@@ -53,6 +54,7 @@ class PostModel {
     required this.authorType,
     this.content,
     this.framework,
+    this.domain,
     required this.createdAt,
     required this.imageCount,
     required this.likeCount,
@@ -84,6 +86,7 @@ class PostModel {
       authorType: json['authorType'] ?? 'Customer',
       content: json['content'],
       framework: json['framework'],
+      domain: json['domain'],
       createdAt: parseServerTime(json['createdAt'] ?? '') ?? DateTime.now(),
       imageCount: json['imageCount'] ?? 0,
       likeCount: json['likeCount'] ?? 0,
@@ -158,6 +161,7 @@ class UserSearchResult {
   final String nickname;
   final String userType;
   final String? specialty;
+  final List<String> domains;
   final bool hasImage;
   final String? avatarUrl;
 
@@ -167,6 +171,7 @@ class UserSearchResult {
     required this.nickname,
     required this.userType,
     this.specialty,
+    this.domains = const [],
     required this.hasImage,
     this.avatarUrl,
   });
@@ -178,10 +183,34 @@ class UserSearchResult {
       nickname: json['nickname'] ?? 'User',
       userType: json['userType'] ?? '',
       specialty: json['specialty'],
+      domains: (json['domains'] as List? ?? []).map((e) => '$e').toList(),
       hasImage: json['hasImage'] == true,
       avatarUrl: json['avatarUrl'],
     );
   }
+}
+
+/// A project found by search: approved and listed, with its domain.
+class ProjectSearchResult {
+  final int id;
+  final String title;
+  final String? domain;
+  final double? budgetMin;
+  final double? budgetMax;
+  final int? deadlineDays;
+  final bool isClosed;
+
+  const ProjectSearchResult({required this.id, required this.title, this.domain, this.budgetMin, this.budgetMax, this.deadlineDays, this.isClosed = false});
+
+  factory ProjectSearchResult.fromJson(Map<String, dynamic> json) => ProjectSearchResult(
+        id: json['id'] ?? 0,
+        title: json['title'] ?? '',
+        domain: json['domain'],
+        budgetMin: (json['budgetMin'] as num?)?.toDouble(),
+        budgetMax: (json['budgetMax'] as num?)?.toDouble(),
+        deadlineDays: json['deadlineDays'] as int?,
+        isClosed: json['isClosed'] == true,
+      );
 }
 
 class UserPublicProfile {

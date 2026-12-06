@@ -16,10 +16,12 @@ class PostService {
     required int userId,
     int page = 1,
     int pageSize = 20,
+    String? domain,
   }) async {
     try {
+      final domainParam = domain != null ? '&domain=${Uri.encodeComponent(domain)}' : '';
       final uri = Uri.parse(
-        '$baseUrl/api/Posts/feed?userId=$userId&page=$page&pageSize=$pageSize',
+        '$baseUrl/api/Posts/feed?userId=$userId&page=$page&pageSize=$pageSize$domainParam',
       );
       final response = await http.get(uri);
       if (response.statusCode == 200) {
@@ -270,17 +272,35 @@ class PostService {
   static Future<List<UserSearchResult>> searchUsers({
     required String query,
     String? userType,
+    String? domain,
   }) async {
     try {
       final typeParam = userType != null ? '&userType=$userType' : '';
+      final domainParam = domain != null ? '&domain=${Uri.encodeComponent(domain)}' : '';
       final uri = Uri.parse(
-        '$baseUrl/api/Posts/search?q=${Uri.encodeComponent(query)}$typeParam',
+        '$baseUrl/api/Posts/search?q=${Uri.encodeComponent(query)}$typeParam$domainParam',
       );
       final response = await http.get(uri);
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         final list = data['users'] as List? ?? [];
         return list.map((e) => UserSearchResult.fromJson(e)).toList();
+      }
+      return [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  /// Approved projects whose title or problem matches [query], optionally in one [domain].
+  static Future<List<ProjectSearchResult>> searchProjects({required String query, String? domain}) async {
+    try {
+      final domainParam = domain != null ? '&domain=${Uri.encodeComponent(domain)}' : '';
+      final uri = Uri.parse('$baseUrl/api/Posts/search?q=${Uri.encodeComponent(query)}&userType=Project$domainParam');
+      final response = await http.get(uri);
+      if (response.statusCode == 200) {
+        final list = jsonDecode(response.body)['projects'] as List? ?? [];
+        return list.map((e) => ProjectSearchResult.fromJson(e)).toList();
       }
       return [];
     } catch (e) {

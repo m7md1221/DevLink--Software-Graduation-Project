@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../services/media_url.dart';
 import '../../models/post_model.dart';
+import '../../data/project_domains.dart';
 import '../../services/post_service.dart';
+import '../../widgets/dl/dl_widgets.dart';
+import '../Common/project_details_page.dart';
 import 'user_profile_page.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
@@ -12,8 +15,9 @@ import '../../widgets/dl/dl_brand.dart';
 
 class SearchUsersPage extends StatefulWidget {
   final int currentUserId;
+  final String currentUserType;
 
-  const SearchUsersPage({super.key, required this.currentUserId});
+  const SearchUsersPage({super.key, required this.currentUserId, this.currentUserType = 'Programmer'});
 
   @override
   State<SearchUsersPage> createState() => _SearchUsersPageState();
@@ -24,8 +28,12 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
   Timer? _debounce;
 
   List<UserSearchResult> _results = [];
+  List<ProjectSearchResult> _projects = [];
   bool _isLoading = false;
   String _filter = 'All';
+  String? _domain;  // null: any domain
+
+  bool get _hasQuery => _controller.text.trim().isNotEmpty || _domain != null;
 
   @override
   void dispose() {
@@ -41,10 +49,12 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
     });
   }
 
+  // With a domain chosen the text may be empty: it then lists that domain's projects and programmers.
   Future<void> _search(String q) async {
-    if (q.trim().isEmpty) {
+    if (q.trim().isEmpty && _domain == null) {
       setState(() {
         _results = [];
+        _projects = [];
         _isLoading = false;
       });
       return;
@@ -52,14 +62,29 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
 
     setState(() => _isLoading = true);
 
-    final type = _filter == 'All' ? null : _filter;
-    final results = await PostService.searchUsers(query: q, userType: type);
+    final wantPeople = _filter != 'Project';
+    final wantProjects = _filter == 'All' || _filter == 'Project';
+    final type = _filter == 'All' || _filter == 'Project' ? null : _filter;
+    final results = await Future.wait([
+      wantPeople ? PostService.searchUsers(query: q, userType: type, domain: _domain) : Future.value(<UserSearchResult>[]),
+      wantProjects ? PostService.searchProjects(query: q, domain: _domain) : Future.value(<ProjectSearchResult>[]),
+    ]);
 
     if (!mounted) return;
     setState(() {
-      _results = results;
+      _results = results[0] as List<UserSearchResult>;
+      _projects = results[1] as List<ProjectSearchResult>;
       _isLoading = false;
     });
+  }
+
+  Future<void> _openProject(int id) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ProjectDetailsPage(projectId: id, currentUserId: widget.currentUserId, currentUserType: widget.currentUserType),
+      ),
+    );
   }
 
   Future<void> _openProfile(int userId) async {
@@ -98,7 +123,7 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    tr('Find people'),
+                    tr('Search'),
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontHeadline,
                       fontWeight: FontWeight.w700,
@@ -108,7 +133,7 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
                   ),
                   const SizedBox(height: DevLinkTokens.space2xs),
                   Text(
-                    tr('Search customers & programmers'),
+                    tr('Find projects, customers and programmers'),
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontCaption,
                       color: textSecondary,
@@ -131,7 +156,7 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
                   onChanged: _onChanged,
                   style: TextStyle(color: textPrimary, fontSize: DevLinkTokens.fontLabel),
                   decoration: InputDecoration(
-                    hintText: tr('Search by name, email, or specialty...'),
+                    hintText: tr('Search by name, specialty or project title...'),
                     hintStyle: TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontCaption),
                     prefixIcon: Icon(Icons.search_rounded, color: context.cs.primary),
                     border: InputBorder.none,
@@ -152,29 +177,46 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
                     _chip('Customer', 'Customers', isDark),
                     const SizedBox(width: DevLinkTokens.spaceSm),
                     _chip('Programmer', 'Programmers', isDark),
+                    const SizedBox(width: DevLinkTokens.spaceSm),
+                    _chip('Project', 'Projects', isDark),
                   ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, 0, DevLinkTokens.spaceLg, DevLinkTokens.spaceSm),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: DomainFilter(
+                  selected: _domain,
+                  onChanged: (d) {
+                    setState(() => _domain = d);
+                    _search(_controller.text);
+                  },
                 ),
               ),
             ),
             Expanded(
               child: _isLoading
                   ? Center(child: CircularProgressIndicator(color: context.cs.primary))
-                  : _controller.text.isEmpty
-                      ? _empty(tr('Start typing to search'), Icons.search_rounded, textSecondary)
-                      : _results.isEmpty
+                  : !_hasQuery
+                      ? _empty(tr('Start typing to search, or pick a domain'), Icons.search_rounded, textSecondary)
+                      : _results.isEmpty && _projects.isEmpty
                           ? _empty(tr('No results found'), Icons.person_off_rounded, textSecondary)
                           : DLGridBackdrop(
-                              child: ListView.builder(
+                              child: ListView(
                               padding: const EdgeInsetsDirectional.fromSTEB(
                                   DevLinkTokens.spaceLg, DevLinkTokens.spaceSm, DevLinkTokens.spaceLg, DevLinkTokens.space3xl),
-                              itemCount: _results.length,
-                              itemBuilder: (_, i) => _userTile(
-                                _results[i],
-                                cardColor,
-                                textPrimary,
-                                textSecondary,
-                                borderColor,
-                              ),
+                              children: [
+                                if (_projects.isNotEmpty) ...[
+                                  _heading(trf('Projects ({n})', {'n': _projects.length}), textSecondary),
+                                  for (final p in _projects) _projectTile(p, cardColor, textPrimary, textSecondary, borderColor),
+                                ],
+                                if (_results.isNotEmpty) ...[
+                                  if (_projects.isNotEmpty) _heading(trf('People ({n})', {'n': _results.length}), textSecondary),
+                                  for (final u in _results) _userTile(u, cardColor, textPrimary, textSecondary, borderColor),
+                                ],
+                              ],
                             )),
             ),
           ],
@@ -284,7 +326,7 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
                   ),
                   const SizedBox(height: DevLinkTokens.spaceXs),
                   Text(
-                    u.specialty ?? u.email,
+                    specialtyLine(u.specialty ?? u.email, u.domains),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -312,6 +354,51 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _heading(String text, Color color) => Padding(
+        padding: const EdgeInsets.only(top: DevLinkTokens.spaceSm, bottom: DevLinkTokens.spaceSm),
+        child: Text(text, style: TextStyle(fontSize: DevLinkTokens.fontCaption, fontWeight: FontWeight.w700, color: color)),
+      );
+
+  Widget _projectTile(ProjectSearchResult p, Color cardColor, Color textPrimary, Color textSecondary, Color borderColor) {
+    final meta = [
+      if (p.budgetMin != null || p.budgetMax != null) formatBudget(p.budgetMin, p.budgetMax),
+      if (p.deadlineDays != null) formatDeadline(p.deadlineDays),
+      if (p.isClosed) tr('Closed'),
+    ].join(' · ');
+    return Semantics(
+      button: true,
+      label: trf('Open project {title}', {'title': p.title}),
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: () => _openProject(p.id),
+        child: Container(
+          margin: const EdgeInsets.only(bottom: DevLinkTokens.spaceSm),
+          padding: const EdgeInsets.all(DevLinkTokens.spaceMd),
+          decoration: BoxDecoration(
+            color: cardColor,
+            borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+            border: Border.all(color: borderColor, width: 1.2),
+          ),
+          child: Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                DomainBadge(p.domain),
+                const SizedBox(height: DevLinkTokens.spaceXs),
+                Text(p.title, maxLines: 2, overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: DevLinkTokens.fontBodySmall, fontWeight: FontWeight.w700, color: textPrimary)),
+                if (meta.isNotEmpty) ...[
+                  const SizedBox(height: DevLinkTokens.spaceXs),
+                  Text(meta, style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary, fontWeight: FontWeight.w500)),
+                ],
+              ]),
+            ),
+            Icon(Icons.chevron_right_rounded, color: context.cs.primary),
+          ]),
         ),
       ),
     );

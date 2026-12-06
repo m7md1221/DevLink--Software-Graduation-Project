@@ -47,8 +47,11 @@ Running it twice gives the same result. A clean reset prints:
 |---|---|
 | Customers | 8 |
 | Programmers | 5 |
-| Projects (posts) | 21 |
-| Applications | 21 |
+| Projects (posts) | 23 |
+| Web projects | 11 |
+| Mobile projects | 3 |
+| Embedded projects | 2 |
+| Applications | 22 |
 | Engagements active | 3 |
 | Engagements delivered | 1 |
 | Engagements completed | 2 |
@@ -58,7 +61,8 @@ Running it twice gives the same result. A clean reset prints:
 | Scope changes | 1 |
 
 The snapshot is made once with `tools\reset-demo.ps1 -SaveClean`. Only run that on a database you
-have checked is in its clean demo state.
+have checked is in its clean demo state. After a migration, save it again: the 2026-12-06 snapshot
+includes the project domains, and the one before it is kept in `demo-clean\archive-before-p12\`.
 
 ## Checklist for the day
 

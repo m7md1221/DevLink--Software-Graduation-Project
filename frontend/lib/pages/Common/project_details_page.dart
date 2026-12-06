@@ -1,6 +1,7 @@
 import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
+import '../../data/project_domains.dart';
 import '../../services/media_url.dart';
 import '../../services/project_service.dart';
 import '../../services/server_time.dart';
@@ -67,6 +68,7 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
       budgetMax: (p['budgetMax'] as num?)?.toDouble(),
       deadlineDays: p['deadlineDays'] as int?,
       criteria: _criteria,
+      domain: p['domain'] as String?,
     );
   }
 
@@ -172,6 +174,10 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
             DLStatusChip.forPostStatus(isClosed ? 'Closed' : status),
           ],
         ),
+        if (domainById(p['domain'] as String?) != null) ...[
+          const SizedBox(height: DevLinkTokens.spaceSm),
+          DomainBadge(p['domain'] as String?),
+        ],
         if (parseServerTime(p['createdAt'] as String?) case final posted?) ...[
           const SizedBox(height: DevLinkTokens.spaceXs),
           Text(trf('Posted {when}', {'when': _formatLocal(posted)}), style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),

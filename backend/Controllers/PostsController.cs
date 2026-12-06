@@ -90,13 +90,18 @@ namespace Controllers
         public async Task<IActionResult> GetFeed(
             [FromQuery] int userId,
             [FromQuery] int page = 1,
-            [FromQuery] int pageSize = 20)
+            [FromQuery] int pageSize = 20,
+            [FromQuery] string? domain = null)
         {
             var callerId = _currentUser.UserId;
             if (callerId is null or <= 0)
                 return BadRequest(new { message = "userId is required" });
 
-            var posts = await _postService.GetFeed(callerId.Value, page, pageSize);
+            var filter = ProjectDomains.Normalize(domain);
+            if (!string.IsNullOrWhiteSpace(domain) && filter == null)
+                return BadRequest(new { message = "Unknown domain. Use Web, Mobile, Embedded or Other." });
+
+            var posts = await _postService.GetFeed(callerId.Value, page, pageSize, filter);
             return Ok(new { posts });
         }
 
@@ -271,14 +276,21 @@ namespace Controllers
         [HttpGet("search")]
         [Authorize(Policy = AuthPolicies.MemberOnly)]
         public async Task<IActionResult> Search(
-            [FromQuery] string q,
-            [FromQuery] string? userType = null)
+            [FromQuery] string? q,
+            [FromQuery] string? userType = null,
+            [FromQuery] string? domain = null)
         {
-            if (string.IsNullOrWhiteSpace(q))
-                return Ok(new { users = new List<object>() });
+            var filter = ProjectDomains.Normalize(domain);
+            if (!string.IsNullOrWhiteSpace(domain) && filter == null)
+                return BadRequest(new { message = "Unknown domain. Use Web, Mobile, Embedded or Other." });
+            if (string.IsNullOrWhiteSpace(q) && filter == null)
+                return Ok(new { users = new List<object>(), projects = new List<object>() });
 
-            var users = await _postService.SearchUsers(q, userType, _currentUser.IsAdmin);
-            return Ok(new { users });
+            var users = await _postService.SearchUsers(q, userType, _currentUser.IsAdmin, filter);
+            var projects = userType is null or "Project"
+                ? await _postService.SearchProjects(q, filter)
+                : new List<object>();
+            return Ok(new { users, projects });
         }
 
         // A tokenless (development fallback) caller is nobody in particular, so it gets the public fields.

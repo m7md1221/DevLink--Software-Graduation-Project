@@ -52,13 +52,15 @@ namespace Services
             await _context.SaveChangesAsync();
         }
 
-        public async Task<List<object>> GetFeed(int currentUserId, int page = 1, int pageSize = 20)
+        /// <summary>Approved posts, newest first. With a domain, only projects in that domain.</summary>
+        public async Task<List<object>> GetFeed(int currentUserId, int page = 1, int pageSize = 20, string? domain = null)
         {
             if (page < 1) page = 1;
             if (pageSize < 1 || pageSize > 50) pageSize = 20;
 
             var posts = await _context.Posts
                 .Where(p => !p.IsDeleted && p.Status == "Approved")
+                .Where(p => domain == null || (p.Title != null && p.Domain == domain))
                 .OrderByDescending(p => p.CreatedAt)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
@@ -98,6 +100,7 @@ namespace Services
                     isLikedByMe = post.Likes.Any(l => l.UserId == currentUserId),
                     isMine = post.UserId == currentUserId,
                     framework = post.Framework,
+                    domain = post.Domain,
                     isProject = post.Title != null,
                     title = post.Title,
                     criteriaCount = criteriaCounts.GetValueOrDefault(post.Id),
@@ -152,6 +155,7 @@ namespace Services
                     isLikedByMe = post.Likes.Any(l => l.UserId == currentUserId),
                     isMine = post.UserId == currentUserId,
                     framework = post.Framework,
+                    domain = post.Domain,
                     isProject = post.Title != null,
                     title = post.Title,
                     criteriaCount = criteriaCounts.GetValueOrDefault(post.Id),
@@ -383,11 +387,14 @@ namespace Services
         }
 
         // Emails are returned and searchable only for admins.
-        public async Task<List<object>> SearchUsers(string query, string? userType, bool includeEmail)
+        // With a domain, only programmers who list it as a specialty; the query may then be empty.
+        public async Task<List<object>> SearchUsers(string? query, string? userType, bool includeEmail, string? domain = null)
         {
-            if (string.IsNullOrWhiteSpace(query)) return new List<object>();
+            if (userType == "Project") return new List<object>();
+            if (string.IsNullOrWhiteSpace(query) && domain == null) return new List<object>();
+            if (domain != null && userType == "Customer") return new List<object>();
 
-            query = query.Trim().ToLower();
+            query = query?.Trim().ToLower() ?? "";
 
             var users = await _context.Users.Where(u => u.UserType != "Admin").ToListAsync();
             var results = new List<object>();
@@ -399,6 +406,7 @@ namespace Services
                 string? nickname = null;
                 bool hasImage = false;
                 string? specialty = null;
+                List<string> domains = new();
 
                 if (user.UserType == "Customer")
                 {
@@ -408,8 +416,10 @@ namespace Services
                 else if (user.UserType == "Programmer")
                 {
                     var p = await _context.ProgrammerProfiles.FirstOrDefaultAsync(pp => pp.UserId == user.Id);
-                    if (p != null) { nickname = p.Nickname; hasImage = p.ProfileImage != null; specialty = p.Specialty; }
+                    if (p != null) { nickname = p.Nickname; hasImage = p.ProfileImage != null; specialty = p.Specialty; domains = ProjectDomains.Split(p.Domains); }
                 }
+
+                if (domain != null && !domains.Contains(domain)) continue;
 
                 // Without a profile the only name is the email, which only admins may see.
                 if (string.IsNullOrWhiteSpace(nickname))
@@ -418,7 +428,8 @@ namespace Services
                     nickname = user.Email;
                 }
 
-                var matches = nickname.ToLower().Contains(query) ||
+                var matches = query.Length == 0 ||
+                              nickname.ToLower().Contains(query) ||
                               (includeEmail && user.Email.ToLower().Contains(query)) ||
                               (specialty != null && specialty.ToLower().Contains(query));
 
@@ -431,6 +442,7 @@ namespace Services
                         nickname = nickname,
                         userType = user.UserType,
                         specialty = specialty,
+                        domains,
                         hasImage = hasImage,
                         avatarUrl = hasImage ? _media.AvatarUrl(user.Id) : null
                     });
@@ -438,6 +450,34 @@ namespace Services
             }
 
             return results.Take(30).ToList();
+        }
+
+        /// <summary>Approved, open projects whose title or problem matches, newest first; at most 30.</summary>
+        public async Task<List<object>> SearchProjects(string? query, string? domain)
+        {
+            var q = query?.Trim() ?? "";
+            if (q.Length == 0 && domain == null) return new List<object>();
+
+            var projects = await _context.Posts.AsNoTracking()
+                .Where(p => !p.IsDeleted && p.Status == "Approved" && p.Title != null)
+                .Where(p => domain == null || p.Domain == domain)
+                .Where(p => q.Length == 0 || p.Title!.Contains(q) || p.ProblemStatement!.Contains(q))
+                .OrderByDescending(p => p.CreatedAt)
+                .Take(30)
+                .Select(p => new { p.Id, p.Title, p.Domain, p.BudgetMin, p.BudgetMax, p.DeadlineDays, p.IsClosed, p.CreatedAt })
+                .ToListAsync();
+
+            return projects.Select(p => (object)new
+            {
+                id = p.Id,
+                title = p.Title,
+                domain = p.Domain,
+                budgetMin = p.BudgetMin,
+                budgetMax = p.BudgetMax,
+                deadlineDays = p.DeadlineDays,
+                isClosed = p.IsClosed,
+                createdAt = p.CreatedAt
+            }).ToList();
         }
 
         public async Task<object?> GetUserProfile(int userId, bool includeContact)
@@ -716,6 +756,7 @@ namespace Services
                     avatarUrl = author.Value.hasImage ? _media.AvatarUrl(post.UserId) : null,
                     content = post.Content,
                     framework = post.Framework,
+                    domain = post.Domain,
                     isProject = post.Title != null,
                     title = post.Title,
                     problemStatement = post.ProblemStatement,
@@ -856,6 +897,7 @@ namespace Services
                     authorType = author.Value.userType,
                     content = post.Content,
                     framework = post.Framework,
+                    domain = post.Domain,
                     isProject = post.Title != null,
                     title = post.Title,
                     criteriaCount = criteriaCounts.GetValueOrDefault(post.Id),

@@ -1,5 +1,6 @@
 import '../../../l10n/language.dart';
 import 'package:flutter/material.dart';
+import '../../../data/project_domains.dart';
 import '../../../models/post_model.dart';
 import '../../../services/post_service.dart';
 import '../../../services/media_url.dart';
@@ -628,6 +629,10 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (domainById(post.domain) != null) ...[
+                  DomainBadge(post.domain),
+                  const SizedBox(height: DevLinkTokens.spaceSm),
+                ],
                 Text(post.title ?? '', style: theme.textTheme.titleMedium?.copyWith(color: scheme.onSurface)),
                 if ((post.content ?? '').isNotEmpty) ...[
                   const SizedBox(height: DevLinkTokens.spaceXs),

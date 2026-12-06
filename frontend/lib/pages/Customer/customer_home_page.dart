@@ -1,6 +1,7 @@
 import '../../l10n/language.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../data/project_domains.dart';
 import '../../widgets/own_avatar_image.dart';
 import '../../services/media_url.dart';
 import '../../widgets/sign_out_dialog.dart';
@@ -45,6 +46,8 @@ class CustomerHomePage extends StatefulWidget {
 class _CustomerHomePageState extends State<CustomerHomePage> {
   int _currentIndex = 0;
   List<PostModel> _posts = [];
+  String? _domain;  // feed filter; null shows every post
+  ({int posts, int likes}) _stats = (posts: 0, likes: 0);
   List<UserSearchResult> _suggestedPeople = [];
   bool _isLoading = true;
 
@@ -70,10 +73,12 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
 
   Future<void> _loadFeed() async {
     setState(() => _isLoading = true);
-    final posts = await PostService.getFeed(userId: widget.userId);
+    final posts = await PostService.getFeed(userId: widget.userId, domain: _domain);
     if (!mounted) return;
     setState(() {
       _posts = posts;
+      // A filtered feed leaves out social posts, so the stats come from the unfiltered one.
+      if (_domain == null) _stats = ownPostStats(posts, widget.userId);
       _isLoading = false;
     });
   }
@@ -176,7 +181,7 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
 
     final pages = [
       _buildFeedTab(),
-      SearchUsersPage(currentUserId: widget.userId),
+      SearchUsersPage(currentUserId: widget.userId, currentUserType: 'Customer'),
       ContactSupportPage(userId: widget.userId),
       UserProfilePage(
         userId: widget.userId,
@@ -367,6 +372,18 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
               ),
             ),
             SliverToBoxAdapter(child: _buildNewProjectCard()),
+            SliverPadding(
+              padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, 0, DevLinkTokens.spaceLg, DevLinkTokens.spaceMd),
+              sliver: SliverToBoxAdapter(
+                child: DomainFilter(
+                  selected: _domain,
+                  onChanged: (d) {
+                    setState(() => _domain = d);
+                    _loadFeed();
+                  },
+                ),
+              ),
+            ),
             if (_isLoading)
               SliverToBoxAdapter(
                 child: Padding(
@@ -407,7 +424,7 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
     Color textSecondary,
     Color borderColor,
   ) {
-    final stats = ownPostStats(_posts, widget.userId);
+    final stats = _stats;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -722,7 +739,7 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
       padding: const EdgeInsets.symmetric(vertical: DevLinkTokens.spaceXl),
       child: DLEmptyState(
         icon: Icons.article_outlined,
-        title: tr('No posts yet'),
+        title: tr(_domain == null ? 'No posts yet' : 'No projects in this domain yet'),
         message: tr('Projects and posts from people on DevLink appear here. Start one with New project.'),
       ),
     );

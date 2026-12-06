@@ -864,6 +864,10 @@ namespace DotnetAPI.Migrations
                     b.Property<int?>("DeadlineDays")
                         .HasColumnType("int");
 
+                    b.Property<string>("Domain")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<string>("Framework")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
@@ -1016,6 +1020,10 @@ namespace DotnetAPI.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Domains")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
 
                     b.Property<string>("ImageContentType")
                         .HasMaxLength(50)

@@ -13,6 +13,9 @@ class ProjectDraft {
   int? deadlineDays;
   List<String> criteria;
 
+  /// Web, Mobile, Embedded or Other; null until the customer picks one (the server then files it under Other).
+  String? domain;
+
   ProjectDraft({
     this.title = '',
     this.problemStatement = '',
@@ -21,6 +24,7 @@ class ProjectDraft {
     this.budgetMax,
     this.deadlineDays,
     List<String>? criteria,
+    this.domain,
   }) : criteria = criteria ?? [''];
 
   Map<String, dynamic> toJson() => {
@@ -31,6 +35,7 @@ class ProjectDraft {
         'budgetMax': budgetMax,
         'deadlineDays': deadlineDays,
         'criteria': criteria.map((c) => c.trim()).where((c) => c.isNotEmpty).toList(),
+        'domain': domain,
       };
 }
 

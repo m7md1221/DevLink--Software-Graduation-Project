@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../data/project_domains.dart';
 import '../../data/project_templates.dart';
 import '../../widgets/dl/ai_widgets.dart';
 import '../../services/project_service.dart';
@@ -54,6 +55,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
   Timer? _debounce;
 
   String? _templateId;
+  String? _domain;
 
   bool get _editing => widget.projectId != null;
 
@@ -66,6 +68,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
 
     setState(() {
       _templateId = template.id;
+      _domain ??= template.domain;
       fill(_title, t.title);
       fill(_problem, t.problem);
       fill(_users, t.users);
@@ -99,6 +102,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
       if (choice.budgetMin != null) _budgetMin.text = _number(choice.budgetMin);
       if (choice.budgetMax != null) _budgetMax.text = _number(choice.budgetMax);
       if (choice.days != null) _deadline.text = choice.days.toString();
+      if (choice.domain != null) _domain = choice.domain;
       _fieldErrors = {};
     });
   }
@@ -145,6 +149,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
       _budgetMin.text = _number(d.budgetMin);
       _budgetMax.text = _number(d.budgetMax);
       _deadline.text = d.deadlineDays?.toString() ?? '';
+      _domain = domainById(d.domain)?.id;
     }
     for (final c in (d?.criteria.isNotEmpty == true ? d!.criteria : ['', '', ''])) {
       _criteria.add(_CriterionField(c));
@@ -173,6 +178,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
         budgetMax: double.tryParse(_budgetMax.text.trim()),
         deadlineDays: int.tryParse(_deadline.text.trim()),
         criteria: _criteria.map((c) => c.controller.text).toList(),
+        domain: _domain,
       );
 
   // Field limits that the server refuses with 400; readiness rules are left to the server.
@@ -424,12 +430,52 @@ class _NewProjectPageState extends State<NewProjectPage> {
             errorKey: 'title',
             maxLength: 120,
           ),
+          const SizedBox(height: DevLinkTokens.spaceMd),
+          _domainPicker(theme),
           if (!_editing) ...[
             const SizedBox(height: DevLinkTokens.spaceLg),
             _templates(theme),
           ],
         ],
       );
+
+  // One domain per project; templates and the Scope Coach suggest one, the customer decides.
+  Widget _domainPicker(ThemeData theme) {
+    final scheme = theme.colorScheme;
+    final picked = domainById(_domain);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(tr('Domain'), style: theme.textTheme.titleSmall),
+        const SizedBox(height: DevLinkTokens.spaceXs),
+        Text(picked == null ? tr('What kind of software is it? Programmers filter projects by domain.') : tr(picked.hint),
+            style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+        const SizedBox(height: DevLinkTokens.spaceSm),
+        Wrap(
+          spacing: DevLinkTokens.spaceSm,
+          runSpacing: DevLinkTokens.spaceSm,
+          children: [
+            for (final d in projectDomains)
+              ChoiceChip(
+                avatar: Icon(d.icon, size: 18),
+                showCheckmark: false,
+                label: Text(tr(d.label)),
+                selected: _domain == d.id,
+                onSelected: (on) => setState(() {
+                  _domain = on ? d.id : null;
+                  _fieldErrors.remove('domain');
+                  _scheduleCheck();
+                }),
+              ),
+          ],
+        ),
+        if (_fieldErrors['domain'] != null) ...[
+          const SizedBox(height: DevLinkTokens.spaceXs),
+          Text(tr(_fieldErrors['domain']!), style: theme.textTheme.bodySmall?.copyWith(color: scheme.error)),
+        ],
+      ],
+    );
+  }
 
   Widget _problemStep(ThemeData theme) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -615,6 +661,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
         Text(tr('Review'), style: theme.textTheme.headlineSmall),
         const SizedBox(height: DevLinkTokens.spaceMd),
         section(tr('Title'), draft.title),
+        section(tr('Domain'), draft.domain == null ? tr('Other (not chosen)') : domainLabel(draft.domain)),
         section(tr('The problem'), draft.problemStatement),
         section(tr('Who will use it'), draft.targetUsers),
         Text(tr('Acceptance criteria'), style: theme.textTheme.titleMedium),
