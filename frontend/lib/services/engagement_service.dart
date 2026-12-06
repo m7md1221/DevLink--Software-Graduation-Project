@@ -71,6 +71,12 @@ class EngagementService {
 
   static Future<ProjectResponse> mine() => _send(http.get(_uri('/mine')));
 
+  /// The caller's own agreed amounts (P16). Reporting only: DevLink does not process payments.
+  static Future<ProjectResponse> myTotals() => _send(http.get(_uri('/totals')));
+
+  /// Admins only: agreed amounts across the platform, by state, domain and month (P16).
+  static Future<ProjectResponse> adminFinance() => _send(http.get(Uri.parse('${ApiConfig.baseUrl}/api/Admin/finance')));
+
   /// Admins only: open engagements that used both revision rounds or have a cancellation request.
   static Future<ProjectResponse> needingHelp() => _send(http.get(Uri.parse('${ApiConfig.baseUrl}/api/Admin/engagements')));
 

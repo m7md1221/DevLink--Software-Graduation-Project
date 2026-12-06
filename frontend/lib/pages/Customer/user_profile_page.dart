@@ -6,6 +6,7 @@ import '../../models/post_model.dart';
 import '../../services/post_service.dart';
 import '../../services/engagement_service.dart';
 import '../../widgets/dl/points_widgets.dart';
+import '../../widgets/dl/finance_widgets.dart';
 import '../../widgets/dl/portfolio_widgets.dart';
 import '../../widgets/dl/review_widgets.dart';
 import '../../widgets/dl/engagement_widgets.dart';
@@ -212,6 +213,13 @@ class _UserProfilePageState extends State<UserProfilePage> {
                       points: _profile!.points,
                       onHowItWorks: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HowPointsWorkPage())),
                     ),
+                  ),
+                ],
+                if (widget.userId == widget.currentUserId && (_profile!.userType == 'Customer' || _profile!.userType == 'Programmer')) ...[
+                  const SizedBox(height: DevLinkTokens.spaceLg),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceLg),
+                    child: DLMyTotals(),
                   ),
                 ],
                 if (_portfolio.isNotEmpty) ...[

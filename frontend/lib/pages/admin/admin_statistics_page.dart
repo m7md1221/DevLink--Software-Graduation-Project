@@ -5,9 +5,13 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import '../../services/api_service.dart';
+import '../../services/engagement_service.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_brand.dart';
+import '../../widgets/dl/dl_widgets.dart';
+import '../../widgets/dl/engagement_widgets.dart' show DLCard;
+import '../../widgets/dl/finance_widgets.dart';
 
 class AdminStatisticsPage extends StatefulWidget {
   const AdminStatisticsPage({super.key});
@@ -18,6 +22,7 @@ class AdminStatisticsPage extends StatefulWidget {
 
 class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
   Map<String, dynamic>? _stats;
+  Map<String, dynamic>? _finance;
   bool _isLoading = true;
   bool _isExporting = false;
 
@@ -29,10 +34,12 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
 
   Future<void> _loadStats() async {
     setState(() => _isLoading = true);
-    final result = await ApiService.getAdminStatistics();
+    final statsCall = ApiService.getAdminStatistics(), financeCall = EngagementService.adminFinance();
+    final result = await statsCall, finance = await financeCall;
     if (!mounted) return;
     setState(() {
       _stats = result.data;
+      _finance = finance.ok ? finance.body : null;
       _isLoading = false;
     });
   }
@@ -90,6 +97,26 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
               headerStyle: const pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.white),
               headerDecoration: const pw.BoxDecoration(color: PdfColors.blue),
             ),
+            if (_finance != null) ...[
+              pw.SizedBox(height: DevLinkTokens.spaceXl),
+              pw.Text('Agreed amounts', style: const pw.TextStyle(fontSize: DevLinkTokens.fontTitle, fontWeight: pw.FontWeight.bold)),
+              pw.SizedBox(height: DevLinkTokens.spaceXs),
+              pw.Text(paymentNote, style: const pw.TextStyle(fontSize: DevLinkTokens.fontMicro)),
+              pw.SizedBox(height: DevLinkTokens.spaceMd),
+              pw.TableHelper.fromTextArray(
+                headers: ['Metric', 'Value'],
+                data: [
+                  ['Agreed in active work', _pdfMoney(_finance!['active']?['value'])],
+                  ['Agreed in completed work', _pdfMoney(_finance!['completed']?['value'])],
+                  ['Average agreed amount', _pdfMoney(_finance!['averageAgreed'])],
+                  ['Cancelled', _pdfMoney(_finance!['cancelled']?['value'])],
+                  for (final d in (_finance!['byDomain'] as List? ?? const []))
+                    ['${d['domain']}: active / completed', '${_pdfMoney(d['active']?['value'])} / ${_pdfMoney(d['completed']?['value'])}'],
+                ],
+                headerStyle: const pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.white),
+                headerDecoration: const pw.BoxDecoration(color: PdfColors.blue),
+              ),
+            ],
           ],
         ),
       );
@@ -124,6 +151,9 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
       if (mounted) setState(() => _isExporting = false);
     }
   }
+
+  // The PDF font has no bidi marks, so amounts go in plain.
+  static String _pdfMoney(dynamic v) => formatMoney(v as num?).replaceAll(RegExp('[\u2066\u2069]'), '');
 
   @override
   Widget build(BuildContext context) {
@@ -249,22 +279,26 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
                                 return Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Expanded(child: _buildLineChartCard(cardColor, textPrimary, textSecondary, borderColor)),
-                                    const SizedBox(width: DevLinkTokens.spaceLg),
                                     Expanded(child: _buildPieChartCard(cardColor, textPrimary, textSecondary, borderColor)),
+                                    const SizedBox(width: DevLinkTokens.spaceLg),
+                                    Expanded(child: _buildPlatformCard()),
                                   ],
                                 );
                               }
 
                               return Column(
                                 children: [
-                                  _buildLineChartCard(cardColor, textPrimary, textSecondary, borderColor),
-                                  const SizedBox(height: DevLinkTokens.spaceLg),
                                   _buildPieChartCard(cardColor, textPrimary, textSecondary, borderColor),
+                                  const SizedBox(height: DevLinkTokens.spaceLg),
+                                  _buildPlatformCard(),
                                 ],
                               );
                             },
                           ),
+                          if (_finance != null) ...[
+                            const SizedBox(height: DevLinkTokens.space2xl),
+                            DLFinanceOverview(data: _finance!),
+                          ],
                         ],
                       ),
                     )),
@@ -310,80 +344,21 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
     );
   }
 
-  Widget _buildLineChartCard(Color cardColor, Color textPrimary, Color textSecondary, Color borderColor) {
-    final totalUsers = (_stats!['totalUsers'] ?? 0).toDouble();
-
-    return Container(
-      padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
-      decoration: BoxDecoration(
-        color: cardColor,
-        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-        border: Border.all(color: borderColor, width: 1.2),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(tr('Total users growth'), style: TextStyle(fontSize: DevLinkTokens.fontBody, fontWeight: FontWeight.w700, color: textPrimary)),
-          Text('Current: ${totalUsers.toInt()} users', style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary)),
-          const SizedBox(height: DevLinkTokens.spaceLg),
-          AspectRatio(
-            aspectRatio: 1.8,
-            child: LineChart(
-              LineChartData(
-                gridData: FlGridData(
-                  show: true,
-                  drawVerticalLine: false,
-                  getDrawingHorizontalLine: (value) => FlLine(color: borderColor, strokeWidth: 1),
-                ),
-                titlesData: FlTitlesData(
-                  show: true,
-                  topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  leftTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 30,
-                      getTitlesWidget: (value, meta) =>
-                          Text(value.toInt().toString(), style: TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontMicro)),
-                    ),
-                  ),
-                  bottomTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      getTitlesWidget: (value, meta) {
-                        const days = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
-                        if (value.toInt() < days.length) {
-                          return Text(days[value.toInt()],
-                              style: TextStyle(color: textSecondary, fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700));
-                        }
-                        return const Text('');
-                      },
-                    ),
-                  ),
-                ),
-                borderData: FlBorderData(show: false),
-                lineBarsData: [
-                  LineChartBarData(
-                    spots: [
-                      FlSpot(0, totalUsers * 0.2),
-                      FlSpot(1, totalUsers * 0.35),
-                      FlSpot(2, totalUsers * 0.5),
-                      FlSpot(3, totalUsers * 0.7),
-                      FlSpot(4, totalUsers * 0.85),
-                      FlSpot(5, totalUsers),
-                    ],
-                    isCurved: true,
-                    color: context.cs.primary,
-                    barWidth: 3,
-                    belowBarData: BarAreaData(show: true, color: context.cs.primary.withValues(alpha: 0.2)),
-                    dotData: const FlDotData(show: true),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
+  // Figures the statistics endpoint returns that had no place on screen.
+  Widget _buildPlatformCard() {
+    String n(String k) => '${_stats![k] ?? 0}';
+    return DLCard(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(tr('Platform'), style: context.tt.titleMedium),
+        const SizedBox(height: DevLinkTokens.spaceSm),
+        DLSummaryRow(tr('Pending Posts'), n('pendingPosts')),
+        const DLDashedDivider(),
+        DLSummaryRow(tr('Verified Programmers'), n('verifiedProgrammers')),
+        const DLDashedDivider(),
+        DLSummaryRow(tr('Support Messages'), n('supportMessages')),
+        const DLDashedDivider(),
+        DLSummaryRow(tr('Unread Messages'), n('unreadSupportMessages')),
+      ]),
     );
   }
 
