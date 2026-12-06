@@ -235,3 +235,18 @@ Four standout features shipped: track record, project templates, scope change re
 - The Gemini key arrived through the secure window. It was never printed or logged, and only the presence of the key name was checked.
 - Live test recorded in `.local/videos/ai-live.webm` (captions). There were 17 real calls in 3 runs, all valid. Run 1 found a wrong reply language and invented mediation options, both fixed in the prompts and tests. Verdict in `docs/AI_QUALITY.md`.
 - NEEDS_YOU #3, #4, #7, #8 and #9 are closed.
+
+## Proposal P12: project domains (2026-12-06)
+
+- Before: the earlier demo-readiness work merged as PR #3 (`d96c8bc`). The video recording was stopped on request; partial frames are in `.local/videos/partial/`. The final video is recorded after P17.
+- Built:
+  - A project has a domain (Web, Mobile, Embedded, Other); programmers pick specialties (multi-select) at setup and on their profile.
+  - Feed filter chips (customer and programmer home), domain badge on project cards and the project page.
+  - Search: domain chips, a Projects filter, and project results next to people. A domain alone (no text) lists that domain.
+  - Templates suggest a domain (new Embedded template); the Scope Coach suggests one too.
+  - Migration `AddProjectDomains` (idempotent); seed adds domains, two Embedded projects and specialties for Yousef and Hala.
+- Database: throwaway DB checks (empty: up, down, up, re-run; real-data copy: backfill and seed twice, same counts). Verified backup `devlink-db-2026-12-06-014303` (SHA-256, CHECKDB) before applying. Old clean snapshot archived as a copy; new snapshot saved; a normal reset then gives 11 Web, 3 Mobile, 2 Embedded projects.
+- Tests: backend 781/781 (new `DomainTests`; 33 tests in 6 classes hit SQL connection timeouts while Flutter ran in parallel and passed on rerun). Flutter 153 (new `domains_test.dart`). Analyzer 21. Web build OK.
+- Browser check found and fixed: a stale Debug API (`run-api.mjs` uses `--no-build`), checkmarks covering the chip icons, and "Web · Web" when the specialty text equals a domain.
+- Screenshots: 5 JPEGs in `design/after/p12-domains/`.
+- Left behind: two temp copies (`/tmp/p12.bak`, `/tmp/seed.sql`) in the `devlink-sql-test` container; removing them was blocked by a safety check.
