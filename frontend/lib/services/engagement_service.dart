@@ -74,6 +74,22 @@ class EngagementService {
   /// Admins only: open engagements that used both revision rounds or have a cancellation request.
   static Future<ProjectResponse> needingHelp() => _send(http.get(Uri.parse('${ApiConfig.baseUrl}/api/Admin/engagements')));
 
+  // Admin dispute tools (P15).
+  static Uri _case(int id, String tail) => Uri.parse('${ApiConfig.baseUrl}/api/Admin/engagements/$id/$tail');
+
+  static Future<ProjectResponse> adminCase(int id) => _send(http.get(_case(id, 'case')));
+
+  static Future<ProjectResponse> addAdminNote(int id, String text) =>
+      _send(http.post(_case(id, 'notes'), headers: _json, body: jsonEncode({'text': text.trim()})));
+
+  static Future<ProjectResponse> messageBothParties(int id, String text) =>
+      _send(http.post(_case(id, 'message'), headers: _json, body: jsonEncode({'text': text.trim()})));
+
+  static Future<ProjectResponse> recordDecision(int id, {required String kind, int? criterionId, required String text}) => _send(http.post(
+      _case(id, 'decisions'),
+      headers: _json,
+      body: jsonEncode({'kind': kind, if (criterionId != null) 'criterionId': criterionId, 'text': text.trim()})));
+
   static Future<ProjectResponse> get(int id) => _send(http.get(_uri('/$id')));
 
   static Future<ProjectResponse> deliver(int id, DeliveryDraft draft, Iterable<int> criterionIds) =>

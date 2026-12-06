@@ -64,7 +64,7 @@ class _DLMessageThreadState extends State<DLMessageThread> {
     if (event.type != RealtimeEvent.message || m == null || m['engagementId'] != widget.engagementId) return;
     if (_messages.any((x) => x['id'] == m['id'])) return;
     setState(() {
-      _messages.add({'id': m['id'], 'mine': m['mine'] == true, 'body': m['body'], 'createdAt': m['createdAt']});
+      _messages.add({'id': m['id'], 'mine': m['mine'] == true, 'fromTeam': m['fromTeam'] == true, 'body': m['body'], 'createdAt': m['createdAt']});
       _messages.sort((x, y) => (x['id'] as int? ?? 0).compareTo(y['id'] as int? ?? 0));
     });
     _scrollToEnd();
@@ -210,7 +210,12 @@ class _DLMessageThreadState extends State<DLMessageThread> {
 
   Widget _bubble(Map<String, dynamic> m) {
     final mine = m['mine'] == true;
+    // A DevLink admin's message to both parties (P15) looks different, so it is never mistaken for the other party's.
+    final team = !mine && m['fromTeam'] == true;
     final scheme = context.cs;
+    final fill = mine ? scheme.primaryContainer : team ? scheme.tertiaryContainer : scheme.surfaceContainerHigh;
+    final ink = mine ? scheme.onPrimaryContainer : team ? scheme.onTertiaryContainer : scheme.onSurface;
+    final sender = mine ? tr('You') : team ? tr('DevLink team') : widget.otherName;
     return Align(
       alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
       child: ConstrainedBox(
@@ -219,16 +224,24 @@ class _DLMessageThreadState extends State<DLMessageThread> {
           margin: const EdgeInsets.symmetric(vertical: DevLinkTokens.spaceXs),
           padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceMd, vertical: DevLinkTokens.spaceSm),
           decoration: BoxDecoration(
-            color: mine ? scheme.primaryContainer : scheme.surfaceContainerHigh,
+            color: fill,
             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(m['body'] as String? ?? '', style: context.tt.bodyMedium?.copyWith(color: mine ? scheme.onPrimaryContainer : scheme.onSurface)),
+              if (team) ...[
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.support_agent_rounded, size: 16, color: ink),
+                  const SizedBox(width: DevLinkTokens.space2xs),
+                  Text(tr('Message from the DevLink team'), style: context.tt.labelMedium?.copyWith(color: ink, fontWeight: FontWeight.w600)),
+                ]),
+                const SizedBox(height: DevLinkTokens.space2xs),
+              ],
+              Text(m['body'] as String? ?? '', style: context.tt.bodyMedium?.copyWith(color: ink)),
               const SizedBox(height: DevLinkTokens.space2xs),
-              Text('${mine ? tr('You') : widget.otherName} · ${formatWhen(m['createdAt'] as String?)}',
-                  style: context.tt.labelSmall?.copyWith(color: mine ? scheme.onPrimaryContainer : scheme.onSurfaceVariant)),
+              Text('$sender · ${formatWhen(m['createdAt'] as String?)}',
+                  style: context.tt.labelSmall?.copyWith(color: mine || team ? ink : scheme.onSurfaceVariant)),
             ],
           ),
         ),
