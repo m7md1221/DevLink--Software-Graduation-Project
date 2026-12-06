@@ -95,6 +95,7 @@ class DLTimeline extends StatelessWidget {
         'CancellationRequested' => Icons.help_outline_rounded,
         'CancellationDeclined' => Icons.undo_rounded,
         'Cancelled' => Icons.block_rounded,
+        'AdminDecision' => Icons.gavel_rounded,
         _ => Icons.circle_outlined,
       };
 

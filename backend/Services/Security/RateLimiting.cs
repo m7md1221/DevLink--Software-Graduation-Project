@@ -27,6 +27,7 @@ namespace Services.Security
         public const string PortfolioWrite = "portfolio-write";
         public const string AiCall = "ai-call";
         public const string HubConnect = "hub-connect";
+        public const string AdminCaseWrite = "admin-case-write";
 
         // name → (config key, default permits, default window)
         public static readonly IReadOnlyDictionary<string, (string Key, int Permits, TimeSpan Window)> Defaults =
@@ -46,7 +47,9 @@ namespace Services.Security
                 // Per IP; AiService also limits each user to AI:CallsPerHour.
                 [AiCall] = ("AiCall", 60, TimeSpan.FromHours(1)),
                 // Opening the live connection (P14); a client reconnects about once per access token.
-                [HubConnect] = ("HubConnect", 30, TimeSpan.FromMinutes(1))
+                [HubConnect] = ("HubConnect", 30, TimeSpan.FromMinutes(1)),
+                // Admin notes, messages and decisions on an engagement (P15).
+                [AdminCaseWrite] = ("AdminCaseWrite", 30, TimeSpan.FromMinutes(5))
             };
     }
 

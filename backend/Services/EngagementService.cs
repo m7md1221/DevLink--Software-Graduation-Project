@@ -352,6 +352,12 @@ namespace Services
             e.CancellationReason = reason;
             e.UpdatedAt = now;
             Log(e, adminId, "Cancelled", $"Cancelled by a DevLink admin: {reason}", now);
+            // P15: an admin cancellation is a decision in the engagement's admin record.
+            _context.EngagementAdminEntries.Add(new EngagementAdminEntry
+            {
+                EngagementId = e.Id, AdminId = adminId, Kind = AdminEntryKinds.Decision,
+                DecisionKind = DecisionKinds.Cancellation, Text = reason, CreatedAt = now
+            });
             foreach (var party in new[] { e.CustomerId, e.ProgrammerId })
                 Notify(party, "Engagement cancelled", $"A DevLink admin cancelled \"{e.ProjectTitle}\": {reason}", e.Id);
             return await SaveAsync() ?? EngagementOutcome.Ok("The engagement is cancelled.");

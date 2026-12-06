@@ -61,8 +61,9 @@ Running it twice gives the same result. A clean reset prints:
 | Scope changes | 1 |
 
 The snapshot is made once with `tools\reset-demo.ps1 -SaveClean`. Only run that on a database you
-have checked is in its clean demo state. After a migration, save it again: the 2026-12-06 snapshot
-includes the project domains, and the one before it is kept in `demo-clean\archive-before-p12\`.
+have checked is in its clean demo state. After a migration, save it again: the current snapshot
+includes the admin record table (P15). Earlier snapshots are kept in `demo-clean\archive-before-p15\`
+and `demo-clean\archive-before-p12\`.
 
 ## Checklist for the day
 
@@ -177,6 +178,11 @@ Times are cumulative. **Bold** words are the exact buttons and labels to click.
    rounds are used.
 3. Click **Prepare a brief**. The AI lists each side's view, the real gap and fair options. It
    decides nothing.
+4. If there is time (20 s): scroll to **Resolve**. Click **Record a decision**, keep **Agreed wording**, choose requirement 2
+   and type what both sides agreed, for example "Every price from the customer's list, large cars
+   included." Click **Record decision**. It appears under **Admin record** with who and when, and in
+   the timeline, and both parties get a notification. Say: "Notes stay private; messages and
+   decisions reach both parties; every action is recorded."
 
 ### 10:00 Close
 

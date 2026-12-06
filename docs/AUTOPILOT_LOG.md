@@ -277,3 +277,16 @@ Four standout features shipped: track record, project templates, scope change re
 - Mistake caught: I read the pushed message's local time (04:03) as a time-zone bug and changed how times are sent. A second look showed the database-loaded messages use the same local time, so I reverted the change before committing.
 - Left in the dev data: two test messages in engagement 5. `reset-demo` removes them before the final video.
 - Screenshots: 2 JPEGs in `design/after/p14-realtime/`.
+
+## Proposal P15: dispute tools for admins (2026-12-06)
+
+- Built:
+  - `EngagementAdminEntries` table (hand-written idempotent migration `20261206180000_AddEngagementAdminEntries`; Down drops it only when empty).
+  - `DisputeService` and `AdminEngagementsController` (`api/Admin/engagements/{id}`, admin only): `GET case`, `POST notes`, `POST message`, `POST decisions`. Each write is rate limited and stored with the admin and time. Admin cancel now also records a cancellation decision.
+  - Flutter: a **Resolve** section for admins on the engagement page (private note, message both parties, record a decision, admin record). Parties see team messages as a separate bubble and decisions in the timeline with a gavel icon.
+- Database: backup `devlink-before-p15.bak` (SHA-256 match, CHECKDB clean). Migration checked on a throwaway DB: up, down, up, re-run, CHECKDB. Applied to DevLink; the demo snapshot was saved again and the old one kept in `demo-clean\archive-before-p15\`.
+- Tests: backend 831/831 (new `DisputeTests` T_DS_01–06; 4 routes added to the admin route matrix; route pin 123). Flutter 169 (new `dispute_test.dart`). Analyzer 21. Web build OK.
+- Browser check: the admin added a note, messaged both parties and recorded an agreed-wording decision on the car wash engagement. The customer and Yousef saw the team message and the decision in the timeline, with "DevLink admin" as the actor and no email anywhere on their pages.
+- Fixed during the check: the decision event had no icon (now a gavel), and a decision text ending in a full stop got a second one after the closing quote (now exactly one; test added).
+- Sign-ins: admin 2, customer 2, programmer 2 (one session kept alive for the second capture). No failed logins.
+- Screenshots: 4 JPEGs in `design/after/p15-disputes/`; the admin email lines are pixelated.

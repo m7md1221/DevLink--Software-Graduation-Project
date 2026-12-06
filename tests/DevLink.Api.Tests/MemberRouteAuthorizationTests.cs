@@ -305,7 +305,7 @@ namespace DevLink.Api.Tests
                 .ToList();
 
             Assert.Empty(missing);
-            Assert.Equal(119, Actions().Count()); // point rules (P13); admin engagements list (P11); project routes: 4 for Clear Scope, 3 for applications; 22 for engagements (reviews, messages, scope changes, portfolio and the customer's hide); 6 for AI (P11)
+            Assert.Equal(123, Actions().Count()); // admin dispute tools (P15): 4; point rules (P13); admin engagements list (P11); project routes: 4 for Clear Scope, 3 for applications; 22 for engagements (reviews, messages, scope changes, portfolio and the customer's hide); 6 for AI (P11)
         }
 
         [Fact]

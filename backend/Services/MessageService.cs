@@ -37,6 +37,9 @@ namespace Services
 
         private static bool IsParty(Engagement e, int callerId) => e.CustomerId == callerId || e.ProgrammerId == callerId;
 
+        // A message from neither party was written by a DevLink admin (P15) and is shown as from the DevLink team.
+        private static bool IsTeam(Engagement e, int senderId) => !IsParty(e, senderId);
+
         // A cancelled engagement keeps its history but takes no new messages.
         private static bool CanSend(Engagement e) => e.Status != EngagementStatuses.Cancelled;
 
@@ -58,7 +61,7 @@ namespace Services
 
             return EngagementOutcome.Ok("", new
             {
-                messages = rows.Select(m => new { id = m.Id, mine = m.SenderId == callerId, body = m.Body, createdAt = m.CreatedAt }).ToList(),
+                messages = rows.Select(m => new { id = m.Id, mine = m.SenderId == callerId, fromTeam = IsTeam(e, m.SenderId), body = m.Body, createdAt = m.CreatedAt }).ToList(),
                 otherLastReadId = otherRead ?? 0,
                 canSend = CanSend(e),
                 maxLength = BodyMax

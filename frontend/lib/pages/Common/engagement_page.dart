@@ -6,6 +6,7 @@ import '../../services/engagement_service.dart';
 import '../../widgets/dl/ai_widgets.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_widgets.dart';
+import '../../widgets/dl/dispute_widgets.dart';
 import '../../widgets/dl/engagement_widgets.dart';
 import '../../widgets/dl/message_widgets.dart';
 import '../../widgets/dl/portfolio_widgets.dart';
@@ -248,6 +249,12 @@ class _EngagementPageState extends State<EngagementPage> {
           criteria: criteria,
           onChanged: _load,
         ),
+        if (role == 'admin') ...[
+          const SizedBox(height: DevLinkTokens.spaceXl),
+          Text(tr('Resolve'), style: theme.textTheme.titleMedium),
+          const SizedBox(height: DevLinkTokens.spaceMd),
+          DLAdminCase(key: ValueKey('case-${e['status']}'), engagementId: widget.engagementId, onChanged: _load),
+        ],
         if (role != 'admin') ...[
           const SizedBox(height: DevLinkTokens.spaceXl),
           Text(tr('Messages'), style: theme.textTheme.titleMedium),

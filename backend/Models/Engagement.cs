@@ -280,6 +280,52 @@ namespace DataBase.Models
         public const string Withdrawn = "Withdrawn";
     }
 
+    /// <summary>What an admin did on an engagement (P15): a private note, a message to both parties or a decision (a cancellation is one).</summary>
+    public static class AdminEntryKinds
+    {
+        public const string Note = "Note";
+        public const string Message = "Message";
+        public const string Decision = "Decision";
+    }
+
+    /// <summary>How a dispute was settled. Only a cancellation changes the engagement; the others record what the parties agreed.</summary>
+    public static class DecisionKinds
+    {
+        public const string AgreedWording = "AgreedWording";
+        public const string Waiver = "Waiver";
+        public const string ScopeChange = "ScopeChange";
+        public const string Cancellation = "Cancellation";
+
+        public static readonly string[] All = { AgreedWording, Waiver, ScopeChange, Cancellation };
+    }
+
+    /// <summary>
+    /// One admin action on an engagement: who, when and what. Read only by admins, so it also holds the private notes.
+    /// Rows are never edited or deleted by the app.
+    /// </summary>
+    public class EngagementAdminEntry
+    {
+        public int Id { get; set; }
+
+        public int EngagementId { get; set; }
+
+        public int AdminId { get; set; }
+
+        [MaxLength(20)]
+        public string Kind { get; set; } = AdminEntryKinds.Note;
+
+        [MaxLength(20)]
+        public string? DecisionKind { get; set; }
+
+        /// <summary>The requirement a decision is about, when it is about one.</summary>
+        public int? CriterionId { get; set; }
+
+        [MaxLength(2000)]
+        public string Text { get; set; } = "";
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    }
+
     /// <summary>A proposed change to an engagement's agreed scope; it applies only when the other party accepts it.</summary>
     public class EngagementChangeRequest
     {
