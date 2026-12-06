@@ -145,6 +145,16 @@ class AuthHttp {
   void clearSession() {
     _accessToken = null;
     _expiresAt = null;
+    onSessionCleared?.call();
+  }
+
+  /// Called after the session is cleared (sign-out or an ended session), so the live connection closes too.
+  void Function()? onSessionCleared;
+
+  /// The access token for the live connection, refreshed first when it is about to expire.
+  Future<String?> freshAccessToken() async {
+    if (_accessToken != null && _expiresSoon()) await refresh();
+    return _accessToken;
   }
 
   // ------------------------------------------------------------------

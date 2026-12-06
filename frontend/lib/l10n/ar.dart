@@ -867,4 +867,5 @@ const Map<String, String> arabic = {
   '{a}–{b} points': '{a}–{b} نقطة',
   'Only completed and cancelled engagements count. A review counts once both sides have reviewed, or 14 days after completion. Points never go below zero.': 'تُحتسب الأعمال المكتملة والملغاة فقط. يُحتسب التقييم بعد أن يقيّم الطرفان، أو بعد 14 يومًا من الإنجاز. لا تنزل النقاط عن الصفر.',
   'No reviews': 'لا تقييمات',
+  'The connection dropped. Check the thread before you send it again.': 'انقطع الاتصال. راجع المحادثة قبل أن ترسلها مرة أخرى.',
 };
