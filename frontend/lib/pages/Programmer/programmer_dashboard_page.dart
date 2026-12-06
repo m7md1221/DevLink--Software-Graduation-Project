@@ -18,6 +18,7 @@ import '../../widgets/dl/dl_widgets.dart';
 import '../../widgets/dl/engagement_widgets.dart';
 import '../../widgets/dl/review_widgets.dart';
 import '../../widgets/dl/specialties_editor.dart';
+import '../../widgets/dl/points_widgets.dart';
 import '../../widgets/dl/portfolio_widgets.dart';
 import '../../widgets/dl/track_record_widgets.dart';
 
@@ -364,6 +365,11 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
                             ],
                           ],
                         ),
+                      ),
+                      const SizedBox(height: DevLinkTokens.spaceXl),
+                      DLPointsCard(
+                        points: (_profile?['points'] as Map?)?.cast<String, dynamic>(),
+                        onHowItWorks: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HowPointsWorkPage())),
                       ),
                       const SizedBox(height: DevLinkTokens.spaceXl),
                       DLSpecialtiesEditor(
