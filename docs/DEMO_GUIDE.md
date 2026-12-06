@@ -173,7 +173,9 @@ Times are cumulative. **Bold** words are the exact buttons and labels to click.
 
 ### 9:20 For the DevLink team (40 s), Admin window
 
-1. On the dashboard, show **Verifications** and **Statistics**.
+1. On the dashboard, show **Verifications** and **Statistics**. On Statistics, scroll to **Agreed amounts**:
+   active and completed value, averages, value by start month and by domain. Say: "DevLink does not
+   handle money; these are the amounts the parties agreed and pay each other directly."
 2. Open **Engagements that need help**, then **Price list page for a car wash**. Both revision
    rounds are used.
 3. Click **Prepare a brief**. The AI lists each side's view, the real gap and fair options. It

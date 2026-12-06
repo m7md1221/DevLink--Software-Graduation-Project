@@ -2,6 +2,10 @@
 
 A freelance platform connecting **Customers** with **Programmers**.
 
+**Payments:** DevLink does not process payments. Customer and programmer agree the amount in the
+engagement and pay each other directly. The amounts DevLink shows (admin statistics, each member's own
+totals on their profile) are reporting on what the parties agreed, not money held or moved by DevLink.
+
 ## Project Structure
 
 - `backend/` — ASP.NET Core Web API (C#)
