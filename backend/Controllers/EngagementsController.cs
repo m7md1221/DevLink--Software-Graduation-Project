@@ -43,6 +43,11 @@ namespace Controllers
         [Authorize(Policy = AuthPolicies.MemberOnly)]
         public async Task<IActionResult> Mine() => Ok(new { engagements = await _engagements.Mine(CallerId) });
 
+        // The caller's own agreed amounts, shown on their profile (P16).
+        [HttpGet("totals")]
+        [Authorize(Policy = AuthPolicies.NonAdmin)]
+        public async Task<IActionResult> Totals([FromServices] FinanceService finance) => Ok(await finance.Mine(CallerId));
+
         // The two parties, and admins for reading.
         [HttpGet("{id}")]
         [Authorize(Policy = AuthPolicies.MemberOnly)]
