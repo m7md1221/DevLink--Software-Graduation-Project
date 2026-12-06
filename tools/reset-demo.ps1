@@ -101,6 +101,9 @@ SET NOCOUNT ON;
 SELECT 'Customers', COUNT(*) FROM [$Database].dbo.Users WHERE UserType = 'Customer'
 UNION ALL SELECT 'Programmers', COUNT(*) FROM [$Database].dbo.Users WHERE UserType = 'Programmer'
 UNION ALL SELECT 'Projects (posts)', COUNT(*) FROM [$Database].dbo.Posts WHERE IsDeleted = 0
+UNION ALL SELECT 'Web projects', COUNT(*) FROM [$Database].dbo.Posts WHERE IsDeleted = 0 AND Domain = 'Web'
+UNION ALL SELECT 'Mobile projects', COUNT(*) FROM [$Database].dbo.Posts WHERE IsDeleted = 0 AND Domain = 'Mobile'
+UNION ALL SELECT 'Embedded projects', COUNT(*) FROM [$Database].dbo.Posts WHERE IsDeleted = 0 AND Domain = 'Embedded'
 UNION ALL SELECT 'Applications', COUNT(*) FROM [$Database].dbo.PostApplications
 UNION ALL SELECT 'Engagements active', COUNT(*) FROM [$Database].dbo.Engagements WHERE Status = 'Active'
 UNION ALL SELECT 'Engagements delivered', COUNT(*) FROM [$Database].dbo.Engagements WHERE Status = 'Delivered'
