@@ -263,3 +263,17 @@ Four standout features shipped: track record, project templates, scope change re
 - Tests: backend 807/807 (new `PointsTests` unit tests per rule and level, `PointsRouteTests` T_PT_01–06). Flutter 159 (new `points_test.dart`; compare goldens updated for the new column). Analyzer 21. Web build OK.
 - Browser check: dev data gives Yousef 53 (New) and Hala 45 (75 for her completed project, −30 for the engagement she asked to cancel), matching the rules by hand. Fixed: the rules page now keeps its 720 px width. Not captured: the sort click on the Level header and the public profile card (the widget is the one on the dashboard, and both are covered by tests).
 - Screenshots: 5 JPEGs in `design/after/p13-points/`.
+
+## Proposal P14: live messages with SignalR (2026-12-06)
+
+- Built:
+  - Hub `/hubs/devlink` (ASP.NET Core SignalR, WebSockets only, members only) with `SendMessage` and `MarkRead`, both through `MessageService`. A hub filter checks the session again before every call and applies the same `RateLimits` settings.
+  - An EF Core save interceptor pushes new messages (to both parties), unread hints and notification hints to user ids, whatever service wrote the rows.
+  - Token only via `access_token` on the hub path; removed from the request after authentication; URL-logging categories held at Warning; hub requests from a browser origin outside the CORS list refused.
+  - Flutter: `Realtime` service (`signalr_netcore`, approved). The message thread, unread badge, notification bell and Active work update live; polling continues as the fallback (normal rate while disconnected, slow while connected) and catches up after a reconnect.
+- Database: no change.
+- Tests: backend 817/817 (new `RealtimeHubTests` T_RT_01–10 over a raw WebSocket: connect rules, origin check, query token only on the hub path, delivery to both parties and nobody else, participant check, length and plain-text rules, unknown methods, live unread and notification pushes, suspension cuts the connection, no token in logs, rate limit). Flutter 163 (new `realtime_test.dart`). Analyzer 21. Web build OK.
+- Browser check with two windows (customer and Yousef in engagement 5): the message went over the hub, with no HTTP POST, and appeared in the other window 159 ms and 288 ms after sending. While connected, the fallback poll is 60 s. Both windows had one WebSocket to `/hubs/devlink`. The API log has no `access_token` and no token.
+- Mistake caught: I read the pushed message's local time (04:03) as a time-zone bug and changed how times are sent. A second look showed the database-loaded messages use the same local time, so I reverted the change before committing.
+- Left in the dev data: two test messages in engagement 5. `reset-demo` removes them before the final video.
+- Screenshots: 2 JPEGs in `design/after/p14-realtime/`.
