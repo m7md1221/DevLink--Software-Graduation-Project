@@ -87,6 +87,8 @@ Check each item about 30 minutes before you start.
 - [ ] **Light theme:** the moon icon is visible in the top bar. If you see a sun, click it.
 - [ ] **Language:** the app is in English, so the button in the top bar reads "العربية".
 - [ ] **Three windows** are signed in (see Accounts) and closed on the home page.
+- [ ] **Android (optional):** the phone or emulator has the APK from `docs/MOBILE_SETUP.md`, built
+      with the right `API_BASE_URL`, and is signed in as Programmer Yousef, on the home tab.
 - [ ] **Fallback video:** `devlink-demo.mp4` and `devlink-highlights.mp4` are copied to the desktop
       and open in the video player.
 
@@ -123,7 +125,8 @@ Times are cumulative. **Bold** words are the exact buttons and labels to click.
 
 ### 3:30 Applying (1 min 30 s), Programmer Hala window
 
-1. On the home feed, click the barber shop project, then **Apply with your plan**.
+1. On the home feed, click the **Web** chip: the feed shows only Web projects, and every card has its
+   domain badge. Click the barber shop project, then **Apply with your plan**.
 2. Answer each requirement: **Will meet** for most. Choose **Needs clarification** on one and type
    a question.
 3. Click **Next**. Fill in **Your amount** (360), **Duration** (14) and **Your approach** (at least
@@ -185,6 +188,16 @@ Times are cumulative. **Bold** words are the exact buttons and labels to click.
    included." Click **Record decision**. It appears under **Admin record** with who and when, and in
    the timeline, and both parties get a notification. Say: "Notes stay private; messages and
    decisions reach both parties; every action is recorded."
+
+### Optional: the Android app (30 s), phone or emulator
+
+Only if time allows; it fits after the Arabic step.
+
+1. Show the home tab on the phone, signed in as Yousef: the same projects and layout as on the web.
+2. Open **Profile**, scroll to **Documents** and tap **View** on the CV. Android's **Save** dialog
+   opens with the file name.
+3. Say: "The same Flutter code builds the Android app. The phone keeps its session in Android's
+   encrypted storage, and private files still need a single-use link and the same session."
 
 ### 10:00 Close
 

@@ -1,6 +1,6 @@
 # DevLink: final report
 
-**Status on 2026-12-05:** branch `feature/clear-scope`, after the autopilot phases P1–P10. Nothing here is merged into `main`.
+**Status on 2026-12-08:** everything below is merged into `main`, the last part being the Android app (PR #9, `1e0893b`). It covers the autopilot phases P1–P11 and the proposal phases P12–P17. How each promise in the project proposal is met: [PROPOSAL_COVERAGE.md](PROPOSAL_COVERAGE.md).
 **For:** the project owner, the partner and the examiners. Product decisions are in `decision-log.md`, open problems in `known-issues.md`, open questions in `NEEDS_YOU.md`.
 
 ## 1. What DevLink is
@@ -15,9 +15,10 @@ The central idea is **clear scope**: everyone can see what "done" means before w
 |---|---|---|
 | API | ASP.NET Core 9, C# | `backend/`: controllers (Auth, Posts, Projects, Engagements, Profiles, Files, Notifications, Support, Admin) with the rules in services (`EngagementService`, `ScopeChangeService`, `PortfolioService`, `TrackRecordService`, `ReviewService`, `MessageService`, …) |
 | Data | SQL Server 2022 in Docker, EF Core | Migrations are idempotent (`AddEngagements` table/index/FK helpers), so a partly applied migration can be run again. Each new migration was tested on a throwaway database (up, down, up, run again) before it touched the dev database. |
-| Client | Flutter (web build; the same code targets Android) | `frontend/`: pages per role, shared `DL*` widgets and design tokens (`DESIGN_SYSTEM.md`), light and dark themes, English and Arabic with right-to-left layout |
+| Client | Flutter: a web build and an Android APK from the same code ([MOBILE_SETUP.md](MOBILE_SETUP.md)) | `frontend/`: pages per role, shared `DL*` widgets and design tokens (`DESIGN_SYSTEM.md`), light and dark themes, English and Arabic with right-to-left layout |
 | Files | Local storage behind the API | CVs and certificates are served only through single-use links; images through signed URLs |
 | Mail | Background queue | Verification and reset codes; a full queue reports failure instead of pretending to send |
+| Live updates | ASP.NET Core SignalR, one hub at `/hubs/devlink` | Messages, unread badges and notifications are pushed to the right users; the app falls back to polling when the connection drops |
 
 The web build is served offline (`flutter build web --no-web-resources-cdn`, bundled fonts), so the demo does not depend on outside CDNs.
 
@@ -26,7 +27,7 @@ The web build is served offline (`flutter build web --no-web-resources-cdn`, bun
 - **Deny by default.** Every route needs a policy (`AdminOnly`, `MemberOnly`, `CustomerOnly`, `ProgrammerOnly`, `NonAdmin`); a test fails if a new route has none. The development fallback that once let requests without a token through was removed in P5.
 - **Identity comes from the token only.** The caller's id is read from the access token, never from the request. Client-sent ids are ignored (KI-77 tracks the leftover parameters).
 - **Ownership on every object.** Engagements, messages, scope changes, reviews and portfolio entries are reachable only by their two parties; admins get read-only access where the design says so and 403 elsewhere.
-- **Sessions.** 15-minute JWT access tokens plus a rotating refresh session in an HTTP-only cookie with a CSRF check. Reusing an old refresh token revokes the whole session family and alerts the user. Sign-out revokes the session on the server.
+- **Sessions.** 15-minute JWT access tokens plus a rotating refresh session in an HTTP-only cookie with a CSRF check. Reusing an old refresh token revokes the whole session family and alerts the user. Sign-out revokes the session on the server. The Android app gets its refresh token in the response body instead of a cookie and keeps it in Android's encrypted storage, with the same rotation and reuse detection (threat model in `decision-log.md`, P17). The live-update hub accepts the access token in its query only on the hub path and removes it from the request and the logs.
 - **Passwords.** PBKDF2 hashes, a password policy, lockout after repeated failures (also for unknown emails, so attackers can't tell which accounts exist), one-time codes for verification and reset, change-password with session revocation. Admins are created from the command line only.
 - **Rate limits** on every write route (for example scope changes 20 per 15 minutes, reviews 10 per 15 minutes, messages 20 per minute).
 - **Privacy.** No emails are shown to non-admins; a programmer's email reaches a customer only with explicit consent. Hidden reviews never leave the server until both are in or the window closes. Portfolio entries never carry the customer's identity, the amount or the messages.
@@ -37,11 +38,11 @@ The web build is served offline (`flutter build web --no-web-resources-cdn`, bun
 
 **Customers:** sign up and verify by email (or Google), post a project in a four-step wizard with a readiness check that flags vague requirements, start from a template, compare applicants side by side (price, duration, answers per requirement, rating, track record), accept one, follow the engagement, review each delivery requirement by requirement (accept or ask for a revision, two revisions at most), agree to scope changes, message the programmer, leave a review.
 
-**Programmers:** profile with CV and certificate for admin verification, find projects, apply with a plan that answers every requirement, deliver with evidence per requirement, propose scope changes, message the customer, review the customer, show completed work in a verified portfolio.
+**Programmers:** profile with CV and certificate for admin verification, find projects, apply with a plan that answers every requirement, deliver with evidence per requirement, propose scope changes, message the customer, review the customer, show completed work in a verified portfolio, choose specialties by domain, earn points and a level from completed work, and see their own agreed totals.
 
-**Admins:** dashboard, user management (suspend with a reason), post moderation, programmer verification with private document links, support centre, statistics.
+**Admins:** dashboard, user management (suspend with a reason), post moderation, programmer verification with private document links, support centre, statistics with the financial overview, and dispute tools for engagements that need help.
 
-**Everyone:** notifications, search, saved posts, support requests, light and dark themes, English and Arabic.
+**Everyone:** notifications and messages that arrive live, search by text or domain, saved posts, support requests, light and dark themes, English and Arabic, on the web or the Android app.
 
 ## 5. Standout features (P7–P8)
 
@@ -76,31 +77,47 @@ The AI provider sits behind `IAiClient` (Gemini over REST). With no key, no netw
 
 Only project text, criteria and evidence text are sent, with emails, phone numbers, links with tokens and token-like strings removed first. Each user can make 10 AI calls per hour, and every call is logged without its content.
 
-## 6. Test results (P10, 2026-12-05)
+## 5c. Proposal phases (P12–P17)
+
+The project proposal promised six things that were still missing on 2026-12-05. Each was built as its own phase and merged into `main` with tests:
+
+| Phase | What it adds |
+|---|---|
+| P12 Project domains | Each project is Web, Mobile, Embedded or Other; programmers pick specialties. Domain filters on the feed and in search, a badge on every card; templates and the Scope Coach suggest a domain. |
+| P13 Points and levels | Points from completed engagements only: accepted requirements, first-round acceptance, on-time delivery and good reviews, minus a penalty when the programmer asks to cancel. Levels New, Rising, Trusted and Expert, shown on profiles, applications and the compare view, with a "How points work" page. Computed on the server when read, so nobody can set them. |
+| P14 Live messages | SignalR pushes messages, unread badges and notifications; only the engagement's two parties receive its messages, with the same length and rate limits as the REST routes. |
+| P15 Dispute tools | On "Engagements that need help", admins keep private notes, message both parties, and record a decision (agreed wording, waiver, scope change or cancellation) that appears in the timeline. Every admin action is recorded with who and when. |
+| P16 Financial overview | Agreed amounts only (DevLink handles no money): active and completed value, averages, by domain and by month on the statistics page; each member sees their own totals on their profile. |
+| P17 Android app | The same Flutter code as an APK: mobile session mode, the system file picker and "Save" dialog for private documents, API address set at build time. |
+
+## 6. Test results (2026-12-07, after P17)
 
 | Check | Result |
 |---|---|
-| Backend tests (xUnit, real SQL Server, one throwaway database per class) | **711 passed, 0 failed** (5 m 53 s) |
-| Flutter tests (widgets, services, goldens in both themes at 360 and 1280) | **121 passed, 0 failed** |
+| Backend tests (xUnit, real SQL Server, one throwaway database per class) | **837 passed, 0 failed** (6 m 28 s) |
+| Flutter tests (widgets, services, goldens in both themes at 360 and 1280) | **182 passed, 0 failed** |
 | Flutter analyzer | 21 infos/warnings, 0 errors (24 when the autopilot started) |
-| Web build | OK (P8 build; no client code changed since) |
+| Web build | OK after P17 |
+| Android | release APK built; main screens, file upload, private document download and sign-out checked on an emulator at 1080×2400 |
 | Secret scan and attribution scan | clean on every pushed commit |
-| Video tours (read-only) | signed out, customer and programmer re-recorded on the demo data; admin from 2026-12-03 |
 
 Details per test file are in `TEST_REPORT.md`; manual checks per role are in `ROLE_CHECKLIST.md`.
 
 ## 7. Known limitations
 
 - **Arabic is not complete** (KI-78): about 45 interpolated strings, the API's messages, Material's built-in labels and a few sidebar labels stay English. All Arabic text was machine-written and needs a native speaker's review.
-- **Messages poll** every 5 s in an open thread and every 30 s for the badge; there is no push (KI-76).
-- **No payments or escrow.** Amounts are agreed and recorded, not paid through DevLink.
-- **Admin browser checks are paused** after one failed sign-in (NEEDS_YOU #3), and the guarded browser sign-ins sometimes stop at the field check (KI-79). Admin screens are covered by API tests, and the admin video is from 2026-12-03.
+- **No payments or escrow.** Amounts are agreed and recorded, not paid through DevLink; the financial overview reports them only.
+- **Google sign-in** is hidden on the web and on Android: neither has an OAuth client configured (NEEDS_YOU #11). Email sign-in works everywhere.
+- **The Android build is a demo build:** signed with the debug key, still on the template package name, and allowed to use plain `http://` for the local API. A store release needs its own key, package name and an HTTPS API (`MOBILE_SETUP.md`).
+- Messages cannot be edited or deleted and have no attachments (KI-76).
 - The weather and location services are unused but kept, since removing their packages would change the lockfile (KI-75).
 - The demo data is synthetic and built on the dev accounts (`tools/seed-demo.sql`).
 
 ## 8. Ten-minute demo script
 
-Before you start, the API runs on port 5133, the web build on port 5200, and the database holds the P9 demo data. Sign in with the dev accounts, which are kept outside the repository.
+This is the original script. The current step-by-step version, including the proposal features (domains, points, live messages, dispute tools, agreed amounts, the Android app), is in [DEMO_GUIDE.md](DEMO_GUIDE.md).
+
+Before you start, the API runs on port 5133, the web build on port 5200, and the database holds the demo data (`toolseset-demo.ps1`). Sign in with the dev accounts, which are kept outside the repository.
 
 | Time | Who | What to show | What to say |
 |---|---|---|---|
