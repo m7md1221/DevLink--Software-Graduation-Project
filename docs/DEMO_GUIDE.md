@@ -235,5 +235,8 @@ Use one Customer window and one Admin window, both signed in.
 The videos are made with the story recorder after a reset, with the AI key on. They are kept in
 `.local/videos/`, which is not committed, so copy them to the demo laptop.
 
-**Not recorded yet.** The final video will be recorded after P17 (the Android app), so it shows the
-finished product. Until then there is no fallback video: rehearse the live demo instead.
+**Recorded 2026-12-08** on the finished product: `devlink-demo.mp4` (7 min, narrated, with captions
+and chapter cards) and `devlink-highlights.mp4` (90 s). The story also shows the project domain,
+levels and points, live messages, the agreed amounts and the admin's Resolve section. The Android
+app has its own short phone clip, `.local/captures/p17/p17-phone-flow.mp4`. No email appears in
+either video.
