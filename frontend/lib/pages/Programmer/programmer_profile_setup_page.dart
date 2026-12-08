@@ -6,7 +6,7 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:file_selector/file_selector.dart';
+import '../../services/file_pick.dart';
 import 'package:intl_phone_field_v2/intl_phone_field.dart';
 import '../../services/api_service.dart';
 import '../../services/session_manager.dart';
@@ -154,35 +154,20 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
     setState(() => _isPickingCv = true);
 
     try {
-      final XTypeGroup pdfGroup = XTypeGroup(
-        label: tr('PDF'),
-        extensions: const ['pdf'],
-      );
-      final XFile? file = await openFile(acceptedTypeGroups: [pdfGroup]);
+      final file = await pickDocument(label: tr('PDF'), extensions: const ['pdf']);
 
       if (file == null) {
         if (mounted) setState(() => _isPickingCv = false);
         return;
       }
 
-      if (kIsWeb) {
-        final bytes = await file.readAsBytes();
-        if (!mounted) return;
-        setState(() {
-          _cvBytes = bytes;
-          _cvFile = null;
-          _cvName = file.name;
-          _isPickingCv = false;
-        });
-      } else {
-        if (!mounted) return;
-        setState(() {
-          _cvFile = File(file.path);
-          _cvBytes = null;
-          _cvName = file.name;
-          _isPickingCv = false;
-        });
-      }
+      if (!mounted) return;
+      setState(() {
+        _cvBytes = file.bytes;
+        _cvFile = null;
+        _cvName = file.name;
+        _isPickingCv = false;
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() => _isPickingCv = false);
@@ -195,35 +180,20 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
     setState(() => _isPickingCert = true);
 
     try {
-      final XTypeGroup certGroup = XTypeGroup(
-        label: tr('Certificate'),
-        extensions: const ['pdf', 'jpg', 'jpeg', 'png'],
-      );
-      final XFile? file = await openFile(acceptedTypeGroups: [certGroup]);
+      final file = await pickDocument(label: tr('Certificate'), extensions: const ['pdf', 'jpg', 'jpeg', 'png']);
 
       if (file == null) {
         if (mounted) setState(() => _isPickingCert = false);
         return;
       }
 
-      if (kIsWeb) {
-        final bytes = await file.readAsBytes();
-        if (!mounted) return;
-        setState(() {
-          _certBytes = bytes;
-          _certFile = null;
-          _certName = file.name;
-          _isPickingCert = false;
-        });
-      } else {
-        if (!mounted) return;
-        setState(() {
-          _certFile = File(file.path);
-          _certBytes = null;
-          _certName = file.name;
-          _isPickingCert = false;
-        });
-      }
+      if (!mounted) return;
+      setState(() {
+        _certBytes = file.bytes;
+        _certFile = null;
+        _certName = file.name;
+        _isPickingCert = false;
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() => _isPickingCert = false);

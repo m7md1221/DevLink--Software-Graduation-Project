@@ -942,4 +942,5 @@ const Map<String, String> arabic = {
   'Support Messages': 'رسائل الدعم',
   'Unread Messages': 'رسائل غير مقروءة',
   '1 engagement has no agreed amount and is counted without one.': 'تعاقد واحد بلا مبلغ متفق عليه، ويُحسب بدون مبلغ.',
+  '{item} saved': 'تم حفظ {item}',
 };

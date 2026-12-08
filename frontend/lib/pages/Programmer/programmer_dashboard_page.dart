@@ -1,11 +1,11 @@
+import '../../services/private_document.dart';
 import '../../l10n/language.dart';
 import 'package:devlink/main.dart' show themeManager;
 import '../../widgets/theme_toggle.dart';
 import 'dart:io';
 import 'dart:typed_data';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:file_selector/file_selector.dart';
+import '../../services/file_pick.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../services/media_url.dart';
 import '../../widgets/sign_out_dialog.dart';
@@ -81,7 +81,10 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
       _showSnack(link.message, isError: true);
       return;
     }
-    await _openUrl(link.data!['url'] as String, label);
+    final outcome = await openPrivateDocument(link.data!['url'] as String, fallbackName: kind == 'cv' ? 'cv.pdf' : 'certificate');
+    if (!mounted) return;
+    if (outcome == DocumentOutcome.failed) _showSnack(trf('Could not open {item}', {'item': tr(label)}), isError: true);
+    if (outcome == DocumentOutcome.saved) _showSnack(trf('{item} saved', {'item': tr(label)}));
   }
 
   Future<void> _openUrl(String url, String label) async {
@@ -109,30 +112,18 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
     if (_isPickingCv || _isUploadingCv) return;
     setState(() => _isPickingCv = true);
     try {
-      final XTypeGroup pdfGroup = XTypeGroup(label: tr('PDF'), extensions: const ['pdf']);
-      final XFile? file = await openFile(acceptedTypeGroups: [pdfGroup]);
+      final file = await pickDocument(label: tr('PDF'), extensions: const ['pdf']);
       if (file == null) {
         if (mounted) setState(() => _isPickingCv = false);
         return;
       }
-      if (kIsWeb) {
-        final bytes = await file.readAsBytes();
-        if (!mounted) return;
-        setState(() {
-          _cvBytes = bytes;
-          _cvFile = null;
-          _cvName = file.name;
-          _isPickingCv = false;
-        });
-      } else {
-        if (!mounted) return;
-        setState(() {
-          _cvFile = File(file.path);
-          _cvBytes = null;
-          _cvName = file.name;
-          _isPickingCv = false;
-        });
-      }
+      if (!mounted) return;
+      setState(() {
+        _cvBytes = file.bytes;
+        _cvFile = null;
+        _cvName = file.name;
+        _isPickingCv = false;
+      });
       await _uploadCv();
     } catch (e) {
       if (!mounted) return;
@@ -178,30 +169,18 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
     if (_isPickingCert || _isUploadingCert) return;
     setState(() => _isPickingCert = true);
     try {
-      final XTypeGroup certGroup = XTypeGroup(label: tr('Certificate'), extensions: const ['pdf', 'jpg', 'jpeg', 'png']);
-      final XFile? file = await openFile(acceptedTypeGroups: [certGroup]);
+      final file = await pickDocument(label: tr('Certificate'), extensions: const ['pdf', 'jpg', 'jpeg', 'png']);
       if (file == null) {
         if (mounted) setState(() => _isPickingCert = false);
         return;
       }
-      if (kIsWeb) {
-        final bytes = await file.readAsBytes();
-        if (!mounted) return;
-        setState(() {
-          _certBytes = bytes;
-          _certFile = null;
-          _certName = file.name;
-          _isPickingCert = false;
-        });
-      } else {
-        if (!mounted) return;
-        setState(() {
-          _certFile = File(file.path);
-          _certBytes = null;
-          _certName = file.name;
-          _isPickingCert = false;
-        });
-      }
+      if (!mounted) return;
+      setState(() {
+        _certBytes = file.bytes;
+        _certFile = null;
+        _certName = file.name;
+        _isPickingCert = false;
+      });
       await _uploadCertificate();
     } catch (e) {
       if (!mounted) return;
