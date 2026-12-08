@@ -250,7 +250,8 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
           children: [
             Text(title, style: theme.textTheme.titleMedium),
             const SizedBox(height: DevLinkTokens.spaceSm),
-            Text(body ?? '', style: theme.textTheme.bodyLarge),
+            // People write in either language; the text keeps its own direction so punctuation stays at its end.
+            Text(body ?? '', textDirection: contentDirection(body ?? ''), style: theme.textTheme.bodyLarge),
           ],
         ),
       );

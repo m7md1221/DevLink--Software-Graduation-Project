@@ -301,14 +301,17 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
               ),
               child: Row(
                 children: [
-                  InkWell(
-                    onTap: widget.onOpenProfile,
-                    child: _Avatar(
-                      userId: widget.post.userId,
-                      url: widget.post.authorImage,
-                      hasImage: widget.post.authorImage != null,
-                      authorType: widget.post.authorType,
-                      size: isMobile ? 40 : 46,
+                  // The name beside it opens the same profile; one announced button is enough.
+                  ExcludeSemantics(
+                    child: InkWell(
+                      onTap: widget.onOpenProfile,
+                      child: _Avatar(
+                        userId: widget.post.userId,
+                        url: widget.post.authorImage,
+                        hasImage: widget.post.authorImage != null,
+                        authorType: widget.post.authorType,
+                        size: isMobile ? 40 : 46,
+                      ),
                     ),
                   ),
                   const SizedBox(width: DevLinkTokens.spaceMd),

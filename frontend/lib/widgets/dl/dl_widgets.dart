@@ -88,7 +88,7 @@ class DLCriteriaList extends StatelessWidget {
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.only(top: DevLinkTokens.spaceXs),
-                        child: Text(criteria[i], style: Theme.of(context).textTheme.bodyLarge),
+                        child: Text(criteria[i], textDirection: contentDirection(criteria[i]), style: Theme.of(context).textTheme.bodyLarge),
                       ),
                     ),
                   ],
