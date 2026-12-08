@@ -19,6 +19,10 @@ DECLARE @now datetime2 = SYSUTCDATETIME();
 
 BEGIN TRANSACTION;
 
+-- 0. A long title that read like test data gets a real one (still long, so wrapping stays covered).
+UPDATE Posts SET Title = N'Season price list and wholesale requests for an olive oil cooperative in the hills near Nablus' WHERE Title = N'A very long project title that keeps going to test wrapping on narrow screens for an olive oil cooperative';
+UPDATE Engagements SET ProjectTitle = N'Season price list and wholesale requests for an olive oil cooperative in the hills near Nablus' WHERE ProjectTitle = N'A very long project title that keeps going to test wrapping on narrow screens for an olive oil cooperative';
+
 -- 1. Requirements and descriptions that match each project ---------------------------------
 
 DECLARE @fix TABLE (Title nvarchar(120), Problem nvarchar(2000), Target nvarchar(1000));
@@ -32,7 +36,7 @@ INSERT @fix VALUES
  (N'Menu and ordering page for a juice bar',
   N'At lunch the queue is long and people leave. We want customers to order ahead and pick up without waiting.',
   N'Students and office workers near the juice bar, ordering from their phones.'),
- (N'A very long project title that keeps going to test wrapping on narrow screens for an olive oil cooperative',
+ (N'Season price list and wholesale requests for an olive oil cooperative in the hills near Nablus',
   N'Buyers ask by phone what oil we have this season and at what price. We want one page that answers that and takes wholesale requests.',
   N'Shops and families who buy olive oil by the tin, and the cooperative''s two staff.');
 
@@ -52,9 +56,9 @@ INSERT @req VALUES
  (N'Menu and ordering page for a juice bar', 1, N'Customers can see the menu with prices on a phone.'),
  (N'Menu and ordering page for a juice bar', 2, N'Customers can order ahead and choose a pickup time.'),
  (N'Menu and ordering page for a juice bar', 3, N'The counter tablet plays a sound for each new order.'),
- (N'A very long project title that keeps going to test wrapping on narrow screens for an olive oil cooperative', 1, N'Buyers can see this season''s oil, tin sizes and prices.'),
- (N'A very long project title that keeps going to test wrapping on narrow screens for an olive oil cooperative', 2, N'Wholesale buyers can send an order request with quantities.'),
- (N'A very long project title that keeps going to test wrapping on narrow screens for an olive oil cooperative', 3, N'Staff can update the stock after each pressing day from a phone.');
+ (N'Season price list and wholesale requests for an olive oil cooperative in the hills near Nablus', 1, N'Buyers can see this season''s oil, tin sizes and prices.'),
+ (N'Season price list and wholesale requests for an olive oil cooperative in the hills near Nablus', 2, N'Wholesale buyers can send an order request with quantities.'),
+ (N'Season price list and wholesale requests for an olive oil cooperative in the hills near Nablus', 3, N'Staff can update the stock after each pressing day from a phone.');
 
 UPDATE c SET Text = r.Text
 FROM AcceptanceCriteria c JOIN Posts p ON p.Id = c.PostId JOIN @req r ON r.Title = p.Title AND r.SortOrder = c.SortOrder
@@ -233,7 +237,7 @@ INSERT @domains VALUES
  (N'Stock tracker for a family pharmacy', N'Mobile'),
  (N'Website for a carpentry workshop in Jenin', N'Web'),
  (N'Menu and ordering page for a juice bar', N'Web'),
- (N'A very long project title that keeps going to test wrapping on narrow screens for an olive oil cooperative', N'Web'),
+ (N'Season price list and wholesale requests for an olive oil cooperative in the hills near Nablus', N'Web'),
  (N'Stock sheet for a family bakery', N'Other'),
  (N'تطبيق حجز مواعيد لصالون حلاقة في الخليل', N'Mobile'),
  (N'موقع تعريفي لمكتب محاماة في رام الله', N'Web'),
