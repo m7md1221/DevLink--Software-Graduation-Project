@@ -19,6 +19,9 @@ class RealtimeEvent {
   static const unread = 'unread';
   static const notification = 'notification';
 
+  /// A support request changed: a new one (admins) or an admin reply (the member who asked).
+  static const support = 'support';
+
   /// Sent after the connection comes back, so screens can fetch what they missed.
   static const reconnected = 'reconnected';
 }
@@ -70,6 +73,7 @@ class Realtime {
     });
     hub.on(RealtimeEvent.unread, (_) => _events.add(const RealtimeEvent(RealtimeEvent.unread)));
     hub.on(RealtimeEvent.notification, (_) => _events.add(const RealtimeEvent(RealtimeEvent.notification)));
+    hub.on(RealtimeEvent.support, (_) => _events.add(const RealtimeEvent(RealtimeEvent.support)));
     hub.onreconnecting(({error}) => connected.value = false);
     hub.onreconnected(({connectionId}) {
       connected.value = true;

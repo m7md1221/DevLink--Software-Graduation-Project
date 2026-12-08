@@ -153,6 +153,31 @@ namespace DevLink.Api.Tests
         }
 
         [Fact]
+        public async Task T_RT_11_support_requests_reach_admins_live_and_replies_reach_the_asker()
+        {
+            var s = await AdminRoutes.ScenarioAsync(_factory, _client);
+            await using var admin = await HubTestClient.ConnectAsync(_factory, s.Admin.Token);
+            await using var asker = await HubTestClient.ConnectAsync(_factory, s.Other.Token);
+            await using var outsider = await HubTestClient.ConnectAsync(_factory, s.Programmer.Token);
+
+            var sent = await ReviewTests.Send(_client, HttpMethod.Post, "/api/Support", s.Other,
+                new { subject = "Cannot upload my logo", message = "The upload button does nothing on my laptop." });
+            Assert.Equal(HttpStatusCode.OK, sent.StatusCode);
+            var ticketId = JsonDocument.Parse(await sent.Content.ReadAsStringAsync()).RootElement.GetProperty("ticketId").GetInt32();
+            await admin.WaitForEventAsync("support");
+
+            var reply = await ReviewTests.Send(_client, HttpMethod.Post, $"/api/Support/{ticketId}/reply", s.Admin,
+                new { reply = "Thanks, please try a PNG under 2 MB." });
+            Assert.Equal(HttpStatusCode.OK, reply.StatusCode);
+            await asker.WaitForEventAsync("support");
+
+            await Task.Delay(300);
+            Assert.Empty(outsider.Events("support"));
+            // A hint only: the push carries no text, so nothing about the request can leak.
+            Assert.All(asker.Events("support"), e => Assert.Equal(0, e.GetProperty("arguments").GetArrayLength()));
+        }
+
+        [Fact]
         public async Task T_RT_08_a_suspended_account_is_cut_off_at_its_next_call()
         {
             var x = await ReviewTests.EngagementAsync(_factory, _client, complete: false);
