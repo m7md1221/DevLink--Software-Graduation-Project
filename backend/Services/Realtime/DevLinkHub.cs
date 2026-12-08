@@ -18,12 +18,28 @@ namespace Services.Realtime
         public const string MessageEvent = "message";
         public const string UnreadEvent = "unread";
         public const string NotificationEvent = "notification";
+        // A support request changed: a new request (to admins) or an admin reply (to its sender). A hint only, no content.
+        public const string SupportEvent = "support";
 
         private readonly MessageService _messages;
+        private readonly LiveConnections _live;
 
-        public DevLinkHub(MessageService messages)
+        public DevLinkHub(MessageService messages, LiveConnections live)
         {
             _messages = messages;
+            _live = live;
+        }
+
+        public override Task OnConnectedAsync()
+        {
+            _live.Opened();
+            return base.OnConnectedAsync();
+        }
+
+        public override Task OnDisconnectedAsync(Exception? exception)
+        {
+            _live.Closed();
+            return base.OnDisconnectedAsync(exception);
         }
 
         private int CallerId => int.Parse(Context.UserIdentifier!);

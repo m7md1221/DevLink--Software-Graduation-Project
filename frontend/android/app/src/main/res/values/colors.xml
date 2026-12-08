@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- DevLink brand blue (DevLinkTokens primary, assets/brand/logo.svg). -->
+    <color name="devlink_brand">#0E5A83</color>
+</resources>

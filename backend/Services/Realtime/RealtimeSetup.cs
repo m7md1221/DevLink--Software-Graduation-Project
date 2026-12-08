@@ -25,6 +25,7 @@ namespace Services.Realtime
             services.AddSingleton<HubRateLimiter>();
             services.AddSingleton<RealtimeHubFilter>();
             services.AddSingleton<RealtimeSaveInterceptor>();
+            services.AddSingleton<LiveConnections>();
             return services;
         }
 

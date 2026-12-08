@@ -1,6 +1,6 @@
 # DevLink: final report
 
-**Status on 2026-12-08:** everything below is merged into `main`, the last part being the Android app (PR #9, `1e0893b`). It covers the autopilot phases P1–P11 and the proposal phases P12–P17. How each promise in the project proposal is met: [PROPOSAL_COVERAGE.md](PROPOSAL_COVERAGE.md).
+**Status on 2026-12-08:** everything below is merged into `main`, the last part being the Android app (PR #9, `1e0893b`). It covers the autopilot phases P1–P11 and the proposal phases P12–P17. How each phrase of the proposal abstract ([PROPOSAL_ABSTRACT.md](PROPOSAL_ABSTRACT.md)) is met, how to show it and what is still missing: [PROPOSAL_COVERAGE.md](PROPOSAL_COVERAGE.md).
 **For:** the project owner, the partner and the examiners. Product decisions are in `decision-log.md`, open problems in `known-issues.md`, open questions in `NEEDS_YOU.md`.
 
 ## 1. What DevLink is
@@ -90,15 +90,17 @@ The project proposal promised six things that were still missing on 2026-12-05. 
 | P16 Financial overview | Agreed amounts only (DevLink handles no money): active and completed value, averages, by domain and by month on the statistics page; each member sees their own totals on their profile. |
 | P17 Android app | The same Flutter code as an APK: mobile session mode, the system file picker and "Save" dialog for private documents, API address set at build time. |
 
-## 6. Test results (2026-12-07, after P17)
+The check against the abstract (2026-12-08) added two more: **System health** for admins (API, database, live connections, sessions, email queue, AI and the last 24 hours of the security log, as counts) and **live support**, so requests reach admins and replies reach the asker without a reload. The Android app became `ps.devlink.app` with the DevLink icon and splash.
+
+## 6. Test results (2026-12-08, after the final touches)
 
 | Check | Result |
 |---|---|
-| Backend tests (xUnit, real SQL Server, one throwaway database per class) | **837 passed, 0 failed** (6 m 28 s) |
-| Flutter tests (widgets, services, goldens in both themes at 360 and 1280) | **182 passed, 0 failed** |
+| Backend tests (xUnit, real SQL Server, one throwaway database per class) | **842 passed, 0 failed** (7 m 44 s) |
+| Flutter tests (widgets, services, goldens in both themes at 360 and 1280) | **186 passed, 0 failed** |
 | Flutter analyzer | 21 infos/warnings, 0 errors (24 when the autopilot started) |
-| Web build | OK after P17 |
-| Android | release APK built; main screens, file upload, private document download and sign-out checked on an emulator at 1080×2400 |
+| Web build | OK |
+| Android | release APK `ps.devlink.app` built; icon, splash and sign-in checked on 2026-12-08; main screens, file upload, private document download and sign-out checked on an emulator at 1080×2400 |
 | Secret scan and attribution scan | clean on every pushed commit |
 
 Details per test file are in `TEST_REPORT.md`; manual checks per role are in `ROLE_CHECKLIST.md`.
@@ -108,7 +110,7 @@ Details per test file are in `TEST_REPORT.md`; manual checks per role are in `RO
 - **Arabic is not complete** (KI-78): about 45 interpolated strings, the API's messages, Material's built-in labels and a few sidebar labels stay English. All Arabic text was machine-written and needs a native speaker's review.
 - **No payments or escrow.** Amounts are agreed and recorded, not paid through DevLink; the financial overview reports them only.
 - **Google sign-in** is hidden on the web and on Android: neither has an OAuth client configured (NEEDS_YOU #11). Email sign-in works everywhere.
-- **The Android build is a demo build:** signed with the debug key, still on the template package name, and allowed to use plain `http://` for the local API. A store release needs its own key, package name and an HTTPS API (`MOBILE_SETUP.md`).
+- **The Android build is a demo build:** signed with the debug key and allowed to use plain `http://` for the local API. A store release needs its own key and an HTTPS API (`MOBILE_SETUP.md`).
 - Messages cannot be edited or deleted and have no attachments (KI-76).
 - The weather and location services are unused but kept, since removing their packages would change the lockfile (KI-75).
 - The demo data is synthetic and built on the dev accounts (`tools/seed-demo.sql`).

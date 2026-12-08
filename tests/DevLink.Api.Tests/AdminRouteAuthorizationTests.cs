@@ -41,6 +41,7 @@ namespace DevLink.Api.Tests
             new("Admin.Statistics", HttpMethod.Get, s => "/api/Admin/statistics", _ => null),
             new("Admin.Engagements", HttpMethod.Get, s => "/api/Admin/engagements", _ => null),
             new("Admin.Finance", HttpMethod.Get, s => "/api/Admin/finance", _ => null),
+            new("Admin.Health", HttpMethod.Get, s => "/api/Admin/health", _ => null),
             // P15 dispute tools: no engagement here, so an admin gets 404, never 401 or 403.
             new("AdminEngagements.Case", HttpMethod.Get, s => "/api/Admin/engagements/2147483647/case", _ => null, AlwaysSucceedsForAdmin: false),
             new("AdminEngagements.AddNote", HttpMethod.Post, s => "/api/Admin/engagements/2147483647/notes", _ => new { text = "A private note." }, AlwaysSucceedsForAdmin: false),

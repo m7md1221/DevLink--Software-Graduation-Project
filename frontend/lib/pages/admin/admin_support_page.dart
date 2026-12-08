@@ -1,6 +1,9 @@
 import '../../l10n/language.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../../models/support_message_model.dart';
+import '../../services/realtime_service.dart';
 import '../../services/support_service.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
@@ -18,15 +21,27 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
   List<SupportMessageModel> _filtered = [];
   bool _isLoading = true;
   String _filter = 'All';
+  StreamSubscription<RealtimeEvent>? _live;
 
   @override
   void initState() {
     super.initState();
     _load();
+    // New requests arrive live; after a reconnect, fetch what was missed.
+    _live = Realtime.instance.events
+        .where((e) => e.type == RealtimeEvent.support || e.type == RealtimeEvent.reconnected)
+        .listen((_) => _load(quiet: true));
+    Realtime.instance.ensureStarted();
   }
 
-  Future<void> _load() async {
-    setState(() => _isLoading = true);
+  @override
+  void dispose() {
+    _live?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _load({bool quiet = false}) async {
+    if (!quiet) setState(() => _isLoading = true);
     final list = await SupportService.getAllMessages();
     if (!mounted) return;
     setState(() {

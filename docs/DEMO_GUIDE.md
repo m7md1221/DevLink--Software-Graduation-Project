@@ -178,7 +178,9 @@ Times are cumulative. **Bold** words are the exact buttons and labels to click.
 
 1. On the dashboard, show **Verifications** and **Statistics**. On Statistics, scroll to **Agreed amounts**:
    active and completed value, averages, value by start month and by domain. Say: "DevLink does not
-   handle money; these are the amounts the parties agreed and pay each other directly."
+   handle money; these are the amounts the parties agreed and pay each other directly." Below it,
+   **System health** shows the API, the database, live connections, sessions and the last 24 hours of
+   the security log, as counts only. Click **Check again**.
 2. Open **Engagements that need help**, then **Price list page for a car wash**. Both revision
    rounds are used.
 3. Click **Prepare a brief**. The AI lists each side's view, the real gap and fair options. It
@@ -188,6 +190,9 @@ Times are cumulative. **Bold** words are the exact buttons and labels to click.
    included." Click **Record decision**. It appears under **Admin record** with who and when, and in
    the timeline, and both parties get a notification. Say: "Notes stay private; messages and
    decisions reach both parties; every action is recorded."
+5. Optional (20 s), with a member window side by side: open **Support center** in the admin window, then
+   send a request from the member's **Contact support**. It appears in the admin list at once. Reply,
+   and the reply shows under the member's **My messages** without a refresh.
 
 ### Optional: the Android app (30 s), phone or emulator
 

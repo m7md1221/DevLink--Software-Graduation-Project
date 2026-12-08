@@ -10,7 +10,8 @@ namespace Services.Realtime
     /// <summary>
     /// Pushes live updates after a save succeeds, whichever service wrote the rows: a new notification tells its user to
     /// reload the bell; a new message goes to the engagement's two parties and tells the other one to reload unread counts;
-    /// a read marker tells the reader's other tabs to do the same. Pushes go to user ids only, never to open groups, so a
+    /// a read marker tells the reader's other tabs to do the same; a new support request tells the admins, and an admin's
+    /// reply tells the member who asked. Pushes go to user ids only, never to open groups, so a
     /// connection receives events for its own engagements and notifications. A failed push is logged and never fails the save:
     /// clients still poll as a fallback.
     /// </summary>
@@ -21,7 +22,9 @@ namespace Services.Realtime
             public readonly HashSet<int> NotifiedUsers = new();
             public readonly List<EngagementMessage> Messages = new();
             public readonly HashSet<int> Readers = new();
-            public bool Any => NotifiedUsers.Count > 0 || Messages.Count > 0 || Readers.Count > 0;
+            public readonly HashSet<int> SupportReplies = new();
+            public bool NewSupportRequest;
+            public bool Any => NotifiedUsers.Count > 0 || Messages.Count > 0 || Readers.Count > 0 || SupportReplies.Count > 0 || NewSupportRequest;
         }
 
         private readonly ConditionalWeakTable<DbContext, Pending> _pending = new();
@@ -86,6 +89,13 @@ namespace Services.Realtime
                     case EngagementMessageRead r when entry.State is EntityState.Added or EntityState.Modified:
                         pending.Readers.Add(r.UserId);
                         break;
+                    case SupportMessage s when entry.State == EntityState.Added:
+                        pending.NewSupportRequest = true;
+                        break;
+                    case SupportMessage s when entry.State == EntityState.Modified && s.UserId is int asker &&
+                                               entry.Property(nameof(SupportMessage.AdminReply)).IsModified:
+                        pending.SupportReplies.Add(asker);
+                        break;
                 }
             }
 
@@ -133,6 +143,16 @@ namespace Services.Realtime
 
                 foreach (var userId in pending.Readers)
                     await _hub.Clients.User(userId.ToString()).SendAsync(DevLinkHub.UnreadEvent, cancellationToken);
+
+                foreach (var userId in pending.SupportReplies)
+                    await _hub.Clients.User(userId.ToString()).SendAsync(DevLinkHub.SupportEvent, cancellationToken);
+
+                if (pending.NewSupportRequest && context is AppDbContext adminDb)
+                {
+                    var admins = await adminDb.Users.AsNoTracking().Where(u => u.UserType == "Admin").Select(u => u.Id).ToListAsync(cancellationToken);
+                    foreach (var adminId in admins)
+                        await _hub.Clients.User(adminId.ToString()).SendAsync(DevLinkHub.SupportEvent, cancellationToken);
+                }
             }
             catch (Exception ex)
             {

@@ -328,3 +328,10 @@ Four standout features shipped: track record, project templates, scope change re
 - Output: `.local/videos/devlink-demo.mp4` (7 min) and `devlink-highlights.mp4` (89 s); the 2026-12-05 versions are kept in `.local/videos/old-2026-12-05/`. Contact sheets checked: no email visible. The email guard flagged Flutter's hidden editing field during sign-up; the recorded frames at those moments show an empty field.
 - Sign-ins: the story's guarded sign-ins (failed-login count checked before each, stop on the first failure). No failed logins.
 - Demo reset afterwards (backup verified).
+
+## Final touches: proposal check, system health, live support, APK branding (2026-12-08)
+
+- Proposal: the abstract is saved as `PROPOSAL_ABSTRACT.md` and `PROPOSAL_COVERAGE.md` is rewritten phrase by phrase (where it is built, how to show it, the gap). NEEDS_YOU #12 resolved.
+- Small gaps fixed: "comprehensive system monitoring" (admin-only `GET api/Admin/health` and the **System health** card on Statistics; T_SH_01–02, admin route list) and "real-time messaging across all stakeholders" (support requests and replies pushed live; T_RT_11; `system_health_test.dart`). Bigger gaps listed in the coverage: payments and escrow, live updates for the other admin lists, a load test, monitoring history and alerts, dated milestones.
+- APK: package `ps.devlink.app`, label "DevLink", adaptive and legacy launcher icons and the splash made by hand from `assets/brand` (no icon package). `aapt` shows the package, label and adaptive icon; signed with the debug key. On the emulator: the old `com.example` app uninstalled, the new one installed, the launcher icon and the splash checked (`design/after/p17-android/6-brand-launch.jpg`), and the customer signed in on the first attempt (failed-login count 0 before and after).
+- Demo guide: System health in the admin segment and an optional live-support step.

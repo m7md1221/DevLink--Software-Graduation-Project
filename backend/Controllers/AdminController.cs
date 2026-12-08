@@ -153,6 +153,10 @@ namespace Controllers
         [HttpGet("finance")]
         public async Task<IActionResult> Finance([FromServices] FinanceService finance) => Ok(await finance.Overview());
 
+        // System health: API and database up, live connections, sessions, email queue, and 24 hours of security counts.
+        [HttpGet("health")]
+        public async Task<IActionResult> Health([FromServices] SystemHealthService health) => Ok(await health.Check());
+
         // ============================================================
         // ✅ NEW: STATISTICS ENDPOINT
         // ============================================================

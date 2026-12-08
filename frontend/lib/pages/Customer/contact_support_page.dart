@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
+import '../../services/realtime_service.dart';
 import '../../services/support_service.dart';
 import '../../services/session_manager.dart';
 import 'customer_support_messages_page.dart';
@@ -25,6 +28,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
   final String _userName = 'User';
   String _userEmail = '';
   int _unreadRepliesCount = 0;
+  StreamSubscription<RealtimeEvent>? _live;
 
   @override
   void initState() {
@@ -32,10 +36,16 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
     WidgetsBinding.instance.addObserver(this);
     _loadUserInfo();
     _checkUnreadReplies();
+    // The unread-replies badge updates as soon as an admin replies.
+    _live = Realtime.instance.events
+        .where((e) => e.type == RealtimeEvent.support || e.type == RealtimeEvent.reconnected)
+        .listen((_) => _checkUnreadReplies());
+    Realtime.instance.ensureStarted();
   }
 
   @override
   void dispose() {
+    _live?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _subjectController.dispose();
     _messageController.dispose();

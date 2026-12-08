@@ -12,6 +12,7 @@ import '../../widgets/dl/dl_brand.dart';
 import '../../widgets/dl/dl_widgets.dart';
 import '../../widgets/dl/engagement_widgets.dart' show DLCard;
 import '../../widgets/dl/finance_widgets.dart';
+import '../../widgets/dl/health_widgets.dart';
 
 class AdminStatisticsPage extends StatefulWidget {
   const AdminStatisticsPage({super.key});
@@ -23,6 +24,7 @@ class AdminStatisticsPage extends StatefulWidget {
 class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
   Map<String, dynamic>? _stats;
   Map<String, dynamic>? _finance;
+  Map<String, dynamic>? _health;
   bool _isLoading = true;
   bool _isExporting = false;
 
@@ -35,13 +37,21 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
   Future<void> _loadStats() async {
     setState(() => _isLoading = true);
     final statsCall = ApiService.getAdminStatistics(), financeCall = EngagementService.adminFinance();
-    final result = await statsCall, finance = await financeCall;
+    final healthCall = EngagementService.adminHealth();
+    final result = await statsCall, finance = await financeCall, health = await healthCall;
     if (!mounted) return;
     setState(() {
       _stats = result.data;
       _finance = finance.ok ? finance.body : null;
+      _health = health.ok ? health.body : null;
       _isLoading = false;
     });
+  }
+
+  Future<void> _refreshHealth() async {
+    final health = await EngagementService.adminHealth();
+    if (!mounted || !health.ok) return;
+    setState(() => _health = health.body);
   }
 
   Future<void> _exportPdf() async {
@@ -298,6 +308,10 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
                           if (_finance != null) ...[
                             const SizedBox(height: DevLinkTokens.space2xl),
                             DLFinanceOverview(data: _finance!),
+                          ],
+                          if (_health != null) ...[
+                            const SizedBox(height: DevLinkTokens.space2xl),
+                            DLSystemHealth(data: _health!, onRefresh: _refreshHealth),
                           ],
                         ],
                       ),

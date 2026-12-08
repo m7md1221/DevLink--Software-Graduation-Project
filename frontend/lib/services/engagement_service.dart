@@ -77,6 +77,9 @@ class EngagementService {
   /// Admins only: agreed amounts across the platform, by state, domain and month (P16).
   static Future<ProjectResponse> adminFinance() => _send(http.get(Uri.parse('${ApiConfig.baseUrl}/api/Admin/finance')));
 
+  /// Admins only: system health (API, database, live connections, sessions, email queue, AI, security counts).
+  static Future<ProjectResponse> adminHealth() => _send(http.get(Uri.parse('${ApiConfig.baseUrl}/api/Admin/health')));
+
   /// Admins only: open engagements that used both revision rounds or have a cancellation request.
   static Future<ProjectResponse> needingHelp() => _send(http.get(Uri.parse('${ApiConfig.baseUrl}/api/Admin/engagements')));
 
