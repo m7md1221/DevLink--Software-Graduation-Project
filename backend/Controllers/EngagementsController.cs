@@ -51,7 +51,7 @@ namespace Controllers
         // The two parties, and admins for reading.
         [HttpGet("{id}")]
         [Authorize(Policy = AuthPolicies.MemberOnly)]
-        public async Task<IActionResult> Get(int id) => Reply(await _engagements.Get(id, CallerId, _currentUser.IsAdmin));
+        public async Task<IActionResult> Get(int id) => Reply(await _engagements.Get(id, CallerId, _currentUser.IsAdmin, ServerText.Language(Request)));
 
         [HttpPost("{id}/deliveries")]
         [Authorize(Policy = AuthPolicies.ProgrammerOnly)]
