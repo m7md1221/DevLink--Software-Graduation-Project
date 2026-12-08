@@ -83,6 +83,7 @@ builder.Services.AddDevLinkJwtAuthentication(builder.Configuration);
 builder.Services.AddDevLinkLogin();
 builder.Services.AddDevLinkFiles();
 builder.Services.AddDevLinkRateLimiting(builder.Configuration);
+builder.Services.AddHostedService<Services.StartupWarmup>();
 
 var app = builder.Build();
 
