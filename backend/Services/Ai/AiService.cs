@@ -14,8 +14,11 @@ namespace Services.Ai
     public sealed record AiOutcome(AiResult Result, string Message, object? Body = null)
     {
         public const string UnavailableMessage = "AI suggestion unavailable";
+        public const string BusyMessage = "The AI assistant is busy right now. Try again in a moment.";
 
         public static AiOutcome Unavailable => new(AiResult.Unavailable, UnavailableMessage);
+        // Temporary errors that outlasted the retries: the same answer shape, with a message that says it will pass.
+        public static AiOutcome Busy => new(AiResult.Unavailable, BusyMessage);
         public static AiOutcome Invalid(string message) => new(AiResult.Invalid, message);
         public static AiOutcome Conflict(string message) => new(AiResult.Conflict, message);
         public static readonly AiOutcome NotFound = new(AiResult.NotFound, "Engagement not found");
@@ -128,35 +131,61 @@ namespace Services.Ai
             }
 
             var watch = Stopwatch.StartNew();
-            string result;
+            var budget = TimeSpan.FromSeconds(Math.Max(1, _options.TimeoutSeconds));
+            var attemptCap = TimeSpan.FromSeconds(Math.Max(1, _options.AttemptSeconds));
+            var results = new List<string>();
             JsonElement? value = null;
+            var temporary = false;
+
+            for (var attempt = 0; attempt < Backoff.Length + 1; attempt++)
+            {
+                if (attempt > 0)
+                {
+                    // Only temporary errors are retried, and only while the wait still fits in the budget.
+                    if (!temporary || budget - watch.Elapsed < Backoff[attempt - 1] + MinAttempt) break;
+                    await Task.Delay(Backoff[attempt - 1], cancellationToken);
+                }
+                var model = attempt == Backoff.Length && !string.IsNullOrWhiteSpace(_options.FallbackModel) ? _options.FallbackModel : null;
+                var remaining = budget - watch.Elapsed;
+                (value, var result, temporary) = await AttemptAsync(prompt with { Model = model }, check, remaining < attemptCap ? remaining : attemptCap, cancellationToken);
+                results.Add(model is null ? result : $"fallback {result}");
+                if (value is not null || !temporary) break;
+            }
+
+            Log(userId, prompt.Feature, watch.ElapsedMilliseconds, string.Join(", ", results));
+            if (value is not null) return (null, value);
+            return (temporary ? AiOutcome.Busy : AiOutcome.Unavailable, null);
+        }
+
+        // Waits before the second and third attempts; the third uses the fallback model when one is set.
+        private static readonly TimeSpan[] Backoff = { TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(800) };
+        private static readonly TimeSpan MinAttempt = TimeSpan.FromSeconds(1);
+
+        private async Task<(JsonElement? Value, string Result, bool Temporary)> AttemptAsync(AiPrompt prompt, Func<JsonElement, bool> check, TimeSpan limit, CancellationToken cancellationToken)
+        {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeout.CancelAfter(TimeSpan.FromSeconds(Math.Max(1, _options.TimeoutSeconds)));
+            timeout.CancelAfter(limit);
             try
             {
                 var reply = await _client.GenerateJsonAsync(prompt, timeout.Token);
-                if (reply.Status == AiStatus.Ok)
-                {
-                    value = AiSchema.Parse(reply.Text, prompt.Schema);
-                    if (value is { } v && !check(v)) value = null;
-                    result = value is null ? "invalid" : "ok";
-                }
-                else
-                {
-                    result = reply.Status.ToString().ToLowerInvariant();
-                }
+                if (reply.Status != AiStatus.Ok)
+                    return (null, reply.Status.ToString().ToLowerInvariant(), reply.Status == AiStatus.Busy);
+                var value = AiSchema.Parse(reply.Text, prompt.Schema);
+                if (value is { } v && !check(v)) value = null;
+                return (value, value is null ? "invalid" : "ok", false);
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
-                result = "timeout";
+                return (null, "timeout", true);
+            }
+            catch (HttpRequestException)
+            {
+                return (null, "network", true);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                result = "error";
+                return (null, "error", false);
             }
-
-            Log(userId, prompt.Feature, watch.ElapsedMilliseconds, result);
-            return value is null ? (AiOutcome.Unavailable, null) : (null, value);
         }
 
         private void Log(int userId, string feature, long ms, string result) =>
