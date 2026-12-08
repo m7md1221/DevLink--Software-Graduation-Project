@@ -27,6 +27,8 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Plain HTTP only for the local demo build (DEVLINK_CLEARTEXT=true, docs/MOBILE_SETUP.md); any other build needs HTTPS.
+        manifestPlaceholders["devlinkCleartext"] = if (System.getenv("DEVLINK_CLEARTEXT") == "true") "true" else "false"
     }
 
     buildTypes {

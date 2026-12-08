@@ -29,6 +29,8 @@ dependencies:
   geolocator_web: ^4.1.4
   web: ^1.1.0
   signalr_netcore: ^1.4.4
+  flutter_secure_storage: ^11.2.0
+  file_picker: ^13.4.1
 
 dev_dependencies:
   flutter_test:

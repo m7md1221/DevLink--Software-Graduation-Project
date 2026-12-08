@@ -1,7 +1,7 @@
 import 'package:http/http.dart' as http;
 
-/// Mobile sessions are deferred (Q2): no client header, so the API keeps the
-/// pre-M2.12 behaviour for this build.
-const String? apiClientHeader = null;
+/// Mobile mode (P17): the API returns the refresh token in the response body instead of a cookie;
+/// [RefreshTokenStore] keeps it in secure storage.
+const String apiClientHeader = 'mobile';
 
 http.Client createApiClient() => http.Client();
