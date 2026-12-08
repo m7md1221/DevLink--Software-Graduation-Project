@@ -319,3 +319,12 @@ Four standout features shipped: track record, project templates, scope change re
 - Sign-ins: customer 2, programmer 2, no failed logins. One programmer session ended by reuse detection after the app was force-stopped during a refresh on a frozen emulator (the cause of the saving-order fix).
 - Demo reset afterwards (`reset-demo.ps1`, backup verified).
 - Screenshots: 5 JPEGs in `design/after/p17-android/`.
+
+## After P17: final docs and video (2026-12-08)
+
+- Docs: `FINAL_REPORT.md` brought up to date (status, architecture, security, features, a P12–P17 section, test results after P17, limitations); `DEMO_GUIDE.md` gains the domain filter, an optional Android segment and a phone check; new `PROPOSAL_COVERAGE.md`; KI-76 marked fixed by P14. The proposal abstract's own text is not in the repository (NEEDS_YOU #12), so the coverage maps the core platform and the six promises listed as missing.
+- Web build after P17: OK.
+- Final video: the story recorder (`.local/tools/story.mjs`) gained narration for the domain, levels and points, live messages, agreed amounts and the Resolve section. Fixed in the recorder: dropped first keys under memory pressure (focus wait and slower typing; the nickname had come out as "ami"), the previous caption showing through chapter cards, and the last line playing after the closing card. Five already-recorded card frames had the stale caption painted out. The mediation brief needed several tries: Gemini returned 503s and a timeout for about 20 minutes, then answered normally.
+- Output: `.local/videos/devlink-demo.mp4` (7 min) and `devlink-highlights.mp4` (89 s); the 2026-12-05 versions are kept in `.local/videos/old-2026-12-05/`. Contact sheets checked: no email visible. The email guard flagged Flutter's hidden editing field during sign-up; the recorded frames at those moments show an empty field.
+- Sign-ins: the story's guarded sign-ins (failed-login count checked before each, stop on the first failure). No failed logins.
+- Demo reset afterwards (backup verified).
