@@ -55,7 +55,7 @@ namespace Controllers
             // 3. The session is still active: a direct database read, not the cache.
             var session = await _context.AuthSessions.AsNoTracking()
                 .Where(s => s.Id == link.RecipientSessionId && s.UserId == link.RecipientUserId && s.Status == AuthSessionStatus.Active)
-                .Select(s => new { s.DownloadBindingHash })
+                .Select(s => new { s.DownloadBindingHash, s.ClientType })
                 .FirstOrDefaultAsync(cancellationToken);
             if (session == null)
             {
@@ -72,12 +72,25 @@ namespace Controllers
                 return Expired();
             }
 
-            // 5. The same browser that holds the session.
-            var cookie = Request.Cookies[DownloadBindingCookie.Name];
-            if (string.IsNullOrEmpty(cookie) || session.DownloadBindingHash == null ||
-                !CryptographicOperations.FixedTimeEquals(DownloadBindingCookie.Hash(cookie), session.DownloadBindingHash))
+            // 5. The same device that holds the session. A browser proves it with the binding cookie. The mobile app has
+            // no cookie jar, so a mobile session proves it with its own access token for that same session instead.
+            if (session.ClientType == AuthClientType.Mobile && CookieSessionGuard.ModeOf(Request) == ClientMode.Mobile)
             {
-                return Expired();
+                var sameSession = Guid.TryParse(User.FindFirst(AuthClaims.SessionId)?.Value, out var sid) && sid == link.RecipientSessionId &&
+                                  User.FindFirst("sub")?.Value == link.RecipientUserId.ToString();
+                if (!sameSession)
+                {
+                    return Expired();
+                }
+            }
+            else
+            {
+                var cookie = Request.Cookies[DownloadBindingCookie.Name];
+                if (string.IsNullOrEmpty(cookie) || session.DownloadBindingHash == null ||
+                    !CryptographicOperations.FixedTimeEquals(DownloadBindingCookie.Hash(cookie), session.DownloadBindingHash))
+                {
+                    return Expired();
+                }
             }
 
             // 6. The same version of the file.

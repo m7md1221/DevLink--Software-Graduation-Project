@@ -234,6 +234,43 @@ namespace DevLink.Api.Tests
             FileTestHelpers.AssertExpired(await FileTestHelpers.ConsumeAsync(_client, link4, web.Binding));
         }
 
+        // P17: the mobile app has no cookie jar, so a mobile session proves it holds the link's session with its own access token.
+        [Fact]
+        public async Task T_DL_12_a_mobile_session_downloads_with_its_own_access_token_and_nothing_else()
+        {
+            var s = await WriteRoutes.ScenarioAsync(_factory, _client);
+            var login = await _client.SendAsync(CookieClient.Post("/api/Auth/login",
+                new { email = s.Owner.Email, password = FileTestHelpers.Password, userType = "Customer" }, client: "mobile", origin: null));
+            Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+            var body = await CookieClient.Json(login);
+            var mobileToken = body.GetProperty("accessToken").GetString()!;
+            var mobileRefresh = body.GetProperty("refreshToken").GetString()!;
+            var web = await FileTestHelpers.WebLoginAsync(_factory, s.Owner, "Customer");
+
+            Task<HttpResponseMessage> Get(string link, string? bearer, string? client)
+            {
+                var request = new HttpRequestMessage(HttpMethod.Get, link);
+                if (bearer != null) request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", bearer);
+                if (client != null) request.Headers.Add("X-DevLink-Client", client);
+                return _client.SendAsync(request);
+            }
+            Task<string> Link(string token) => FileTestHelpers.LinkAsync(_client, s.Programmer.Id, token);
+
+            FileTestHelpers.AssertExpired(await Get(await Link(mobileToken), null, "mobile"));
+            FileTestHelpers.AssertExpired(await Get(await Link(mobileToken), web.Token, "mobile"));
+            FileTestHelpers.AssertExpired(await Get(await Link(mobileToken), mobileToken, null));
+            FileTestHelpers.AssertExpired(await Get(await Link(web.Token), web.Token, "mobile"));
+
+            var ok = await Get(await Link(mobileToken), mobileToken, "mobile");
+            Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
+            Assert.NotEmpty(await ok.Content.ReadAsByteArrayAsync());
+
+            var link = await Link(mobileToken);
+            var logout = await _client.SendAsync(CookieClient.Post("/api/Auth/session/logout", new { refreshToken = mobileRefresh }, client: "mobile", origin: null));
+            Assert.Equal(HttpStatusCode.NoContent, logout.StatusCode);
+            FileTestHelpers.AssertExpired(await Get(link, mobileToken, "mobile"));
+        }
+
         [Fact]
         public async Task T_DL_07a_a_suspended_recipient_loses_the_link()
         {
