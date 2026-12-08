@@ -11,6 +11,12 @@ import 'account_suspended_page.dart';
 import 'login_page.dart';
 import 'welcome_page.dart';
 
+/// Opens [page] as the only route. Used once a user is signed in, so Android's
+/// back button cannot return to the welcome or sign-in pages underneath.
+void openAsOnlyRoute(BuildContext context, Widget page) {
+  Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => page), (_) => false);
+}
+
 /// The home screen for a signed-in user, by the role the server reports.
 Widget homeForSignedInUser({
   required String userType,
