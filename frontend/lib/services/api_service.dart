@@ -379,7 +379,7 @@ class ApiService {
       await http.post(
         Uri.parse('$baseUrl/api/Auth/session/logout'),
         headers: {'Content-Type': 'application/json'},
-        body: '{}',
+        body: AuthHttp.instance.logoutBody,
       );
     } catch (_) {
       // Signed out locally either way.
@@ -434,7 +434,7 @@ class ApiService {
             imageFile.path,
           ),
         );
-      } else if (kIsWeb && imageBytes != null) {
+      } else if (imageBytes != null) {
         request.files.add(
           http.MultipartFile.fromBytes(
             'profileImage',
@@ -522,7 +522,7 @@ class ApiService {
             imageFile.path,
           ),
         );
-      } else if (kIsWeb && imageBytes != null) {
+      } else if (imageBytes != null) {
         request.files.add(
           http.MultipartFile.fromBytes(
             'profileImage',
@@ -607,7 +607,7 @@ class ApiService {
             imageFile.path,
           ),
         );
-      } else if (kIsWeb && imageBytes != null) {
+      } else if (imageBytes != null) {
         request.files.add(
           http.MultipartFile.fromBytes(
             'profileImage',
@@ -621,7 +621,7 @@ class ApiService {
         request.files.add(
           await http.MultipartFile.fromPath('cv', cvFile.path),
         );
-      } else if (kIsWeb && cvBytes != null) {
+      } else if (cvBytes != null) {
         request.files.add(
           http.MultipartFile.fromBytes(
             'cv',
@@ -638,7 +638,7 @@ class ApiService {
             certificateFile.path,
           ),
         );
-      } else if (kIsWeb && certificateBytes != null) {
+      } else if (certificateBytes != null) {
         request.files.add(
           http.MultipartFile.fromBytes(
             'certificate',
@@ -783,7 +783,7 @@ class ApiService {
         request.files.add(
           await http.MultipartFile.fromPath('cv', cvFile.path),
         );
-      } else if (kIsWeb && cvBytes != null) {
+      } else if (cvBytes != null) {
         request.files.add(
           http.MultipartFile.fromBytes(
             'cv',
@@ -872,7 +872,7 @@ class ApiService {
             certFile.path,
           ),
         );
-      } else if (kIsWeb && certBytes != null) {
+      } else if (certBytes != null) {
         request.files.add(
           http.MultipartFile.fromBytes(
             'certificate',

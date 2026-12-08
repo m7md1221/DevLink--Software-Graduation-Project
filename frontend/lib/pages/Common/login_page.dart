@@ -7,10 +7,7 @@ import '../../services/session_manager.dart';
 import '../../services/api_service.dart';
 // ✅ مهم جداً لحفظ التوكن
 import '../../widgets/google_sign_in_button.dart';
-import '../Customer/customer_home_page.dart';
-import '../Programmer/programmer_profile_setup_page.dart';
-import '../Programmer/programmer_home_page.dart';
-import '../admin/admin_dashboard_page.dart';
+import 'app_start_page.dart' show homeForSignedInUser, openAsOnlyRoute;
 import 'forgot_password_page.dart';
 import 'signup_page.dart';
 import 'welcome_page.dart';
@@ -236,45 +233,15 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
     bool hasProfile,
     String displayName,
   ) {
-    if (userType == 'Customer') {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (_) => CustomerHomePage(
-            userId: userId,
-            authorName: displayName,
-            authorType: 'Customer',
-          ),
-        ),
-      );
-    } else if (userType == 'Programmer') {
-      if (!hasProfile) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (_) => ProgrammerProfileSetupPage(userId: userId),
-          ),
-        );
-      } else {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (_) => ProgrammerHomePage(
-              userId: userId,
-              authorName: displayName,
-              authorType: 'Programmer',
-            ),
-          ),
-        );
-      }
-    } else if (userType == 'Admin') {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (_) => AdminDashboardPage(userId: userId),
-        ),
-      );
-    }
+    openAsOnlyRoute(
+      context,
+      homeForSignedInUser(
+        userType: userType,
+        userId: userId,
+        hasProfile: hasProfile,
+        displayName: displayName,
+      ),
+    );
   }
 
   void showMessage(String message, bool success) {
@@ -384,7 +351,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
           onPressed: isLoading ? null : login,
           child: DLButtonLabel(tr('Sign in'), loading: isLoading),
         ),
-        if (widget.userType != 'Admin' && !kIsWeb) ...[
+        if (widget.userType != 'Admin' && googleSignInAvailable) ...[
           const SizedBox(height: DevLinkTokens.spaceLg),
           Row(children: [
             const Expanded(child: Divider()),

@@ -1,7 +1,11 @@
 import '../l10n/language.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+
+/// Google sign-in needs an OAuth client per platform. The web app has none configured, and an Android client needs the
+/// project's Google Cloud console and the app's signing fingerprint (docs/NEEDS_YOU.md), so both hide the button.
+bool get googleSignInAvailable => !kIsWeb && defaultTargetPlatform != TargetPlatform.android;
 
 class GoogleSignInButton extends StatelessWidget {
   final Function(String idToken) onIdToken;

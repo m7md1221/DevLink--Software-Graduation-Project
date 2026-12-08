@@ -1,3 +1,4 @@
+import '../../services/private_document.dart';
 import '../../l10n/language.dart';
 import 'package:devlink/main.dart';
 import 'package:flutter/material.dart';
@@ -48,7 +49,10 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
       _showSnack(link.message, isError: true);
       return;
     }
-    await _openUrl(link.data!['url'] as String, label);
+    final outcome = await openPrivateDocument(link.data!['url'] as String, fallbackName: kind == 'cv' ? 'cv.pdf' : 'certificate');
+    if (!mounted) return;
+    if (outcome == DocumentOutcome.failed) _showSnack(trf('Could not open {item}', {'item': tr(label)}), isError: true);
+    if (outcome == DocumentOutcome.saved) _showSnack(trf('{item} saved', {'item': tr(label)}));
   }
 
   Future<void> _openUrl(String url, String label) async {

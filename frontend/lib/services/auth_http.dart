@@ -6,7 +6,9 @@
 ///  * adds `Authorization: Bearer <access token>`; the token lives in memory only,
 ///    never in SharedPreferences, localStorage or a readable cookie;
 ///  * adds `X-DevLink-Client: web`, so the API keeps the refresh token in its
-///    HttpOnly cookie;
+///    HttpOnly cookie. The mobile app sends `mobile` instead: the refresh token
+///    comes in the response body, is kept in secure storage ([RefreshTokenStore])
+///    and is sent in the body of refresh and logout (P17);
 ///  * refreshes the session once when a request gets 401, through one shared
 ///    refresh per tab (single-flight) and the browser-wide Web Lock across tabs,
 ///    then retries the request once; if that fails, the session ends;
@@ -22,6 +24,7 @@ import 'package:http/http.dart' as http;
 import '../api_config.dart';
 import 'http/api_client.dart';
 import 'http/refresh_lock.dart';
+import 'http/token_store.dart';
 
 export 'package:http/http.dart'
     show
@@ -68,6 +71,7 @@ class AuthHttp {
     required String baseUrl,
     String? clientHeader,
     DateTime Function()? clock,
+    RefreshTokenStore tokenStore = const NoRefreshTokenStore(),
     this.lockWait = const Duration(seconds: 15),
     this.refreshTimeout = const Duration(seconds: 10),
     this.refreshMargin = const Duration(seconds: 30),
@@ -75,6 +79,7 @@ class AuthHttp {
         _lock = lock,
         _baseUrl = baseUrl,
         _clientHeader = clientHeader,
+        _tokenStore = tokenStore,
         _clock = clock ?? DateTime.now;
 
   /// The instance every service uses. Tests replace it.
@@ -83,6 +88,7 @@ class AuthHttp {
     lock: createRefreshLock(),
     baseUrl: ApiConfig.baseUrl,
     clientHeader: apiClientHeader,
+    tokenStore: createRefreshTokenStore(),
   );
 
   static const String sessionEndedMessage =
@@ -109,12 +115,18 @@ class AuthHttp {
   final RefreshLock _lock;
   final String _baseUrl;
   final String? _clientHeader;
+  final RefreshTokenStore _tokenStore;
   final DateTime Function() _clock;
   final Duration lockWait;
   final Duration refreshTimeout;
   final Duration refreshMargin;
 
   String? _accessToken;
+  String? _refreshToken;
+
+  /// The latest write to secure storage. A refresh waits for it: after rotation the old token is dead, so the
+  /// new one must be on disk before the app relies on it, or the next launch would send the old one (reuse).
+  Future<void> _storeWrite = Future.value();
   DateTime? _expiresAt;
   Future<RefreshResult>? _refreshInFlight;
   bool _endReported = false;
@@ -130,6 +142,11 @@ class AuthHttp {
   bool get isRefreshSupported => _lock.isSupported;
   String? get clientHeader => _clientHeader;
 
+  bool get _isMobile => _clientHeader == 'mobile';
+
+  /// The logout request body: the mobile app names the session by its refresh token; the web app's cookie does that.
+  String get logoutBody => _isMobile && _refreshToken != null ? jsonEncode({'refreshToken': _refreshToken}) : '{}';
+
   /// Stores the access token from a login, Google sign-in, refresh, password
   /// change or Google link response.
   void setSessionFromJson(Map<String, dynamic> body) {
@@ -140,11 +157,20 @@ class AuthHttp {
     _accessToken = token;
     _expiresAt = _parseUtc(body['accessTokenExpiresAt']);
     _endReported = false;
+    final refreshToken = body['refreshToken'];
+    if (_isMobile && refreshToken is String && refreshToken.isNotEmpty) {
+      _refreshToken = refreshToken;
+      _storeWrite = _tokenStore.write(refreshToken);
+    }
   }
 
   void clearSession() {
     _accessToken = null;
     _expiresAt = null;
+    if (_isMobile) {
+      _refreshToken = null;
+      _storeWrite = _tokenStore.write(null);
+    }
     onSessionCleared?.call();
   }
 
@@ -238,9 +264,19 @@ class AuthHttp {
 
   Future<RefreshResult> _callRefresh() async {
     final url = Uri.parse('$_baseUrl/api/Auth/session/refresh');
+    var body = '{}';
+    if (_isMobile) {
+      // Rotation: each refresh returns a new token, and the old one is dead (reuse ends every session of the user).
+      final stored = _refreshToken ?? await _tokenStore.read();
+      if (stored == null || stored.isEmpty) {
+        clearSession();
+        return const RefreshResult(RefreshOutcome.ended);
+      }
+      body = jsonEncode({'refreshToken': stored});
+    }
     final request = http.Request('POST', url)
       ..headers['Content-Type'] = 'application/json'
-      ..body = '{}';
+      ..body = body;
     final clientHeader = _clientHeader;
     if (clientHeader != null) {
       request.headers['X-DevLink-Client'] = clientHeader;
@@ -248,19 +284,20 @@ class AuthHttp {
 
     try {
       final response = await _sendOnce(request).timeout(refreshTimeout);
-      final body = _jsonOf(response);
+      final json = _jsonOf(response);
 
-      if (response.statusCode == 200 && body != null && body['accessToken'] is String) {
-        setSessionFromJson(body);
-        return RefreshResult(RefreshOutcome.refreshed, data: body);
+      if (response.statusCode == 200 && json != null && json['accessToken'] is String) {
+        setSessionFromJson(json);
+        await _storeWrite;
+        return RefreshResult(RefreshOutcome.refreshed, data: json);
       }
 
       if (response.statusCode == 401 || response.statusCode == 403) {
         clearSession();
         return RefreshResult(
           RefreshOutcome.ended,
-          errorCode: body?['errorCode'] as String?,
-          message: body?['message'] as String?,
+          errorCode: json?['errorCode'] as String?,
+          message: json?['message'] as String?,
         );
       }
 

@@ -1,12 +1,12 @@
 import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../services/api_service.dart';
 import '../../services/session_manager.dart';
 import '../../widgets/google_sign_in_button.dart';
 import '../Customer/customer_profile_setup_page.dart';
 import '../Programmer/programmer_profile_setup_page.dart';
 import 'verify_code_page.dart';
+import 'app_start_page.dart' show openAsOnlyRoute;
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../widgets/dl/dl_components.dart';
@@ -115,19 +115,9 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
 
       if (isNewUser) {
         if (userType == 'Customer') {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (_) => CustomerProfileSetupPage(userId: userId),
-            ),
-          );
+          openAsOnlyRoute(context, CustomerProfileSetupPage(userId: userId));
         } else if (userType == 'Programmer') {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (_) => ProgrammerProfileSetupPage(userId: userId),
-            ),
-          );
+          openAsOnlyRoute(context, ProgrammerProfileSetupPage(userId: userId));
         }
       } else {
         _showSnack(tr('Welcome back! Please login'), isError: false);
@@ -199,7 +189,7 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
             onPressed: _isLoading ? null : _onSendCode,
             child: DLButtonLabel(tr('Send verification code'), loading: _isLoading),
           ),
-          if (!kIsWeb) ...[
+          if (googleSignInAvailable) ...[
             const SizedBox(height: DevLinkTokens.spaceLg),
             Row(children: [
               const Expanded(child: Divider()),

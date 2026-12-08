@@ -303,3 +303,19 @@ Four standout features shipped: track record, project templates, scope change re
 - Browser check: the admin figures match the demo data ($1,460 active over 4, $750 completed over 2, average $368.33, $300 cancelled); the November bar shows $2,210 and 6 started; the customer's card shows the same totals, in English and Arabic. No email on any captured screen. Note: a member's own profile header shows their own email (existing behaviour); keep that header out of the final video.
 - Sign-ins: admin 1, customer 1, each in a kept-alive session. No failed logins.
 - Screenshots: 6 JPEGs in `design/after/p16-finance/`.
+
+## Proposal P17: Android app from the same Flutter code (2026-12-07)
+
+- Built:
+  - Mobile session mode: with `X-DevLink-Client: mobile` the server returns the refresh token in the body, and the app keeps it in `flutter_secure_storage` (approved). Rotation and reuse detection are unchanged; the web cookie flow is unchanged. A refresh counts as done only once the rotated token is saved.
+  - Private documents on a phone: a mobile session downloads a link only with its own access token and the mobile header (new test T_DL_12_a), then saves the file through the system "Save" dialog. Uploads use Android's system picker (`file_picker`, approved).
+  - `API_BASE_URL` set at build time; plain `http://` only when built with `DEVLINK_CLEARTEXT=true` (demo). Google sign-in hidden on Android (NEEDS_YOU #11).
+  - Found on the emulator and fixed: after sign-in, Android's back button returned to the welcome page. The signed-in page is now the only route (also on the web).
+  - `MOBILE_SETUP.md`; threat-model entry in `decision-log.md`.
+- Database: no change.
+- Tests: backend 837/837. Flutter 181 plus the new saving-order test (9 in `mobile_session_test.dart`). Analyzer 21. 8 sign-in/sign-up goldens updated: they showed a Google button that neither the web nor the Android app shows.
+- Phone check (emulator, 1080×2400): sign-in, session restored after a cold restart, active work, engagement, a message sent, agreed-amounts card, CV upload through the system picker, private CV saved (byte-identical to the upload), sign-out revoking the session, back button leaving the app from home. No email on any captured screen.
+- APK: `.local/apk/devlink.apk` (release, debug-signed, API `http://10.0.2.2:5133`). Video: `.local/captures/p17/p17-phone-flow.mp4` (88 s).
+- Sign-ins: customer 2, programmer 2, no failed logins. One programmer session ended by reuse detection after the app was force-stopped during a refresh on a frozen emulator (the cause of the saving-order fix).
+- Demo reset afterwards (`reset-demo.ps1`, backup verified).
+- Screenshots: 5 JPEGs in `design/after/p17-android/`.

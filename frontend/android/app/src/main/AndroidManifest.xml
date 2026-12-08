@@ -3,11 +3,14 @@
     <!-- ✅ صلاحيات الموقع (GPS) -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- The release build talks to the DevLink API (debug and profile builds get this from their own manifests). -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
-        android:label="flutter_application_1"
+        android:label="DevLink"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="${devlinkCleartext}">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -34,6 +37,11 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- url_launcher: open LinkedIn and other links in the browser (Android 11+ package visibility). -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
         </intent>
     </queries>
 </manifest>
