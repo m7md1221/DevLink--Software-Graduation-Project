@@ -29,6 +29,9 @@ namespace Services
             _logger = logger;
         }
 
+        /// <summary>Emails waiting to be sent (admin health view).</summary>
+        public int Waiting => _channel.Reader.CanCount ? _channel.Reader.Count : 0;
+
         // False when the queue is full: the email was not queued and will not be sent.
         public bool Enqueue(string to, string subject, string body)
         {

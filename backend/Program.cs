@@ -61,6 +61,7 @@ builder.Services.AddScoped<ScopeChangeService>();
 builder.Services.AddScoped<PortfolioService>();
 builder.Services.AddScoped<DisputeService>();
 builder.Services.AddScoped<FinanceService>();
+builder.Services.AddScoped<SystemHealthService>();
 
 // Live updates (P14): SignalR hub for messages, unread counts and notifications. Clients poll when it is down.
 builder.Services.AddDevLinkRealtime();
