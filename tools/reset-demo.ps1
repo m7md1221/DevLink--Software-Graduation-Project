@@ -98,6 +98,7 @@ Write-Host "Seed:     tools/seed-demo.sql applied"
 #    and an old browser tab is sent back to sign-in instead of acting on reset data.
 $ended = Invoke-Sql @"
 SET NOCOUNT ON;
+SET QUOTED_IDENTIFIER ON; -- the session tables have filtered indexes
 DECLARE @now datetime2 = SYSUTCDATETIME();
 UPDATE [$Database].dbo.RefreshTokens SET Status = 'Revoked', RevokedAt = @now WHERE Status = 'Active';
 UPDATE [$Database].dbo.AuthSessions SET Status = 'Revoked', RevokedAt = @now, RevokeReason = 'demo_reset' WHERE Status = 'Active';
