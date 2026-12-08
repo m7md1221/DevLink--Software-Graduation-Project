@@ -57,7 +57,9 @@ git checkout -- frontend/linux/flutter frontend/macos/Flutter/GeneratedPluginReg
 
 **Memory.** `android/gradle.properties` gives Gradle an 8 GB heap. On a machine with less free memory the build stops with "Could not start thread". Lower `-Xmx` for that build only (for example `-Xmx2G`), put the original line back afterwards, and run `android\gradlew --stop` to free the Gradle daemon. Close the emulator during the build if memory is tight.
 
-**Signing.** The release build is signed with the debug key and keeps the template's `applicationId` (`com.example.flutter_application_1`). That is fine for the demo; a store release needs its own key and ID (`NEEDS_YOU.md`).
+**Package name and branding.** The app is `ps.devlink.app`, labelled "DevLink". The launcher icon is the DevLink mark: an adaptive icon on Android 8 and later (`res/mipmap-anydpi-v26`, a vector foreground in `res/drawable/ic_launcher_foreground.xml` on the brand blue `#0E5A83`, with a monochrome layer for themed icons) and PNGs made from `assets/brand/logo-512.png` for older phones. The splash is the same mark on the brand blue (`res/drawable*/launch_background.xml`; `res/values*-v31/styles.xml` for the Android 12 splash). No icon package is used.
+
+**Signing.** The release build is signed with the debug key. That is fine for the demo; a store release needs its own key (`NEEDS_YOU.md` #11).
 
 ## 3. Install and run
 
@@ -68,7 +70,7 @@ emulator -avd <your AVD name>
 adb install -r frontend\build\app\outputs\flutter-apk\app-release.apk
 ```
 
-`-r` upgrades in place and keeps the app's data, so a signed-in session survives the upgrade.
+`-r` upgrades in place and keeps the app's data, so a signed-in session survives the upgrade. An APK built before 2026-12-08 was `com.example.flutter_application_1`, a different app to Android: uninstall it (`adb uninstall com.example.flutter_application_1`) and sign in again in the new one.
 
 Real phone: enable USB debugging, connect it, and use the same `adb install -r` command, or copy the APK to the phone and open it (allow installing from that source when asked).
 
