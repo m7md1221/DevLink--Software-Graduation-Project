@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'l10n/language.dart';
 import 'theme/app_theme.dart';
@@ -116,9 +117,14 @@ class _DevLinkAppState extends State<DevLinkApp> {
       child: MaterialApp(
         title: 'DevLink',
         // A themed backdrop under every route, so the moment between two pages never flashes white.
-        builder: (context, child) => Directionality(
-          textDirection: languageManager.direction,
-          child: ColoredBox(color: Theme.of(context).colorScheme.surface, child: child),
+        // On Android the status and navigation bar icons follow the app theme, not the phone's,
+        // so they stay readable on the dark pages that draw their own header (no AppBar).
+        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: Theme.of(context).brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+          child: Directionality(
+            textDirection: languageManager.direction,
+            child: ColoredBox(color: Theme.of(context).colorScheme.surface, child: child),
+          ),
         ),
         debugShowCheckedModeBanner: false,
         // Material's own labels (date picker, Paste, tooltips) follow the app language, not the browser's.
