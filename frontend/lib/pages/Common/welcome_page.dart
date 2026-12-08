@@ -188,7 +188,7 @@ class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStat
       (
         Icons.compare_arrows_rounded,
         tr('Compare applicants'),
-        'Each programmer answers every requirement. Sort and compare them side by side; DevLink never ranks them.'
+        tr('Each programmer answers every requirement. Sort and compare them side by side; DevLink never ranks them.')
       ),
       (Icons.fact_check_outlined, tr('Review the delivery'), tr('Accept the work requirement by requirement, or ask for a revision with a note.')),
     ];
@@ -265,8 +265,8 @@ class _ProjectPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reqs = [
-      ('A patient can book a visit from a phone in under two minutes.', true),
-      ('The clinic gets a reminder list every evening at 6 pm.', true),
+      (tr('A patient can book a visit from a phone in under two minutes.'), true),
+      (tr('The clinic gets a reminder list every evening at 6 pm.'), true),
       (tr('Two patients cannot book the same slot at once.'), true),
       (tr('Patients get an SMS reminder the day before their visit.'), false),
     ];

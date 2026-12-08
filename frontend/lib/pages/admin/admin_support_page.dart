@@ -260,7 +260,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
             color: cardColor,
             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             elevation: isDark ? 0 : 2,
-            child: InkWell(
+            child: Semantics(button: true, label: tr('Back'), child: InkWell(
               borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               onTap: () => Navigator.pop(context),
               child: Container(
@@ -280,7 +280,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
                   size: DevLinkTokens.iconMd,
                 ),
               ),
-            ),
+            )),
           ),
           const SizedBox(width: DevLinkTokens.spaceMd),
           Expanded(
@@ -298,7 +298,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
                 ),
                 const SizedBox(height: DevLinkTokens.space2xs),
                 Text(
-                  '${_messages.length} message${_messages.length == 1 ? "" : "s"}',
+                  trf(_messages.length == 1 ? '{n} message' : '{n} messages', {'n': _messages.length}),
                   style: TextStyle(
                     fontSize: isDesktop ? DevLinkTokens.fontCaption : DevLinkTokens.fontMicro,
                     color: textSecondary,
@@ -350,7 +350,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
                 borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               ),
               child: Text(
-                '${_messages.where((m) => m.isNew).length} new',
+                trf('{n} new', {'n': _messages.where((m) => m.isNew).length}),
                 style: TextStyle(
                   color: context.cs.onPrimary,
                   fontSize: DevLinkTokens.fontMicro,
@@ -399,7 +399,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
                     ),
                   ),
                   child: Text(
-                    f,
+                    tr(f),
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontMicro,
                       fontWeight: FontWeight.w700,
@@ -475,14 +475,24 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
                         ),
                       ),
                       const SizedBox(height: DevLinkTokens.spaceXs),
+                      // Name and email on separate lines, so a long list scans by sender.
                       Text(
-                        '${msg.name} • ${msg.email}',
+                        msg.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: DevLinkTokens.fontMicro,
+                          color: textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        ltr(msg.email),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: DevLinkTokens.fontMicro,
                           color: textSecondary,
-                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
@@ -619,7 +629,7 @@ class _SupportMessageDetailsPageState extends State<_SupportMessageDetailsPage> 
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(result['message'] ?? 'Failed'),
+          content: Text(tr(result['message'] ?? 'Something went wrong. Try again.')),
           backgroundColor: context.cs.error,
           behavior: SnackBarBehavior.floating,
         ),

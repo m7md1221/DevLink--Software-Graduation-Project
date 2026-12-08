@@ -98,7 +98,7 @@ class _AccountSuspendedPageState extends State<AccountSuspendedPage> {
                                   borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                                 ),
                                 child: Text(
-                                  'Reason: ${_reason!.trim()}',
+                                  trf('Reason: {reason}', {'reason': _reason!.trim()}),
                                   style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onErrorContainer),
                                 ),
                               ),

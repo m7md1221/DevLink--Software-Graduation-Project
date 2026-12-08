@@ -47,7 +47,7 @@ class ReadinessIssue {
   const ReadinessIssue(this.code, this.field, this.message);
 
   factory ReadinessIssue.fromJson(Map<String, dynamic> json) =>
-      ReadinessIssue(json['code'] ?? '', json['field'] ?? '', json['message'] ?? '');
+      ReadinessIssue(json['code'] ?? '', json['field'] ?? '', tr(json['message'] ?? ''));
 }
 
 class Readiness {
@@ -73,9 +73,9 @@ class ProjectResponse {
   const ProjectResponse(this.statusCode, this.body);
 
   bool get ok => statusCode == 200;
-  String get message => (body['message'] as String?) ?? "Something went wrong. Please try again.";
+  String get message => tr((body['message'] as String?) ?? 'Something went wrong. Please try again.');
   Map<String, String> get fieldErrors =>
-      (body['errors'] as Map? ?? {}).map((k, v) => MapEntry(k.toString(), v.toString()));
+      (body['errors'] as Map? ?? {}).map((k, v) => MapEntry(k.toString(), tr(v.toString())));
   Readiness? get readiness => body['readiness'] is Map<String, dynamic> ? Readiness.fromJson(body['readiness']) : null;
 }
 

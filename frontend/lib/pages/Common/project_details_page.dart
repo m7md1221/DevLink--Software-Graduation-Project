@@ -192,8 +192,8 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
     final main = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _section(theme, 'The problem', p['problemStatement']),
-        if ((p['targetUsers'] as String?)?.isNotEmpty == true) _section(theme, 'Who will use it', p['targetUsers']),
+        _section(theme, tr('The problem'), p['problemStatement']),
+        if ((p['targetUsers'] as String?)?.isNotEmpty == true) _section(theme, tr('Who will use it'), p['targetUsers']),
         Text(tr('Acceptance criteria'), style: theme.textTheme.titleMedium),
         const SizedBox(height: DevLinkTokens.spaceXs),
         Text(tr('Each application answers every one. Delivery is checked against the same list.'),
@@ -240,7 +240,7 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
 
   static String _formatLocal(DateTime t) {
     String two(int v) => v.toString().padLeft(2, '0');
-    return '${two(t.day)}/${two(t.month)}/${t.year} ${two(t.hour)}:${two(t.minute)}';
+    return ltr('${two(t.day)}/${two(t.month)}/${t.year} ${two(t.hour)}:${two(t.minute)}');
   }
 
   Widget _section(ThemeData theme, String title, String? body) => Padding(
@@ -277,7 +277,7 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
     final isClosed = p['isClosed'] == true;
     final isProgrammer = widget.currentUserType == 'Programmer';
     final avatar = MediaUrl.resolve(p['avatarUrl'] as String?);
-    final name = (p['authorName'] as String?) ?? 'Customer';
+    final name = (p['authorName'] as String?) ?? tr('Customer');
 
     String? action;
     String? reason;
@@ -334,7 +334,7 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(name, style: theme.textTheme.titleMedium),
-                    Text(isMine ? tr('Your project') : 'Customer', style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                    Text(isMine ? tr('Your project') : tr('Customer'), style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
                   ],
                 ),
               ),

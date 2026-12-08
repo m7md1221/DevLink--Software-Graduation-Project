@@ -81,7 +81,7 @@ class _ApplicationDetailsPageState extends State<ApplicationDetailsPage> {
         await PostService.acceptApplication(postId: widget.projectId, applicationId: widget.applicationId, requesterId: widget.currentUserId);
     if (!mounted) return;
     setState(() => _accepting = false);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(result['message'] ?? '')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(result['message'] ?? ''))));
     if (result['success'] == true) {
       _changed = true;
       _load();
@@ -183,7 +183,7 @@ class _ApplicationDetailsPageState extends State<ApplicationDetailsPage> {
         Text(a['approach'] ?? '', style: theme.textTheme.bodyLarge),
         if ((a['framework'] as String?)?.isNotEmpty == true) ...[
           const SizedBox(height: DevLinkTokens.spaceLg),
-          Text('Framework: ${a['framework']}', style: theme.textTheme.bodyMedium),
+          Text(trf('Framework: {name}', {'name': a['framework']}), style: theme.textTheme.bodyMedium),
         ],
       ],
     );
@@ -209,7 +209,7 @@ class _ApplicationDetailsPageState extends State<ApplicationDetailsPage> {
                               runSpacing: DevLinkTokens.spaceSm,
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
-                                Text(isMine ? 'Your application' : (a['programmerName'] ?? 'Programmer'),
+                                Text(isMine ? tr('Your application') : (a['programmerName'] ?? tr('Programmer')),
                                     style: (width < 720 ? theme.textTheme.headlineSmall : theme.textTheme.displaySmall)),
                                 // Shown only when the server says the programmer is verified.
                                 if (a['isVerified'] == true)

@@ -334,7 +334,7 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
                               Material(
                                 color: cardColor,
                                 borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                                child: InkWell(
+                                child: Semantics(button: true, label: tr('Back'), child: InkWell(
                                   borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                                   onTap: () => Navigator.pop(context),
                                   child: Container(
@@ -354,7 +354,7 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
                                       size: DevLinkTokens.iconMd,
                                     ),
                                   ),
-                                ),
+                                )),
                               ),
                               SizedBox(height: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceXl),
                               Center(
@@ -451,10 +451,10 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
                                             return tr('Nickname is required');
                                           }
                                           if (v.trim().length < 3) {
-                                            return 'At least 3 characters';
+                                            return tr('At least 3 characters');
                                           }
                                           if (v.trim().length > 50) {
-                                            return 'Max 50 characters';
+                                            return tr('Max 50 characters');
                                           }
                                           return null;
                                         },
@@ -557,17 +557,17 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
                                             return tr('Country is required');
                                           }
                                           if (v.trim().length < 2) {
-                                            return 'At least 2 characters';
+                                            return tr('At least 2 characters');
                                           }
                                           if (v.trim().length > 50) {
-                                            return 'Max 50 characters';
+                                            return tr('Max 50 characters');
                                           }
                                           return null;
                                         },
                                       ),
                                       const SizedBox(height: DevLinkTokens.spaceLg),
                                       _buildLabel(
-                                        'City / Village',
+                                        tr('City / Village'),
                                         isDark,
                                       ),
                                       const SizedBox(height: DevLinkTokens.spaceSm),
@@ -590,10 +590,10 @@ class _CustomerProfileSetupPageState extends State<CustomerProfileSetupPage> wit
                                             return tr('City or village is required');
                                           }
                                           if (v.trim().length < 2) {
-                                            return 'At least 2 characters';
+                                            return tr('At least 2 characters');
                                           }
                                           if (v.trim().length > 50) {
-                                            return 'Max 50 characters';
+                                            return tr('Max 50 characters');
                                           }
                                           return null;
                                         },

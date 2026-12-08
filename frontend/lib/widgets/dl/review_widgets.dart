@@ -183,7 +183,7 @@ class _DLEngagementReviewsState extends State<DLEngagementReviews> {
 
   Future<void> _submit() async {
     final text = _comment.text.trim();
-    if (_rating == 0) return setState(() => _error = 'Choose a rating from 1 to 5.');
+    if (_rating == 0) return setState(() => _error = tr('Choose a rating from 1 to 5.'));
     if (text.length < _min) return setState(() => _error = trf('Write a comment of {min}–{max} characters.', {'min': _min, 'max': _max}));
     setState(() {
       _busy = true;
@@ -250,11 +250,11 @@ class _DLEngagementReviewsState extends State<DLEngagementReviews> {
           ],
           if (fromCustomer != null) ...[
             const DLDashedDivider(),
-            DLReviewTile(review: fromCustomer, heading: widget.role == 'customer' ? 'Your review' : 'From the customer'),
+            DLReviewTile(review: fromCustomer, heading: widget.role == 'customer' ? tr('Your review') : tr('From the customer')),
           ],
           if (fromProgrammer != null) ...[
             const DLDashedDivider(),
-            DLReviewTile(review: fromProgrammer, heading: widget.role == 'programmer' ? 'Your review' : 'From the programmer'),
+            DLReviewTile(review: fromProgrammer, heading: widget.role == 'programmer' ? tr('Your review') : tr('From the programmer')),
           ],
         ],
       ),

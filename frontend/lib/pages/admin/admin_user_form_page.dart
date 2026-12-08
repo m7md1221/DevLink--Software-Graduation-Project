@@ -273,7 +273,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage> with SingleTicker
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           elevation: isDark ? 0 : 2,
           shadowColor: primary.withValues(alpha: 0.2),
-          child: InkWell(
+          child: Semantics(button: true, label: tr('Back'), child: InkWell(
             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             onTap: () => Navigator.pop(context),
             child: Container(
@@ -293,7 +293,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage> with SingleTicker
                 size: DevLinkTokens.iconMd,
               ),
             ),
-          ),
+          )),
         ),
         const SizedBox(width: DevLinkTokens.spaceMd),
         Expanded(
@@ -396,7 +396,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage> with SingleTicker
             ),
             const SizedBox(height: DevLinkTokens.spaceLg),
             _buildLabel(
-              isEditing ? 'Password (leave empty to keep current)' : tr('Password'),
+              isEditing ? tr('Password (leave empty to keep current)') : tr('Password'),
               isDark,
             ),
             const SizedBox(height: DevLinkTokens.spaceSm),
@@ -410,7 +410,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage> with SingleTicker
                 color: context.cs.onSurface,
               ),
               decoration: _inputDecoration(
-                hint: isEditing ? 'New password (optional)' : 'At least 8 characters',
+                hint: isEditing ? tr('New password (optional)') : tr('At least 8 characters'),
                 icon: Icons.lock_outline_rounded,
                 isDark: isDark,
                 suffix: IconButton(
@@ -428,7 +428,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage> with SingleTicker
               validator: (v) {
                 if (isEditing) {
                   if (v != null && v.isNotEmpty && v.length < 8) {
-                    return 'At least 8 characters';
+                    return tr('At least 8 characters');
                   }
                   return null;
                 }
@@ -436,7 +436,7 @@ class _AdminUserFormPageState extends State<AdminUserFormPage> with SingleTicker
                   return tr('Password is required');
                 }
                 if (v.length < 8) {
-                  return 'At least 8 characters';
+                  return tr('At least 8 characters');
                 }
                 return null;
               },

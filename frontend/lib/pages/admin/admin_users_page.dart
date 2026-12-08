@@ -101,7 +101,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                   initialValue: selectedType,
                   decoration: InputDecoration(labelText: tr('User type')),
                   items: ['Customer', 'Programmer', 'Admin'].map((t) {
-                    return DropdownMenuItem(value: t, child: Text(t));
+                    return DropdownMenuItem(value: t, child: Text(tr(t)));
                   }).toList(),
                   onChanged: (v) => setState(() => selectedType = v!),
                 ),
@@ -174,7 +174,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                   initialValue: selectedType,
                   decoration: InputDecoration(labelText: tr('User type')),
                   items: ['Customer', 'Programmer', 'Admin'].map((t) {
-                    return DropdownMenuItem(value: t, child: Text(t));
+                    return DropdownMenuItem(value: t, child: Text(tr(t)));
                   }).toList(),
                   onChanged: (v) => setState(() => selectedType = v!),
                 ),
@@ -369,7 +369,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                                 border: Border.all(color: color.withValues(alpha: 0.3)),
                               ),
                               child: Text(
-                                f,
+                                tr(f),
                                 style: TextStyle(
                                   fontSize: DevLinkTokens.fontMicro,
                                   fontWeight: FontWeight.w700,
@@ -418,7 +418,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                                 final type = (user['userType'] ?? 'Unknown').toString();
                                 final typeColor = _getTypeColor(type);
                                 final profile = user['profile'];
-                                final nickname = profile?['nickname'] ?? 'No nickname';
+                                final nickname = profile?['nickname'] ?? tr('No nickname');
 
                                 return Container(
                                   margin: const EdgeInsets.only(bottom: DevLinkTokens.spaceSm),

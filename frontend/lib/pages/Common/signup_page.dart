@@ -229,7 +229,7 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
       inMutuallyExclusiveGroup: true,
       checked: selected,
       button: true,
-      label: '$value. $subtitle',
+      label: '${tr(value)}. ${tr(subtitle)}',
       excludeSemantics: true,
       child: Material(
         color: selected ? context.cs.primaryContainer : context.cs.surfaceContainerLowest,
@@ -247,10 +247,10 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
               const SizedBox(width: DevLinkTokens.spaceSm),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(value,
+                  Text(tr(value),
                       style: context.tt.labelLarge
                           ?.copyWith(fontWeight: FontWeight.w600, color: selected ? context.cs.onPrimaryContainer : context.cs.onSurface)),
-                  Text(subtitle,
+                  Text(tr(subtitle),
                       style: context.tt.bodySmall?.copyWith(color: selected ? context.cs.onPrimaryContainer : context.cs.onSurfaceVariant)),
                 ]),
               ),

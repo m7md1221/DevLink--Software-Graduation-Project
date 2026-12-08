@@ -238,7 +238,7 @@ class _DLMessageThreadState extends State<DLMessageThread> {
                 ]),
                 const SizedBox(height: DevLinkTokens.space2xs),
               ],
-              Text(m['body'] as String? ?? '', style: context.tt.bodyMedium?.copyWith(color: ink)),
+              Text(m['body'] as String? ?? '', textDirection: contentDirection(m['body'] as String? ?? ''), style: context.tt.bodyMedium?.copyWith(color: ink)),
               const SizedBox(height: DevLinkTokens.space2xs),
               Text('$sender · ${formatWhen(m['createdAt'] as String?)}',
                   style: context.tt.labelSmall?.copyWith(color: mine || team ? ink : scheme.onSurfaceVariant)),

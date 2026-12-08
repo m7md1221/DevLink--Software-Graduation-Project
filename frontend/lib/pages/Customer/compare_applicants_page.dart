@@ -9,6 +9,7 @@ import '../Common/application_details_page.dart';
 import '../../theme/dl_context.dart';
 import '../../widgets/dl/dl_components.dart';
 import '../../widgets/dl/dl_brand.dart';
+import '../../widgets/dl/engagement_widgets.dart' show DLCard;
 import '../../widgets/dl/points_widgets.dart';
 import '../../widgets/dl/track_record_widgets.dart';
 
@@ -120,7 +121,7 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
     final t = parseServerTime(value);
     if (t == null) return '—';
     String two(int v) => v.toString().padLeft(2, '0');
-    return '${two(t.day)}/${two(t.month)} ${two(t.hour)}:${two(t.minute)}';
+    return ltr('${two(t.day)}/${two(t.month)} ${two(t.hour)}:${two(t.minute)}');
   }
 
   @override
@@ -157,7 +158,10 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
                           message: tr('Programmers who apply appear here with their answer to each requirement.'),
                         )
                       else
-                        _table(theme),
+                        LayoutBuilder(
+                          // A phone can't show eight columns: each applicant becomes a card with every value on it.
+                          builder: (context, constraints) => constraints.maxWidth < 600 ? _cards(theme) : _table(theme),
+                        ),
                     ])))
           ],
         ),
@@ -178,6 +182,61 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
         Text(trackRecordLabel(record, compact: true), style: context.tt.bodySmall?.copyWith(color: context.cs.onSurfaceVariant)),
       ],
     );
+  }
+
+  Widget _cards(ThemeData theme) {
+    final scheme = theme.colorScheme;
+    final muted = theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
+    Widget fact(String label, Widget value) => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text(tr(label), style: muted),
+          const SizedBox(height: 2),
+          value,
+        ]);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        Expanded(
+          child: DropdownButtonFormField<int>(
+            initialValue: _sortColumn,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: tr('Sort by'), isDense: true),
+            items: [
+              for (var i = 1; i < _columns.length; i++) DropdownMenuItem(value: i, child: Text(tr(_columns[i].label))),
+            ],
+            onChanged: (i) {
+              if (i != null && i != _sortColumn) _sortBy(i);
+            },
+          ),
+        ),
+        IconButton(
+          tooltip: _ascending ? tr('Ascending') : tr('Descending'),
+          icon: Icon(_ascending ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded),
+          onPressed: () => _sortBy(_sortColumn),
+        ),
+      ]),
+      const SizedBox(height: DevLinkTokens.spaceMd),
+      for (final r in _rows) ...[
+        DLCard(
+          onTap: () => _open(r),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Wrap(spacing: DevLinkTokens.spaceSm, runSpacing: DevLinkTokens.spaceXs, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              Text(r['programmerName'] ?? tr('Programmer'), style: theme.textTheme.titleSmall),
+              DLLevelChip((r['points'] as Map?)?.cast<String, dynamic>()),
+              if (r['isVerified'] == true) DLStatusChip(label: tr('Verified'), icon: Icons.verified_outlined, kind: DLChipKind.info),
+              if (r['status'] == 'Accepted') DLStatusChip(label: tr('Accepted'), icon: Icons.check_rounded, kind: DLChipKind.success),
+            ]),
+            const SizedBox(height: DevLinkTokens.spaceMd),
+            Wrap(spacing: DevLinkTokens.spaceLg, runSpacing: DevLinkTokens.spaceMd, children: [
+              fact('Amount', Text(formatBudget((r['amount'] as num?)?.toDouble(), (r['amount'] as num?)?.toDouble()))),
+              fact('Duration', Text(formatDeadline(r['durationDays'] as int?))),
+              fact('Requirements', Text(coverageLabel(r['coverage'] as Map<String, dynamic>?))),
+              fact('Rating', _ratingCell(r)),
+              fact('Submitted', Text(_date(r['submittedAt'] as String?))),
+            ]),
+          ]),
+        ),
+        const SizedBox(height: DevLinkTokens.spaceSm),
+      ],
+    ]);
   }
 
   Widget _table(ThemeData theme) {
@@ -216,7 +275,7 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
                         button: true,
                         onTap: () => _open(r),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Text(r['programmerName'] ?? 'Programmer', style: theme.textTheme.labelLarge),
+                          Text(r['programmerName'] ?? tr('Programmer'), style: theme.textTheme.labelLarge),
                           if (r['status'] == 'Accepted') ...[
                             const SizedBox(width: DevLinkTokens.spaceSm),
                             DLStatusChip(label: tr('Accepted'), icon: Icons.check_rounded, kind: DLChipKind.success),

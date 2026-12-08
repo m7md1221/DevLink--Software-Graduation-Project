@@ -48,7 +48,7 @@ class SupportService {
         'message': data['message'] ?? 'Failed',
       };
     } catch (e) {
-      return {'success': false, 'message': 'Connection error: $e'};
+      return {'success': false, 'message': 'Could not reach DevLink. Check your connection and try again.'};
     }
   }
 
@@ -97,7 +97,7 @@ class SupportService {
         'message': data['message'] ?? 'Failed',
       };
     } catch (e) {
-      return {'success': false, 'message': 'Connection error: $e'};
+      return {'success': false, 'message': 'Could not reach DevLink. Check your connection and try again.'};
     }
   }
 
@@ -124,7 +124,7 @@ class SupportService {
         'message': data['message'] ?? 'Failed',
       };
     } catch (e) {
-      return {'success': false, 'message': 'Connection error: $e'};
+      return {'success': false, 'message': 'Could not reach DevLink. Check your connection and try again.'};
     }
   }
 

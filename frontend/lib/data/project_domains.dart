@@ -74,20 +74,22 @@ class DomainFilter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // One choice at a time: announced as radio buttons, not as checkboxes (Flutter web's chip default).
+    Widget radio(Widget chip) => MergeSemantics(child: Semantics(inMutuallyExclusiveGroup: true, child: chip));
     return Wrap(spacing: 8, runSpacing: 8, children: [
-      ChoiceChip(
+      radio(ChoiceChip(
         label: Text(tr('All domains')),
         selected: selected == null,
         onSelected: (_) => onChanged(null),
-      ),
+      )),
       for (final d in projectDomains)
-        ChoiceChip(
+        radio(ChoiceChip(
           avatar: Icon(d.icon, size: 16),
           showCheckmark: false,
           label: Text(tr(d.label)),
           selected: selected == d.id,
           onSelected: (on) => onChanged(on ? d.id : null),
-        ),
+        )),
     ]);
   }
 }

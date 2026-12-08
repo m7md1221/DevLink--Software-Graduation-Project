@@ -152,7 +152,7 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: $e'),
+            content: Text(tr('Something went wrong. Try again.')),
             backgroundColor: context.cs.error,
           ),
         );

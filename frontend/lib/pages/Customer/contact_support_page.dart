@@ -115,7 +115,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(result['message'] ?? 'Failed to send message'),
+          content: Text(tr(result['message'] ?? 'Your message was not sent. Try again.')),
           backgroundColor: context.cs.error,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
@@ -289,7 +289,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                       ),
                       const SizedBox(width: DevLinkTokens.spaceXs),
                       Text(
-                        tr('Received messages'),
+                        tr('My messages'),
                         style: TextStyle(
                           color: context.cs.onSurface,
                           fontWeight: FontWeight.w700,
@@ -375,48 +375,18 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Container(
-                                  padding: const EdgeInsets.all(DevLinkTokens.spaceMd),
-                                  decoration: BoxDecoration(
-                                    color: inputFill,
-                                    borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                                    border: Border.all(color: borderColor, width: 1),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Icon(Icons.check_circle_rounded, color: context.dl.success, size: DevLinkTokens.iconSm),
-                                          const SizedBox(width: DevLinkTokens.spaceSm),
-                                          Text(
-                                            tr('Your Account Info'),
-                                            style: TextStyle(
-                                              fontSize: DevLinkTokens.fontMicro,
-                                              fontWeight: FontWeight.w700,
-                                              color: context.dl.success,
-                                            ),
-                                          ),
-                                        ],
+                                // One line instead of the member's own name and email: they know who they are.
+                                Row(
+                                  children: [
+                                    Icon(Icons.mark_email_read_outlined, color: textSecondary, size: DevLinkTokens.iconSm),
+                                    const SizedBox(width: DevLinkTokens.spaceSm),
+                                    Expanded(
+                                      child: Text(
+                                        tr('The reply from the support team appears in My messages.'),
+                                        style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textSecondary),
                                       ),
-                                      const SizedBox(height: DevLinkTokens.spaceSm),
-                                      Row(
-                                        children: [
-                                          Icon(Icons.person_rounded, size: DevLinkTokens.iconSm, color: textSecondary),
-                                          const SizedBox(width: DevLinkTokens.spaceXs),
-                                          Text(_userName, style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textPrimary)),
-                                        ],
-                                      ),
-                                      const SizedBox(height: DevLinkTokens.spaceXs),
-                                      Row(
-                                        children: [
-                                          Icon(Icons.email_rounded, size: DevLinkTokens.iconSm, color: textSecondary),
-                                          const SizedBox(width: DevLinkTokens.spaceXs),
-                                          Text(_userEmail, style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textPrimary)),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
                                 const SizedBox(height: DevLinkTokens.spaceLg),
                                 Text(
@@ -479,7 +449,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                                   ),
                                   validator: (v) {
                                     if (v == null || v.trim().isEmpty) return tr('Message is required');
-                                    if (v.trim().length < 10) return 'Please write at least 10 characters';
+                                    if (v.trim().length < 10) return tr('Please write at least 10 characters');
                                     return null;
                                   },
                                 ),
@@ -502,7 +472,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
                                             width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: context.cs.onPrimary))
                                         : const Icon(Icons.send_rounded, size: DevLinkTokens.iconMd),
                                     label: Text(
-                                      _isSending ? 'SENDING...' : tr('Send message'),
+                                      _isSending ? tr('Sending…') : tr('Send message'),
                                       style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 0),
                                     ),
                                   ),

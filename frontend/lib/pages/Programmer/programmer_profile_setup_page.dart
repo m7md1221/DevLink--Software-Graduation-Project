@@ -408,7 +408,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                               Material(
                                 color: cardColor,
                                 borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-                                child: InkWell(
+                                child: Semantics(button: true, label: tr('Back'), child: InkWell(
                                   borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                                   onTap: () => Navigator.pop(context),
                                   child: Container(
@@ -428,7 +428,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                       size: DevLinkTokens.iconMd,
                                     ),
                                   ),
-                                ),
+                                )),
                               ),
                               SizedBox(height: isDesktop ? DevLinkTokens.space2xl : DevLinkTokens.spaceXl),
                               Center(
@@ -525,10 +525,10 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                             return tr('Nickname is required');
                                           }
                                           if (v.trim().length < 3) {
-                                            return 'At least 3 characters';
+                                            return tr('At least 3 characters');
                                           }
                                           if (v.trim().length > 50) {
-                                            return 'Max 50 characters';
+                                            return tr('Max 50 characters');
                                           }
                                           return null;
                                         },
@@ -631,17 +631,17 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                             return tr('Country is required');
                                           }
                                           if (v.trim().length < 2) {
-                                            return 'At least 2 characters';
+                                            return tr('At least 2 characters');
                                           }
                                           if (v.trim().length > 50) {
-                                            return 'Max 50 characters';
+                                            return tr('Max 50 characters');
                                           }
                                           return null;
                                         },
                                       ),
                                       const SizedBox(height: DevLinkTokens.spaceLg),
                                       _buildLabel(
-                                        'City / Village',
+                                        tr('City / Village'),
                                         isDark,
                                       ),
                                       const SizedBox(height: DevLinkTokens.spaceSm),
@@ -664,10 +664,10 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                             return tr('City or village is required');
                                           }
                                           if (v.trim().length < 2) {
-                                            return 'At least 2 characters';
+                                            return tr('At least 2 characters');
                                           }
                                           if (v.trim().length > 50) {
-                                            return 'Max 50 characters';
+                                            return tr('Max 50 characters');
                                           }
                                           return null;
                                         },
@@ -694,10 +694,10 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                             return tr('Specialty is required');
                                           }
                                           if (v.trim().length < 2) {
-                                            return 'At least 2 characters';
+                                            return tr('At least 2 characters');
                                           }
                                           if (v.trim().length > 100) {
-                                            return 'Max 100 characters';
+                                            return tr('Max 100 characters');
                                           }
                                           return null;
                                         },
@@ -741,17 +741,17 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                             return tr('University is required');
                                           }
                                           if (v.trim().length < 2) {
-                                            return 'At least 2 characters';
+                                            return tr('At least 2 characters');
                                           }
                                           if (v.trim().length > 150) {
-                                            return 'Max 150 characters';
+                                            return tr('Max 150 characters');
                                           }
                                           return null;
                                         },
                                       ),
                                       const SizedBox(height: DevLinkTokens.spaceLg),
                                       _buildLabel(
-                                        'LinkedIn URL (Optional)',
+                                        tr('LinkedIn URL (Optional)'),
                                         isDark,
                                       ),
                                       const SizedBox(height: DevLinkTokens.spaceSm),
@@ -779,7 +779,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                             caseSensitive: false,
                                           ).hasMatch(v.trim());
                                           if (!ok) {
-                                            return 'Enter a valid URL (http/https)';
+                                            return tr('Enter a valid URL (http/https)');
                                           }
                                           return null;
                                         },
@@ -787,7 +787,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                       SizedBox(
                                         height: isDesktop ? 28 : 24,
                                       ),
-                                      _buildLabel('CV (PDF)', isDark),
+                                      _buildLabel(tr('CV (PDF)'), isDark),
                                       const SizedBox(height: DevLinkTokens.spaceSm),
                                       _buildFilePicker(
                                         label: _cvName ?? tr('Choose CV file'),
@@ -807,7 +807,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
                                       ),
                                       const SizedBox(height: DevLinkTokens.spaceLg),
                                       _buildLabel(
-                                        'Certificate (PDF / Image)',
+                                        tr('Certificate (PDF / Image)'),
                                         isDark,
                                       ),
                                       const SizedBox(height: DevLinkTokens.spaceSm),

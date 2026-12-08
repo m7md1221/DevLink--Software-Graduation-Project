@@ -47,7 +47,8 @@ class AiApi {
       if (response.statusCode == 200 && map['available'] == true && map['suggestion'] is Map<String, dynamic>) {
         return AiAnswer.suggestion(map['suggestion'] as Map<String, dynamic>);
       }
-      if (const {400, 409, 429}.contains(response.statusCode)) return AiAnswer.unavailable(map['message'] as String?);
+      // 200 without a suggestion carries the reason, for example that the assistant is busy.
+      if (const {200, 400, 409, 429}.contains(response.statusCode)) return AiAnswer.unavailable(map['message'] as String?);
       return const AiAnswer.unavailable();
     } catch (_) {
       return const AiAnswer.unavailable();

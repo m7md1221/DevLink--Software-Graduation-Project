@@ -63,7 +63,7 @@ class DLPortfolio extends StatelessWidget {
         ),
         if ((e['note'] as String?)?.isNotEmpty == true) ...[
           const SizedBox(height: DevLinkTokens.spaceXs),
-          Text('${e['note']}', style: context.tt.bodyMedium),
+          Text('${e['note']}', textDirection: contentDirection('${e['note']}'), style: context.tt.bodyMedium),
         ],
         const SizedBox(height: DevLinkTokens.spaceXs),
         for (final r in shown)
