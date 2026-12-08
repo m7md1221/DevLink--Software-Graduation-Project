@@ -45,6 +45,63 @@ namespace DevLink.Api.Tests
         }
 
         [Fact]
+        public async Task T_TXT_06_answer_messages_and_readiness_items_follow_the_language()
+        {
+            var s = await WriteRoutes.ScenarioAsync(_factory, _client);
+            var missing = await GetArabicRaw("/api/Engagements/987654", s.Owner);
+            Assert.Contains("لم يُعثر على التعاقد", missing);
+
+            var request = WriteRoutes.Json(HttpMethod.Post, "/api/Projects/readiness", new { title = "Site", problemStatement = "Short", criteria = new[] { "Make it fast and modern." } });
+            request.Headers.AcceptLanguage.ParseAdd("ar");
+            var arabic = JsonDocument.Parse(await (await WriteRoutes.SendAsync(_client, request, s.Owner.Token)).Content.ReadAsStringAsync()).RootElement.GetProperty("readiness");
+            var items = arabic.GetProperty("blocking").EnumerateArray().Concat(arabic.GetProperty("warnings").EnumerateArray()).ToList();
+            Assert.NotEmpty(items);
+            foreach (var item in items) AssertArabic(item.GetProperty("message").GetString()!, "readiness");
+
+            var english = JsonDocument.Parse(await (await Send(HttpMethod.Post, "/api/Projects/readiness", s.Owner, new { title = "Site" })).Content.ReadAsStringAsync()).RootElement;
+            Assert.StartsWith("Give the project a title", english.GetProperty("readiness").GetProperty("blocking")[0].GetProperty("message").GetString());
+        }
+
+        private async Task<string> GetArabicRaw(string path, Account caller)
+        {
+            var request = new HttpRequestMessage(HttpMethod.Get, path);
+            request.Headers.AcceptLanguage.ParseAdd("ar");
+            return await (await WriteRoutes.SendAsync(_client, request, caller.Token)).Content.ReadAsStringAsync();
+        }
+
+        // Every answer sentence in the server code has an Arabic entry, except the few only an API client can trigger.
+        [Fact]
+        public void T_TXT_07_every_server_message_has_an_arabic_entry()
+        {
+            var root = AppContext.BaseDirectory;
+            while (!Directory.Exists(Path.Combine(root, "backend", "Services"))) root = Path.GetDirectoryName(root)!;
+            var shapes = new Regex(@"(?:Ok|Invalid|Conflict|Forbidden|NotFound|BadRequest|Problem|EngagementOutcome\([^,]+,|\((?:true|false|PostActionStatus\.\w+),|message =|new\(""[A-Z_]+"", ""[a-zA-Z\[\]{}.]+"",)\s*\(?\s*\$?""([A-Z][^""]{8,})""");
+            // Only an API client sending a malformed request, a setup script or a log line can produce these.
+            var apiOnly = new[]
+            {
+                "ProgrammerId is required", "Invalid user id", "Invalid userId", "Use either limit and before", "limit, before, page and pageSize",
+                "A non-admin account already uses this email", "Could not find city coordinates", "Failed to fetch weather",
+                "Access token lifetime", "You can only view your own weather"
+            };
+            var missing = new List<string>();
+            var seen = 0;
+            foreach (var file in Directory.EnumerateFiles(Path.Combine(root, "backend"), "*.cs", SearchOption.AllDirectories))
+            {
+                if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") || file.Contains("ServerText")) continue;
+                foreach (Match m in shapes.Matches(File.ReadAllText(file)))
+                {
+                    seen++;
+                    // Interpolated holes become sample values so the sentence can be matched like real output.
+                    var sample = Regex.Replace(m.Groups[1].Value, @"\{[^}]+\}", "7");
+                    if (apiOnly.Any(sample.StartsWith)) continue;
+                    if (ServerText.Localize(sample, "ar") == sample) missing.Add($"{Path.GetFileName(file)}: {m.Groups[1].Value}");
+                }
+            }
+            Assert.True(seen > 150, $"only {seen} messages found; the scan pattern is broken");
+            Assert.True(missing.Count == 0, string.Join("\n", missing.Distinct()));
+        }
+
+        [Fact]
         public void T_TXT_03_unknown_text_is_returned_unchanged()
         {
             Assert.Equal("Something a person wrote.", ServerText.Localize("Something a person wrote.", "ar"));

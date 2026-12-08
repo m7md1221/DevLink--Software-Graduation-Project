@@ -104,7 +104,9 @@ namespace Services
         // Values that came from people: copied into the Arabic sentence as they are.
         private static readonly HashSet<string> PeopleText = new() { "title", "reason", "text", "name" };
 
-        private static readonly (Regex Pattern, string[] Names, string Ar)[] Compiled = Templates.Select(Compile).ToArray();
+        // Built on first use: the two tables live in separate files, whose static fields have no set order.
+        private static readonly Lazy<(Regex Pattern, string[] Names, string Ar)[]> Compiled =
+            new(() => Templates.Concat(Messages).Select(Compile).ToArray());
 
         private static (Regex, string[], string) Compile((string En, string Ar) t)
         {
@@ -140,7 +142,7 @@ namespace Services
 
         private static string? Arabic(string text)
         {
-            foreach (var (pattern, names, ar) in Compiled)
+            foreach (var (pattern, names, ar) in Compiled.Value)
             {
                 var m = pattern.Match(text);
                 if (!m.Success) continue;
