@@ -187,7 +187,7 @@ class _DLAdminCaseState extends State<DLAdminCase> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, style: context.tt.labelLarge),
             const SizedBox(height: DevLinkTokens.space2xs),
-            Text(e['text'] as String? ?? '', style: context.tt.bodyMedium),
+            Text(e['text'] as String? ?? '', textDirection: contentDirection(e['text'] as String? ?? ''), style: context.tt.bodyMedium),
             const SizedBox(height: DevLinkTokens.space2xs),
             Text('${e['adminEmail'] ?? ''} · ${formatWhen(e['createdAt'] as String?)}', style: muted),
           ]),

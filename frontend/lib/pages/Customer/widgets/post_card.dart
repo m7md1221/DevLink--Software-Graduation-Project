@@ -129,7 +129,7 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
     } else {
       CustomToast.show(
         context,
-        result['message'] ?? 'Failed',
+        tr(result['message'] ?? 'Something went wrong. Try again.'),
         isError: true,
       );
     }
@@ -248,7 +248,7 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
       CustomToast.show(context, tr('Post deleted successfully'));
       widget.onChanged();
     } else {
-      CustomToast.show(context, result['message'] ?? 'Failed to delete post', isError: true);
+      CustomToast.show(context, tr(result['message'] ?? 'The post was not deleted. Try again.'), isError: true);
     }
   }
 
@@ -257,12 +257,10 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
     final day = local.day.toString().padLeft(2, '0');
     final month = local.month.toString().padLeft(2, '0');
     final year = local.year;
-    int hour = local.hour;
+    final hour = local.hour.toString().padLeft(2, '0');
     final minute = local.minute.toString().padLeft(2, '0');
-    final ampm = hour >= 12 ? 'PM' : 'AM';
-    hour = hour % 12;
-    if (hour == 0) hour = 12;
-    return '$day/$month/$year  $hour:$minute $ampm';
+    // 24-hour like every other date in the app: no Latin AM/PM marker in Arabic.
+    return ltr('$day/$month/$year  $hour:$minute');
   }
 
   @override
@@ -303,14 +301,17 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
               ),
               child: Row(
                 children: [
-                  InkWell(
-                    onTap: widget.onOpenProfile,
-                    child: _Avatar(
-                      userId: widget.post.userId,
-                      url: widget.post.authorImage,
-                      hasImage: widget.post.authorImage != null,
-                      authorType: widget.post.authorType,
-                      size: isMobile ? 40 : 46,
+                  // The name beside it opens the same profile; one announced button is enough.
+                  ExcludeSemantics(
+                    child: InkWell(
+                      onTap: widget.onOpenProfile,
+                      child: _Avatar(
+                        userId: widget.post.userId,
+                        url: widget.post.authorImage,
+                        hasImage: widget.post.authorImage != null,
+                        authorType: widget.post.authorType,
+                        size: isMobile ? 40 : 46,
+                      ),
                     ),
                   ),
                   const SizedBox(width: DevLinkTokens.spaceMd),
@@ -426,7 +427,7 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
                       Icon(Icons.code_rounded, size: DevLinkTokens.iconSm, color: context.cs.primary),
                       const SizedBox(width: DevLinkTokens.spaceXs),
                       Text(
-                        'Required: ${widget.post.framework}',
+                        trf('Required: {name}', {'name': widget.post.framework}),
                         style: TextStyle(
                           fontSize: DevLinkTokens.fontMicro,
                           fontWeight: FontWeight.w700,

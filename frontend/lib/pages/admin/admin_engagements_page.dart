@@ -48,7 +48,7 @@ class _AdminEngagementsPageState extends State<AdminEngagementsPage> {
             body = rows.isEmpty
                 ? DLEmptyState(
                     icon: Icons.handshake_outlined,
-                    title: 'Nothing needs you right now',
+                    title: tr('Nothing needs you right now'),
                     message: tr('Engagements show here when both revision rounds are used or someone asks to cancel.'),
                   )
                 : Column(children: [

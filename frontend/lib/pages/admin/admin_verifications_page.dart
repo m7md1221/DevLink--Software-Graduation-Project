@@ -209,7 +209,7 @@ class _AdminVerificationsPageState extends State<AdminVerificationsPage> {
             color: cardColor,
             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             elevation: isDark ? 0 : 2,
-            child: InkWell(
+            child: Semantics(button: true, label: tr('Back'), child: InkWell(
               borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               onTap: () => Navigator.pop(context),
               child: Container(
@@ -229,7 +229,7 @@ class _AdminVerificationsPageState extends State<AdminVerificationsPage> {
                   size: DevLinkTokens.iconMd,
                 ),
               ),
-            ),
+            )),
           ),
           const SizedBox(width: DevLinkTokens.spaceMd),
           Expanded(
@@ -408,7 +408,7 @@ class _AdminVerificationsPageState extends State<AdminVerificationsPage> {
             ),
             const SizedBox(width: DevLinkTokens.spaceXs),
             Text(
-              label,
+              tr(label),
               style: TextStyle(
                 fontSize: DevLinkTokens.fontMicro,
                 fontWeight: FontWeight.w700,
@@ -475,7 +475,7 @@ class _AdminVerificationsPageState extends State<AdminVerificationsPage> {
     Color textSecondary, {
     required bool isDesktop,
   }) {
-    final nickname = p['nickname'] ?? 'User';
+    final nickname = p['nickname'] ?? tr('User');
     final email = p['email'] ?? '';
     final specialty = p['specialty'] ?? '-';
     final university = p['university'] ?? '-';
@@ -562,7 +562,7 @@ class _AdminVerificationsPageState extends State<AdminVerificationsPage> {
                                 ),
                                 const SizedBox(width: DevLinkTokens.spaceXs),
                                 Text(
-                                  isVerified ? 'Verified' : 'Pending',
+                                  isVerified ? tr('Verified') : tr('Pending'),
                                   style: TextStyle(
                                     fontSize: DevLinkTokens.fontMicro,
                                     fontWeight: FontWeight.w700,
@@ -604,7 +604,7 @@ class _AdminVerificationsPageState extends State<AdminVerificationsPage> {
                           if (hasCertificate)
                             _miniTag(
                               Icons.verified_outlined,
-                              'Cert',
+                              tr('Certificate'),
                               context.dl.success,
                             ),
                         ],

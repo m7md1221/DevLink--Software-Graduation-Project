@@ -191,7 +191,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                 return tr('Password is required');
               }
               if (v.length < 8) {
-                return 'At least 8 characters';
+                return tr('At least 8 characters');
               }
               return null;
             },

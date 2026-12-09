@@ -8,7 +8,8 @@
   2. Restores the clean demo snapshot (made once with -SaveClean), after checking its SHA-256.
      Without a snapshot it skips this step.
   3. Runs tools/seed-demo.sql, which only adds what is missing (on a clean snapshot it changes nothing).
-  4. Prints the demo counts.
+  4. Ends every session left from before the reset (all devices sign in again).
+  5. Prints the demo counts.
 
   Works with the Docker SQL Server used for development (container "devlink-sql", database "DevLink").
   The SA password stays inside the container; this script never reads or prints it.
@@ -93,7 +94,19 @@ else {
 $null = Invoke-SqlFile (Join-Path $repo 'tools\seed-demo.sql') @('-d', $Database)
 Write-Host "Seed:     tools/seed-demo.sql applied"
 
-# 4. Counts.
+# 4. End every sign-in left over from before the reset, so the health card starts from zero
+#    and an old browser tab is sent back to sign-in instead of acting on reset data.
+$ended = Invoke-Sql @"
+SET NOCOUNT ON;
+SET QUOTED_IDENTIFIER ON; -- the session tables have filtered indexes
+DECLARE @now datetime2 = SYSUTCDATETIME();
+UPDATE [$Database].dbo.RefreshTokens SET Status = 'Revoked', RevokedAt = @now WHERE Status = 'Active';
+UPDATE [$Database].dbo.AuthSessions SET Status = 'Revoked', RevokedAt = @now, RevokeReason = 'demo_reset' WHERE Status = 'Active';
+SELECT @@ROWCOUNT;
+"@
+Write-Host "Sessions: $(($ended | Select-Object -Last 1).Trim()) old sign-ins ended"
+
+# 5. Counts.
 Write-Host ""
 Write-Host "Demo data now:"
 Invoke-Sql @"

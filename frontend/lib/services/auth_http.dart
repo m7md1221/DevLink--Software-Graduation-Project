@@ -22,6 +22,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../api_config.dart';
+import '../l10n/language.dart';
 import 'http/api_client.dart';
 import 'http/refresh_lock.dart';
 import 'http/token_store.dart';
@@ -387,6 +388,8 @@ class AuthHttp {
     if (!_isApi(url)) {
       return result;
     }
+    // The server writes timeline and notification text in this language.
+    result.putIfAbsent('Accept-Language', () => languageManager.code);
     final clientHeader = _clientHeader;
     if (clientHeader != null) {
       result['X-DevLink-Client'] = clientHeader;

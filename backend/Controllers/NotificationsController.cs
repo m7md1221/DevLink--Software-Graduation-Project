@@ -2,6 +2,7 @@ using DataBase;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Services;
 using Services.Auth;
 
 namespace Controllers
@@ -66,11 +67,12 @@ namespace Controllers
                 .Take(count)
                 .ToListAsync();
 
+            var language = ServerText.Language(Request);
             var result = notifications.Select(n => new
             {
                 id = n.Id,
-                title = n.Title,
-                message = n.Message,
+                title = ServerText.Localize(n.Title, language),
+                message = ServerText.Localize(n.Message, language),
                 type = n.Type,
                 isRead = n.IsRead,
                 referenceId = n.ReferenceId,

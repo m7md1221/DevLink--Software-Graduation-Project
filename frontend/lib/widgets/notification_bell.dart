@@ -139,7 +139,7 @@ class _NotificationBellState extends State<NotificationBell> {
                   padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceSm, vertical: DevLinkTokens.space2xs),
                   decoration:
                       BoxDecoration(color: context.cs.error.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd)),
-                  child: Text('$_unreadCount new',
+                  child: Text(trf('{n} new', {'n': _unreadCount}),
                       style: TextStyle(fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700, color: context.cs.error)),
                 ),
             ],
@@ -226,7 +226,7 @@ class _NotificationBellState extends State<NotificationBell> {
         return Stack(
           children: [
             IconButton(
-              tooltip: _unreadCount > 0 ? 'Notifications, $_unreadCount unread' : tr('Notifications'),
+              tooltip: _unreadCount > 0 ? trf('Notifications, {n} unread', {'n': _unreadCount}) : tr('Notifications'),
               onPressed: () {
                 if (controller.isOpen) {
                   controller.close();

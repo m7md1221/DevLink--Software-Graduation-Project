@@ -66,6 +66,50 @@ void main() {
     expect(missing, isEmpty);
   });
 
+  test('no hard-coded English in places the user reads', () {
+    const quoted = r"""('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*")""";
+    // A literal handed straight to a widget, a label or a toast, without tr().
+    final uiSlot = RegExp(r'(?<!pw\.)(?:\bText\(|\b(?:labelText|hintText|helperText|errorText|tooltip|semanticLabel|semanticsLabel|label|title|subtitle|message|actionLabel)\s*:|CustomToast\.show\(\s*context\s*,)\s*' + quoted);
+    // A validator's answer is shown under the field.
+    final validatorReturn = RegExp(r'\breturn\s*' + quoted);
+    // A fallback sentence: translated where it is shown (tr(x ?? 'A') or ApiResult.message), so it needs an entry.
+    final fallback = RegExp(r'(?:\?\?|\bmessage\s*:)\s*' + quoted);
+    final prose = RegExp(r"^[A-Z][a-z]+(?:[ ,.'’?!:…-]|$)");
+    // The language switch names English in English, and the admin PDF export is English only (no Arabic font in it).
+    const allowed = {'English', 'DevLink', 'PDF', 'Hala Codes'};
+    String unquote(String l) => l.substring(1, l.length - 1).replaceAll(r"\'", "'").replaceAll(r'\"', '"');
+
+    final hardCoded = <String>{};
+    final untranslated = <String>{};
+    for (final file in Directory('lib').listSync(recursive: true).whereType<File>()) {
+      final path = file.path.replaceAll('\\', '/');
+      if (!path.endsWith('.dart') || path.contains('/l10n/') || path.contains('/data/')) continue;
+      final src = file.readAsStringSync();
+      final ui = path.contains('/pages/') || path.contains('/widgets/');
+      if (ui) {
+        for (final m in uiSlot.allMatches(src)) {
+          final s = unquote(m[1]!);
+          if (prose.hasMatch(s) && !allowed.contains(s)) hardCoded.add('$path: $s');
+        }
+        for (final m in validatorReturn.allMatches(src)) {
+          final s = unquote(m[1]!);
+          final before = src.substring(m.start < 400 ? 0 : m.start - 400, m.start);
+          if (prose.hasMatch(s) && before.contains('validator:')) hardCoded.add('$path (validator): $s');
+        }
+      }
+      for (final m in fallback.allMatches(src)) {
+        final s = unquote(m[1]!);
+        if (!prose.hasMatch(s) || s.contains(r'$') || allowed.contains(s) || arabic.containsKey(s)) continue;
+        // In pages only fallbacks that are shown count; data defaults ('Pending', 'Customer' as a type) are compared, not shown.
+        final line = src.substring(src.lastIndexOf('\n', m.start) + 1, m.start);
+        if (ui && !RegExp(r'\btrf?\(').hasMatch(line)) continue;
+        untranslated.add('$path: $s');
+      }
+    }
+    expect(hardCoded, isEmpty, reason: 'wrap these in tr()');
+    expect(untranslated, isEmpty, reason: 'add these to lib/l10n/ar.dart');
+  });
+
   testWidgets("Material's own labels follow the app language", (tester) async {
     await languageManager.setLanguage('ar');
     late BuildContext captured;

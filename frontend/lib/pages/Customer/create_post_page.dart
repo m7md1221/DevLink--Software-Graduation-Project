@@ -109,7 +109,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(result['message'] ?? 'Failed'),
+          content: Text(tr(result['message'] ?? 'Something went wrong. Try again.')),
           backgroundColor: context.cs.error,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
@@ -229,11 +229,11 @@ class _CreatePostPageState extends State<CreatePostPage> {
           child: Material(
             color: context.cs.surfaceContainerLowest.withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-            child: InkWell(
+            child: Semantics(button: true, label: tr('Back'), child: InkWell(
               borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               onTap: () => Navigator.pop(context, false),
               child: Icon(Icons.arrow_back_rounded, color: context.cs.onSurface),
-            ),
+            )),
           ),
         ),
         title: Row(
@@ -414,7 +414,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                       if (_images.isNotEmpty) ...[
                         const SizedBox(height: DevLinkTokens.spaceMd),
                         Text(
-                          '${_images.length} / 10 images',
+                          trf('{n} / 10 images', {'n': _images.length}),
                           style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary, fontWeight: FontWeight.w600),
                         ),
                       ],
@@ -455,7 +455,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
           _guidelineItem(tr('No political, religious, or offensive content.'), textSecondary),
           _guidelineItem(tr('No hate speech, discrimination, or harassment.'), textSecondary),
           _guidelineItem(tr('No spam, scams, or misleading information.'), textSecondary),
-          _guidelineItem('Content must align with ethical & community standards.', textSecondary),
+          _guidelineItem(tr('Content must align with ethical & community standards.'), textSecondary),
           const SizedBox(height: DevLinkTokens.spaceSm),
           Text(
             tr('Posts that violate these rules will be rejected by the admin.'),

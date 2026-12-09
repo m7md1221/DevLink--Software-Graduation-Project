@@ -45,6 +45,8 @@ class _CustomerSupportMessagesPageState extends State<CustomerSupportMessagesPag
     if (!quiet) setState(() => _isLoading = true);
     final list = await SupportService.getMyMessages(widget.userId);
     if (!mounted) return;
+    // The newest request opens expanded, so its reply counts as read like an opened one.
+    if (list.isNotEmpty && (list.first.adminReply ?? '').isNotEmpty) SupportService.markReplyAsRead(list.first.id);
     setState(() {
       _messages = list;
       _isLoading = false;
@@ -125,15 +127,23 @@ class _CustomerSupportMessagesPageState extends State<CustomerSupportMessagesPag
                   color: context.cs.primary,
                   onRefresh: _load,
                   child: DLGridBackdrop(
+                      // A reading column on wide screens; the newest request opens with its reply showing.
+                      child: Align(
+                    alignment: Alignment.topCenter,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 820),
                       child: ListView.builder(
-                    padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
-                    itemCount: _messages.length,
-                    itemBuilder: (_, i) => _messageCard(
-                      _messages[i],
-                      isDark,
-                      cardColor,
-                      textPrimary,
-                      textSecondary,
+                        padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
+                        itemCount: _messages.length,
+                        itemBuilder: (_, i) => _messageCard(
+                          _messages[i],
+                          isDark,
+                          cardColor,
+                          textPrimary,
+                          textSecondary,
+                          open: i == 0,
+                        ),
+                      ),
                     ),
                   )),
                 ),
@@ -155,8 +165,9 @@ class _CustomerSupportMessagesPageState extends State<CustomerSupportMessagesPag
     bool isDark,
     Color cardColor,
     Color textPrimary,
-    Color textSecondary,
-  ) {
+    Color textSecondary, {
+    bool open = false,
+  }) {
     final statusColor = _statusColor(msg.status);
     final borderColor = context.cs.outlineVariant;
     final hasReply = msg.adminReply != null && msg.adminReply!.isNotEmpty;
@@ -178,6 +189,7 @@ class _CustomerSupportMessagesPageState extends State<CustomerSupportMessagesPag
           highlightColor: Colors.transparent,
         ),
         child: ExpansionTile(
+          initiallyExpanded: open,
           tilePadding: const EdgeInsets.symmetric(
             horizontal: DevLinkTokens.spaceLg,
             vertical: DevLinkTokens.spaceXs,

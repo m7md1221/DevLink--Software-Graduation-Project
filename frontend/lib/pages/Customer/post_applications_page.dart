@@ -118,7 +118,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(result['message'] ?? 'Failed'),
+          content: Text(tr(result['message'] ?? 'Something went wrong. Try again.')),
           backgroundColor: context.cs.error,
           behavior: SnackBarBehavior.floating,
         ),
@@ -348,7 +348,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
                     Icon(statusIcon, size: DevLinkTokens.iconSm, color: statusColor),
                     const SizedBox(width: DevLinkTokens.spaceXs),
                     Text(
-                      statusLabel,
+                      tr(statusLabel),
                       style: TextStyle(
                         fontSize: DevLinkTokens.fontMicro,
                         fontWeight: FontWeight.w700,

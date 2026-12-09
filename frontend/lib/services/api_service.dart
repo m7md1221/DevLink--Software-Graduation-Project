@@ -1,3 +1,4 @@
+import '../l10n/language.dart';
 import 'dart:convert';
 import 'dart:io' show Platform, File;
 import 'dart:typed_data';
@@ -9,18 +10,22 @@ import 'media_url.dart';
 
 class ApiResult {
   final bool success;
-  final String message;
+  final String _message;
   final Map<String, dynamic>? data;
   final int? expiresInMinutes;
   final String? errorCode;
 
+  /// In the reader's language: the server already answers in it, and the app's own
+  /// fallback sentences are looked up here so no page has to remember to.
+  String get message => tr(_message);
+
   ApiResult({
     required this.success,
-    required this.message,
+    required String message,
     this.data,
     this.expiresInMinutes,
     this.errorCode,
-  });
+  }) : _message = message;
 }
 
 const String unsupportedBrowserMessage =
@@ -88,7 +93,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -132,7 +137,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -162,7 +167,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -196,7 +201,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -237,7 +242,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -267,7 +272,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -301,7 +306,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -339,7 +344,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -357,7 +362,7 @@ class ApiService {
       }
       return ApiResult(success: false, message: body['message'] ?? 'Not signed in', errorCode: body['errorCode']);
     } catch (e) {
-      return ApiResult(success: false, message: 'Connection error: $e');
+      return ApiResult(success: false, message: 'Could not reach DevLink. Check your connection and try again.');
     }
   }
 
@@ -463,7 +468,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -491,7 +496,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -550,7 +555,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -667,7 +672,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -682,7 +687,7 @@ class ApiService {
       final body = jsonDecode(response.body);
       return ApiResult(success: false, message: body['message'] ?? 'Could not save your specialties.');
     } catch (e) {
-      return ApiResult(success: false, message: 'Connection error: $e');
+      return ApiResult(success: false, message: 'Could not reach DevLink. Check your connection and try again.');
     }
   }
 
@@ -709,7 +714,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -736,7 +741,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -817,7 +822,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -844,7 +849,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -906,7 +911,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -936,7 +941,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -973,7 +978,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -1010,7 +1015,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -1048,7 +1053,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -1075,7 +1080,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -1111,7 +1116,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -1142,7 +1147,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -1169,7 +1174,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -1196,7 +1201,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }
@@ -1222,7 +1227,7 @@ class ApiService {
     } catch (e) {
       return ApiResult(
         success: false,
-        message: 'Connection error: $e',
+        message: 'Could not reach DevLink. Check your connection and try again.',
       );
     }
   }

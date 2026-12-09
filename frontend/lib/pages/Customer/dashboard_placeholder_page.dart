@@ -223,7 +223,7 @@ class _DashboardPlaceholderPageState extends State<DashboardPlaceholderPage> wit
               borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               elevation: isDark ? 0 : 2,
               shadowColor: primary.withValues(alpha: 0.2),
-              child: InkWell(
+              child: Semantics(button: true, label: tr('Sign out'), child: InkWell(
                 borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
                 onTap: _logout,
                 child: Container(
@@ -241,7 +241,7 @@ class _DashboardPlaceholderPageState extends State<DashboardPlaceholderPage> wit
                     size: DevLinkTokens.iconMd,
                   ),
                 ),
-              ),
+              )),
             ),
           ],
         ),
@@ -270,7 +270,7 @@ class _DashboardPlaceholderPageState extends State<DashboardPlaceholderPage> wit
   // HERO CARD — responsive
   // ============================================================
   Widget _buildHeroCard({required bool isDesktop}) {
-    final nickname = _profile?['nickname'] ?? 'User';
+    final nickname = _profile?['nickname'] ?? tr('User');
     final city = _profile?['city'] ?? '-';
     final hasImage = _profile?['hasImage'] == true;
 

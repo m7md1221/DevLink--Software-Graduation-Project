@@ -12,22 +12,30 @@ namespace Services.Ai
 
         public string? ApiKey { get; set; }
         public string Model { get; set; } = "gemini-3.5-flash-lite";
+        // Tried only after the main model has failed with a temporary error. Empty: the main model is retried instead.
+        public string? FallbackModel { get; set; }
         public string Endpoint { get; set; } = "https://generativelanguage.googleapis.com/v1beta";
+        // The whole budget for one user action, retries included.
         public int TimeoutSeconds { get; set; } = 10;
+        // The most one attempt may use, so a hung first call still leaves time for a retry.
+        public int AttemptSeconds { get; set; } = 6;
         public int CallsPerHour { get; set; } = 10;
         public int MaxOutputTokens { get; set; } = 2048;
     }
 
     // Instructions are ours; Data is the user's content, already scrubbed and JSON-encoded.
-    public sealed record AiPrompt(string Feature, string Instructions, string Data, JsonObject Schema);
+    // Model: null means the configured main model.
+    public sealed record AiPrompt(string Feature, string Instructions, string Data, JsonObject Schema, string? Model = null);
 
-    public enum AiStatus { Ok, NotConfigured, Timeout, Failed, Blocked }
+    // Busy: a temporary error (rate limited, overloaded, server error) that is worth retrying.
+    public enum AiStatus { Ok, NotConfigured, Timeout, Failed, Blocked, Busy }
 
     public sealed record AiReply(AiStatus Status, string? Text = null)
     {
         public static readonly AiReply NotConfigured = new(AiStatus.NotConfigured);
         public static readonly AiReply Failed = new(AiStatus.Failed);
         public static readonly AiReply Blocked = new(AiStatus.Blocked);
+        public static readonly AiReply Busy = new(AiStatus.Busy);
     }
 
     public interface IAiClient
@@ -73,7 +81,7 @@ namespace Services.Ai
             };
 
             // The key goes in a header, not the query string, so request-URL logging never carries it.
-            var url = $"{_options.Endpoint.TrimEnd('/')}/models/{Uri.EscapeDataString(_options.Model)}:generateContent";
+            var url = $"{_options.Endpoint.TrimEnd('/')}/models/{Uri.EscapeDataString(prompt.Model ?? _options.Model)}:generateContent";
             using var request = new HttpRequestMessage(HttpMethod.Post, url)
             {
                 Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json")
@@ -81,7 +89,7 @@ namespace Services.Ai
             request.Headers.TryAddWithoutValidation("x-goog-api-key", _options.ApiKey);
 
             using var response = await _http.SendAsync(request, cancellationToken);
-            if (!response.IsSuccessStatusCode) return AiReply.Failed;
+            if (!response.IsSuccessStatusCode) return IsTemporary(response.StatusCode) ? AiReply.Busy : AiReply.Failed;
 
             try
             {
@@ -93,6 +101,8 @@ namespace Services.Ai
                 return AiReply.Failed;
             }
         }
+
+        internal static bool IsTemporary(System.Net.HttpStatusCode status) => (int)status is 408 or 429 or 500 or 502 or 503 or 504;
 
         internal static AiReply Read(JsonElement root)
         {

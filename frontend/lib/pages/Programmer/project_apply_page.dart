@@ -79,14 +79,14 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
         if (response == null) {
           errors['c$id'] = trf('Choose an answer for requirement {n}.', {'n': c['order']});
         } else if (response != CriterionResponse.willMeet && note.length < 5) {
-          errors['c$id'] = 'Add a note of at least 5 characters.';
+          errors['c$id'] = tr('Add a note of at least 5 characters.');
         }
       }
     }
     if (step == 1) {
-      if (_draft.amount == null || _draft.amount! <= 0) errors['amount'] = 'Enter an amount above 0.';
+      if (_draft.amount == null || _draft.amount! <= 0) errors['amount'] = tr('Enter an amount above 0.');
       final d = _draft.durationDays;
-      if (d == null || d < 1 || d > 365) errors['duration'] = 'Enter 1–365 days.';
+      if (d == null || d < 1 || d > 365) errors['duration'] = tr('Enter 1–365 days.');
       final a = _draft.approach.trim().length;
       if (a < 100 || a > 1500) errors['approach'] = trf('Use 100–1500 characters ({n} now).', {'n': a});
       if (_requiredFramework != null && _draft.framework!.trim().isEmpty) {

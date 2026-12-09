@@ -20,8 +20,11 @@ class DLAiLabel extends StatelessWidget {
 class DLAiUnavailable extends StatelessWidget {
   final String? message;
   final String hint;
+  // Asks again; null hides the button. The server already retried temporary errors.
+  final VoidCallback? onRetry;
+  final bool retrying;
 
-  const DLAiUnavailable({super.key, this.message, required this.hint});
+  const DLAiUnavailable({super.key, this.message, required this.hint, this.onRetry, this.retrying = false});
 
   @override
   Widget build(BuildContext context) {
@@ -38,9 +41,19 @@ class DLAiUnavailable extends StatelessWidget {
         const SizedBox(width: DevLinkTokens.spaceSm),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(message ?? tr('AI suggestion unavailable'), style: text.bodyMedium),
+            Text(message == null ? tr('AI suggestion unavailable') : tr(message!), style: text.bodyMedium),
             const SizedBox(height: DevLinkTokens.space2xs),
             Text(hint, style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+            if (onRetry != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  key: const ValueKey('ai-try-again'),
+                  onPressed: retrying ? null : onRetry,
+                  icon: const Icon(Icons.refresh_rounded, size: DevLinkTokens.iconMd),
+                  label: DLButtonLabel(tr('Try again'), loading: retrying),
+                ),
+              ),
           ]),
         ),
       ]),
@@ -207,8 +220,10 @@ class _DLScopeCoachState extends State<DLScopeCoach> {
               _suggestion(theme)
             else
               DLAiUnavailable(
-                message: _answer!.message == null ? null : tr(_answer!.message!),
+                message: _answer!.message,
                 hint: tr('You can still write the brief yourself; templates and the readiness check work as usual.'),
+                onRetry: _ask,
+                retrying: _asking,
               ),
           ],
         ])),
@@ -423,7 +438,7 @@ class _DLAiPanelState extends State<DLAiPanel> {
                   widget.summary!(answer.suggestion!),
                 ],
               ] else
-                DLAiUnavailable(message: answer.message == null ? null : tr(answer.message!), hint: widget.unavailableHint),
+                DLAiUnavailable(message: answer.message, hint: widget.unavailableHint, onRetry: _ask, retrying: _asking),
             ],
           ]),
         ),

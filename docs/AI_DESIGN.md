@@ -89,6 +89,7 @@ IAiClient             GeminiAiClient (REST, HttpClient)  |  FakeAiClient (tests)
   - Thought parts are skipped.
   - Any `finishReason` other than `STOP`, and any `promptFeedback.blockReason`, counts as no answer.
 - **Model.** The model is set in config as `AI:Model`, default `gemini-3.5-flash-lite`. It is a stable model, and Google's model guide suggests it for structured JSON at scale. Changing the model needs no code change.
+- **Retries.** A temporary error is retried: HTTP 408, 429, 500, 502, 503 or 504, a network error, or a timed-out attempt. There are up to three attempts, with waits of 300 ms and then 800 ms. All of them must fit in `AI:TimeoutSeconds`. The third attempt uses `AI:FallbackModel` when one is set. A user action counts once against the hourly limit, however many attempts it takes. Bad replies (schema or semantic check) and permanent errors (400, 401, blocked) are not retried. When the temporary errors outlast the retries, the answer is "The AI assistant is busy right now. Try again in a moment."
 - **No new packages.** The client uses `HttpClient` from `IHttpClientFactory` and `System.Text.Json`, both part of ASP.NET Core.
 
 ## Settings (`AI` section)
@@ -98,7 +99,9 @@ IAiClient             GeminiAiClient (REST, HttpClient)  |  FakeAiClient (tests)
 | `AI:ApiKey` | none | Kept in user secrets or the environment only. When it is empty, AI is off. |
 | `AI:Model` | `gemini-3.5-flash-lite` | Set in `backend/appsettings.json` (local, ignored); the template is `appsettings.example.json`. |
 | `AI:Endpoint` | `https://generativelanguage.googleapis.com/v1beta` | |
-| `AI:TimeoutSeconds` | 10 | The service cancels the call after this time. |
+| `AI:FallbackModel` | empty | Used only for the last retry, after the main model has failed with a temporary error. Empty: the main model is retried. |
+| `AI:TimeoutSeconds` | 10 | The whole budget for one user action, retries included. |
+| `AI:AttemptSeconds` | 6 | The most one attempt may use, so a hung first call still leaves time for a retry. |
 | `AI:CallsPerHour` | 10 | Per user, per clock hour. |
 | `AI:MaxOutputTokens` | 2048 | |
 | `RateLimits:AiCall` | 60 per hour per IP | Outer limit, like the other write routes. |

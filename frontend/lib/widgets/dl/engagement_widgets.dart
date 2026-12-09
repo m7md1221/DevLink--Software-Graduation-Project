@@ -9,7 +9,7 @@ import 'dl_widgets.dart';
 DLStatusChip engagementStatusChip(String? status, {String role = 'customer', int revisionsUsed = 0}) {
   switch (status) {
     case EngagementStatus.delivered:
-      return DLStatusChip(label: role == 'customer' ? 'Ready for review' : 'Delivered', icon: Icons.inbox_outlined, kind: DLChipKind.info);
+      return DLStatusChip(label: role == 'customer' ? tr('Ready for review') : tr('Delivered'), icon: Icons.inbox_outlined, kind: DLChipKind.info);
     case EngagementStatus.completed:
       return DLStatusChip(label: tr('Completed'), icon: Icons.check_circle_outline_rounded, kind: DLChipKind.success);
     case EngagementStatus.cancelled:
@@ -57,7 +57,7 @@ class DLAcceptedProgress extends StatelessWidget {
     final theme = Theme.of(context);
     final value = total == 0 ? 0.0 : accepted / total;
     return Semantics(
-      label: '${acceptedLabel(accepted, total)} requirements',
+      label: trf('{a} of {b} requirements accepted', {'a': accepted, 'b': total}),
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -147,20 +147,24 @@ class DLTimeline extends StatelessWidget {
 class DLCard extends StatelessWidget {
   final Widget child;
   final Color? borderColor;
+  final VoidCallback? onTap;
 
-  const DLCard({super.key, required this.child, this.borderColor});
+  const DLCard({super.key, required this.child, this.borderColor, this.onTap});
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final shape = RoundedRectangleBorder(
+      side: BorderSide(color: borderColor ?? scheme.outlineVariant),
+      borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
+    );
+    final body = Padding(padding: const EdgeInsets.all(DevLinkTokens.spaceLg), child: child);
     // A Material, not a coloured box, so list tiles and chips inside keep their ink.
     return Material(
       color: scheme.surfaceContainerLowest,
-      shape: RoundedRectangleBorder(
-        side: BorderSide(color: borderColor ?? scheme.outlineVariant),
-        borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-      ),
-      child: Padding(padding: const EdgeInsets.all(DevLinkTokens.spaceLg), child: child),
+      shape: shape,
+      clipBehavior: onTap == null ? Clip.none : Clip.antiAlias,
+      child: onTap == null ? body : InkWell(onTap: onTap, customBorder: shape, child: body),
     );
   }
 }

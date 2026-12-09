@@ -9,7 +9,7 @@ using Services.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options => options.Filters.Add<Services.LocalizedMessagesFilter>());
 
 // Unhandled errors -> RFC 7807 ProblemDetails (with traceId, no stack trace).
 builder.Services.AddProblemDetails();
@@ -83,6 +83,7 @@ builder.Services.AddDevLinkJwtAuthentication(builder.Configuration);
 builder.Services.AddDevLinkLogin();
 builder.Services.AddDevLinkFiles();
 builder.Services.AddDevLinkRateLimiting(builder.Configuration);
+builder.Services.AddHostedService<Services.StartupWarmup>();
 
 var app = builder.Build();
 

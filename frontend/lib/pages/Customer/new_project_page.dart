@@ -186,18 +186,18 @@ class _NewProjectPageState extends State<NewProjectPage> {
     final errors = <String, String>{};
     if (step == 2) {
       final filled = _criteria.where((c) => c.controller.text.trim().isNotEmpty).toList();
-      if (filled.isEmpty) errors['criteria'] = 'Add at least one acceptance criterion.';
+      if (filled.isEmpty) errors['criteria'] = tr('Add at least one acceptance criterion.');
       for (var i = 0; i < _criteria.length; i++) {
         final t = _criteria[i].controller.text.trim();
-        if (t.isNotEmpty && t.length < 10) errors['criteria[$i]'] = 'Use at least 10 characters.';
+        if (t.isNotEmpty && t.length < 10) errors['criteria[$i]'] = tr('Use at least 10 characters.');
       }
     }
     if (step == 3) {
       final min = _budgetMin.text.trim(), max = _budgetMax.text.trim(), days = _deadline.text.trim();
-      if (min.isNotEmpty && double.tryParse(min) == null) errors['budgetMin'] = 'Enter a number.';
-      if (max.isNotEmpty && double.tryParse(max) == null) errors['budgetMax'] = 'Enter a number.';
+      if (min.isNotEmpty && double.tryParse(min) == null) errors['budgetMin'] = tr('Enter a number.');
+      if (max.isNotEmpty && double.tryParse(max) == null) errors['budgetMax'] = tr('Enter a number.');
       final d = int.tryParse(days);
-      if (days.isNotEmpty && (d == null || d < 1 || d > 365)) errors['deadlineDays'] = 'Enter 1–365 days.';
+      if (days.isNotEmpty && (d == null || d < 1 || d > 365)) errors['deadlineDays'] = tr('Enter 1–365 days.');
     }
     return errors;
   }
@@ -254,7 +254,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
             content:
-                Text(_editing ? tr('Changes saved. Your project is back in review.') : 'Project submitted. We review projects within 2 working days.')),
+                Text(_editing ? tr('Changes saved. Your project is back in review.') : tr('Project submitted. We review projects within 2 working days.'))),
       );
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => ProjectDetailsPage(projectId: id, currentUserId: widget.userId, currentUserType: 'Customer')),
@@ -704,7 +704,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
                 onPressed: _submitting || (last && (blocked || _checking)) ? null : (last ? _submit : () => _go(_step + 1)),
                 child: _submitting
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                    : Text(tr(last ? (_editing ? tr('Save and resubmit') : tr('Submit for review')) : 'Next')),
+                    : Text(tr(last ? (_editing ? tr('Save and resubmit') : tr('Submit for review')) : tr('Next'))),
               ),
             ],
           ),

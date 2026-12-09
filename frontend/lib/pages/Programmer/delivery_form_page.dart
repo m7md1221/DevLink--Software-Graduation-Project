@@ -68,7 +68,7 @@ class _DeliveryFormPageState extends State<DeliveryFormPage> {
       }
     }
     final note = _noteController.text.trim();
-    if (note.length < 5 || note.length > 1000) return ('Add an overall note of 5–1000 characters.', null);
+    if (note.length < 5 || note.length > 1000) return (tr('Add an overall note of 5–1000 characters.'), null);
     return null;
   }
 
@@ -189,7 +189,7 @@ class _DeliveryFormPageState extends State<DeliveryFormPage> {
           ]),
           if ((c['reviewNote'] as String?)?.isNotEmpty == true) ...[
             const SizedBox(height: DevLinkTokens.spaceMd),
-            Text("Customer's note: ${c['reviewNote']}", style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+            Text(trf("Customer's note: {note}", {'note': c['reviewNote']}), style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
           ],
           const SizedBox(height: DevLinkTokens.spaceMd),
           Wrap(spacing: DevLinkTokens.spaceSm, children: [
@@ -214,7 +214,7 @@ class _DeliveryFormPageState extends State<DeliveryFormPage> {
             maxLength: 500,
             decoration: InputDecoration(
               labelText: trf('Evidence for requirement {n}', {'n': c['order']}),
-              hintText: claim == 'NotMet' ? 'Explain what is missing and why.' : 'A link or a short note the customer can check.',
+              hintText: claim == 'NotMet' ? tr('Explain what is missing and why.') : tr('A link or a short note the customer can check.'),
             ),
           ),
           if (_verdicts[id] case final v?) ...[

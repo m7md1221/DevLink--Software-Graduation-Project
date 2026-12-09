@@ -137,9 +137,9 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
       return tr('Add uppercase, numbers, and symbols');
     }
     if (_passwordStrength <= 3) {
-      return 'Almost there — add more complexity';
+      return tr('Almost there — add more complexity');
     }
-    return 'Your password is strong 💪';
+    return tr('Your password is strong 💪');
   }
 
   // ============================================================
@@ -569,7 +569,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          tip['title'] as String,
+                          tr(tip['title'] as String),
                           style: TextStyle(
                             fontSize: DevLinkTokens.fontCaption,
                             fontWeight: FontWeight.w700,
@@ -578,7 +578,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
                         ),
                         const SizedBox(height: DevLinkTokens.space2xs),
                         Text(
-                          tip['desc'] as String,
+                          tr(tip['desc'] as String),
                           style: TextStyle(
                             fontSize: DevLinkTokens.fontMicro,
                             color: textSecondary,
@@ -616,7 +616,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           elevation: isDark ? 0 : 2,
           shadowColor: primary.withValues(alpha: 0.2),
-          child: InkWell(
+          child: Semantics(button: true, label: tr('Back'), child: InkWell(
             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             onTap: () => Navigator.pop(context),
             child: Container(
@@ -636,7 +636,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
                 size: DevLinkTokens.iconMd,
               ),
             ),
-          ),
+          )),
         ),
         const SizedBox(width: DevLinkTokens.spaceMd),
         Expanded(
@@ -824,7 +824,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
                   return tr('Password is required');
                 }
                 if (v.length < 6) {
-                  return 'At least 6 characters';
+                  return tr('At least 6 characters');
                 }
                 return null;
               },

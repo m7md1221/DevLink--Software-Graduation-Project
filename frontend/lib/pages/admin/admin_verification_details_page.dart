@@ -66,7 +66,7 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
         _showSnack(trf('Could not open {item}', {'item': tr(label)}), isError: true);
       }
     } catch (e) {
-      if (mounted) _showSnack('Error: $e', isError: true);
+      if (mounted) _showSnack(tr('Something went wrong. Try again.'), isError: true);
     }
   }
 
@@ -104,7 +104,7 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final nickname = widget.programmer['nickname'] ?? 'User';
+    final nickname = widget.programmer['nickname'] ?? tr('User');
     final email = widget.programmer['email'] ?? '';
     final specialty = widget.programmer['specialty'] ?? '-';
     final university = widget.programmer['university'] ?? '-';
@@ -240,7 +240,7 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
           color: cardColor,
           borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
           elevation: isDark ? 0 : 2,
-          child: InkWell(
+          child: Semantics(button: true, label: tr('Back'), child: InkWell(
             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             onTap: () => Navigator.pop(
               context,
@@ -263,7 +263,7 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
                 size: DevLinkTokens.iconMd,
               ),
             ),
-          ),
+          )),
         ),
         const SizedBox(width: DevLinkTokens.spaceMd),
         Expanded(
@@ -405,7 +405,7 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
                       ),
                       const SizedBox(width: DevLinkTokens.spaceXs),
                       Text(
-                        _isVerified ? 'Verified' : 'Pending Review',
+                        _isVerified ? tr('Verified') : tr('Pending review'),
                         style: TextStyle(
                           fontSize: DevLinkTokens.fontMicro,
                           fontWeight: FontWeight.w700,

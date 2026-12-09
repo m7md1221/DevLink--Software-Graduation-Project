@@ -77,7 +77,7 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
     if (result['success'] == true) {
       _showSuccessDialog();
     } else {
-      CustomToast.show(context, result['message'] ?? 'Failed', isError: true);
+      CustomToast.show(context, tr(result['message'] ?? 'Something went wrong. Try again.'), isError: true);
     }
   }
 
@@ -245,7 +245,7 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
                         return tr('Proposal is required');
                       }
                       if (v.trim().length < 20) {
-                        return 'Please write at least 20 characters';
+                        return tr('Please write at least 20 characters');
                       }
                       return null;
                     },

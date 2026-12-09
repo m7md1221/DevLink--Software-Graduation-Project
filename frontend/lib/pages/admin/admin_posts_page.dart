@@ -139,7 +139,7 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
       _showSnack(tr('✅ Post approved'), context.dl.success);
       _load();
     } else {
-      _showSnack(result['message'] ?? 'Failed', context.cs.error);
+      _showSnack(result['message'] ?? tr('Something went wrong. Try again.'), context.cs.error);
     }
   }
 
@@ -209,7 +209,7 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
       _showSnack(tr('❌ Post rejected'), context.cs.error);
       _load();
     } else {
-      _showSnack(result['message'] ?? 'Failed', context.cs.error);
+      _showSnack(result['message'] ?? tr('Something went wrong. Try again.'), context.cs.error);
     }
   }
 
@@ -247,7 +247,7 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
           child: Material(
             color: context.cs.surfaceContainerHigh,
             borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
-            child: InkWell(
+            child: Semantics(button: true, label: tr('Back'), child: InkWell(
               borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               onTap: () => Navigator.pop(context),
               child: Icon(
@@ -255,7 +255,7 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
                 color: textPrimary,
                 size: DevLinkTokens.iconMd,
               ),
-            ),
+            )),
           ),
         ),
         title: Row(

@@ -83,7 +83,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(result['message'] ?? 'Failed'),
+          content: Text(tr(result['message'] ?? 'Something went wrong. Try again.')),
           backgroundColor: context.cs.error,
           behavior: SnackBarBehavior.floating,
         ),
@@ -255,7 +255,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
                   Material(
                     color: context.cs.primary,
                     shape: const CircleBorder(),
-                    child: InkWell(
+                    child: Semantics(button: true, label: tr('Send comment'), child: InkWell(
                       customBorder: const CircleBorder(),
                       onTap: _isSending ? null : _send,
                       child: Padding(
@@ -275,7 +275,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
                                 size: DevLinkTokens.iconSm,
                               ),
                       ),
-                    ),
+                    )),
                   ),
                 ],
               ),
@@ -392,14 +392,14 @@ class _CommentsSheetState extends State<CommentsSheet> {
                     ),
                     const Spacer(),
                     if (isMine)
-                      InkWell(
+                      Semantics(button: true, label: tr('Delete comment'), child: InkWell(
                         onTap: () => _deleteComment(c.id),
                         child: Icon(
                           Icons.delete_outline_rounded,
                           size: DevLinkTokens.iconSm,
                           color: context.cs.error,
                         ),
-                      ),
+                      )),
                   ],
                 ),
                 const SizedBox(height: DevLinkTokens.spaceXs),

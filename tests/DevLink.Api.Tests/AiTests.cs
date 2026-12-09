@@ -17,12 +17,14 @@ namespace DevLink.Api.Tests
     // Stands in for the model. No test calls the real API.
     public sealed class FakeAiClient : IAiClient
     {
-        public enum Mode { Reply, Timeout, Throw, Fail }
+        public enum Mode { Reply, Timeout, Throw, Fail, Busy }
 
         public bool IsConfigured { get; set; } = true;
         public Mode Behaviour { get; set; } = Mode.Reply;
         public Func<AiPrompt, string> Reply { get; set; } = _ => "{}";
         public ConcurrentQueue<AiPrompt> Prompts { get; } = new();
+        // One mode per call, used before Behaviour: lets a test fail the first calls and answer a later one.
+        public ConcurrentQueue<Mode> Script { get; } = new();
 
         public void Reset(Func<AiPrompt, string> reply)
         {
@@ -30,13 +32,16 @@ namespace DevLink.Api.Tests
             Behaviour = Mode.Reply;
             Reply = reply;
             Prompts.Clear();
+            Script.Clear();
         }
 
         public async Task<AiReply> GenerateJsonAsync(AiPrompt prompt, CancellationToken cancellationToken)
         {
             Prompts.Enqueue(prompt);
-            switch (Behaviour)
+            switch (Script.TryDequeue(out var scripted) ? scripted : Behaviour)
             {
+                case Mode.Busy:
+                    return AiReply.Busy;
                 case Mode.Timeout:
                     await Task.Delay(Timeout.Infinite, cancellationToken);
                     return AiReply.Failed;
@@ -363,14 +368,27 @@ namespace DevLink.Api.Tests
         [InlineData(HttpStatusCode.OK, """{"candidates":[{"content":{"parts":[{"text":"{}"}]},"finishReason":"MAX_TOKENS"}]}""", AiStatus.Failed)]
         [InlineData(HttpStatusCode.OK, """{"candidates":[]}""", AiStatus.Failed)]
         [InlineData(HttpStatusCode.OK, "<html>", AiStatus.Failed)]
-        [InlineData(HttpStatusCode.TooManyRequests, "{}", AiStatus.Failed)]
+        [InlineData(HttpStatusCode.TooManyRequests, "{}", AiStatus.Busy)]
+        [InlineData(HttpStatusCode.ServiceUnavailable, "{}", AiStatus.Busy)]
+        [InlineData(HttpStatusCode.InternalServerError, "{}", AiStatus.Busy)]
+        [InlineData(HttpStatusCode.GatewayTimeout, "{}", AiStatus.Busy)]
         [InlineData(HttpStatusCode.Unauthorized, "{}", AiStatus.Failed)]
+        [InlineData(HttpStatusCode.BadRequest, "{}", AiStatus.Failed)]
         public async Task T_AI_09b_blocked_cut_off_or_failed_replies_are_not_used(HttpStatusCode status, string reply, AiStatus expected)
         {
             var (client, stub) = Make();
             stub.Status = status;
             stub.Reply = reply;
             Assert.Equal(expected, (await client.GenerateJsonAsync(Prompt, CancellationToken.None)).Status);
+        }
+
+        [Fact]
+        public async Task T_AI_09d_a_prompt_can_name_another_model()
+        {
+            var (client, stub) = Make();
+            stub.Reply = """{"candidates":[{"content":{"parts":[{"text":"{}"}]},"finishReason":"STOP"}]}""";
+            await client.GenerateJsonAsync(Prompt with { Model = "backup-model" }, CancellationToken.None);
+            Assert.EndsWith("/models/backup-model:generateContent", stub.Request!.RequestUri!.AbsoluteUri);
         }
 
         [Fact]

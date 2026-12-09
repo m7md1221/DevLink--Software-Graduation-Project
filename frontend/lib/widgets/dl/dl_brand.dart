@@ -261,7 +261,7 @@ class DLBrandPanel extends StatelessWidget {
   // A getter, so the points follow a language switch.
   static List<(IconData, String)> get points => [
     (Icons.format_list_numbered_rounded, tr('Every project lists numbered requirements anyone can check.')),
-    (Icons.compare_arrows_rounded, 'Customers compare applicants side by side; DevLink never ranks them.'),
+    (Icons.compare_arrows_rounded, tr('Customers compare applicants side by side; DevLink never ranks them.')),
     (Icons.fact_check_outlined, tr('Work is accepted requirement by requirement.')),
   ];
 

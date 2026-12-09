@@ -380,7 +380,7 @@ namespace Services
         private static string Role(Engagement e, int callerId) =>
             e.CustomerId == callerId ? "customer" : e.ProgrammerId == callerId ? "programmer" : "admin";
 
-        public async Task<EngagementOutcome> Get(int id, int callerId, bool callerIsAdmin)
+        public async Task<EngagementOutcome> Get(int id, int callerId, bool callerIsAdmin, string? language = null)
         {
             var e = await _context.Engagements.AsNoTracking()
                 .Include(x => x.Criteria)
@@ -465,7 +465,7 @@ namespace Services
                 timeline = e.Events.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id).Select(x => new
                 {
                     type = x.Type,
-                    message = x.Message,
+                    message = ServerText.Localize(x.Message, language),
                     actorName = NameOf(x.ActorId),
                     createdAt = x.CreatedAt
                 }).ToList(),

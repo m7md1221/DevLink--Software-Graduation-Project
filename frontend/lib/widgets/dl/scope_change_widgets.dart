@@ -154,7 +154,7 @@ class _DLScopeChangesState extends State<DLScopeChanges> {
 
   Widget _change(Map<String, dynamic> c, TextStyle? muted) {
     final s = scopeChangeSummary(c);
-    final who = c['requestedByMe'] == true ? 'You' : (c['requestedBy'] == 'customer' ? 'The customer' : 'The programmer');
+    final who = c['requestedByMe'] == true ? tr('You') : (c['requestedBy'] == 'customer' ? tr('The customer') : tr('The programmer'));
     final strike = muted?.copyWith(decoration: TextDecoration.lineThrough);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -167,7 +167,7 @@ class _DLScopeChangesState extends State<DLScopeChanges> {
         ),
         const SizedBox(height: DevLinkTokens.spaceXs),
         if (c['oldText'] != null) Text('${c['oldText']}', style: c['kind'] == 'Remove' ? strike : muted),
-        if (c['text'] != null) Text('${c['text']}', style: context.tt.bodyMedium),
+        if (c['text'] != null) Text('${c['text']}', textDirection: contentDirection('${c['text']}'), style: context.tt.bodyMedium),
         if (s.terms != null) Text(s.terms!, style: context.tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
         const SizedBox(height: DevLinkTokens.spaceXs),
         Text('$who · ${formatWhen(c['createdAt'] as String?)} · ${c['reason']}', style: muted),
@@ -220,7 +220,7 @@ class _ScopeChangeDialogState extends State<ScopeChangeDialog> {
   // Copies an AI draft into the form; the person still reads, edits and sends it.
   Future<void> _askDraft() async {
     if (_idea.text.trim().length < 10) {
-      setState(() => _draft = AiAnswer.unavailable(tr('Describe the change in at least 10 characters.')));
+      setState(() => _draft = const AiAnswer.unavailable('Describe the change in at least 10 characters.'));
       return;
     }
     setState(() => _drafting = true);
@@ -230,7 +230,15 @@ class _ScopeChangeDialogState extends State<ScopeChangeDialog> {
       _drafting = false;
       _draft = answer;
       final d = answer.suggestion;
-      if (d == null) return;
+      if (d == null) {
+        // Without a draft the person's own words start the requirement, so the form is never a dead end.
+        final idea = _idea.text.trim();
+        if ((_kind == 'Add' || _kind == 'Edit') && _text.text.trim().isEmpty) {
+          _text.text = idea.length > 300 ? idea.substring(0, 300) : idea;
+        }
+        _error = null;
+        return;
+      }
       _kind = d['kind'] as String;
       _criterionId = d['criterionId'] as int?;
       _text.text = (d['text'] as String?) ?? '';
@@ -281,7 +289,14 @@ class _ScopeChangeDialogState extends State<ScopeChangeDialog> {
                           const DLAiLabel(),
                           Text(d.suggestion!['impact'] as String, style: small, textDirection: contentDirection(d.suggestion!['impact'] as String)),
                         ])
-                      : DLAiUnavailable(message: d.message, hint: tr('Fill in the form yourself; nothing changes until the other side accepts.')),
+                      : DLAiUnavailable(
+                          message: d.message,
+                          hint: _text.text.trim().isNotEmpty
+                              ? tr('Your words are in the form below. Check them, add a reason and send; nothing changes until the other side accepts.')
+                              : tr('Fill in the form yourself; nothing changes until the other side accepts.'),
+                          onRetry: _idea.text.trim().length < 10 ? null : _askDraft,
+                          retrying: _drafting,
+                        ),
                 const Divider(height: DevLinkTokens.spaceXl),
               ]),
             ),
@@ -305,14 +320,14 @@ class _ScopeChangeDialogState extends State<ScopeChangeDialog> {
     final needsCriterion = _kind == 'Edit' || _kind == 'Remove';
     if (needsCriterion && _criterionId == null) return tr('Choose a requirement.');
     final text = _text.text.trim();
-    if (needsText && (text.length < 10 || text.length > 300)) return 'Write the requirement in 10–300 characters.';
+    if (needsText && (text.length < 10 || text.length > 300)) return tr('Write the requirement in 10–300 characters.');
     final amount = _amount.text.trim().isEmpty ? null : double.tryParse(_amount.text.trim());
-    if (_amount.text.trim().isNotEmpty && (amount == null || amount <= 0)) return 'Enter a new amount above 0, or leave it empty.';
+    if (_amount.text.trim().isNotEmpty && (amount == null || amount <= 0)) return tr('Enter a new amount above 0, or leave it empty.');
     final days = _days.text.trim().isEmpty ? null : int.tryParse(_days.text.trim());
-    if (_days.text.trim().isNotEmpty && (days == null || days < 1 || days > 365)) return 'Enter 1–365 extra days, or leave it empty.';
-    if (_kind == 'Terms' && amount == null && days == null) return 'Give a new amount, extra days, or both.';
+    if (_days.text.trim().isNotEmpty && (days == null || days < 1 || days > 365)) return tr('Enter 1–365 extra days, or leave it empty.');
+    if (_kind == 'Terms' && amount == null && days == null) return tr('Give a new amount, extra days, or both.');
     final reason = _reason.text.trim();
-    if (reason.length < 5 || reason.length > 500) return 'Explain the change in 5–500 characters.';
+    if (reason.length < 5 || reason.length > 500) return tr('Explain the change in 5–500 characters.');
     return null;
   }
 
@@ -366,7 +381,7 @@ class _ScopeChangeDialogState extends State<ScopeChangeDialog> {
               initialValue: _kind,
               isExpanded: true,
               decoration: InputDecoration(labelText: tr('What changes')),
-              items: [for (final k in _kinds.entries) DropdownMenuItem(value: k.key, child: Text(k.value))],
+              items: [for (final k in _kinds.entries) DropdownMenuItem(value: k.key, child: Text(tr(k.value)))],
               onChanged: (v) => setState(() {
                 _kind = v ?? 'Add';
                 _error = null;
@@ -401,7 +416,7 @@ class _ScopeChangeDialogState extends State<ScopeChangeDialog> {
                 maxLength: 300,
                 maxLines: 3,
                 minLines: 2,
-                decoration: InputDecoration(labelText: _kind == 'Add' ? 'New requirement' : 'New wording'),
+                decoration: InputDecoration(labelText: _kind == 'Add' ? tr('New requirement') : tr('New wording')),
               ),
             ],
             const SizedBox(height: DevLinkTokens.spaceSm),

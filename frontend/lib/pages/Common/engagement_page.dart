@@ -87,7 +87,7 @@ class _EngagementPageState extends State<EngagementPage> {
             FilledButton(
               onPressed: () {
                 if (controller.text.trim().length < 5) {
-                  setDialog(() => error = 'Give a reason of 5–500 characters.');
+                  setDialog(() => error = tr('Give a reason of 5–500 characters.'));
                   return;
                 }
                 Navigator.pop(context, controller.text.trim());
@@ -389,7 +389,7 @@ class _EngagementPageState extends State<EngagementPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(c['text'] ?? '', style: theme.textTheme.bodyLarge),
+                Text(c['text'] ?? '', textDirection: contentDirection(c['text'] ?? ''), style: theme.textTheme.bodyLarge),
                 if (narrow) ...[
                   const SizedBox(height: DevLinkTokens.spaceSm),
                   criterionStatusChip(c['status'] as String?, waived: c['waived'] == true),
@@ -401,7 +401,7 @@ class _EngagementPageState extends State<EngagementPage> {
                 ],
                 if ((c['reviewNote'] as String?)?.isNotEmpty == true) ...[
                   const SizedBox(height: DevLinkTokens.spaceXs),
-                  Text('Customer: ${c['reviewNote']}', style: theme.textTheme.bodyMedium),
+                  Text(trf('Customer: {note}', {'note': c['reviewNote']}), style: theme.textTheme.bodyMedium),
                 ],
               ],
             ),

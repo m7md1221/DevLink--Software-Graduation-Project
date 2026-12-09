@@ -114,7 +114,7 @@ class PostService {
         'message': data['message'] ?? 'Failed to create post',
       };
     } catch (e) {
-      return {'success': false, 'message': 'Connection error: $e'};
+      return {'success': false, 'message': 'Could not reach DevLink. Check your connection and try again.'};
     }
   }
 
@@ -135,7 +135,7 @@ class PostService {
       }
       return {'success': false, 'message': data['message'] ?? 'Failed'};
     } catch (e) {
-      return {'success': false, 'message': 'Connection error: $e'};
+      return {'success': false, 'message': 'Could not reach DevLink. Check your connection and try again.'};
     }
   }
 
@@ -161,7 +161,7 @@ class PostService {
       }
       return {'success': false, 'message': data['message']};
     } catch (e) {
-      return {'success': false, 'message': 'Connection error: $e'};
+      return {'success': false, 'message': 'Could not reach DevLink. Check your connection and try again.'};
     }
   }
 
@@ -187,7 +187,7 @@ class PostService {
       }
       return {'success': false, 'message': data['message']};
     } catch (e) {
-      return {'success': false, 'message': 'Connection error: $e'};
+      return {'success': false, 'message': 'Could not reach DevLink. Check your connection and try again.'};
     }
   }
 
@@ -244,7 +244,7 @@ class PostService {
       }
       return {'success': false, 'message': data['message'] ?? 'Failed'};
     } catch (e) {
-      return {'success': false, 'message': 'Connection error: $e'};
+      return {'success': false, 'message': 'Could not reach DevLink. Check your connection and try again.'};
     }
   }
 
@@ -265,7 +265,7 @@ class PostService {
       }
       return {'success': false, 'message': data['message']};
     } catch (e) {
-      return {'success': false, 'message': 'Connection error: $e'};
+      return {'success': false, 'message': 'Could not reach DevLink. Check your connection and try again.'};
     }
   }
 
@@ -360,7 +360,7 @@ class PostService {
       }
       return {'success': false, 'message': data['message'] ?? 'Failed'};
     } catch (e) {
-      return {'success': false, 'message': 'Connection error: $e'};
+      return {'success': false, 'message': 'Could not reach DevLink. Check your connection and try again.'};
     }
   }
 
@@ -400,7 +400,7 @@ class PostService {
       }
       return {'success': false, 'message': data['message'] ?? 'Failed'};
     } catch (e) {
-      return {'success': false, 'message': 'Connection error: $e'};
+      return {'success': false, 'message': 'Could not reach DevLink. Check your connection and try again.'};
     }
   }
 
@@ -462,7 +462,7 @@ class PostService {
       }
       return {'success': false, 'message': data['message'] ?? 'Failed'};
     } catch (e) {
-      return {'success': false, 'message': 'Connection error: $e'};
+      return {'success': false, 'message': 'Could not reach DevLink. Check your connection and try again.'};
     }
   }
 
@@ -483,7 +483,7 @@ class PostService {
       }
       return {'success': false, 'message': data['message'] ?? 'Failed'};
     } catch (e) {
-      return {'success': false, 'message': 'Connection error: $e'};
+      return {'success': false, 'message': 'Could not reach DevLink. Check your connection and try again.'};
     }
   }
 }
