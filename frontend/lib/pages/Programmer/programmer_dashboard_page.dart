@@ -309,7 +309,7 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
                                 children: [
                                   Text(name?.isNotEmpty == true ? name! : tr('Your name'), style: context.tt.titleLarge),
                                   const SizedBox(height: DevLinkTokens.spaceXs),
-                                  Text(specialty?.isNotEmpty == true ? specialty! : tr('Add your specialty'),
+                                  Text(specialty?.isNotEmpty == true ? specialty! : tr('Add your specialty'), textDirection: contentDirection(specialty?.isNotEmpty == true ? specialty! : tr('Add your specialty')),
                                       style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant)),
                                   const SizedBox(height: DevLinkTokens.spaceSm),
                                   _profile?['isVerified'] == true

@@ -93,7 +93,7 @@ Fixed on `feature/clear-scope`. Each row names the commit with the fix.
 | "Your Account Info" | Fixed in d4100b4: replaced by one line, "The reply from the support team appears in My messages." |
 | Admin support rows: name and email in one block | Fixed in d4100b4: name and email on separate lines. |
 | "2:04 PM" in Arabic | Fixed in d4100b4: 24-hour time like every other date. |
-| Final period at the start of English text in Arabic | Fixed in f24f1d5 (server text: people's words are isolated) and 3a66c60 (problem, users, requirements, messages, notes and dispute text take their own direction). |
+| Final period at the start of English text in Arabic | Fixed in f24f1d5 (server text: people's words are isolated) and 3a66c60 (problem, users, requirements, messages, notes and dispute text take their own direction). Post cards, project titles in lists, comments, proposals, support messages, review comments and delivery answers were missed and are fixed in bb1c60e, with a test that fails if a field people wrote is shown without its direction. |
 
 ### Slow screens
 

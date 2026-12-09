@@ -36,6 +36,17 @@ void main() {
     expect(formatDeadline(14), '14 days');
   });
 
+  test('user text inside a line of page text is isolated only when its direction differs', () async {
+    await languageManager.setLanguage('ar');
+    expect(isolated('Fix the login.'), '\u2068Fix the login.\u2069');
+    expect(isolated('إصلاح الدخول.'), 'إصلاح الدخول.');
+    expect(isolated('42'), '42');
+
+    await languageManager.setLanguage('en');
+    expect(isolated('Fix the login.'), 'Fix the login.');
+    expect(isolated('إصلاح الدخول.'), '\u2068إصلاح الدخول.\u2069');
+  });
+
   test('every Arabic entry keeps the placeholders of its English key', () {
     final placeholder = RegExp(r'\{[a-z]+\}');
     arabic.forEach((en, ar) {
@@ -158,5 +169,31 @@ void main() {
     expect(contentDirection('A customer can book from a phone.'), TextDirection.ltr);
     expect(contentDirection('https://x.example.test/menu'), TextDirection.ltr);
     expect(contentDirection('300 – 550'), isNull);
+  });
+
+  test('text people wrote keeps its own direction wherever it is shown', () {
+    // Fields that hold what a customer, programmer, admin or the AI wrote. Server answers (result.message) and
+    // notifications are translated by the server, so they are not listed.
+    final userField = RegExp(r"(post|msg|app|p|c)\.(title|content|proposal|subject|message)\b"
+        r"|\['(projectTitle|title|text|note|comment|oldText|summary|body)'\]");
+    final missing = <String>[];
+    for (final file in Directory('lib').listSync(recursive: true).whereType<File>()) {
+      if (!file.path.endsWith('.dart')) continue;
+      final src = file.readAsStringSync();
+      for (final m in RegExp(r'\bText\(').allMatches(src)) {
+        var depth = 1, i = m.end;
+        while (i < src.length && depth > 0) {
+          final c = src[i++];
+          if (c == '(') depth++;
+          if (c == ')') depth--;
+        }
+        final call = src.substring(m.end, i - 1);
+        final firstArg = call.split(RegExp(r',\s*\w+:')).first;
+        if (!userField.hasMatch(firstArg) || firstArg.contains('tr(') || firstArg.contains('trf(')) continue;
+        if (call.contains('textDirection:') || firstArg.contains('isolated(')) continue;
+        missing.add('${file.path}:${src.substring(0, m.start).split('\n').length}');
+      }
+    }
+    expect(missing, isEmpty, reason: 'add textDirection: contentDirection(...) or wrap the text in isolated(...)');
   });
 }

@@ -52,7 +52,7 @@ class DLPortfolio extends StatelessWidget {
           runSpacing: DevLinkTokens.spaceXs,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text('${e['projectTitle'] ?? ''}', style: context.tt.labelLarge),
+            Text('${e['projectTitle'] ?? ''}', textDirection: contentDirection('${e['projectTitle'] ?? ''}'), style: context.tt.labelLarge),
             DLStatusChip(label: tr('Verified on DevLink'), icon: Icons.verified_outlined, kind: DLChipKind.success),
           ],
         ),

@@ -389,7 +389,7 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 DomainBadge(p.domain),
                 const SizedBox(height: DevLinkTokens.spaceXs),
-                Text(p.title, maxLines: 2, overflow: TextOverflow.ellipsis,
+                Text(p.title, textDirection: contentDirection(p.title), maxLines: 2, overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: DevLinkTokens.fontBodySmall, fontWeight: FontWeight.w700, color: textPrimary)),
                 if (meta.isNotEmpty) ...[
                   const SizedBox(height: DevLinkTokens.spaceXs),

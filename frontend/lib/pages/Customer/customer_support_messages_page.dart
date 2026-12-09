@@ -213,7 +213,7 @@ class _CustomerSupportMessagesPageState extends State<CustomerSupportMessagesPag
             ),
           ),
           title: Text(
-            msg.subject,
+            msg.subject, textDirection: contentDirection(msg.subject),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -302,7 +302,7 @@ class _CustomerSupportMessagesPageState extends State<CustomerSupportMessagesPag
                   ),
                   const SizedBox(height: DevLinkTokens.spaceSm),
                   Text(
-                    msg.message,
+                    msg.message, textDirection: contentDirection(msg.message),
                     style: TextStyle(
                       fontSize: DevLinkTokens.fontCaption,
                       color: textPrimary,

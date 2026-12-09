@@ -465,7 +465,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        msg.subject,
+                        msg.subject, textDirection: contentDirection(msg.subject),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -526,7 +526,7 @@ class _AdminSupportPageState extends State<AdminSupportPage> {
                 borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
               ),
               child: Text(
-                msg.message,
+                msg.message, textDirection: contentDirection(msg.message),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -816,7 +816,7 @@ class _SupportMessageDetailsPageState extends State<_SupportMessageDetailsPage> 
                       ),
                       const SizedBox(height: DevLinkTokens.spaceXs),
                       Text(
-                        msg.subject,
+                        msg.subject, textDirection: contentDirection(msg.subject),
                         style: TextStyle(
                           fontSize: DevLinkTokens.fontBody,
                           fontWeight: FontWeight.w700,
@@ -842,7 +842,7 @@ class _SupportMessageDetailsPageState extends State<_SupportMessageDetailsPage> 
                         ),
                         width: double.infinity,
                         child: Text(
-                          msg.message,
+                          msg.message, textDirection: contentDirection(msg.message),
                           style: TextStyle(
                             fontSize: DevLinkTokens.fontLabel,
                             color: textPrimary,

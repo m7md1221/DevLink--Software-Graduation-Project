@@ -308,7 +308,7 @@ class _EngagementPageState extends State<EngagementPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(e['projectTitle'] ?? '', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
+                      Text(e['projectTitle'] ?? '', textDirection: contentDirection(e['projectTitle'] ?? ''), style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
                       const SizedBox(height: DevLinkTokens.spaceSm),
                       Wrap(
                         spacing: DevLinkTokens.spaceMd,

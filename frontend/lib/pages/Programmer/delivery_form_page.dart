@@ -120,7 +120,7 @@ class _DeliveryFormPageState extends State<DeliveryFormPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(widget.engagement['projectTitle'] ?? '', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
+                        Text(widget.engagement['projectTitle'] ?? '', textDirection: contentDirection(widget.engagement['projectTitle'] ?? ''), style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
                         const SizedBox(height: DevLinkTokens.spaceSm),
                         Text(tr('Show how you met each requirement'), style: theme.textTheme.headlineSmall),
                         const SizedBox(height: DevLinkTokens.spaceXs),
@@ -185,7 +185,7 @@ class _DeliveryFormPageState extends State<DeliveryFormPage> {
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             DLNumberChip(c['order'] as int),
             const SizedBox(width: DevLinkTokens.spaceMd),
-            Expanded(child: Text(c['text'] ?? '', style: theme.textTheme.bodyLarge)),
+            Expanded(child: Text(c['text'] ?? '', textDirection: contentDirection(c['text'] ?? ''), style: theme.textTheme.bodyLarge)),
           ]),
           if ((c['reviewNote'] as String?)?.isNotEmpty == true) ...[
             const SizedBox(height: DevLinkTokens.spaceMd),

@@ -396,7 +396,7 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
                   isMobile ? DevLinkTokens.spaceMd : DevLinkTokens.spaceMd,
                 ),
                 child: Text(
-                  widget.post.content!,
+                  widget.post.content!, textDirection: contentDirection(widget.post.content!),
                   style: TextStyle(
                     fontSize: isMobile ? DevLinkTokens.fontCaption : DevLinkTokens.fontLabel,
                     color: textPrimary,
@@ -634,10 +634,10 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
                   DomainBadge(post.domain),
                   const SizedBox(height: DevLinkTokens.spaceSm),
                 ],
-                Text(post.title ?? '', style: theme.textTheme.titleMedium?.copyWith(color: scheme.onSurface)),
+                Text(post.title ?? '', textDirection: contentDirection(post.title ?? ''), style: theme.textTheme.titleMedium?.copyWith(color: scheme.onSurface)),
                 if ((post.content ?? '').isNotEmpty) ...[
                   const SizedBox(height: DevLinkTokens.spaceXs),
-                  Text(post.content!,
+                  Text(post.content!, textDirection: contentDirection(post.content!),
                       maxLines: 3, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
                 ],
                 const SizedBox(height: DevLinkTokens.spaceMd),

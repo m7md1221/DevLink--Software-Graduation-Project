@@ -167,7 +167,7 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: Text(p['title'] ?? '',
+              child: Text(p['title'] ?? '', textDirection: contentDirection(p['title'] ?? ''),
                   style: (width < 720 ? theme.textTheme.headlineSmall : theme.textTheme.displaySmall)?.copyWith(color: scheme.onSurface)),
             ),
             const SizedBox(width: DevLinkTokens.spaceMd),

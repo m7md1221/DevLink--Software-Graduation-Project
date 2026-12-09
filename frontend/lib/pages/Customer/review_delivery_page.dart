@@ -125,7 +125,7 @@ class _ReviewDeliveryPageState extends State<ReviewDeliveryPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(widget.engagement['projectTitle'] ?? '', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
+                        Text(widget.engagement['projectTitle'] ?? '', textDirection: contentDirection(widget.engagement['projectTitle'] ?? ''), style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
                         const SizedBox(height: DevLinkTokens.spaceSm),
                         Text(trf('Delivery {n} from {name}', {'n': latest?['round'] ?? '', 'name': widget.engagement['programmerName'] ?? tr('the programmer')}),
                             style: theme.textTheme.headlineSmall),
@@ -141,7 +141,7 @@ class _ReviewDeliveryPageState extends State<ReviewDeliveryPage> {
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Text(tr("Programmer's note"), style: theme.textTheme.labelLarge),
                               const SizedBox(height: DevLinkTokens.spaceXs),
-                              Text(latest['note'] ?? '', style: theme.textTheme.bodyLarge),
+                              Text(latest['note'] ?? '', textDirection: contentDirection(latest['note'] ?? ''), style: theme.textTheme.bodyLarge),
                             ]),
                           ),
                         ],
@@ -195,7 +195,7 @@ class _ReviewDeliveryPageState extends State<ReviewDeliveryPage> {
             const SizedBox(width: DevLinkTokens.spaceMd),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(c['text'] ?? '', style: theme.textTheme.bodyLarge),
+                Text(c['text'] ?? '', textDirection: contentDirection(c['text'] ?? ''), style: theme.textTheme.bodyLarge),
                 const SizedBox(height: DevLinkTokens.spaceSm),
                 notMet
                     ? DLStatusChip(label: tr('Marked not met'), icon: Icons.close_rounded, kind: DLChipKind.warning)

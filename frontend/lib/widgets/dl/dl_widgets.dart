@@ -354,13 +354,13 @@ class DLAnswerList extends StatelessWidget {
                       children: [
                         Padding(
                           padding: const EdgeInsets.only(top: DevLinkTokens.spaceXs),
-                          child: Text(answers[i].text, style: theme.textTheme.bodyLarge),
+                          child: Text(answers[i].text, textDirection: contentDirection(answers[i].text), style: theme.textTheme.bodyLarge),
                         ),
                         const SizedBox(height: DevLinkTokens.spaceSm),
                         chipFor(answers[i].response),
                         if ((answers[i].note ?? '').trim().isNotEmpty) ...[
                           const SizedBox(height: DevLinkTokens.spaceSm),
-                          Text(answers[i].note!.trim(), style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                          Text(answers[i].note!.trim(), textDirection: contentDirection(answers[i].note!.trim()), style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
                         ],
                       ],
                     ),

@@ -103,10 +103,10 @@ class DLReviewTile extends StatelessWidget {
             ],
           ),
           const SizedBox(height: DevLinkTokens.spaceXs),
-          Text(review['comment'] as String? ?? '', style: context.tt.bodyMedium),
+          Text(review['comment'] as String? ?? '', textDirection: contentDirection(review['comment'] as String? ?? ''), style: context.tt.bodyMedium),
           if (met != null && total != null) ...[
             const SizedBox(height: DevLinkTokens.spaceXs),
-            Text('${review['projectTitle'] ?? ''} · ${criteriaMetLabel(met, total)}', style: muted),
+            Text('${isolated('${review['projectTitle'] ?? ''}')} · ${criteriaMetLabel(met, total)}', style: muted),
           ],
         ],
       ),
