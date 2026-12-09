@@ -198,7 +198,7 @@ class _ApplicationDetailsPageState extends State<ApplicationDetailsPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(a['projectTitle'] ?? '', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
+                      Text(a['projectTitle'] ?? '', textDirection: contentDirection(a['projectTitle'] ?? ''), style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
                       const SizedBox(height: DevLinkTokens.spaceSm),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,

@@ -132,9 +132,9 @@ class _ActiveWorkPageState extends State<ActiveWorkPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(r['projectTitle'] ?? '', style: theme.textTheme.titleMedium),
+                  Text(r['projectTitle'] ?? '', textDirection: contentDirection(r['projectTitle'] ?? ''), style: theme.textTheme.titleMedium),
                   const SizedBox(height: DevLinkTokens.spaceXs),
-                  Text('${role == 'customer' ? tr('Programmer') : tr('Customer')}: ${r['otherPartyName'] ?? ''} · $detail',
+                  Text('${role == 'customer' ? tr('Programmer') : tr('Customer')}: ${isolated('${r['otherPartyName'] ?? ''}')} · $detail',
                       style: theme.textTheme.bodyMedium),
                   Text(trf('Due {date}', {'date': formatWhen(r['deadlineAt'] as String?, withTime: false)}),
                       style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),

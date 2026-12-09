@@ -166,11 +166,11 @@ class _DLScopeChangesState extends State<DLScopeChanges> {
           children: [Text(s.title, style: context.tt.labelLarge), _statusChip(c)],
         ),
         const SizedBox(height: DevLinkTokens.spaceXs),
-        if (c['oldText'] != null) Text('${c['oldText']}', style: c['kind'] == 'Remove' ? strike : muted),
+        if (c['oldText'] != null) Text('${c['oldText']}', textDirection: contentDirection('${c['oldText']}'), style: c['kind'] == 'Remove' ? strike : muted),
         if (c['text'] != null) Text('${c['text']}', textDirection: contentDirection('${c['text']}'), style: context.tt.bodyMedium),
         if (s.terms != null) Text(s.terms!, style: context.tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
         const SizedBox(height: DevLinkTokens.spaceXs),
-        Text('$who · ${formatWhen(c['createdAt'] as String?)} · ${c['reason']}', style: muted),
+        Text('$who · ${formatWhen(c['createdAt'] as String?)} · ${isolated('${c['reason']}')}', style: muted),
         if (c['canDecide'] == true || c['canWithdraw'] == true) ...[
           const SizedBox(height: DevLinkTokens.spaceSm),
           Wrap(spacing: DevLinkTokens.spaceSm, runSpacing: DevLinkTokens.spaceSm, children: [
@@ -398,7 +398,7 @@ class _ScopeChangeDialogState extends State<ScopeChangeDialog> {
                   for (final c in _changeable)
                     DropdownMenuItem(
                       value: c['id'] as int,
-                      child: Text('${c['order']}. ${c['text']}', maxLines: 1, overflow: TextOverflow.ellipsis),
+                      child: Text('${c['order']}. ${isolated('${c['text']}')}', maxLines: 1, overflow: TextOverflow.ellipsis),
                     ),
                 ],
                 onChanged: (v) => setState(() {

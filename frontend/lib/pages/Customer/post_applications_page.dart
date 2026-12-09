@@ -368,7 +368,7 @@ class _PostApplicationsPageState extends State<PostApplicationsPage> {
               borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             ),
             child: Text(
-              app.proposal,
+              app.proposal, textDirection: contentDirection(app.proposal),
               style: TextStyle(
                 fontSize: DevLinkTokens.fontCaption,
                 color: textPrimary,

@@ -528,7 +528,7 @@ class DLAiMediationBrief extends StatelessWidget {
           ]), style: theme.textTheme.bodyMedium),
         );
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(brief['summary'] as String, style: theme.textTheme.bodyLarge),
+      Text(brief['summary'] as String, textDirection: contentDirection(brief['summary'] as String), style: theme.textTheme.bodyLarge),
       for (final p in points) ...[
         const SizedBox(height: DevLinkTokens.spaceMd),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

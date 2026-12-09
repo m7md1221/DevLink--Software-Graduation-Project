@@ -256,7 +256,7 @@ class _DecisionDialogState extends State<_DecisionDialog> {
                   for (final r in widget.requirements)
                     DropdownMenuItem(
                       value: r['id'] as int,
-                      child: Text('${r['order']}. ${r['text']}', overflow: TextOverflow.ellipsis),
+                      child: Text('${r['order']}. ${isolated('${r['text']}')}', overflow: TextOverflow.ellipsis),
                     ),
                 ],
                 onChanged: (v) => setState(() {

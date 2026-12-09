@@ -307,7 +307,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(c['projectTitle'] ?? '', style: TextStyle(fontWeight: FontWeight.w700, color: textPrimary)),
+                        Text(c['projectTitle'] ?? '', textDirection: contentDirection(c['projectTitle'] ?? ''), style: TextStyle(fontWeight: FontWeight.w700, color: textPrimary)),
                         Text(trf('Completed {date}', {'date': formatWhen(c['completedAt'] as String?, withTime: false)}),
                             style: TextStyle(fontSize: DevLinkTokens.fontMicro, color: textSecondary)),
                       ],

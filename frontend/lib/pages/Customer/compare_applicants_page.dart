@@ -140,7 +140,7 @@ class _CompareApplicantsPageState extends State<CompareApplicantsPage> {
                 child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: context.gutter, vertical: DevLinkTokens.spaceXl),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      Text(widget.projectTitle, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
+                      Text(widget.projectTitle, textDirection: contentDirection(widget.projectTitle), style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary)),
                       const SizedBox(height: DevLinkTokens.spaceSm),
                       Text(_rows.length == 1 ? tr('1 applicant') : trf('{n} applicants', {'n': _rows.length}), style: theme.textTheme.headlineSmall),
                       const SizedBox(height: DevLinkTokens.spaceXs),

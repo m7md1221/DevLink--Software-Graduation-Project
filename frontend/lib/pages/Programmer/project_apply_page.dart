@@ -158,7 +158,7 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(widget.project['title'] ?? '', style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                                Text(widget.project['title'] ?? '', textDirection: contentDirection(widget.project['title'] ?? ''), style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
                                 const SizedBox(height: DevLinkTokens.spaceXs),
                                 Text(trf('Step {a} of {b}', {'a': _step + 1, 'b': _steps.length}),
                                     style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
@@ -248,7 +248,7 @@ class _ProjectApplyPageState extends State<ProjectApplyPage> {
               const SizedBox(width: DevLinkTokens.spaceMd),
               Expanded(
                   child: Padding(
-                      padding: const EdgeInsets.only(top: DevLinkTokens.spaceXs), child: Text(c['text'] ?? '', style: theme.textTheme.bodyLarge))),
+                      padding: const EdgeInsets.only(top: DevLinkTokens.spaceXs), child: Text(c['text'] ?? '', textDirection: contentDirection(c['text'] ?? ''), style: theme.textTheme.bodyLarge))),
             ],
           ),
           const SizedBox(height: DevLinkTokens.spaceMd),

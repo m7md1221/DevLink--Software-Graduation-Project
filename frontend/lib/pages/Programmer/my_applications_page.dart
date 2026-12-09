@@ -140,7 +140,7 @@ class _MyApplicationsPageState extends State<MyApplicationsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(r['projectTitle'] ?? '', style: theme.textTheme.titleMedium),
+                  Text(r['projectTitle'] ?? '', textDirection: contentDirection(r['projectTitle'] ?? ''), style: theme.textTheme.titleMedium),
                   const SizedBox(height: DevLinkTokens.spaceXs),
                   Text(
                       '${coverageLabel(r['coverage'] as Map<String, dynamic>?)} · ${formatBudget(amount, amount)} · ${formatDeadline(r['durationDays'] as int?)}',

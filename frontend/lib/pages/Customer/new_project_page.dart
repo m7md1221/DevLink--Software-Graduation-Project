@@ -610,7 +610,7 @@ class _NewProjectPageState extends State<NewProjectPage> {
             children: [
               Text(title, style: theme.textTheme.titleMedium),
               const SizedBox(height: DevLinkTokens.spaceXs),
-              Text(body.trim().isEmpty ? '—' : body.trim(), style: theme.textTheme.bodyLarge),
+              Text(body.trim().isEmpty ? '—' : body.trim(), textDirection: contentDirection(body.trim().isEmpty ? '—' : body.trim()), style: theme.textTheme.bodyLarge),
             ],
           ),
         );

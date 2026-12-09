@@ -205,7 +205,7 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
                       if (widget.postContent != null && widget.postContent!.trim().isNotEmpty) ...[
                         const SizedBox(height: DevLinkTokens.spaceSm),
                         Text(
-                          widget.postContent!,
+                          widget.postContent!, textDirection: contentDirection(widget.postContent!),
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: DevLinkTokens.fontCaption, color: textSecondary, height: 1.4),

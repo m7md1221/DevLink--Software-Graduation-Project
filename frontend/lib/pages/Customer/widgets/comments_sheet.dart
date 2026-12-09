@@ -404,7 +404,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
                 ),
                 const SizedBox(height: DevLinkTokens.spaceXs),
                 Text(
-                  c.content,
+                  c.content, textDirection: contentDirection(c.content),
                   style: TextStyle(
                     fontSize: DevLinkTokens.fontCaption,
                     color: textPrimary,

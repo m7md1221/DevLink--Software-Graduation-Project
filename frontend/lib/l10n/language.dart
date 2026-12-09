@@ -65,3 +65,11 @@ TextDirection? contentDirection(String text) {
   }
   return null;
 }
+
+/// User or AI text placed inside a longer line of page text. When its direction differs from the page's it is wrapped in
+/// a first-strong isolate, so its punctuation stays at its own end; otherwise it is returned unchanged.
+String isolated(String text) {
+  final dir = contentDirection(text);
+  final page = languageManager.isArabic ? TextDirection.rtl : TextDirection.ltr;
+  return dir == null || dir == page ? text : '\u2068$text\u2069';
+}

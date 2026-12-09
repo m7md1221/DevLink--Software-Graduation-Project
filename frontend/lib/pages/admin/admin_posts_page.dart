@@ -28,7 +28,7 @@ class _ProjectReview extends StatelessWidget {
               children: [
                 Text(label, style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurfaceVariant)),
                 const SizedBox(height: DevLinkTokens.spaceXs),
-                Text(text, style: theme.textTheme.bodyLarge),
+                Text(text, textDirection: contentDirection(text), style: theme.textTheme.bodyLarge),
               ],
             ),
           );
@@ -36,7 +36,7 @@ class _ProjectReview extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(post.title ?? '', style: theme.textTheme.titleMedium),
+        Text(post.title ?? '', textDirection: contentDirection(post.title ?? ''), style: theme.textTheme.titleMedium),
         const SizedBox(height: DevLinkTokens.spaceSm),
         Text(
           '${requirementsLabel(post.criteriaCount)} · ${formatBudget(post.budgetMin, post.budgetMax)} · ${formatDeadline(post.deadlineDays)}',
@@ -517,7 +517,7 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
             if (post.isProject)
               _ProjectReview(post)
             else if (post.content != null && post.content!.trim().isNotEmpty)
-              Text(post.content!, style: TextStyle(fontSize: DevLinkTokens.fontLabel, color: textPrimary, height: 1.5)),
+              Text(post.content!, textDirection: contentDirection(post.content!), style: TextStyle(fontSize: DevLinkTokens.fontLabel, color: textPrimary, height: 1.5)),
             if (post.images.isNotEmpty) ...[
               const SizedBox(height: DevLinkTokens.spaceMd),
               SizedBox(
