@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 import 'l10n/language.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_manager.dart';
@@ -21,6 +22,8 @@ bool _showingSuspended = false;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Scroll reveals start within a tenth of a second of coming into view (the default waits half a second).
+  VisibilityDetectorController.instance.updateInterval = const Duration(milliseconds: 100);
   await themeManager.loadTheme();
   await languageManager.load();
   _wireSessionEvents();
