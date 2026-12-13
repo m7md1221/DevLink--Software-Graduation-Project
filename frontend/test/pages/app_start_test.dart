@@ -61,7 +61,7 @@ void main() {
     expect(find.text('Contact support'), findsOneWidget);
   });
 
-  testWidgets('no refresh cookie: the welcome page, with no other request', (tester) async {
+  testWidgets('no refresh cookie: the welcome page, with no member request', (tester) async {
     final paths = <String>[];
     useServer((request) async {
       paths.add(request.url.path);
@@ -73,6 +73,7 @@ void main() {
     await tester.pump(const Duration(seconds: 9));
 
     expect(find.byType(WelcomePage), findsOneWidget);
-    expect(paths, ['/api/Auth/session/refresh']);
+    // The landing page's public counters are the only other call (no session needed, counts only).
+    expect(paths, ['/api/Auth/session/refresh', '/api/Public/stats']);
   });
 }
