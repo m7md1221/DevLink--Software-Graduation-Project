@@ -280,7 +280,9 @@ namespace DevLink.Api.Tests
         private static readonly string[] PublicRoutes =
         {
             "AuthController.Login", "AuthController.GoogleLogin", "AuthController.SendCode", "AuthController.SendResetCode",
-            "AuthController.VerifyCode", "AuthController.VerifyResetCode", "AuthController.SignUp", "AuthController.ResetPassword"
+            "AuthController.VerifyCode", "AuthController.VerifyResetCode", "AuthController.SignUp", "AuthController.ResetPassword",
+            // Landing page counters: counts only, cached (PublicStatsTests).
+            "PublicController.Stats"
         };
 
         // No access token by design: the refresh token behind its own CSRF guard, or a single-use download link plus its binding cookie.
@@ -305,7 +307,7 @@ namespace DevLink.Api.Tests
                 .ToList();
 
             Assert.Empty(missing);
-            Assert.Equal(126, Actions().Count()); // system health (admin); finance (P16): admin overview and own totals; admin dispute tools (P15): 4; point rules (P13); admin engagements list (P11); project routes: 4 for Clear Scope, 3 for applications; 22 for engagements (reviews, messages, scope changes, portfolio and the customer's hide); 6 for AI (P11)
+            Assert.Equal(127, Actions().Count()); // public landing counters; system health (admin); finance (P16): admin overview and own totals; admin dispute tools (P15): 4; point rules (P13); admin engagements list (P11); project routes: 4 for Clear Scope, 3 for applications; 22 for engagements (reviews, messages, scope changes, portfolio and the customer's hide); 6 for AI (P11)
         }
 
         [Fact]
@@ -314,7 +316,7 @@ namespace DevLink.Api.Tests
             var anonymous = Actions().Where(m => m.GetCustomAttribute<AllowAnonymousAttribute>() != null).Select(NameOf).OrderBy(n => n);
 
             Assert.Equal(PublicRoutes.Concat(OwnGuardRoutes).OrderBy(n => n), anonymous);
-            Assert.Equal(8, PublicRoutes.Length);
+            Assert.Equal(9, PublicRoutes.Length);
         }
 
         [Fact]
