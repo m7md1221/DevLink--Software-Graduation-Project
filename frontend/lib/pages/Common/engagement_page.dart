@@ -16,6 +16,7 @@ import '../../widgets/dl/scope_change_widgets.dart';
 import '../Customer/review_delivery_page.dart';
 import '../Programmer/delivery_form_page.dart';
 import '../../theme/dl_context.dart';
+import '../../theme/motion.dart';
 import '../../widgets/dl/dl_brand.dart';
 import '../../widgets/motion/dl_feedback.dart';
 
@@ -54,7 +55,8 @@ class _EngagementPageState extends State<EngagementPage> {
         before != null &&
         before != EngagementStatus.completed &&
         result.body['status'] == EngagementStatus.completed) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _celebrate(result.body['role'] as String?));
+      // The accepted checks and the bar play first; the card would cover them.
+      Future.delayed(DLMotion.of(context, const Duration(milliseconds: 900)), () => _celebrate(result.body['role'] as String?));
     }
     setState(() {
       _loading = false;
@@ -69,7 +71,7 @@ class _EngagementPageState extends State<EngagementPage> {
   }
 
   void _celebrate(String? role) {
-    if (!mounted) return;
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
     showDLCelebration(
       context,
       title: tr('Engagement completed'),

@@ -119,6 +119,8 @@ class _DLToastState extends State<DLToast> with SingleTickerProviderStateMixin {
           RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm)),
       elevation: widget.elevation ?? toast.elevation ?? 6,
+      // A Material resets the text style to the page's, which is dark on this dark surface.
+      textStyle: DefaultTextStyle.of(context).style,
       child: Padding(
         padding: widget.padding ??
             const EdgeInsets.symmetric(
@@ -479,10 +481,10 @@ class _BurstPainter extends CustomPainter {
     for (var i = 0; i < _count; i++) {
       final angle = (i / _count) * 2 * math.pi + (i.isEven ? 0.12 : -0.08);
       final reach = (i % 3 == 0
-                  ? 78.0
+                  ? 40.0
                   : i % 3 == 1
-                      ? 64.0
-                      : 54.0) *
+                      ? 34.0
+                      : 28.0) *
               out +
           30;
       final p = c + Offset(math.cos(angle), math.sin(angle)) * reach;

@@ -180,6 +180,32 @@ void main() {
     });
   });
 
+  testWidgets('toast text keeps the light toast colour, not the page text colour',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(
+          snackBarTheme: const SnackBarThemeData(
+              behavior: SnackBarBehavior.floating,
+              backgroundColor: Colors.black,
+              contentTextStyle: TextStyle(color: Colors.white))),
+      builder: (context, child) => DLScaffoldMessenger(child: child!),
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => ScaffoldMessenger.of(context)
+                .showSnackBar(const SnackBar(content: Text('Review sent'))),
+            child: const Text('Go'),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('Go'));
+    await tester.pump();
+    final style =
+        DefaultTextStyle.of(tester.element(find.text('Review sent'))).style;
+    expect(style.color, Colors.white);
+  });
+
   group('with motion reduced', () {
     testWidgets('the toast appears in place', (tester) async {
       await tester.pumpWidget(_app(Builder(
