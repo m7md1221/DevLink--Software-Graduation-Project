@@ -9,6 +9,7 @@ import 'pages/Common/account_suspended_page.dart';
 import 'pages/Common/app_start_page.dart';
 import 'pages/Common/welcome_page.dart';
 import 'services/auth_http.dart' show AuthHttp;
+import 'widgets/motion/dl_feedback.dart';
 import 'services/session_manager.dart';
 
 final ThemeManager themeManager = ThemeManager();
@@ -126,7 +127,11 @@ class _DevLinkAppState extends State<DevLinkApp> {
           value: Theme.of(context).brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
           child: Directionality(
             textDirection: languageManager.direction,
-            child: ColoredBox(color: Theme.of(context).colorScheme.surface, child: child),
+            // Our messenger, inside the app's: every Scaffold reports to the nearest one, so all toasts slide in.
+            child: DLScaffoldMessenger(
+              key: scaffoldMessengerKey,
+              child: ColoredBox(color: Theme.of(context).colorScheme.surface, child: child),
+            ),
           ),
         ),
         debugShowCheckedModeBanner: false,
@@ -135,7 +140,6 @@ class _DevLinkAppState extends State<DevLinkApp> {
         supportedLocales: const [Locale('en'), Locale('ar')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         navigatorKey: navigatorKey,
-        scaffoldMessengerKey: scaffoldMessengerKey,
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
         themeMode: themeManager.themeMode,

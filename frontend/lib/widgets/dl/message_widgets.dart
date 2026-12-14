@@ -8,6 +8,7 @@ import '../../services/project_service.dart' show ProjectResponse;
 import '../../services/realtime_service.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../theme/dl_context.dart';
+import '../motion/dl_feedback.dart';
 import 'engagement_widgets.dart';
 
 /// The engagement's message thread for its two parties. New messages arrive over the live connection; it polls
@@ -27,6 +28,8 @@ class _DLMessageThreadState extends State<DLMessageThread> {
   final _input = TextEditingController();
   final _scroll = ScrollController();
   final List<Map<String, dynamic>> _messages = [];
+  // Messages that arrived while the thread was open; only these animate in.
+  final Set<Object?> _fresh = {};
   Timer? _timer;
   StreamSubscription<RealtimeEvent>? _live;
   int _ticks = 0;
@@ -64,6 +67,7 @@ class _DLMessageThreadState extends State<DLMessageThread> {
     if (event.type != RealtimeEvent.message || m == null || m['engagementId'] != widget.engagementId) return;
     if (_messages.any((x) => x['id'] == m['id'])) return;
     setState(() {
+      _fresh.add(m['id']);
       _messages.add({'id': m['id'], 'mine': m['mine'] == true, 'fromTeam': m['fromTeam'] == true, 'body': m['body'], 'createdAt': m['createdAt']});
       _messages.sort((x, y) => (x['id'] as int? ?? 0).compareTo(y['id'] as int? ?? 0));
     });
@@ -100,7 +104,9 @@ class _DLMessageThreadState extends State<DLMessageThread> {
       _error = null;
       _canSend = result.body['canSend'] != false;
       _maxLength = result.body['maxLength'] as int? ?? _maxLength;
-      _messages.addAll(fresh.where((m) => !known.contains(m['id'])));
+      final added = fresh.where((m) => !known.contains(m['id'])).toList();
+      if (!initial) _fresh.addAll(added.map((m) => m['id']));
+      _messages.addAll(added);
       // A send can finish while a poll is in flight, so keep the thread in id order.
       _messages.sort((x, y) => (x['id'] as int? ?? 0).compareTo(y['id'] as int? ?? 0));
     });
@@ -140,7 +146,10 @@ class _DLMessageThreadState extends State<DLMessageThread> {
       _sending = false;
       if (result.ok) {
         _input.clear();
-        if (!_messages.any((m) => m['id'] == result.body['id'])) _messages.add(result.body);
+        if (!_messages.any((m) => m['id'] == result.body['id'])) {
+          _fresh.add(result.body['id']);
+          _messages.add(result.body);
+        }
       } else {
         _error = result.message;
       }
@@ -173,7 +182,12 @@ class _DLMessageThreadState extends State<DLMessageThread> {
                         controller: _scroll,
                         shrinkWrap: true,
                         itemCount: _messages.length,
-                        itemBuilder: (_, i) => _bubble(_messages[i]),
+                        itemBuilder: (_, i) => DLMessageIn(
+                          key: ValueKey('message-${_messages[i]['id']}'),
+                          play: _fresh.contains(_messages[i]['id']),
+                          fromEnd: _messages[i]['mine'] == true,
+                          child: _bubble(_messages[i]),
+                        ),
                       ),
           ),
           const SizedBox(height: DevLinkTokens.spaceMd),
@@ -299,7 +313,12 @@ class _DLUnreadMessagesBadgeState extends State<DLUnreadMessagesBadge> {
       value: _count > 0 ? (_count == 1 ? tr('1 unread message') : trf('{n} unread messages', {'n': _count})) : null,
       child: Badge(
         isLabelVisible: _count > 0,
-        label: Text(_count > 99 ? '99+' : '$_count'),
+        // A new unread message makes the count pop and roll to its new value.
+        label: DLBump(
+          value: _count,
+          when: (before, now) => (now as int) > (before as int),
+          child: DLAnimatedCount(value: _count, format: (n) => n > 99 ? '99+' : '$n'),
+        ),
         child: widget.child,
       ),
     );

@@ -7,6 +7,7 @@ import '../services/realtime_service.dart';
 import '../pages/Common/engagement_page.dart';
 import '../theme/dl_context.dart';
 import '../theme/devlink_tokens.dart';
+import 'motion/dl_feedback.dart';
 
 class NotificationBell extends StatefulWidget {
   final int userId;
@@ -242,13 +243,20 @@ class _NotificationBellState extends State<NotificationBell> {
               PositionedDirectional(
                 end: DevLinkTokens.spaceXs,
                 top: DevLinkTokens.spaceXs,
-                child: Container(
-                  constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-                  padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceXs),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: context.cs.error, borderRadius: BorderRadius.circular(DevLinkTokens.radiusFull)),
-                  child: Text(_unreadCount > 99 ? '99+' : '$_unreadCount',
-                      style: TextStyle(color: context.cs.onError, fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700)),
+                // A new notification makes the badge pop and its number roll.
+                child: DLBump(
+                  value: _unreadCount,
+                  when: (before, now) => (now as int) > (before as int),
+                  child: Container(
+                    constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                    padding: const EdgeInsets.symmetric(horizontal: DevLinkTokens.spaceXs),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: context.cs.error, borderRadius: BorderRadius.circular(DevLinkTokens.radiusFull)),
+                    child: DLAnimatedCount(
+                        value: _unreadCount,
+                        format: (n) => n > 99 ? '99+' : '$n',
+                        style: TextStyle(color: context.cs.onError, fontSize: DevLinkTokens.fontMicro, fontWeight: FontWeight.w700)),
+                  ),
                 ),
               ),
           ],

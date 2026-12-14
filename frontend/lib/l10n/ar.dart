@@ -1183,4 +1183,7 @@ const Map<String, String> arabic = {
   'Start with one clear list.': 'ابدأ بقائمة واحدة واضحة.',
   'Post a project in minutes, or find work you can deliver item by item.': 'انشر مشروعًا في دقائق، أو جد عملًا يمكنك تسليمه بندًا بندًا.',
   'Small software projects with clear scope, for customers and programmers in Palestine and beyond.': 'مشاريع برمجية صغيرة بنطاق واضح، للعملاء والمبرمجين في فلسطين وخارجها.',
+  'Engagement completed': 'اكتمل التعاقد',
+  'Every requirement was accepted. Well done.': 'قُبلت كل المتطلبات. أحسنت.',
+  'Every requirement is accepted. You can leave a review below.': 'قُبلت كل المتطلبات. يمكنك ترك تقييم في الأسفل.',
 };

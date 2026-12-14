@@ -17,6 +17,7 @@ import '../Customer/review_delivery_page.dart';
 import '../Programmer/delivery_form_page.dart';
 import '../../theme/dl_context.dart';
 import '../../widgets/dl/dl_brand.dart';
+import '../../widgets/motion/dl_feedback.dart';
 
 /// One engagement for either party: the requirements checklist, progress, timeline and the caller's actions.
 class EngagementPage extends StatefulWidget {
@@ -45,8 +46,16 @@ class _EngagementPageState extends State<EngagementPage> {
       _loading = _e == null;
       _error = null;
     });
+    final before = _e?['status'];
     final result = await EngagementService.get(widget.engagementId);
     if (!mounted) return;
+    // Seen finishing here (the customer's last accept, then this reload): a short celebration, once.
+    if (result.ok &&
+        before != null &&
+        before != EngagementStatus.completed &&
+        result.body['status'] == EngagementStatus.completed) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _celebrate(result.body['role'] as String?));
+    }
     setState(() {
       _loading = false;
       if (result.ok) {
@@ -57,6 +66,17 @@ class _EngagementPageState extends State<EngagementPage> {
             : tr("We couldn't load this engagement. Check your connection and try again.");
       }
     });
+  }
+
+  void _celebrate(String? role) {
+    if (!mounted) return;
+    showDLCelebration(
+      context,
+      title: tr('Engagement completed'),
+      message: role == 'programmer'
+          ? tr('Every requirement was accepted. Well done.')
+          : tr('Every requirement is accepted. You can leave a review below.'),
+    );
   }
 
   void _toast(String message) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
@@ -191,7 +211,8 @@ class _EngagementPageState extends State<EngagementPage> {
           DLSummaryRow(tr('Revision rounds'), trf('{a} of {b} used', {'a': revisionsUsed, 'b': maxRevisions})),
           if (e['criteriaMet'] != null) ...[
             const DLDashedDivider(),
-            DLSummaryRow(tr('Result'), criteriaMetLabel(e['criteriaMet'] as int, e['criteriaTotal'] as int? ?? 0)),
+            DLSummaryRow(tr('Result'), criteriaMetLabel(e['criteriaMet'] as int, e['criteriaTotal'] as int? ?? 0),
+                count: e['criteriaMet'] as int, format: (n) => criteriaMetLabel(n, e['criteriaTotal'] as int? ?? 0)),
           ],
           const SizedBox(height: DevLinkTokens.spaceLg),
           if (actions['canDeliver'] == true)
@@ -236,7 +257,7 @@ class _EngagementPageState extends State<EngagementPage> {
           child: Column(children: [
             for (var i = 0; i < criteria.length; i++) ...[
               if (i > 0) const DLDashedDivider(),
-              _criterion(theme, criteria[i]),
+              KeyedSubtree(key: ValueKey('criterion-${criteria[i]['id']}'), child: _criterion(theme, criteria[i])),
             ],
           ]),
         ),
@@ -375,6 +396,14 @@ class _EngagementPageState extends State<EngagementPage> {
     );
   }
 
+  // A requirement that has just been accepted (seen on the reload after a review) pops once, with a ring.
+  Widget _status(Map<String, dynamic> c) => DLBump(
+        value: c['status'],
+        when: (_, now) => now == CriterionStatus.accepted,
+        ring: true,
+        child: criterionStatusChip(c['status'] as String?, waived: c['waived'] == true),
+      );
+
   Widget _criterion(ThemeData theme, Map<String, dynamic> c) {
     final narrow = MediaQuery.sizeOf(context).width < 600;
     final scheme = theme.colorScheme;
@@ -393,7 +422,7 @@ class _EngagementPageState extends State<EngagementPage> {
                 Text(c['text'] ?? '', textDirection: contentDirection(c['text'] ?? ''), style: theme.textTheme.bodyLarge),
                 if (narrow) ...[
                   const SizedBox(height: DevLinkTokens.spaceSm),
-                  criterionStatusChip(c['status'] as String?, waived: c['waived'] == true),
+                  _status(c),
                 ],
                 if (claim != null) ...[
                   const SizedBox(height: DevLinkTokens.spaceXs),
@@ -409,7 +438,7 @@ class _EngagementPageState extends State<EngagementPage> {
           ),
           if (!narrow) ...[
             const SizedBox(width: DevLinkTokens.spaceMd),
-            criterionStatusChip(c['status'] as String?, waived: c['waived'] == true),
+            _status(c),
           ],
         ],
       ),
