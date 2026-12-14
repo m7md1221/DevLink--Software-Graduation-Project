@@ -31,8 +31,9 @@ void main() {
     expect(find.text('Programmer'), findsOneWidget);
     expect(find.text('Admin'), findsNothing);
     expect(find.textContaining('Projects with clear scope'), findsOneWidget);
-    expect(find.text('Get started'), findsOneWidget);
-    expect(find.text('How it works'), findsOneWidget);
+    // The header repeats the main action and links to the sections.
+    expect(find.text('Get started'), findsWidgets);
+    expect(find.text('How it works'), findsWidgets);
     // Staff reach their sign-in through a small footer link only.
     expect(find.text('Staff sign in'), findsOneWidget);
   });
