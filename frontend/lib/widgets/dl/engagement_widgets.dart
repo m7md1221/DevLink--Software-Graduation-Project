@@ -5,6 +5,7 @@ import '../../services/engagement_service.dart';
 import '../../services/server_time.dart';
 import '../../theme/devlink_tokens.dart';
 import '../../theme/motion.dart';
+import '../motion/dl_feedback.dart';
 import 'dl_widgets.dart';
 
 DLStatusChip engagementStatusChip(String? status, {String role = 'customer', int revisionsUsed = 0}) {
@@ -66,7 +67,7 @@ class DLAcceptedProgress extends StatelessWidget {
           Row(children: [
             Expanded(child: Text(tr('Requirements'), style: theme.textTheme.labelLarge, overflow: TextOverflow.ellipsis)),
             const SizedBox(width: DevLinkTokens.spaceSm),
-            Text(acceptedLabel(accepted, total), style: theme.textTheme.labelLarge),
+            DLAnimatedCount(value: accepted, format: (n) => acceptedLabel(n, total), style: theme.textTheme.labelLarge),
           ]),
           const SizedBox(height: DevLinkTokens.spaceSm),
           ClipRRect(

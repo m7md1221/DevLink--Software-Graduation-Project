@@ -2,6 +2,7 @@ import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/project_service.dart';
+import '../motion/dl_feedback.dart';
 import '../../theme/devlink_tokens.dart';
 
 DevLinkColors _dl(BuildContext context) =>
@@ -183,10 +184,19 @@ class DLPaymentNotice extends StatelessWidget {
 
 /// Label and value row for summary cards.
 class DLSummaryRow extends StatelessWidget {
+  static TextStyle? _valueStyle(ThemeData theme) => theme.textTheme.titleMedium?.copyWith(
+        fontWeight: FontWeight.w700,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
+
   final String label;
   final String value;
 
-  const DLSummaryRow(this.label, this.value, {super.key});
+  /// With [count] and [format], the value is a number that rolls to its new value when it changes.
+  final int? count;
+  final String Function(int value)? format;
+
+  const DLSummaryRow(this.label, this.value, {super.key, this.count, this.format});
 
   @override
   Widget build(BuildContext context) {
@@ -200,14 +210,9 @@ class DLSummaryRow extends StatelessWidget {
             Expanded(child: Text(label, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant))),
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.62),
-              child: Text(
-                value,
-                textAlign: TextAlign.end,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
+              child: count != null && format != null
+                  ? DLAnimatedCount(value: count!, format: format!, textAlign: TextAlign.end, style: _valueStyle(theme))
+                  : Text(value, textAlign: TextAlign.end, style: _valueStyle(theme)),
             ),
           ],
         ),

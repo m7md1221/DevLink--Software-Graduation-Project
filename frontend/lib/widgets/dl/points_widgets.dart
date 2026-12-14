@@ -7,6 +7,8 @@ import '../../l10n/language.dart';
 import '../../services/auth_http.dart' as http;
 import '../../theme/devlink_tokens.dart';
 import '../../theme/dl_context.dart';
+import '../../theme/motion.dart';
+import '../motion/dl_feedback.dart';
 import 'dl_widgets.dart';
 import 'engagement_widgets.dart';
 
@@ -79,14 +81,23 @@ class DLPointsCard extends StatelessWidget {
     final muted = context.tt.bodySmall?.copyWith(color: context.cs.onSurfaceVariant);
     return DLCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        // New points roll to the new total; a new level pops its icon and cross-fades its name.
         Row(children: [
-          Icon(levelIcon(level), color: context.cs.primary),
+          DLBump(value: level, ring: true, child: Icon(levelIcon(level), color: context.cs.primary)),
           const SizedBox(width: DevLinkTokens.spaceSm),
-          Expanded(child: Text(trf('Level: {level}', {'level': tr(level)}), style: context.tt.titleMedium)),
-          Text(trf('{n} points', {'n': _n(points, 'points')}), style: context.tt.titleMedium),
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: DLMotion.of(context, DLMotion.base),
+              layoutBuilder: (current, previous) => Stack(alignment: AlignmentDirectional.centerStart, children: [...previous, if (current != null) current]),
+              child: Text(trf('Level: {level}', {'level': tr(level)}), key: ValueKey(level), style: context.tt.titleMedium),
+            ),
+          ),
+          DLAnimatedCount(value: _n(points, 'points'), format: (n) => trf('{n} points', {'n': n}), style: context.tt.titleMedium),
         ]),
         const SizedBox(height: DevLinkTokens.spaceXs),
-        Text(next == null ? tr('The highest level.') : trf('{n} points to {level}.', {'n': toNext, 'level': tr(next)}), style: muted),
+        next == null
+            ? Text(tr('The highest level.'), style: muted)
+            : DLAnimatedCount(value: toNext, format: (n) => trf('{n} points to {level}.', {'n': n, 'level': tr(next)}), style: muted),
         if (lines.isNotEmpty) ...[
           const SizedBox(height: DevLinkTokens.spaceSm),
           for (final (i, l) in lines.indexed) ...[

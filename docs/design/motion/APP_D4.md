@@ -16,9 +16,22 @@ D4 carries the motion system from the landing page into the signed-in app. Every
 | Success dialogs (8) | `DLSuccessMark`: the circle grows, the check pops, and a ring settles. |
 | Accepted progress bar | Animates to its new value with the emphasized curve. |
 
+## Feedback moments
+
+In `widgets/motion/dl_feedback.dart`:
+
+| Where | Motion |
+|---|---|
+| Requirement accepted | `DLBump`: the status chip pops once with a soft ring when it becomes accepted. The bar and the "n/m accepted" count move with it. |
+| Engagement completed | `showDLCelebration`: 900 ms later, a card with the success mark and a small burst of dots. Closes by itself or on a tap. Shown only when the page sees the status change. |
+| Messages | `DLMessageIn`: a bubble that arrives while the thread is open slides in from its own side, mirrored in Arabic. Older messages do not move. |
+| Toasts | `DLScaffoldMessenger` draws every plain SnackBar as a toast that slides up. Call sites are unchanged. |
+| Numbers | `DLAnimatedCount` rolls points, unread counts, accepted and criteria met to a new value; a level change pops its icon. |
+| Loading | The engagement page uses `DLSkeletonPage`; the compare screen uses `DLSkeletonList`. |
+
 ## Checks
 
-- `flutter test`: 214 pass, including new tests for the stagger, state kept across rebuilds, late items, replay, the success mark (normal and reduced) and the tab fade.
+- `flutter test`: 226 pass, including new tests for the stagger, state kept across rebuilds, late items, replay, the success mark (normal and reduced) and the tab fade.
 - `flutter analyze`: 19 issues, the same as main (none new).
 - Goldens: welcome screens regenerated; images are precached so light and dark are deterministic.
 - Web release build passes.
@@ -30,3 +43,5 @@ D4 carries the motion system from the landing page into the signed-in app. Every
 - programmer, phone: dark English and Arabic.
 
 The sign-ins happen before recording, so no credentials are on screen. The success-mark scene sends one real support message ("Motion check") in the dev database.
+
+`.local/videos/motion-d4b.mp4` (1:18, not in the repo): an engagement from a new message to completion, then Arabic in dark.
