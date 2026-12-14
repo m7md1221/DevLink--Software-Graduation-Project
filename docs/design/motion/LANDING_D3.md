@@ -11,14 +11,14 @@ The welcome page was rebuilt as a full landing page. The code is in `frontend/li
 | Stats | Live counts from `GET /api/Public/stats`, cached for 5 minutes. They count up once when 40% visible. With `DEMO_CONTENT` on, a fixed demo boost is added (see `DEMO_CONTENT.md`). If the request fails, the section is hidden. |
 | Domains | A slow marquee of project types. It pauses on hover and off screen, runs the other way in Arabic, and becomes a still list under reduced motion. |
 | How it works | Four illustrated steps that reveal with a 50 ms stagger. |
-| Scope Coach teaser | Type an idea and get example requirements. These are labelled examples, not the AI: visitors are not signed in (`NEEDS_YOU.md` #17). The real coach runs after sign-up. |
+| Scope Coach teaser | Type an idea and get example requirements. These are labelled examples, not the AI: visitors are not signed in (`NEEDS_YOU.md` #17). Under them, "Sign up to try the real AI coach" leads to sign-up, where the real coach runs. |
 | Why DevLink | "Usually" against "On DevLink", row by row. |
 | Reputation | Levels and points from `PointsService` (New 0, Rising 100, Trusted 300, Expert 700) and a verified-portfolio card. |
 | Stories | Fictional testimonials with initials avatars, shown only when `DEMO_CONTENT` is on. They auto-advance every 8 s and pause on hover or focus, with arrows and dots. |
 | Trust | Five plain rules and a trust photo slot. |
 | Final call to action and footer | Two paths (post a project or find projects), footer links, the language and theme switches, and staff sign-in. |
 
-Every card has a hover lift and a keyboard focus ring. Photos are not bundled yet (`NEEDS_YOU.md` #18). Each photo slot draws a gradient and icon at its final size, so nothing will shift when the photos arrive.
+Every card has a hover lift and a keyboard focus ring. Six photos from Pixabay are bundled (131 KB, credits in `IMAGE_CREDITS.md`, and "Photos from Pixabay" in the footer): five around the hero card and one in the trust section. Each slot has a fixed size and shows a tint while its photo decodes, so nothing shifts.
 
 ## Measurements
 
@@ -44,7 +44,7 @@ The 60 fps check in profile mode on a phone was not done, because building the A
 
 ## Screenshots
 
-These are in `screens/` (WebP). A video at both widths, in English and Arabic, light and dark, is kept locally in `.local/videos/landing-d3.mp4` and is not committed.
+These are in `screens/` (WebP). A video at both widths, in English and Arabic, light and dark, is kept locally in `.local/videos/landing-d3b.mp4` (with the photos; the first take without them is `landing-d3.mp4`) and is not committed.
 
 1. `1-hero-en-light-1280.webp`
 2. `2-hero-ar-dark-1280.webp`

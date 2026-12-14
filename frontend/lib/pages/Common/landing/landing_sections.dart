@@ -395,6 +395,19 @@ class _LandingScopeTeaserState extends State<LandingScopeTeaser> {
                                 ]),
                           ),
                         ),
+                      const SizedBox(height: DevLinkTokens.spaceMd),
+                      dlEnter(
+                        context,
+                        index: _suggestions!.length + 1,
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: OutlinedButton(
+                              onPressed: widget.onStart,
+                              child: DLButtonLabel(
+                                  tr('Sign up to try the real AI coach'),
+                                  icon: Icons.arrow_forward_rounded)),
+                        ),
+                      ),
                     ]),
         ),
       ]),
@@ -1187,6 +1200,10 @@ class LandingFooter extends StatelessWidget {
               children: [
                 Text('© ${ltr('${DateTime.now().year}')} DevLink',
                     style: context.tt.bodySmall),
+                // The Pixabay licence asks for no credit; we give it anyway (IMAGE_CREDITS.md).
+                Text(tr('Photos from Pixabay'),
+                    style: context.tt.bodySmall
+                        ?.copyWith(color: context.cs.onSurfaceVariant)),
                 // Discreet on purpose: staff accounts are created by other admins, never from this page.
                 TextButton(
                   onPressed: onStaffSignIn,

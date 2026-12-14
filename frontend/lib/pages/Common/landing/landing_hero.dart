@@ -34,14 +34,16 @@ class LandingPhoto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.cs;
-    final fallback = DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [scheme.primaryContainer, scheme.tertiaryContainer],
-        ),
+    final reduced = DLMotion.reduced(context);
+    final tint = BoxDecoration(
+      gradient: LinearGradient(
+        begin: AlignmentDirectional.topStart,
+        end: AlignmentDirectional.bottomEnd,
+        colors: [scheme.primaryContainer, scheme.tertiaryContainer],
       ),
+    );
+    final fallback = DecoratedBox(
+      decoration: tint,
       child: Center(
           child: Icon(icon,
               size: (width < height ? width : height) * 0.36,
@@ -60,10 +62,26 @@ class LandingPhoto extends StatelessWidget {
             width: width,
             height: height,
             fit: BoxFit.cover,
-            // Decode at most twice the shown size (sharp on 2x screens, light on memory).
-            cacheWidth: width.isFinite ? (width * 2).round() : 1600,
+            // Decode at most twice the shown size (sharp on 2x screens, light on memory). A full-width
+            // photo is bundled at its final size, so it decodes as it is.
+            cacheWidth: width.isFinite ? (width * 2).round() : null,
             excludeFromSemantics: true,
             errorBuilder: (_, __, ___) => fallback,
+            // The slot keeps its size and tint while the photo decodes, then the photo fades in.
+            frameBuilder: (context, child, frame, syncLoaded) {
+              if (syncLoaded || reduced) {
+                return frame == null ? DecoratedBox(decoration: tint) : child;
+              }
+              return DecoratedBox(
+                decoration: tint,
+                child: AnimatedOpacity(
+                  opacity: frame == null ? 0 : 1,
+                  duration: DLMotion.base,
+                  curve: DLMotion.decelerate,
+                  child: child,
+                ),
+              );
+            },
           ),
         ),
       ),
@@ -282,7 +300,13 @@ class _HeroVisual extends StatelessWidget {
       LandingPhoto(
           asset: 'assets/images/landing/workshop.webp',
           icon: Icons.handyman_outlined,
-          label: tr('A workshop owner with a tablet'),
+          label: tr('A craftsman at his workbench'),
+          width: 0,
+          height: 0),
+      LandingPhoto(
+          asset: 'assets/images/landing/shop.webp',
+          icon: Icons.storefront_outlined,
+          label: tr('A shopkeeper at his stall'),
           width: 0,
           height: 0),
     ];
@@ -298,9 +322,9 @@ class _HeroVisual extends StatelessWidget {
     if (!wide) {
       return Column(children: [
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          for (var i = 0; i < 4; i++) ...[
+          for (var i = 0; i < photos.length; i++) ...[
             if (i > 0) const SizedBox(width: DevLinkTokens.spaceSm),
-            sized(i, 64, 64, radius: 32),
+            sized(i, 56, 56, radius: 28),
           ],
         ]),
         const SizedBox(height: DevLinkTokens.spaceLg),
@@ -317,6 +341,9 @@ class _HeroVisual extends StatelessWidget {
       PositionedDirectional(bottom: 0, end: 8, child: sized(2, 220, 150)),
       PositionedDirectional(
           bottom: 24, start: 0, child: sized(3, 110, 110, radius: 55)),
+      // Partly behind the card's top edge, between the two larger circles.
+      PositionedDirectional(
+          top: 0, start: 200, child: sized(4, 90, 90, radius: 45)),
       const Padding(
         padding: EdgeInsets.symmetric(vertical: 56, horizontal: 48),
         child: Center(child: SizedBox(width: 400, child: LiveProjectCard())),

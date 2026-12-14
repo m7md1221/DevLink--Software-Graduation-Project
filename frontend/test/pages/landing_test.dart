@@ -96,15 +96,20 @@ void main() {
   });
 
   testWidgets(
-      'the Scope Coach teaser shows three labelled example requirements for an idea',
+      'the Scope Coach teaser shows labelled example requirements and a way to the real coach',
       (tester) async {
-    await tester
-        .pumpWidget(_app(LandingScopeTeaser(onStart: () {}), reduce: true));
+    var started = 0;
+    await tester.pumpWidget(
+        _app(LandingScopeTeaser(onStart: () => started++), reduce: true));
     await tester.enterText(find.byType(TextField), 'QR menu for my cafe');
     await tester.tap(find.text('Suggest requirements'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Example suggestions'), findsOneWidget);
     expect(find.textContaining('QR code opens the menu'), findsOneWidget);
+    // Under the examples, a clear way to the real coach.
+    await tester.ensureVisible(find.text('Sign up to try the real AI coach'));
+    await tester.tap(find.text('Sign up to try the real AI coach'));
+    expect(started, 1);
   });
 
   for (final width in [390.0, 1280.0]) {

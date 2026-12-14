@@ -53,16 +53,16 @@ No Lottie: the empty states in D4 will be drawn in Flutter, so there is no licen
 
 ## Imagery
 
-- **Sources.** Real photos only, from Unsplash or Pexels under their free licences, of:
+- **Sources.** Real photos only, from Pixabay (Pixabay Content License; Unsplash or Pexels are also allowed), of:
   - people working;
   - small business owners (clinic, café, shop, workshop);
   - developers.
 
   Diverse, and from our region where possible. No brand logos and no famous people.
 - **Format and size.** Cropped and compressed to WebP, bundled in `frontend/assets/images/landing/`, under 2.5 MB in total. Each file's source, author and licence is listed in `IMAGE_CREDITS.md`.
-- **Loading.** Shown with fixed width and height, so there is no layout shift. Decoded at no more than twice the shown size. Never loaded from the network.
+- **Loading.** Shown with fixed width and height, so there is no layout shift. While a photo decodes, its slot shows the tint, then the photo fades in (`base`; instant under reduced motion). Decoded at no more than twice the shown size. Never loaded from the network.
 - **Fallback.** Until a photo is bundled, or if it cannot be read, a drawn tile (gradient and icon) takes its exact place.
-- **Status.** The photos are not in yet. See `IMAGE_CREDITS.md` and NEEDS_YOU #18.
+- **Status.** Six photos are bundled (131 KB in total). See `IMAGE_CREDITS.md`.
 
 ## Demo content
 
