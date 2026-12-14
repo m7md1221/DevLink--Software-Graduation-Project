@@ -46,6 +46,7 @@ Helpers:
 | `DLSkeletonList` / `DLSkeletonPage` (D4) | Rows in the shape of the content while it loads, pulsing gently. `DLSkeletonPage` is the whole-page version at reading width. | Still rows, no ticker |
 | `DLEmptyState` / `DLErrorState` (D4) | Arrive with a short fade and rise, so an empty list reads as an answer. | Shown at once |
 | `DLAcceptedProgress` (D4) | A newly accepted requirement fills the bar over `slow` with the emphasized curve. | Jumps to the value |
+| `DLFadeIndexedStack` (D4) | Home tabs: every tab stays alive (scroll kept); the newly chosen one fades in over `base`. | Plain cut |
 | Page transitions (D4) | Fade-through on every route (`DLFadeThroughTransitionsBuilder`): the old page fades out over the first 35% of `base`, then the new page fades in and rises slightly. | No transition |
 
 ## Packages

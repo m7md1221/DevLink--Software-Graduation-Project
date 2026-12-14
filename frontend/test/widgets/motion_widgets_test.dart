@@ -185,7 +185,8 @@ void main() {
   testWidgets('a new round plays the entrance again', (tester) async {
     Widget scoped(int round) => _app(DLEntranceScope(
         round: round,
-        child: Builder(builder: (c) => dlListItem(c, 0, Text('Round $round')))));
+        child:
+            Builder(builder: (c) => dlListItem(c, 0, Text('Round $round')))));
     await tester.pumpWidget(scoped(1));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 1));
@@ -208,5 +209,25 @@ void main() {
         _app(const DLSuccessMark(key: ValueKey('r')), reduce: true));
     expect(tester.hasRunningAnimations, isFalse);
     expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+  });
+
+  testWidgets('switching tabs fades the new tab in and keeps the old one alive',
+      (tester) async {
+    Widget tabs(int i) => _app(SizedBox(
+        height: 200,
+        child: DLFadeIndexedStack(
+            index: i, children: const [Text('Tab A'), Text('Tab B')])));
+    await tester.pumpWidget(tabs(0));
+    await tester.pumpWidget(tabs(1));
+    await tester.pump(const Duration(milliseconds: 50));
+    final fade = tester.widget<FadeTransition>(find
+        .descendant(
+            of: find.byType(DLFadeIndexedStack),
+            matching: find.byType(FadeTransition))
+        .first);
+    expect(fade.opacity.value, inExclusiveRange(0, 1));
+    await tester.pumpAndSettle();
+    expect(
+        find.text('Tab A', skipOffstage: false), findsOneWidget); // still alive
   });
 }

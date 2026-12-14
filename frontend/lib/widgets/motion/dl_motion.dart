@@ -566,3 +566,44 @@ class _DLSuccessMarkState extends State<DLSuccessMark>
     );
   }
 }
+
+/// An [IndexedStack] (every tab stays alive and keeps its scroll position) whose newly chosen tab fades in
+/// over `base`, so switching tabs reads as a change of place rather than a cut. Reduced motion: a plain cut.
+class DLFadeIndexedStack extends StatefulWidget {
+  final int index;
+  final List<Widget> children;
+
+  const DLFadeIndexedStack(
+      {super.key, required this.index, required this.children});
+
+  @override
+  State<DLFadeIndexedStack> createState() => _DLFadeIndexedStackState();
+}
+
+class _DLFadeIndexedStackState extends State<DLFadeIndexedStack>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: DLMotion.base, value: 1);
+  late final Animation<double> _fade =
+      CurvedAnimation(parent: _c, curve: DLMotion.decelerate);
+
+  @override
+  void didUpdateWidget(DLFadeIndexedStack oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.index != widget.index && !DLMotion.reduced(context)) {
+      _c.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FadeTransition(
+        opacity: _fade,
+        child: IndexedStack(index: widget.index, children: widget.children),
+      );
+}

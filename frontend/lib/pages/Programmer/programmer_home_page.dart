@@ -151,7 +151,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> {
               ],
             )
           : null,
-      body: IndexedStack(
+      body: DLFadeIndexedStack(
         index: _currentIndex,
         children: pages,
       ),

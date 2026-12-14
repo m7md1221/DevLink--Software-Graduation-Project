@@ -216,7 +216,7 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
               ],
             )
           : null,
-      body: IndexedStack(
+      body: DLFadeIndexedStack(
         index: _currentIndex,
         children: pages,
       ),
