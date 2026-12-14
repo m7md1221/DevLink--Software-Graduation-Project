@@ -110,7 +110,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
         ],
       ),
       body: _isLoading
-          ? Center(child: CircularProgressIndicator(color: context.cs.primary))
+          ? const DLSkeletonPage()
           : _profile == null
               ? Center(
                   child: Text(

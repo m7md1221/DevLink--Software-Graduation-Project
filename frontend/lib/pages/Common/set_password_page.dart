@@ -1,4 +1,5 @@
 import '../../l10n/language.dart';
+import '../../widgets/motion/dl_motion.dart';
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../services/session_manager.dart';
@@ -154,18 +155,7 @@ class _SetPasswordPageState extends State<SetPasswordPage> with TickerProviderSt
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    padding: EdgeInsets.all(isDesktop ? DevLinkTokens.spaceLg : DevLinkTokens.spaceLg),
-                    decoration: BoxDecoration(
-                      color: context.dl.success.withValues(alpha: 0.12),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.check_rounded,
-                      color: context.dl.success,
-                      size: isDesktop ? DevLinkTokens.iconHero : DevLinkTokens.iconHero,
-                    ),
-                  ),
+                  DLSuccessMark(icon: Icons.check_rounded, color: context.dl.success.withValues(alpha: 0.12), onColor: context.dl.success),
                   const SizedBox(height: DevLinkTokens.spaceLg),
                   Text(
                     tr('Account created'),

@@ -1,5 +1,6 @@
 import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/dl/dl_components.dart';
 import '../../services/media_url.dart';
 import '../../models/post_model.dart';
 import '../../services/post_service.dart';
@@ -285,7 +286,7 @@ class _AdminPostsPageState extends State<AdminPostsPage> with TickerProviderStat
             child: SlideTransition(
               position: _slide,
               child: _isLoading
-                  ? Center(child: CircularProgressIndicator(color: context.dl.warning))
+                  ? const DLSkeletonPage()
                   : Column(
                       children: [
                         _buildGuidelinesCard(isDark, cardColor, textPrimary, textSecondary),

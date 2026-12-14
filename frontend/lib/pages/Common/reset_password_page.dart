@@ -1,4 +1,5 @@
 import '../../l10n/language.dart';
+import '../../widgets/motion/dl_motion.dart';
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../theme/dl_context.dart';
@@ -97,18 +98,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    padding: EdgeInsets.all(screenWidth > 1100 ? DevLinkTokens.spaceLg : DevLinkTokens.spaceLg),
-                    decoration: BoxDecoration(
-                      color: context.dl.success.withValues(alpha: 0.12),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.check_rounded,
-                      color: context.dl.success,
-                      size: screenWidth > 1100 ? DevLinkTokens.iconHero : DevLinkTokens.iconXl,
-                    ),
-                  ),
+                  DLSuccessMark(icon: Icons.check_rounded, color: context.dl.success.withValues(alpha: 0.12), onColor: context.dl.success),
                   const SizedBox(height: DevLinkTokens.spaceLg),
                   Text(
                     tr('Password changed'),

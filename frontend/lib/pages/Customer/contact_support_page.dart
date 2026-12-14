@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../l10n/language.dart';
+import '../../widgets/motion/dl_motion.dart';
 import 'package:flutter/material.dart';
 import '../../services/realtime_service.dart';
 import '../../services/support_service.dart';
@@ -144,18 +145,7 @@ class _ContactSupportPageState extends State<ContactSupportPage> with WidgetsBin
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
-                  decoration: BoxDecoration(
-                    color: context.dl.success.withValues(alpha: 0.12),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.mark_email_read_rounded,
-                    color: context.dl.success,
-                    size: DevLinkTokens.iconXl,
-                  ),
-                ),
+                DLSuccessMark(icon: Icons.mark_email_read_rounded, color: context.dl.success.withValues(alpha: 0.12), onColor: context.dl.success),
                 const SizedBox(height: DevLinkTokens.spaceLg),
                 Text(
                   tr('Message Sent!'),

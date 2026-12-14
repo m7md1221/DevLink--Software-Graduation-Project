@@ -251,7 +251,7 @@ class _ProgrammerDashboardPageState extends State<ProgrammerDashboardPage> {
     if (_isLoading) {
       return Scaffold(
         backgroundColor: context.cs.surface,
-        body: const Center(child: CircularProgressIndicator()),
+        body: const DLSkeletonPage(),
       );
     }
 

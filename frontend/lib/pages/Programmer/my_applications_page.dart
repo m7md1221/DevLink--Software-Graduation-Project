@@ -1,5 +1,6 @@
 import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/motion/dl_motion.dart';
 
 import '../../services/project_service.dart';
 import '../../services/server_time.dart';
@@ -86,7 +87,7 @@ class _MyApplicationsPageState extends State<MyApplicationsPage> {
                                     title: tr('No applications yet'),
                                     message: tr('Projects you apply to appear here with your answers.'),
                                   )
-                                : Container(
+                                : DLEntranceScope(child: Builder(builder: (context) => Container(
                                     decoration: BoxDecoration(
                                       color: scheme.surfaceContainerLowest,
                                       border: Border.all(color: scheme.outlineVariant),
@@ -96,11 +97,11 @@ class _MyApplicationsPageState extends State<MyApplicationsPage> {
                                       children: [
                                         for (var i = 0; i < _rows.length; i++) ...[
                                           if (i > 0) Divider(height: 1, color: scheme.outlineVariant),
-                                          _row(theme, _rows[i]),
+                                          dlListItem(context, i, _row(theme, _rows[i])),
                                         ],
                                       ],
                                     ),
-                                  ),
+                                  ))),
                   ),
                 ),
               ]),

@@ -216,6 +216,13 @@ void main() {
       home: page,
     ));
     await tester.pumpAndSettle();
+    // Decode every photo for real first, so a shot never depends on whether decoding happened to finish.
+    await tester.runAsync(() async {
+      for (final e in find.byType(Image).evaluate()) {
+        await precacheImage((e.widget as Image).image, e);
+      }
+    });
+    await tester.pumpAndSettle();
     if (act != null) {
       await act(tester);
       await tester.pumpAndSettle();

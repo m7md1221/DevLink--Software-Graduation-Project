@@ -4,6 +4,7 @@ import '../../data/project_domains.dart';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import '../../widgets/motion/dl_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../services/file_pick.dart';
@@ -268,18 +269,7 @@ class _ProgrammerProfileSetupPageState extends State<ProgrammerProfileSetupPage>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    padding: EdgeInsets.all(isDesktop ? DevLinkTokens.spaceLg : DevLinkTokens.spaceLg),
-                    decoration: BoxDecoration(
-                      color: accentColor.withValues(alpha: 0.12),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.check_rounded,
-                      color: accentColor,
-                      size: isDesktop ? DevLinkTokens.iconHero : DevLinkTokens.iconHero,
-                    ),
-                  ),
+                  DLSuccessMark(icon: Icons.check_rounded, color: accentColor.withValues(alpha: 0.12), onColor: accentColor),
                   const SizedBox(height: DevLinkTokens.spaceLg),
                   Text(
                     tr('Profile Completed!'),

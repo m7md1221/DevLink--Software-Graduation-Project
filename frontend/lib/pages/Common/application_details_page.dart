@@ -1,5 +1,6 @@
 import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/dl/dl_components.dart';
 
 import '../../services/engagement_service.dart' show ratingLabel;
 import '../../services/post_service.dart';
@@ -100,7 +101,7 @@ class _ApplicationDetailsPageState extends State<ApplicationDetailsPage> {
         backgroundColor: theme.colorScheme.surface,
         appBar: AppBar(title: Text(tr('Application'))),
         body: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const DLSkeletonPage()
             : _error != null
                 ? Center(
                     child: Padding(

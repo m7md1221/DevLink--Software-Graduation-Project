@@ -1,5 +1,6 @@
 import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/dl/dl_components.dart';
 
 import '../../services/ai_service.dart';
 import '../../services/engagement_service.dart';
@@ -146,7 +147,7 @@ class _EngagementPageState extends State<EngagementPage> {
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(title: Text(tr('Engagement'))),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const DLSkeletonPage()
           : _error != null
               ? Center(
                   child: Padding(
