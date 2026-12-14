@@ -1,6 +1,7 @@
 import '../../l10n/language.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/dl/dl_components.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -215,7 +216,7 @@ class _AdminStatisticsPageState extends State<AdminStatisticsPage> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1100),
           child: _isLoading
-              ? const Center(child: CircularProgressIndicator())
+              ? const DLSkeletonPage()
               : _stats == null
                   ? Center(child: Text(tr('Failed to load statistics'), style: TextStyle(color: textSecondary)))
                   : DLGridBackdrop(

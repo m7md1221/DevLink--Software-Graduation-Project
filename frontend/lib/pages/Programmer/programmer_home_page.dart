@@ -1,6 +1,8 @@
 import '../../l10n/language.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../widgets/dl/dl_components.dart';
+import '../../widgets/motion/dl_motion.dart';
 import 'package:devlink/main.dart';
 import '../../data/project_domains.dart';
 import '../../models/post_model.dart';
@@ -42,6 +44,9 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> {
   String? _domain;  // feed filter; null shows every post
   List<UserSearchResult> _suggestedPeople = [];
   bool _isLoading = true;
+  // Changes when a new set of posts arrives (first load, another domain), so the cards arrive again.
+  int _feedRound = 0;
+  String? _roundDomain;
 
   // ✅ الألوان صارت أزرق (للمبرمج)
   Color get primary => context.cs.primary;
@@ -74,6 +79,10 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> {
     setState(() {
       _posts = posts;
       _isLoading = false;
+      if (_feedRound == 0 || _roundDomain != _domain) {
+        _feedRound++;
+        _roundDomain = _domain;
+      }
     });
   }
 
@@ -237,7 +246,7 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> {
           await _loadFeed();
         },
         child: DLGridBackdrop(
-            child: CustomScrollView(
+            child: DLEntranceScope(round: _feedRound, child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
           slivers: [
             SliverToBoxAdapter(
@@ -302,10 +311,10 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> {
               ),
             ),
             if (_isLoading)
-              SliverToBoxAdapter(
+              const SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: DevLinkTokens.space3xl),
-                  child: Center(child: CircularProgressIndicator(color: context.cs.primary)),
+                  padding: EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, 0, DevLinkTokens.spaceLg, DevLinkTokens.space3xl),
+                  child: DLSkeletonList(rows: 3, rowHeight: 120),
                 ),
               )
             else if (_posts.isEmpty)
@@ -317,19 +326,20 @@ class _ProgrammerHomePageState extends State<ProgrammerHomePage> {
                 padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, 0, DevLinkTokens.spaceLg, DevLinkTokens.space3xl),
                 sliver: SliverList(
                   delegate: SliverChildBuilderDelegate(
-                    (_, i) => PostCard(
+                    (context, i) => dlListItem(context, i, PostCard(
                       post: _posts[i],
                       currentUserId: widget.userId,
                       currentUserType: 'Programmer',
                       onChanged: _loadFeed,
                       onOpenProfile: () => _openProfile(_posts[i].userId),
                     ),
+                    ),
                     childCount: _posts.length,
                   ),
                 ),
               ),
           ],
-        )),
+        ))),
       ),
     );
   }

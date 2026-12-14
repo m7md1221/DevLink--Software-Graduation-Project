@@ -1,6 +1,7 @@
 import '../../l10n/language.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../widgets/motion/dl_motion.dart';
 import '../../data/project_domains.dart';
 import '../../widgets/own_avatar_image.dart';
 import '../../services/media_url.dart';
@@ -50,6 +51,9 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
   ({int posts, int likes}) _stats = (posts: 0, likes: 0);
   List<UserSearchResult> _suggestedPeople = [];
   bool _isLoading = true;
+  // Changes when a new set of posts arrives (first load, another domain), so the cards arrive again.
+  int _feedRound = 0;
+  String? _roundDomain;
 
   static double _getFeedWidth(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
@@ -80,6 +84,10 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
       // A filtered feed leaves out social posts, so the stats come from the unfiltered one.
       if (_domain == null) _stats = ownPostStats(posts, widget.userId);
       _isLoading = false;
+      if (_feedRound == 0 || _roundDomain != _domain) {
+        _feedRound++;
+        _roundDomain = _domain;
+      }
     });
   }
 
@@ -313,7 +321,7 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
           await _loadFeed();
         },
         child: DLGridBackdrop(
-            child: CustomScrollView(
+            child: DLEntranceScope(round: _feedRound, child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
           slivers: [
             SliverToBoxAdapter(
@@ -385,10 +393,10 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
               ),
             ),
             if (_isLoading)
-              SliverToBoxAdapter(
+              const SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: DevLinkTokens.space3xl),
-                  child: Center(child: CircularProgressIndicator(color: context.cs.primary)),
+                  padding: EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, 0, DevLinkTokens.spaceLg, DevLinkTokens.space3xl),
+                  child: DLSkeletonList(rows: 3, rowHeight: 120),
                 ),
               )
             else if (_posts.isEmpty)
@@ -400,19 +408,20 @@ class _CustomerHomePageState extends State<CustomerHomePage> {
                 padding: const EdgeInsetsDirectional.fromSTEB(DevLinkTokens.spaceLg, 0, DevLinkTokens.spaceLg, DevLinkTokens.space3xl),
                 sliver: SliverList(
                   delegate: SliverChildBuilderDelegate(
-                    (_, i) => PostCard(
+                    (context, i) => dlListItem(context, i, PostCard(
                       post: _posts[i],
                       currentUserId: widget.userId,
                       currentUserType: widget.authorType,
                       onChanged: _loadFeed,
                       onOpenProfile: () => _openProfile(_posts[i].userId),
                     ),
+                    ),
                     childCount: _posts.length,
                   ),
                 ),
               ),
           ],
-        )),
+        ))),
       ),
     );
   }

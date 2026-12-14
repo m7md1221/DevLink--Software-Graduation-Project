@@ -1,5 +1,6 @@
 import '../../l10n/language.dart';
 import 'package:devlink/main.dart';
+import '../../widgets/motion/dl_motion.dart';
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../widgets/theme_toggle.dart';
@@ -192,18 +193,7 @@ class _AdminAddAdminPageState extends State<AdminAddAdminPage> with TickerProvid
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
-                    decoration: BoxDecoration(
-                      color: context.cs.primary,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.check_rounded,
-                      color: context.cs.onPrimary,
-                      size: DevLinkTokens.iconHero,
-                    ),
-                  ),
+                  DLSuccessMark(icon: Icons.check_rounded, color: context.cs.primary, onColor: context.cs.onPrimary),
                   const SizedBox(height: DevLinkTokens.spaceLg),
                   Text(
                     tr('Admin Created!'),

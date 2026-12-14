@@ -2,6 +2,7 @@ import '../../l10n/language.dart';
 import 'dart:io' show File;
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import '../../widgets/motion/dl_motion.dart';
 import 'package:flutter/material.dart';
 import '../../widgets/own_avatar_image.dart';
 import 'package:image_picker/image_picker.dart';
@@ -138,18 +139,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
-                  decoration: BoxDecoration(
-                    color: context.cs.primary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.schedule_send_rounded,
-                    color: context.cs.onPrimary,
-                    size: DevLinkTokens.iconXl,
-                  ),
-                ),
+                DLSuccessMark(icon: Icons.schedule_send_rounded, color: context.cs.primary, onColor: context.cs.onPrimary),
                 const SizedBox(height: DevLinkTokens.spaceLg),
                 Text(
                   tr('Post Submitted!'),

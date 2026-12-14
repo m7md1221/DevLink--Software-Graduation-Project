@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../services/engagement_service.dart';
 import '../../services/server_time.dart';
 import '../../theme/devlink_tokens.dart';
+import '../../theme/motion.dart';
 import 'dl_widgets.dart';
 
 DLStatusChip engagementStatusChip(String? status, {String role = 'customer', int revisionsUsed = 0}) {
@@ -70,10 +71,16 @@ class DLAcceptedProgress extends StatelessWidget {
           const SizedBox(height: DevLinkTokens.spaceSm),
           ClipRRect(
             borderRadius: BorderRadius.circular(DevLinkTokens.radiusSm),
-            child: LinearProgressIndicator(
-              value: value,
-              minHeight: 8,
-              backgroundColor: theme.colorScheme.surfaceContainerHigh,
+            // A newly accepted requirement fills the bar smoothly instead of jumping.
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: value),
+              duration: DLMotion.of(context, DLMotion.slow),
+              curve: DLMotion.emphasized,
+              builder: (context, v, _) => LinearProgressIndicator(
+                value: v,
+                minHeight: 8,
+                backgroundColor: theme.colorScheme.surfaceContainerHigh,
+              ),
             ),
           ),
         ],

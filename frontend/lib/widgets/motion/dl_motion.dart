@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
@@ -342,6 +345,222 @@ class _DLMarqueeState extends State<DLMarquee>
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Marks when a list's content arrived. Items built inside the first [window] after that arrive with a short
+/// stagger; items built later (scrolled into view, or rebuilt) appear as they are, so scrolling back up never
+/// replays the entrance. Change [round] when new content arrives (a reload, a new filter) to play it again.
+class DLEntranceScope extends StatefulWidget {
+  final Widget child;
+  final Object? round;
+  static const window = Duration(milliseconds: 600);
+
+  const DLEntranceScope({super.key, required this.child, this.round});
+
+  @override
+  State<DLEntranceScope> createState() => _DLEntranceScopeState();
+}
+
+// Time is read from the frame clock (what the screen shows), which tests can also move on.
+Duration _frameNow() => SchedulerBinding.instance.currentSystemFrameTimeStamp;
+
+class _DLEntranceScopeState extends State<DLEntranceScope> {
+  late Duration _start = _frameNow();
+
+  @override
+  void didUpdateWidget(DLEntranceScope oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.round != widget.round) _start = _frameNow();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _DLEntranceInfo(start: _start, child: widget.child);
+}
+
+class _DLEntranceInfo extends InheritedWidget {
+  final Duration start;
+  const _DLEntranceInfo({required this.start, required super.child});
+
+  @override
+  bool updateShouldNotify(_DLEntranceInfo oldWidget) => false;
+
+  bool get arriving => _frameNow() - start <= DLEntranceScope.window;
+}
+
+/// A list item: staggered fade and rise while its list is arriving (see [DLEntranceScope]), plain otherwise.
+/// Only the first eight items take part, so a long list is never slow to settle.
+Widget dlListItem(BuildContext context, int index, Widget child) {
+  final info = context.getInheritedWidgetOfExactType<_DLEntranceInfo>();
+  if (info == null) return child;
+  return _DLListEntrance(index: index, start: info.start, child: child);
+}
+
+// The wrapper is always there, animating or not, so a rebuild after the arrival never changes the tree above
+// the item (which would reset the item's own state).
+class _DLListEntrance extends StatefulWidget {
+  final int index;
+  final Duration start;
+  final Widget child;
+  const _DLListEntrance(
+      {required this.index, required this.start, required this.child});
+
+  @override
+  State<_DLListEntrance> createState() => _DLListEntranceState();
+}
+
+class _DLListEntranceState extends State<_DLListEntrance>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: DLMotion.base, value: 1);
+  late final Animation<double> _t =
+      CurvedAnimation(parent: _c, curve: DLMotion.decelerate);
+  Timer? _delay;
+  bool _decided = false;
+
+  bool get _arriving =>
+      widget.index < 8 &&
+      _frameNow() - widget.start <= DLEntranceScope.window &&
+      !DLMotion.reduced(context);
+
+  void _play() {
+    _delay?.cancel();
+    _c.value = 0;
+    _delay = Timer(DLMotion.staggerFor(widget.index), () {
+      if (mounted) _c.forward();
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_decided) return;
+    _decided = true;
+    if (_arriving) _play();
+  }
+
+  @override
+  void didUpdateWidget(_DLListEntrance oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.start != widget.start && _arriving) _play();
+  }
+
+  @override
+  void dispose() {
+    _delay?.cancel();
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FadeTransition(
+        opacity: _t,
+        child: AnimatedBuilder(
+          animation: _t,
+          child: widget.child,
+          builder: (context, child) => Transform.translate(
+              offset: Offset(0, DLMotion.nudge * (1 - _t.value)), child: child),
+        ),
+      );
+}
+
+/// The mark at the top of a success dialog: the circle grows in with a small overshoot, then the icon pops in,
+/// then one soft ring spreads out and fades. Reduced motion: the finished mark, still.
+class DLSuccessMark extends StatefulWidget {
+  final IconData icon;
+  final Color? color;
+  final Color? onColor;
+  final double size;
+
+  const DLSuccessMark(
+      {super.key,
+      this.icon = Icons.check_rounded,
+      this.color,
+      this.onColor,
+      this.size = 72});
+
+  @override
+  State<DLSuccessMark> createState() => _DLSuccessMarkState();
+}
+
+class _DLSuccessMarkState extends State<DLSuccessMark>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: DLMotion.slow + DLMotion.base);
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (DLMotion.reduced(context)) {
+      _c.value = 1;
+    } else {
+      _c.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final color = widget.color ?? scheme.primary;
+    final onColor = widget.onColor ?? scheme.onPrimary;
+    final s = widget.size;
+    return Semantics(
+      excludeSemantics: true,
+      child: SizedBox(
+        width: s * 1.5,
+        height: s * 1.5,
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (context, _) {
+            final t = _c.value;
+            final circle = Curves.easeOutBack
+                .transform(const Interval(0, 0.55).transform(t));
+            final icon = Curves.easeOutBack
+                .transform(const Interval(0.35, 0.8).transform(t));
+            final ring = const Interval(0.45, 1).transform(t);
+            return Stack(alignment: Alignment.center, children: [
+              if (ring > 0 && ring < 1)
+                Container(
+                  width: s * (1 + 0.45 * ring),
+                  height: s * (1 + 0.45 * ring),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                        color: color.withValues(alpha: 0.35 * (1 - ring)),
+                        width: 2),
+                  ),
+                ),
+              Transform.scale(
+                scale: 0.6 + 0.4 * circle,
+                child: Opacity(
+                  opacity: circle.clamp(0.0, 1.0),
+                  child: Container(
+                    width: s,
+                    height: s,
+                    decoration:
+                        BoxDecoration(color: color, shape: BoxShape.circle),
+                    child: Transform.scale(
+                      scale: icon,
+                      child: Icon(widget.icon, color: onColor, size: s * 0.5),
+                    ),
+                  ),
+                ),
+              ),
+            ]);
+          },
         ),
       ),
     );

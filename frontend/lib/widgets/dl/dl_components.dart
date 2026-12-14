@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 
 import '../../theme/devlink_tokens.dart';
 import '../../theme/dl_context.dart';
+import '../../theme/motion.dart';
+import '../motion/dl_motion.dart';
 
 /// Shared Blueprint components (DESIGN_SYSTEM.md §6): states, avatar, section header, dialogs, snackbars and button styles.
 
@@ -151,7 +153,8 @@ class DLEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    // Arrives with a short fade and rise, so an empty list reads as an answer, not a blank.
+    return dlEnter(context, Container(
       width: double.infinity,
       padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
       decoration: BoxDecoration(
@@ -172,7 +175,7 @@ class DLEmptyState extends StatelessWidget {
           OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
         ],
       ]),
-    );
+    ));
   }
 }
 
@@ -187,7 +190,7 @@ class DLErrorState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       liveRegion: true,
-      child: Container(
+      child: dlEnter(context, Container(
         width: double.infinity,
         padding: const EdgeInsets.all(DevLinkTokens.spaceXl),
         decoration: BoxDecoration(
@@ -202,7 +205,7 @@ class DLErrorState extends StatelessWidget {
           const SizedBox(height: DevLinkTokens.spaceLg),
           OutlinedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded), label: Text(tr('Try again'))),
         ]),
-      ),
+      )),
     );
   }
 }
@@ -219,7 +222,18 @@ class DLSkeletonList extends StatefulWidget {
 }
 
 class _DLSkeletonListState extends State<DLSkeletonList> with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat(reverse: true);
+  late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The pulse runs only when motion is allowed; otherwise no ticker is left running.
+    if (DLMotion.reduced(context)) {
+      _pulse.stop();
+    } else if (!_pulse.isAnimating) {
+      _pulse.repeat(reverse: true);
+    }
+  }
 
   @override
   void dispose() {
@@ -229,7 +243,7 @@ class _DLSkeletonListState extends State<DLSkeletonList> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) {
-    final still = MediaQuery.maybeDisableAnimationsOf(context) == true;
+    final still = DLMotion.reduced(context);
     Widget bar(double widthFactor, double height) => FractionallySizedBox(
           alignment: AlignmentDirectional.centerStart,
           widthFactor: widthFactor,
@@ -269,6 +283,25 @@ class _DLSkeletonListState extends State<DLSkeletonList> with SingleTickerProvid
       child: still ? rows : FadeTransition(opacity: Tween(begin: 0.55, end: 1.0).animate(_pulse), child: rows),
     );
   }
+}
+
+/// A whole page while it loads: skeleton rows at reading width instead of a spinner, so the page's shape
+/// shows at once and nothing jumps when the content arrives.
+class DLSkeletonPage extends StatelessWidget {
+  final int rows;
+  const DLSkeletonPage({super.key, this.rows = 4});
+
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 840),
+          child: Padding(
+            padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
+            child: DLSkeletonList(rows: rows),
+          ),
+        ),
+      );
 }
 
 /// A confirmation dialog: the title is the question, the body gives the consequence, buttons use verbs.

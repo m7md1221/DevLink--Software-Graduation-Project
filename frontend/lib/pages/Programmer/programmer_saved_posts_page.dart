@@ -1,5 +1,6 @@
 import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/motion/dl_motion.dart';
 import '../../models/post_model.dart';
 import '../../services/post_service.dart';
 import '../Customer/widgets/post_card.dart';
@@ -110,25 +111,26 @@ class _ProgrammerSavedPostsPageState extends State<ProgrammerSavedPostsPage> {
                 ),
                 Expanded(
                   child: _isLoading
-                      ? Center(child: CircularProgressIndicator(color: primary))
+                      ? const DLSkeletonPage()
                       : _savedPosts.isEmpty
                           ? _empty(textPrimary, textSecondary)
                           : RefreshIndicator(
                               color: primary,
                               onRefresh: _load,
+                              // Built when the posts arrive, so the first cards arrive with a short stagger.
                               child: DLGridBackdrop(
-                                  child: ListView.builder(
+                                  child: DLEntranceScope(child: ListView.builder(
                                 padding: const EdgeInsetsDirectional.fromSTEB(
                                     DevLinkTokens.spaceLg, DevLinkTokens.spaceSm, DevLinkTokens.spaceLg, DevLinkTokens.space2xl),
                                 itemCount: _savedPosts.length,
-                                itemBuilder: (_, i) => PostCard(
+                                itemBuilder: (context, i) => dlListItem(context, i, PostCard(
                                   post: _savedPosts[i],
                                   currentUserId: widget.userId,
                                   currentUserType: 'Programmer',
                                   onChanged: _load,
                                   onOpenProfile: () => _openProfile(_savedPosts[i].userId),
-                                ),
-                              )),
+                                )),
+                              ))),
                             ),
                 ),
               ],

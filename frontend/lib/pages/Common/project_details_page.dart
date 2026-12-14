@@ -1,5 +1,6 @@
 import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/dl/dl_components.dart';
 
 import '../../data/project_domains.dart';
 import '../../services/media_url.dart';
@@ -127,7 +128,7 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(title: Text(tr('Project'))),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const DLSkeletonPage()
           : _error != null
               ? _errorState(theme)
               : _content(theme),

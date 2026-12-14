@@ -121,4 +121,92 @@ void main() {
       await gesture.removePointer();
     }
   });
+
+  // ── D4: the rest of the app ──
+
+  Widget list(int n) => DLEntranceScope(
+        child: Builder(
+            builder: (context) => Column(children: [
+                  for (var i = 0; i < n; i++)
+                    dlListItem(context, i, Text('Item $i')),
+                ])),
+      );
+
+  int fading(WidgetTester tester) => find
+      .byWidgetPredicate((w) => w is FadeTransition && w.opacity.value < 1)
+      .evaluate()
+      .length;
+
+  testWidgets(
+      'a list arriving shows its first eight items with a stagger, the rest at once',
+      (tester) async {
+    await tester.pumpWidget(_app(list(10)));
+    await tester.pump(const Duration(milliseconds: 16));
+    // Items 0 to 7 are still fading in; 8 and 9 are plain.
+    expect(fading(tester), greaterThan(0));
+    final fade9 = tester.widget<FadeTransition>(find
+        .ancestor(
+            of: find.text('Item 9'), matching: find.byType(FadeTransition))
+        .first);
+    expect(fade9.opacity.value, 1);
+    await tester.pumpAndSettle();
+    expect(fading(tester), 0);
+  });
+
+  testWidgets('an item rebuilt after its list arrived keeps its own state',
+      (tester) async {
+    Widget page(String label) => _app(DLEntranceScope(
+        child: Builder(
+            builder: (c) => dlListItem(
+                c,
+                0,
+                Column(children: [
+                  Text(label),
+                  const TextField(key: ValueKey('f')),
+                ])))));
+    await tester.pumpWidget(page('First'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'typed');
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpWidget(page('Second')); // a rebuild long after the arrival
+    expect(find.text('typed'), findsOneWidget);
+  });
+
+  testWidgets(
+      'items built after the list has arrived do not replay the entrance',
+      (tester) async {
+    await tester.pumpWidget(_app(const DLEntranceScope(child: SizedBox())));
+    await tester.pump(const Duration(seconds: 1)); // the arrival window is over
+    await tester.pumpWidget(_app(DLEntranceScope(
+        child: Builder(builder: (c) => dlListItem(c, 0, const Text('Late'))))));
+    expect(fading(tester), 0);
+  });
+
+  testWidgets('a new round plays the entrance again', (tester) async {
+    Widget scoped(int round) => _app(DLEntranceScope(
+        round: round,
+        child: Builder(builder: (c) => dlListItem(c, 0, Text('Round $round')))));
+    await tester.pumpWidget(scoped(1));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpWidget(scoped(2));
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(fading(tester), greaterThan(0));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets(
+      'the success mark grows in, then rests; reduced motion shows it at once',
+      (tester) async {
+    await tester.pumpWidget(_app(const DLSuccessMark()));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(tester.hasRunningAnimations, isTrue);
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+
+    await tester.pumpWidget(
+        _app(const DLSuccessMark(key: ValueKey('r')), reduce: true));
+    expect(tester.hasRunningAnimations, isFalse);
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+  });
 }

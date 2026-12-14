@@ -1,4 +1,5 @@
 import '../../l10n/language.dart';
+import '../../widgets/motion/dl_motion.dart';
 import 'package:flutter/material.dart';
 import '../../services/post_service.dart';
 import '../../widgets/custom_toast.dart';
@@ -97,14 +98,7 @@ class _ApplyToPostPageState extends State<ApplyToPostPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                padding: const EdgeInsets.all(DevLinkTokens.spaceLg),
-                decoration: BoxDecoration(
-                  color: context.dl.success.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(Icons.check_circle_rounded, color: context.dl.success, size: DevLinkTokens.iconHero),
-              ),
+              DLSuccessMark(icon: Icons.check_circle_rounded, color: context.dl.success.withValues(alpha: 0.12), onColor: context.dl.success),
               const SizedBox(height: DevLinkTokens.spaceLg),
               Text(
                 tr('Application Sent!'),

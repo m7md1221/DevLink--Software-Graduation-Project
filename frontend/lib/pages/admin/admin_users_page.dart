@@ -1,5 +1,6 @@
 import '../../l10n/language.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/dl/dl_components.dart';
 import '../../services/api_service.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
@@ -386,7 +387,7 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
               ),
               Expanded(
                 child: _isLoading
-                    ? const Center(child: CircularProgressIndicator())
+                    ? const DLSkeletonPage()
                     : _filteredUsers.isEmpty
                         ? Center(
                             child: Column(

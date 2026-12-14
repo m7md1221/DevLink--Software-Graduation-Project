@@ -1,6 +1,7 @@
 import '../../l10n/language.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../widgets/motion/dl_motion.dart';
 import '../../services/media_url.dart';
 import '../../models/post_model.dart';
 import '../../data/project_domains.dart';
@@ -198,26 +199,26 @@ class _SearchUsersPageState extends State<SearchUsersPage> {
             ),
             Expanded(
               child: _isLoading
-                  ? Center(child: CircularProgressIndicator(color: context.cs.primary))
+                  ? const DLSkeletonPage()
                   : !_hasQuery
                       ? _empty(tr('Start typing to search, or pick a domain'), Icons.search_rounded, textSecondary)
                       : _results.isEmpty && _projects.isEmpty
                           ? _empty(tr('No results found'), Icons.person_off_rounded, textSecondary)
                           : DLGridBackdrop(
-                              child: ListView(
+                              child: DLEntranceScope(child: Builder(builder: (context) => ListView(
                               padding: const EdgeInsetsDirectional.fromSTEB(
                                   DevLinkTokens.spaceLg, DevLinkTokens.spaceSm, DevLinkTokens.spaceLg, DevLinkTokens.space3xl),
                               children: [
                                 if (_projects.isNotEmpty) ...[
                                   _heading(trf('Projects ({n})', {'n': _projects.length}), textSecondary),
-                                  for (final p in _projects) _projectTile(p, cardColor, textPrimary, textSecondary, borderColor),
+                                  for (final (i, p) in _projects.indexed) dlListItem(context, i, _projectTile(p, cardColor, textPrimary, textSecondary, borderColor)),
                                 ],
                                 if (_results.isNotEmpty) ...[
                                   if (_projects.isNotEmpty) _heading(trf('People ({n})', {'n': _results.length}), textSecondary),
-                                  for (final u in _results) _userTile(u, cardColor, textPrimary, textSecondary, borderColor),
+                                  for (final (i, u) in _results.indexed) dlListItem(context, _projects.length + i, _userTile(u, cardColor, textPrimary, textSecondary, borderColor)),
                                 ],
                               ],
-                            )),
+                            )))),
             ),
           ],
         ),
