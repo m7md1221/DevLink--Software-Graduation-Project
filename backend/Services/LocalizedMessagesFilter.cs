@@ -7,13 +7,13 @@ using Microsoft.Extensions.Options;
 namespace Services
 {
     /// <summary>
-    /// For a request that asks for Arabic, rewrites the answer text of a JSON response: every "message" and "detail"
-    /// value, and the values of an "errors" object. Only text that matches a known server sentence changes
+    /// For a request that asks for Arabic, rewrites the answer text of a JSON response: every "message", "detail" and
+    /// "blockedReason" value, and the values of an "errors" object. Only text that matches a known server sentence changes
     /// (ServerText), so text people wrote passes through as it is.
     /// </summary>
     public sealed class LocalizedMessagesFilter : IAsyncResultFilter
     {
-        private static readonly HashSet<string> AnswerKeys = new(StringComparer.OrdinalIgnoreCase) { "message", "detail" };
+        private static readonly HashSet<string> AnswerKeys = new(StringComparer.OrdinalIgnoreCase) { "message", "detail", "blockedReason" };
 
         private readonly JsonSerializerOptions _json;
 

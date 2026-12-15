@@ -250,6 +250,8 @@ namespace DevLink.Api.Tests
             foreach (var (id, who) in new[] { (first, s.Owner), (second, s2.Programmer) })
                 foreach (var x in (await GetArabic($"/api/Engagements/{id}", who)).GetProperty("timeline").EnumerateArray())
                     AssertArabic(x.GetProperty("message").GetString()!, "timeline");
+            // The Scope changes section of a closed engagement shows why it takes no changes.
+            Assert.Contains("هذا التعاقد مغلق.", await GetArabicRaw($"/api/Engagements/{first}/changes", s.Owner));
             foreach (var who in new[] { s.Owner, s.Programmer, s2.Programmer })
                 foreach (var n in (await GetArabic($"/api/Notifications/{who.Id}?limit=50", who)).EnumerateArray().Where(Real))
                     AssertArabic(n.GetProperty("message").GetString()!, "notification");
