@@ -5,6 +5,7 @@ import 'package:visibility_detector/visibility_detector.dart';
 import 'l10n/language.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_manager.dart';
+import 'pages/Common/about_page.dart';
 import 'pages/Common/account_suspended_page.dart';
 import 'pages/Common/app_start_page.dart';
 import 'pages/Common/welcome_page.dart';
@@ -71,10 +72,13 @@ class NoScrollbarBehavior extends ScrollBehavior {
   }
 }
 
-Route<void> _startRoute(String? name) => MaterialPageRoute(
-      settings: RouteSettings(name: name == '/admin' ? '/admin' : '/'),
-      builder: (_) => AppStartPage(staffSignIn: name == '/admin'),
-    );
+Route<void> _startRoute(String? name) => name == AboutPage.route
+    // Public and signed-out friendly, so it skips the session restore of the start page.
+    ? MaterialPageRoute(settings: const RouteSettings(name: AboutPage.route), builder: (_) => const AboutPage())
+    : MaterialPageRoute(
+        settings: RouteSettings(name: name == '/admin' ? '/admin' : '/'),
+        builder: (_) => AppStartPage(staffSignIn: name == '/admin'),
+      );
 
 class DevLinkApp extends StatefulWidget {
   const DevLinkApp({super.key});
@@ -143,7 +147,7 @@ class _DevLinkAppState extends State<DevLinkApp> {
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
         themeMode: themeManager.themeMode,
-        // /admin is the staff sign-in; every other address starts at the normal start page.
+        // /admin is the staff sign-in and /about the About page; every other address starts at the normal start page.
         onGenerateInitialRoutes: (name) => [_startRoute(name)],
         onGenerateRoute: (settings) => _startRoute(settings.name),
       ),

@@ -12,6 +12,8 @@ import '../../widgets/dl/dl_top_bar.dart';
 import '../../widgets/theme_toggle.dart';
 import 'landing/landing_hero.dart';
 import 'landing/landing_sections.dart';
+import 'landing/landing_team.dart';
+import 'about_page.dart';
 import 'login_page.dart';
 import 'signup_page.dart';
 
@@ -32,6 +34,7 @@ class _WelcomePageState extends State<WelcomePage> {
   final _whyKey = GlobalKey();
   final _storiesKey = GlobalKey();
   final _coachKey = GlobalKey();
+  final _teamKey = GlobalKey();
   String _role = 'Customer';
   bool _scrolled = false;
 
@@ -99,6 +102,7 @@ class _WelcomePageState extends State<WelcomePage> {
                       KeyedSubtree(
                           key: _storiesKey, child: const LandingStories()),
                     const LandingTrust(),
+                    KeyedSubtree(key: _teamKey, child: const LandingTeam()),
                     LandingFinalCta(
                         onCustomer: openSignUp, onProgrammer: openSignUp),
                     _footer(context),
@@ -195,6 +199,7 @@ class _WelcomePageState extends State<WelcomePage> {
             (tr('Scope Coach'), () => _jumpTo(_coachKey)),
             (tr('Why DevLink'), () => _jumpTo(_whyKey)),
             if (kDemoContent) (tr('Stories'), () => _jumpTo(_storiesKey)),
+            (tr('About DevLink'), () => Navigator.pushNamed(context, AboutPage.route)),
           ]),
           LandingFooterColumn(tr('For customers'), [
             (tr('Post a project'), openSignUp),
@@ -206,6 +211,7 @@ class _WelcomePageState extends State<WelcomePage> {
           ]),
         ],
         onStaffSignIn: () => openLogin('Admin'),
+        onMadeBy: () => _jumpTo(_teamKey),
         settings: ThemeToggle(themeManager: themeManager, compact: true),
       );
 }
