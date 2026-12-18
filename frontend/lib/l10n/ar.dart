@@ -1186,4 +1186,23 @@ const Map<String, String> arabic = {
   'Engagement completed': 'اكتمل التعاقد',
   'Every requirement was accepted. Well done.': 'قُبلت كل المتطلبات. أحسنت.',
   'Every requirement is accepted. You can leave a review below.': 'قُبلت كل المتطلبات. يمكنك ترك تقييم في الأسفل.',
+  // The team and the About page.
+  'The team': 'الفريق',
+  'Built by two students at An-Najah National University.': 'بناه طالبان في جامعة النجاح الوطنية.',
+  'DevLink is our Computer Engineering graduation project, 2025/2026.': 'DevLink هو مشروع تخرّجنا في هندسة الحاسوب، 2025/2026.',
+  'Computer Engineering, An-Najah National University': 'هندسة الحاسوب، جامعة النجاح الوطنية',
+  'Supervised by Dr. Muhannad Al-Jabi': 'بإشراف د. مهند الجابي',
+  'Photo of {name}': 'صورة {name}',
+  '{name} on LinkedIn': '{name} على LinkedIn',
+  'Made by Mohammad and Eyas': 'من صنع محمد وإياس',
+  'About DevLink': 'عن DevLink',
+  'One idea: clear scope.': 'فكرة واحدة: نطاق واضح.',
+  'A customer writes the project as a short, numbered list of requirements. Programmers answer each item when they apply, the delivery is checked against the same list, and the work is done when every item is accepted.':
+      'يكتب العميل مشروعه كقائمة قصيرة مرقّمة من المتطلبات. يجيب المبرمجون عن كل بند عند التقديم، ويُراجَع التسليم على القائمة نفسها، وينتهي العمل حين يُقبل كل بند.',
+  'What the project proposal set out to do': 'ما هدف إليه مقترح المشروع',
+  'Quality control: work is accepted requirement by requirement.': 'ضبط الجودة: يُقبل العمل متطلبًا تلو الآخر.',
+  'Connect customers with programmers who specialise in mobile, web and embedded work.': 'ربط العملاء بمبرمجين متخصصين في تطبيقات الهاتف والويب والأنظمة المدمجة.',
+  'Clear, real-time communication: messages, the timeline and notifications arrive live.': 'تواصل واضح وفوري: تصل الرسائل والسجل الزمني والإشعارات مباشرة.',
+  'Credibility earned from completed work, through automatic points and a verified portfolio.': 'سمعة تُبنى من العمل المنجز، عبر نقاط تلقائية ومعرض أعمال موثّق.',
+  'An admin dashboard for moderation, monitoring, reporting and help with disputes.': 'لوحة إدارة للمراجعة والمراقبة والتقارير والمساعدة في النزاعات.',
 };

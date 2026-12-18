@@ -1136,13 +1136,15 @@ class LandingFooterColumn {
 class LandingFooter extends StatelessWidget {
   final List<LandingFooterColumn> columns;
   final VoidCallback onStaffSignIn;
+  final VoidCallback? onMadeBy;
   final Widget settings;
 
   const LandingFooter(
       {super.key,
       required this.columns,
       required this.onStaffSignIn,
-      required this.settings});
+      required this.settings,
+      this.onMadeBy});
 
   @override
   Widget build(BuildContext context) {
@@ -1200,6 +1202,13 @@ class LandingFooter extends StatelessWidget {
               children: [
                 Text('© ${ltr('${DateTime.now().year}')} DevLink',
                     style: context.tt.bodySmall),
+                if (onMadeBy != null)
+                  TextButton(
+                    onPressed: onMadeBy,
+                    style: TextButton.styleFrom(
+                        foregroundColor: context.cs.onSurfaceVariant),
+                    child: Text(tr('Made by Mohammad and Eyas')),
+                  ),
                 // The Pixabay licence asks for no credit; we give it anyway (IMAGE_CREDITS.md).
                 Text(tr('Photos from Pixabay'),
                     style: context.tt.bodySmall
