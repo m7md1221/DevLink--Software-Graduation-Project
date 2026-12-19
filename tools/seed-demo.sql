@@ -293,6 +293,10 @@ END
 UPDATE ProgrammerProfiles SET Domains = N'Web,Mobile' WHERE UserId = @yousef AND Domains IS NULL;
 UPDATE ProgrammerProfiles SET Domains = N'Web,Embedded' WHERE UserId = @hala AND Domains IS NULL;
 
+-- 6. Names for the older synthetic programmers, so lists of people read like a real community.
+UPDATE ProgrammerProfiles SET Nickname = N'Karim Builds' WHERE Nickname = N'M27c Synthetic';
+UPDATE ProgrammerProfiles SET Nickname = N'Dana Apps' WHERE Nickname = N'm212_programmer';
+
 COMMIT TRANSACTION;
 
 SELECT
