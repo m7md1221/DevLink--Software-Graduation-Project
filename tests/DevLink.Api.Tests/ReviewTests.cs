@@ -154,6 +154,28 @@ namespace DevLink.Api.Tests
         }
 
         [Fact]
+        public async Task The_admin_verification_list_shows_the_rating_from_visible_reviews()
+        {
+            var x = await CompletedAsync();
+            async Task<JsonElement> Row()
+            {
+                var response = await Send(_client, HttpMethod.Get, "/api/Admin/programmers", x.S.Admin);
+                Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+                return (await Json(response)).EnumerateArray().Single(p => p.GetProperty("userId").GetInt32() == x.S.Programmer.Id);
+            }
+
+            Assert.Equal(HttpStatusCode.OK, (await Submit(x, x.S.Owner, 4)).StatusCode);
+            var hidden = await Row();
+            Assert.Equal(JsonValueKind.Null, hidden.GetProperty("rating").ValueKind);
+            Assert.Equal(0, hidden.GetProperty("ratingCount").GetInt32());
+
+            Assert.Equal(HttpStatusCode.OK, (await Submit(x, x.S.Programmer)).StatusCode);
+            var shown = await Row();
+            Assert.Equal(4.0, shown.GetProperty("rating").GetDouble());
+            Assert.Equal(1, shown.GetProperty("ratingCount").GetInt32());
+        }
+
+        [Fact]
         public async Task Each_side_reviews_once()
         {
             var x = await CompletedAsync();

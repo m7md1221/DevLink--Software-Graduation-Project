@@ -469,6 +469,7 @@ const Map<String, String> arabic = {
   'Visitors see the project title, the requirements the customer accepted and your note. The customer\'s name, the amount and your messages stay private.': 'يرى الزوار عنوان المشروع والمتطلبات التي قبلها العميل وملاحظتك. أما اسم العميل والمبلغ ورسائلك فتبقى خاصة.',
   'Waiting for answer': 'بانتظار الرد',
   'Waiting for support team response': 'بانتظار رد فريق الدعم',
+  'Waiting for the programmer to upload a certificate': 'بانتظار أن يرفع المبرمج شهادة',
   'Waiting for the other party to answer.': 'بانتظار رد الطرف الآخر.',
   'We received your message and will get back to you soon.': 'استلمنا رسالتك وسنعود إليك قريبًا.',
   'We usually respond within 24 hours': 'نرد عادةً خلال 24 ساعة',

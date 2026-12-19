@@ -359,6 +359,7 @@ namespace Services
         public async Task<List<object>> GetAllProgrammersForVerification()
         {
             var programmers = await _context.ProgrammerProfiles.OrderByDescending(p => p.CreatedAt).ToListAsync();
+            var ratings = await ReviewService.SummariesAsync(_context, programmers.Select(p => p.UserId).ToList(), _time.GetUtcNow().UtcDateTime);
             var result = new List<object>();
 
             foreach (var p in programmers)
@@ -376,7 +377,8 @@ namespace Services
                     phoneNumber = p.PhoneNumber,
                     linkedInUrl = p.LinkedInUrl,
                     isVerified = p.IsVerified,
-                    rating = p.Rating,
+                    rating = ratings[p.UserId].Average,
+                    ratingCount = ratings[p.UserId].Count,
                     hasImage = p.ProfileImage != null,
                     avatarUrl = p.ProfileImage != null ? _media.AvatarUrl(p.UserId) : null,
                     hasCV = p.CV != null,
