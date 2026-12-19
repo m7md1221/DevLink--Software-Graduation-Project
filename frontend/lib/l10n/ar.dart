@@ -1192,7 +1192,6 @@ const Map<String, String> arabic = {
   'Built by two students at An-Najah National University.': 'بناه طالبان في جامعة النجاح الوطنية.',
   'DevLink is our Computer Engineering graduation project, 2025/2026.': 'DevLink هو مشروع تخرّجنا في هندسة الحاسوب، 2025/2026.',
   'Computer Engineering, An-Najah National University': 'هندسة الحاسوب، جامعة النجاح الوطنية',
-  'Supervised by Dr. Muhannad Al-Jabi': 'بإشراف د. مهند الجابي',
   'Photo of {name}': 'صورة {name}',
   '{name} on LinkedIn': '{name} على LinkedIn',
   'Made by Mohammad and Eyas': 'من صنع محمد وإياس',

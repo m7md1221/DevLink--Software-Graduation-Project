@@ -39,13 +39,12 @@ void main() {
     await languageManager.setLanguage('en');
   });
 
-  testWidgets('the team section shows both people, their LinkedIn links and the supervisor', (tester) async {
+  testWidgets('the team section shows both people and their LinkedIn links', (tester) async {
     await _pump(tester, const LandingTeam());
     expect(find.text('THE TEAM'), findsOneWidget);
     expect(find.text('Mohammad Dawabsheh'), findsOneWidget);
     expect(find.text('Eyas Abu Saeed'), findsOneWidget);
     expect(find.text('Computer Engineering, An-Najah National University'), findsNWidgets(2));
-    expect(find.text('Supervised by Dr. Muhannad Al-Jabi'), findsOneWidget);
     // Real links that open a new tab, each with a label that names the person.
     final links = tester.widgetList<Link>(find.byType(Link)).toList();
     expect(links.map((l) => l.uri.toString()), teamMembers.map((m) => m.linkedIn));
@@ -80,7 +79,6 @@ void main() {
     await _pump(tester, const LandingTeam(), arabic: true, dark: true, width: 768);
     expect(find.text('محمد دوابشة'), findsOneWidget);
     expect(find.text('إياس أبو سعيد'), findsOneWidget);
-    expect(find.text('بإشراف د. مهند الجابي'), findsOneWidget);
     expect(find.bySemanticsLabel('محمد دوابشة على LinkedIn'), findsOneWidget);
     // Right to left: the first person is on the right.
     expect(tester.getCenter(find.text('محمد دوابشة')).dx, greaterThan(tester.getCenter(find.text('إياس أبو سعيد')).dx));

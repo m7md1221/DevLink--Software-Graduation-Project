@@ -11,7 +11,7 @@ import '../../../widgets/dl/dl_brand.dart';
 import '../../../widgets/motion/dl_motion.dart';
 import 'landing_sections.dart' show LandingCard, LandingHeading;
 
-/// "The team": the two people who built DevLink, and their supervisor. Used on the landing page and the About page.
+/// "The team": the two people who built DevLink. Used on the landing page and the About page.
 class LandingTeam extends StatelessWidget {
   const LandingTeam({super.key});
 
@@ -26,9 +26,6 @@ class LandingTeam extends StatelessWidget {
           center: true,
         ),
         const TeamCards(),
-        const SizedBox(height: DevLinkTokens.spaceXl),
-        Text(tr('Supervised by Dr. Muhannad Al-Jabi'),
-            textAlign: TextAlign.center, style: context.tt.bodyLarge?.copyWith(color: context.cs.onSurfaceVariant)),
       ]),
     );
   }
