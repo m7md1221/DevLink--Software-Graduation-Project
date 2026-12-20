@@ -23,6 +23,7 @@
   <ItemGroup>
     <!-- Common-password blocklist (data, not a package): see Resources/common-passwords-10k.ATTRIBUTION.txt -->
     <EmbeddedResource Include="Resources\common-passwords-10k.txt" LogicalName="DevLink.CommonPasswords10k.txt" />
+    <EmbeddedResource Include="Resources\email-logo.png" LogicalName="DevLink.EmailLogo.png" />
   </ItemGroup>
 
 </Project>

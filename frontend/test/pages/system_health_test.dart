@@ -11,13 +11,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-Map<String, dynamic> _health({bool dbOk = true}) => {
+Map<String, dynamic> _health({bool dbOk = true, String email = 'working'}) => {
       'checkedAt': '2026-12-08T10:00:00Z',
       'api': {'startedAt': '2026-12-08T05:00:00Z', 'uptimeMinutes': 312},
       'database': {'ok': dbOk, 'ms': 4},
       'live': {'connections': 3},
       'sessions': {'active': 5, 'web': 4, 'mobile': 1},
-      'email': {'waiting': 0},
+      'email': {'status': email, 'waiting': 0},
       'ai': {'configured': false},
       'security24h': {'failedLogins': 2, 'lockouts': 1, 'tokenReuse': 0, 'rateLimited': 6, 'csrfRejected': 1},
       'accounts': {'lockedNow': 1, 'suspended': 2},
@@ -56,6 +56,13 @@ void main() {
     expect(find.text('Down'), findsOneWidget);
     expect(find.text('Not reachable'), findsOneWidget);
     expect(find.text('Check again'), findsNothing);
+  });
+
+  testWidgets('email shows as working, not configured or failing', (tester) async {
+    for (final (status, text) in [('working', 'Working'), ('notConfigured', 'Not configured'), ('failing', 'Failing')]) {
+      await tester.pumpWidget(host(DLSystemHealth(data: _health(email: status))));
+      expect(find.text(text), findsOneWidget);
+    }
   });
 
   group('support', () {

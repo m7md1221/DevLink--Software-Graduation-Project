@@ -20,7 +20,7 @@ namespace Services
         public const int MaxSuspendedReasonLength = 500;
 
         private readonly AppDbContext _context;
-        private readonly IEmailSender _emailService;
+        private readonly EmailQueue _emails;
         private readonly PasswordService _passwordService;
         private readonly RefreshSessionService _sessions;
         private readonly SessionStateCache _sessionCache;
@@ -31,7 +31,7 @@ namespace Services
         public AdminService(
             MediaUrls media,
             AppDbContext context,
-            IEmailSender emailService,
+            EmailQueue emails,
             PasswordService passwordService,
             RefreshSessionService sessions,
             SessionStateCache sessionCache,
@@ -40,7 +40,7 @@ namespace Services
         {
             _media = media;
             _context = context;
-            _emailService = emailService;
+            _emails = emails;
             _passwordService = passwordService;
             _sessions = sessions;
             _sessionCache = sessionCache;
@@ -423,47 +423,11 @@ namespace Services
             _context.Notifications.Add(notification);
             await _context.SaveChangesAsync();
 
-            try
-            {
-                if (verified)
-                {
-                    await _emailService.SendEmailAsync(user.Email, "🎉 Congratulations! Your DevLink account is now verified", BuildVerificationEmail(profile.Nickname));
-                }
-                else
-                {
-                    await _emailService.SendEmailAsync(user.Email, "Your DevLink verification has been removed", BuildUnverificationEmail(profile.Nickname));
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"⚠️ Email error: {ex.Message}");
-            }
+            _emails.Enqueue(user.Email, verified
+                ? EmailTemplates.ProgrammerVerified(profile.Nickname)
+                : EmailTemplates.ProgrammerUnverified(profile.Nickname));
 
             return (true, verified ? "Programmer verified successfully" : "Programmer unverified successfully");
-        }
-
-        private static string BuildVerificationEmail(string nickname)
-        {
-            return $@"Hi {nickname},
-
-Great news! 🎉
-
-Your DevLink programmer account has been reviewed and verified successfully.
-
-Best regards,
-DevLink Team";
-        }
-
-        private static string BuildUnverificationEmail(string nickname)
-        {
-            return $@"Hi {nickname},
-
-Your DevLink verification status has been removed.
-
-If you believe this was a mistake, please contact support.
-
-Best regards,
-DevLink Team";
         }
     }
 }

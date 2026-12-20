@@ -53,7 +53,7 @@ namespace DevLink.Api.Tests
             _client = CookieClient.Create(factory);
             if (factory.Queue.Reader.Count == 0)
             {
-                Assert.True(factory.Queue.Enqueue("filler@example.test", "filler", "filler"));
+                Assert.True(factory.Queue.Enqueue("filler@example.test", new EmailContent("filler", "filler", "filler")));
             }
         }
 
@@ -116,7 +116,7 @@ namespace DevLink.Api.Tests
 
             Assert.Equal(HttpStatusCode.OK, change.StatusCode);
             Assert.Equal(HttpStatusCode.OK, (await SessionApiFactory.LoginAsync(_client, account.Email, "Brand-New-Pass-42", "Customer")).StatusCode);
-            Assert.Contains(QueueFullLogs(), l => l.Message.Contains(PasswordChangeService.NoticeSubject));
+            Assert.Contains(QueueFullLogs(), l => l.Message.Contains(EmailTemplates.PasswordChanged(null).Subject));
             Assert.Contains(_factory.Logs.Entries, l => l.Message.Contains($"Auth.PasswordChanged user {account.Id}") && l.Message.Contains("notice queued False"));
         }
     }

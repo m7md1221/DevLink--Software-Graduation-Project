@@ -46,11 +46,6 @@ namespace Services.Auth
     // ============================================================
     public class GoogleSignInService
     {
-        public const string ConnectedEmailSubject = "Google sign-in was connected to your DevLink account";
-        public const string ConnectedEmailBody =
-            "Google sign-in was just connected to your DevLink account, and your other sessions were signed out.\n\n" +
-            "If this wasn't you, reset your password now and contact DevLink support.";
-
         private readonly AppDbContext _db;
         private readonly IGoogleTokenValidator _validator;
         private readonly LoginService _login;
@@ -260,7 +255,7 @@ namespace Services.Auth
             await transaction.CommitAsync(cancellationToken);
 
             _sessionCache.Invalidate(user.Id);
-            _emails.Enqueue(user.Email, ConnectedEmailSubject, ConnectedEmailBody);
+            _emails.Enqueue(user.Email, EmailTemplates.GoogleConnected(ServerText.Language(http.Request)));
             _logger.LogInformation("Auth.GoogleLinked user {UserId} sessions ended {Count}", user.Id, ended);
 
             return new GoogleLinkResult(GoogleLinkOutcome.Success,

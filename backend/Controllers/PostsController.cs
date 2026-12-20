@@ -13,14 +13,14 @@ namespace Controllers
     public class PostsController : ControllerBase
     {
         private readonly PostService _postService;
-        private readonly IEmailSender _emailService;
+        private readonly EmailQueue _emails;
         private readonly AppDbContext _context;
         private readonly ICurrentUser _currentUser;
 
-        public PostsController(PostService postService, IEmailSender emailService, AppDbContext context, ICurrentUser currentUser)
+        public PostsController(PostService postService, EmailQueue emails, AppDbContext context, ICurrentUser currentUser)
         {
             _postService = postService;
-            _emailService = emailService;
+            _emails = emails;
             _context = context;
             _currentUser = currentUser;
         }
@@ -458,21 +458,7 @@ namespace Controllers
 
             var authorEmail = await _postService.GetPostAuthorEmail(id);
 
-            if (!string.IsNullOrEmpty(authorEmail))
-            {
-                try
-                {
-                    await _emailService.SendEmailAsync(
-                        authorEmail,
-                        "Your post has been approved ✅",
-                        "Hi,\n\nYour post has been reviewed and approved by our team.\nIt is now live on DevLink!\n\nBest regards,\nDevLink Team"
-                    );
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"Email error: {ex.Message}");
-                }
-            }
+            if (!string.IsNullOrEmpty(authorEmail)) _emails.Enqueue(authorEmail, EmailTemplates.PostApproved());
 
             return Ok(new { message });
         }
@@ -493,21 +479,7 @@ namespace Controllers
 
             var authorEmail = await _postService.GetPostAuthorEmail(id);
 
-            if (!string.IsNullOrEmpty(authorEmail))
-            {
-                try
-                {
-                    await _emailService.SendEmailAsync(
-                        authorEmail,
-                        "Your post has been rejected ❌",
-                        $"Hi,\n\nUnfortunately, your post was rejected by our team.\n\nReason: {model.Reason}\n\nIf you think this is a mistake, please contact support.\n\nBest regards,\nDevLink Team"
-                    );
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"Email error: {ex.Message}");
-                }
-            }
+            if (!string.IsNullOrEmpty(authorEmail)) _emails.Enqueue(authorEmail, EmailTemplates.PostRejected(model.Reason.Trim()));
 
             return Ok(new { message });
         }

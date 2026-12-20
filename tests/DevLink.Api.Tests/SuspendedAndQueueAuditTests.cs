@@ -116,11 +116,11 @@ namespace DevLink.Api.Tests
             var queue = new EmailQueue();
             for (var i = 0; i < 1_000; i++)
             {
-                Assert.True(queue.Enqueue($"user{i}@example.test", "s", "b"));
+                Assert.True(queue.Enqueue($"user{i}@example.test", new Services.EmailContent("s", "b", "b")));
             }
 
             var watch = Stopwatch.StartNew();
-            var queued = queue.Enqueue("late@example.test", "s", "b");
+            var queued = queue.Enqueue("late@example.test", new Services.EmailContent("s", "b", "b"));
             watch.Stop();
 
             // Never blocks, never grows past its bound, and (KI-67, fixed in M2.11b) reports the refusal.

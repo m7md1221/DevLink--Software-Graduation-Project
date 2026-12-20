@@ -71,12 +71,6 @@ namespace Services.Auth
         public static readonly TimeSpan AlertWindowPerUser = TimeSpan.FromHours(24);
         public const int MaxAlertsPerUser = 3;
 
-        public const string ReuseAlertSubject = "Security notice for your DevLink account";
-        public const string ReuseAlertBody =
-            "We signed you out of one DevLink session because of unusual activity with your sign-in. " +
-            "If you recently signed in on another device or had a connection problem, you can ignore this message. " +
-            "Otherwise, sign in and change your password.\n\nDevLink Team";
-
         private readonly AppDbContext _db;
         private readonly TokenService _tokens;
         private readonly SessionStateCache _sessionCache;
@@ -234,7 +228,7 @@ namespace Services.Auth
                 var email = await _db.Users.Where(u => u.Id == session.UserId).Select(u => u.Email).SingleOrDefaultAsync(cancellationToken);
                 var outcome = limited || email == null
                     ? SecurityEventOutcome.Blocked
-                    : _emails.Enqueue(email, ReuseAlertSubject, ReuseAlertBody) ? SecurityEventOutcome.Success : SecurityEventOutcome.Failure;
+                    : _emails.Enqueue(email, EmailTemplates.ReuseAlert()) ? SecurityEventOutcome.Success : SecurityEventOutcome.Failure;
 
                 _db.SecurityEvents.Add(_events.Create(http, SecurityEventTypes.ReuseAlertQueued, outcome, now, session.UserId, session.Id,
                     reason: limited ? "AlertLimit" : email == null ? "NoAccount" : outcome == SecurityEventOutcome.Failure ? "QueueFull" : null,

@@ -101,7 +101,7 @@ namespace DevLink.Api.Tests
                 Assert.Contains("\"sessionsEnded\":2", evt.Details);
             });
 
-            _factory.Emails.WaitFor(account.Email, m => m.Subject == PasswordChangeService.NoticeSubject);
+            _factory.Emails.WaitFor(account.Email, m => m.Subject == Services.EmailTemplates.PasswordChanged(null).Subject);
             Assert.Equal(HttpStatusCode.OK, (await SessionApiFactory.LoginAsync(_client, account.Email, "Brand-New-Pass-42", "Customer")).StatusCode);
             Assert.Equal(HttpStatusCode.Unauthorized, (await SessionApiFactory.LoginAsync(_client, account.Email, Password, "Customer")).StatusCode);
         }

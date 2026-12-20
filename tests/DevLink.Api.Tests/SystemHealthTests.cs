@@ -52,6 +52,31 @@ namespace DevLink.Api.Tests
         }
 
         [Fact]
+        public async Task Email_shows_as_working_not_configured_or_failing()
+        {
+            var admin = await AdminRoutes.AccountAsync(_factory, _client, "Admin");
+            async Task<string?> Status() => (await Json(await Get(admin))).GetProperty("email").GetProperty("status").GetString();
+            try
+            {
+                Assert.Equal("working", await Status());
+                _factory.EmailStatus.State = Services.EmailState.NotConfigured;
+                Assert.Equal("notConfigured", await Status());
+                _factory.EmailStatus.State = Services.EmailState.Failing;
+                Assert.Equal("failing", await Status());
+
+                // The server answers again, but it refused our last email.
+                _factory.EmailStatus.State = Services.EmailState.Working;
+                _factory.EmailStatus.Report(sent: false);
+                Assert.Equal("failing", await Status());
+            }
+            finally
+            {
+                _factory.EmailStatus.State = Services.EmailState.Working;
+                _factory.EmailStatus.Report(sent: true);
+            }
+        }
+
+        [Fact]
         public async Task T_SH_02_security_counts_cover_the_last_24_hours_only()
         {
             var admin = await AdminRoutes.AccountAsync(_factory, _client, "Admin");

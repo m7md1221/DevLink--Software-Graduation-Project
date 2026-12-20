@@ -6,6 +6,13 @@ namespace Services
         // Messages only an API client can trigger (missing ids, paging misuse) are left in English on purpose.
         private static readonly (string En, string Ar)[] Messages =
         {
+            // Sign-up and password reset codes.
+            ("Email sending is not available right now. Please try again later.", "إرسال البريد غير متاح حاليًا. حاول مرة أخرى لاحقًا."),
+            ("If this email can be used for a new DevLink account, we've sent a 6-digit code to it. Check your inbox and spam folder — the code expires in 10 minutes.",
+             "إن كان هذا البريد صالحًا لإنشاء حساب جديد في DevLink، فقد أرسلنا إليه رمزًا من 6 أرقام. راجع بريدك الوارد والرسائل غير المرغوبة؛ تنتهي صلاحية الرمز خلال 10 دقائق."),
+            ("If an account exists for this email, we've sent a 6-digit reset code. It expires in 10 minutes.",
+             "إن كان لهذا البريد حساب، فقد أرسلنا رمز إعادة تعيين من 6 أرقام. تنتهي صلاحيته خلال 10 دقائق."),
+
             // Engagements: delivery, review, completion.
             ("Your delivery was submitted.", "أُرسل تسليمك."),
             ("All requirements accepted. The engagement is complete.", "قُبلت كل المتطلبات. اكتمل التعاقد."),

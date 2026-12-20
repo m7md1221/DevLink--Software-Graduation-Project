@@ -64,9 +64,9 @@ namespace DevLink.Api.Tests
                 var resetUnknown = await Post("/api/Auth/send-reset-code", new { email = unknown });
                 Assert.Equal(HttpStatusCode.OK, resetUnknown.StatusCode);
                 Assert.Equal(await resetUnknown.Content.ReadAsStringAsync(), await resetKnown.Content.ReadAsStringAsync());
-                _factory.Emails.WaitFor(registered, m => m.Subject == "DevLink Password Reset");
+                _factory.Emails.WaitFor(registered, m => m.Subject == Services.EmailTemplates.PasswordReset("", null).Subject);
                 await Task.Delay(300);
-                Assert.DoesNotContain(_factory.Emails.To(unknown), m => m.Subject == "DevLink Password Reset"); // nothing sent
+                Assert.DoesNotContain(_factory.Emails.To(unknown), m => m.Subject == Services.EmailTemplates.PasswordReset("", null).Subject); // nothing sent
             });
         }
 

@@ -26,6 +26,7 @@ namespace Controllers
         private readonly TimeProvider _time;
         private readonly OneTimeCodeService _codes;
         private readonly EmailQueue _emailQueue;
+        private readonly IEmailStatus _emailStatus;
         private readonly SessionStateCache _sessionCache;
 
         public AuthController(
@@ -39,6 +40,7 @@ namespace Controllers
             TimeProvider time,
             OneTimeCodeService codes,
             EmailQueue emailQueue,
+            IEmailStatus emailStatus,
             SessionStateCache sessionCache)
         {
             _context = context;
@@ -51,6 +53,7 @@ namespace Controllers
             _time = time;
             _codes = codes;
             _emailQueue = emailQueue;
+            _emailStatus = emailStatus;
             _sessionCache = sessionCache;
         }
 
@@ -467,6 +470,7 @@ namespace Controllers
 
         private const string SignupCodeSentMessage =
             "If this email can be used for a new DevLink account, we've sent a 6-digit code to it. Check your inbox and spam folder — the code expires in 10 minutes.";
+        private const string EmailUnavailableMessage = "Email sending is not available right now. Please try again later.";
         private const string ResetCodeSentMessage =
             "If an account exists for this email, we've sent a 6-digit reset code. It expires in 10 minutes.";
         private const string CodeInvalidMessage =
@@ -507,6 +511,13 @@ namespace Controllers
                 return BadRequest(new { message = "Email is required" });
             }
 
+            // Checked before the account, so the answer says nothing about who is registered and no code is used up.
+            if (await _emailStatus.CheckAsync(cancellationToken) != EmailState.Working)
+            {
+                return AuthError(StatusCodes.Status503ServiceUnavailable, AuthErrorCodes.EmailUnavailable, EmailUnavailableMessage);
+            }
+
+            var language = ServerText.Language(Request);
             var email = SecurityKeys.NormalizeEmail(model.Email);
             var hasAccount = await _context.Users.AnyAsync(u => u.Email == email, cancellationToken);
 
@@ -520,27 +531,19 @@ namespace Controllers
 
             if (purpose == OneTimeCodePurpose.Signup)
             {
-                if (hasAccount)
-                {
-                    _emailQueue.Enqueue(email, "DevLink sign-up attempt",
-                        "Someone tried to create a DevLink account with this email. If it was you, sign in or reset your password.");
-                }
-                else
-                {
-                    _emailQueue.Enqueue(email, "DevLink Email Verification",
-                        $"Your DevLink verification code is: {result.Code}\nIt expires in 10 minutes.");
-                }
+                _emailQueue.Enqueue(email, hasAccount
+                    ? EmailTemplates.SignupAttempt(language)
+                    : EmailTemplates.VerifyEmail(result.Code!, language));
 
-                return Ok(new { message = SignupCodeSentMessage, expiresInMinutes = 10 });
+                return Ok(new { message = SignupCodeSentMessage, expiresInMinutes = EmailTemplates.CodeMinutes });
             }
 
             if (hasAccount)
             {
-                _emailQueue.Enqueue(email, "DevLink Password Reset",
-                    $"Your DevLink password reset code is: {result.Code}\nIt expires in 10 minutes.");
+                _emailQueue.Enqueue(email, EmailTemplates.PasswordReset(result.Code!, language));
             }
 
-            return Ok(new { message = ResetCodeSentMessage, expiresInMinutes = 10 });
+            return Ok(new { message = ResetCodeSentMessage, expiresInMinutes = EmailTemplates.CodeMinutes });
         }
 
         private async Task<IActionResult> VerifyCodeAsync(VerifyCodeDto model, string purpose, CancellationToken cancellationToken)
@@ -707,8 +710,7 @@ namespace Controllers
             }
 
             _sessionCache.Invalidate(user.Id);
-            _emailQueue.Enqueue(email, "Your DevLink password was changed",
-                "Your DevLink password was just reset and you were signed out everywhere. If this wasn't you, reset your password again and contact support.");
+            _emailQueue.Enqueue(email, EmailTemplates.PasswordWasReset(ServerText.Language(Request)));
 
             return Ok(new
             {
