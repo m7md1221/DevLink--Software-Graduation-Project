@@ -6,7 +6,6 @@ class LocationService {
       // 1) تأكد أن خدمة الموقع مفعّلة
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        print('⚠️ Location service is disabled');
         return null;
       }
 
@@ -15,12 +14,10 @@ class LocationService {
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
-          print('⚠️ Location permission denied');
           return null;
         }
       }
       if (permission == LocationPermission.deniedForever) {
-        print('⚠️ Location permission denied forever');
         return null;
       }
 
@@ -30,8 +27,7 @@ class LocationService {
       );
 
       return position;
-    } catch (e) {
-      print('❌ LocationService error: $e');
+    } catch (_) {
       return null;
     }
   }

@@ -110,8 +110,7 @@ class WeatherService {
         return WeatherData.fromJson(jsonDecode(response.body));
       }
       return null;
-    } catch (e) {
-      print("❌ Weather Location Error: $e");
+    } catch (_) {
       return null;
     }
   }
