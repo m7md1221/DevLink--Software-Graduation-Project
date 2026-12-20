@@ -4,7 +4,19 @@ using Services;
 
 namespace DevLink.Api.Tests.Infrastructure
 {
-    public record CapturedEmail(string To, string Subject, string Body);
+    public record CapturedEmail(string To, string Subject, string Body, string Html);
+
+    // Says whether email works, as the test needs it; no mail server is contacted.
+    public class FakeEmailStatus : IEmailStatus
+    {
+        public EmailState State { get; set; } = EmailState.Working;
+
+        public bool LastSendFailed { get; private set; }
+
+        public Task<EmailState> CheckAsync(CancellationToken cancellationToken = default) => Task.FromResult(State);
+
+        public void Report(bool sent) => LastSendFailed = !sent;
+    }
 
     // Records emails instead of sending them; tests read verification codes from here.
     // Since M2.5a emails go through a background queue, readers wait briefly for them.
@@ -15,15 +27,10 @@ namespace DevLink.Api.Tests.Infrastructure
 
         public IReadOnlyCollection<CapturedEmail> Sent => _sent.ToArray();
 
-        public bool SendEmail(string toEmail, string subject, string body, string senderName = "DevLink")
+        public Task<EmailSendResult> SendAsync(string to, EmailContent content, CancellationToken cancellationToken = default)
         {
-            _sent.Enqueue(new CapturedEmail(toEmail, subject, body));
-            return true;
-        }
-
-        public Task<bool> SendEmailAsync(string toEmail, string subject, string body, string senderName = "DevLink")
-        {
-            return Task.FromResult(SendEmail(toEmail, subject, body, senderName));
+            _sent.Enqueue(new CapturedEmail(to, content.Subject, content.Text, content.Html));
+            return Task.FromResult(EmailSendResult.Sent);
         }
 
         public IReadOnlyList<CapturedEmail> To(string email) =>

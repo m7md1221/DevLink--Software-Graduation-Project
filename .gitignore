@@ -7,6 +7,8 @@ backend/*.suo
 backend/**/appsettings.json
 backend/**/appsettings.*.json
 !backend/appsettings.example.json
+# Development points email at the local Mailpit inbox; it must never hold a secret.
+!backend/appsettings.Development.json
 *.log
 
 # Tests (build output contains a copy of backend/appsettings.json)

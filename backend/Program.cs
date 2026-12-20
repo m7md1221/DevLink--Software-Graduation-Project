@@ -43,9 +43,12 @@ builder.Services.AddDbContext<AppDbContext>((services, options) =>
 // ============================================================
 // Services (DI)
 // ============================================================
-builder.Services.Configure<SmtpOptions>(
-    builder.Configuration.GetSection(SmtpOptions.SectionName));
+builder.Services.AddOptions<SmtpOptions>()
+    .Bind(builder.Configuration.GetSection(SmtpOptions.SectionName))
+    .ValidateOnStart();
+builder.Services.AddSingleton<Microsoft.Extensions.Options.IValidateOptions<SmtpOptions>, SmtpOptionsValidator>();
 builder.Services.AddScoped<IEmailSender, EmailService>();
+builder.Services.AddSingleton<IEmailStatus, EmailStatus>();
 builder.Services.AddSingleton<VerificationService>();
 builder.Services.AddSingleton<PasswordService>();
 builder.Services.AddScoped<AdminService>();

@@ -177,6 +177,7 @@ namespace Services.Auth
         public const string InvalidCredentials = "INVALID_CREDENTIALS";
         public const string AccountLocked = "ACCOUNT_LOCKED";
         public const string ServiceUnavailable = "SERVICE_UNAVAILABLE";
+        public const string EmailUnavailable = "EMAIL_UNAVAILABLE";
         public const string RateLimited = "RATE_LIMITED";
         public const string CodeInvalid = "CODE_INVALID";
         public const string CodeAttemptsExceeded = "CODE_ATTEMPTS_EXCEEDED";

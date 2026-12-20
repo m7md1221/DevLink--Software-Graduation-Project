@@ -18,15 +18,24 @@ namespace Services
         private readonly AppDbContext _db;
         private readonly LiveConnections _live;
         private readonly EmailQueue _email;
+        private readonly IEmailStatus _emailStatus;
         private readonly IAiClient _ai;
 
-        public SystemHealthService(AppDbContext db, LiveConnections live, EmailQueue email, IAiClient ai)
+        public SystemHealthService(AppDbContext db, LiveConnections live, EmailQueue email, IEmailStatus emailStatus, IAiClient ai)
         {
             _db = db;
             _live = live;
             _email = email;
+            _emailStatus = emailStatus;
             _ai = ai;
         }
+
+        private async Task<string> EmailStatusAsync() => await _emailStatus.CheckAsync() switch
+        {
+            EmailState.NotConfigured => "notConfigured",
+            EmailState.Working when !_emailStatus.LastSendFailed => "working",
+            _ => "failing"
+        };
 
         public async Task<object> Check()
         {
@@ -38,6 +47,8 @@ namespace Services
             catch { databaseOk = false; }
             watch.Stop();
 
+            var email = new { status = await EmailStatusAsync(), waiting = _email.Waiting };
+
             // Without a database only the process figures can be reported.
             if (!databaseOk)
             {
@@ -47,7 +58,7 @@ namespace Services
                     api = new { startedAt = StartedAt, uptimeMinutes = (int)(now - StartedAt).TotalMinutes },
                     database = new { ok = false, ms = (int)watch.ElapsedMilliseconds },
                     live = new { connections = _live.Count },
-                    email = new { waiting = _email.Waiting },
+                    email,
                     ai = new { configured = _ai.IsConfigured }
                 };
             }
@@ -86,7 +97,7 @@ namespace Services
                     web = sessions.Where(s => s.Key == AuthClientType.Web).Sum(s => s.Count),
                     mobile = sessions.Where(s => s.Key == AuthClientType.Mobile).Sum(s => s.Count)
                 },
-                email = new { waiting = _email.Waiting },
+                email,
                 ai = new { configured = _ai.IsConfigured },
                 security24h = new
                 {

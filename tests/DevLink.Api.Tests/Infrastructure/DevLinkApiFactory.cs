@@ -22,6 +22,8 @@ namespace DevLink.Api.Tests.Infrastructure
 
         public CapturingEmailSender Emails { get; } = new();
 
+        public FakeEmailStatus EmailStatus { get; } = new();
+
         public string SigningKey { get; } = TestSecuritySettings.NewSigningKey();
 
         public string ConnectionString => TestDatabase.BuildConnectionString(DatabaseName);
@@ -52,6 +54,8 @@ namespace DevLink.Api.Tests.Infrastructure
 
                 services.RemoveAll<IEmailSender>();
                 services.AddSingleton<IEmailSender>(_ => EmailSenderOverride ?? Emails);
+                services.RemoveAll<IEmailStatus>();
+                services.AddSingleton<IEmailStatus>(EmailStatus);
             });
         }
 

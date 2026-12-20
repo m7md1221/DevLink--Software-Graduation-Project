@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../services/media_url.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../services/api_service.dart';
+import '../../services/engagement_service.dart' show ratingLabel;
 import '../../widgets/theme_toggle.dart';
 import '../../theme/dl_context.dart';
 import '../../theme/devlink_tokens.dart';
@@ -33,6 +34,8 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
 
   bool _isLoading = false;
   late bool _isVerified;
+
+  bool get _needsCertificate => !_isVerified && widget.programmer['hasCertificate'] != true;
 
   int get userId => widget.programmer['userId'] ?? 0;
 
@@ -112,7 +115,7 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
     final city = widget.programmer['city'] ?? '-';
     final phone = widget.programmer['phoneNumber'] ?? '-';
     final linkedInUrl = widget.programmer['linkedInUrl'] ?? '';
-    final rating = widget.programmer['rating'] ?? 0;
+    final rating = ratingLabel(widget.programmer['rating'] as num?, widget.programmer['ratingCount'] as int? ?? 0);
     final hasImage = widget.programmer['hasImage'] == true;
     final hasCV = widget.programmer['hasCV'] == true;
     final hasCertificate = widget.programmer['hasCertificate'] == true;
@@ -433,7 +436,7 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
     required String city,
     required String specialty,
     required String university,
-    required dynamic rating,
+    required String rating,
     required String linkedInUrl,
     required bool isDark,
     required Color cardColor,
@@ -485,7 +488,7 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
           _infoRow(
             Icons.star_outline_rounded,
             tr('Rating'),
-            '$rating / 5',
+            rating,
             isDark,
             textPrimary,
             textSecondary,
@@ -712,10 +715,12 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
     Color cardColor, {
     required bool isDesktop,
   }) {
-    final color = _isVerified ? accentRed : accentGreen;
+    final color = _needsCertificate ? accentAmber : (_isVerified ? accentRed : accentGreen);
     final icon = _isVerified ? Icons.cancel_rounded : Icons.verified_rounded;
     final label = _isVerified ? 'UNVERIFY' : tr('Verify programmer');
-    final desc = _isVerified ? tr('Remove verification badge from this programmer') : tr('Grant verification badge to this programmer');
+    final desc = _needsCertificate
+        ? tr('Waiting for the programmer to upload a certificate')
+        : (_isVerified ? tr('Remove verification badge from this programmer') : tr('Grant verification badge to this programmer'));
 
     return Column(
       children: [
@@ -757,11 +762,11 @@ class _AdminVerificationDetailsPageState extends State<AdminVerificationDetailsP
           height: isDesktop ? 62 : 58,
           child: Container(
             decoration: BoxDecoration(
-              color: context.cs.primary,
+              color: _needsCertificate ? context.cs.surfaceContainerHighest : context.cs.primary,
               borderRadius: BorderRadius.circular(DevLinkTokens.radiusMd),
             ),
             child: ElevatedButton(
-              onPressed: _isLoading ? null : _toggleVerification,
+              onPressed: _isLoading || _needsCertificate ? null : _toggleVerification,
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.transparent,
                 foregroundColor: context.cs.onPrimary,

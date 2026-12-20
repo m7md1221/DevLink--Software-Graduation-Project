@@ -19,6 +19,10 @@ namespace DevLink.Api.Tests.Infrastructure
                 ["Jwt:SigningKeys:0:Key"] = signingKey,
                 ["Jwt:SigningKeys:0:Status"] = "Active",
                 ["Cors:AllowedOrigins:0"] = Origin,
+                ["Smtp:Host"] = "smtp.devlink.test",
+                ["Smtp:SenderEmail"] = "no-reply@devlink.test",
+                ["Smtp:Password"] = NewSigningKey(16),
+                ["Smtp:Security"] = "StartTls",
                 ["Security:CodeHmacKey"] = NewSigningKey(32),
                 ["Security:MediaUrlKey"] = NewSigningKey(32),
 

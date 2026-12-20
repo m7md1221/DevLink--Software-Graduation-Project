@@ -9,11 +9,8 @@ namespace DevLink.Api.Tests
     // An email sender that fails unexpectedly, to force an unhandled exception.
     public class ThrowingEmailSender : IEmailSender
     {
-        public bool SendEmail(string toEmail, string subject, string body, string senderName = "DevLink") =>
+        public Task<EmailSendResult> SendAsync(string to, EmailContent content, CancellationToken cancellationToken = default) =>
             throw new InvalidOperationException("Simulated SMTP failure: SELECT secret FROM somewhere");
-
-        public Task<bool> SendEmailAsync(string toEmail, string subject, string body, string senderName = "DevLink") =>
-            throw new InvalidOperationException("Simulated SMTP failure");
     }
 
     public class ThrowingEmailApiFactory : DevLinkApiFactory

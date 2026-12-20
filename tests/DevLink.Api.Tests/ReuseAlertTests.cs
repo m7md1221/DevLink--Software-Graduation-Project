@@ -43,7 +43,7 @@ namespace DevLink.Api.Tests
             _client.SendAsync(CookieClient.Post("/api/Auth/session/refresh", cookie: cookie));
 
         private List<CapturedEmail> Alerts(string email) =>
-            _factory.Emails.To(email).Where(m => m.Subject == RefreshSessionService.ReuseAlertSubject).ToList();
+            _factory.Emails.To(email).Where(m => m.Subject == Services.EmailTemplates.ReuseAlert().Subject).ToList();
 
         private async Task<List<SecurityEvent>> AlertEvents(int userId)
         {
@@ -80,8 +80,8 @@ namespace DevLink.Api.Tests
             await Refresh(session.CurrentCookie);
             await Refresh(session.FirstCookie);
 
-            var alert = _factory.Emails.WaitFor(session.Email, m => m.Subject == RefreshSessionService.ReuseAlertSubject);
-            Assert.Equal(RefreshSessionService.ReuseAlertBody, alert.Body);
+            var alert = _factory.Emails.WaitFor(session.Email, m => m.Subject == Services.EmailTemplates.ReuseAlert().Subject);
+            Assert.Equal(Services.EmailTemplates.ReuseAlert().Text, alert.Body);
             await Task.Delay(300);
             Assert.Single(Alerts(session.Email));
 
@@ -119,7 +119,7 @@ namespace DevLink.Api.Tests
             _factory.Time.Advance(TimeSpan.FromHours(25));
             var third = await RotatedSessionAsync(session.Email);
             await Refresh(third.FirstCookie);
-            _factory.Emails.WaitFor(session.Email, m => m.Subject == RefreshSessionService.ReuseAlertSubject);
+            _factory.Emails.WaitFor(session.Email, m => m.Subject == Services.EmailTemplates.ReuseAlert().Subject);
         }
 
         [Fact]
@@ -131,7 +131,7 @@ namespace DevLink.Api.Tests
 
             Assert.Equal(HttpStatusCode.Unauthorized, replay.StatusCode);
             Assert.Equal("SESSION_REVOKED", await CookieClient.ErrorCode(replay));
-            var alert = _factory.Emails.WaitFor(session.Email, m => m.Subject == RefreshSessionService.ReuseAlertSubject);
+            var alert = _factory.Emails.WaitFor(session.Email, m => m.Subject == Services.EmailTemplates.ReuseAlert().Subject);
             foreach (var forbidden in new[] { session.FirstCookie, session.CurrentCookie, session.SessionId.ToString(), SessionApiFactory.ClientIp, "203.0.113" })
             {
                 Assert.DoesNotContain(forbidden, alert.Body);

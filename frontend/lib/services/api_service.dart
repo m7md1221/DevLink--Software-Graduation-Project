@@ -951,16 +951,10 @@ class ApiService {
   // ============================================================
 
   static Future<ApiResult> getAllUsers() async {
-    // ✅ تمت إزالة التوكن المؤقت، النظام الآن يعتمد على تسجيل الدخول الحقيقي
-    print('🔍 DEBUG TOKEN: ${AuthHttp.instance.accessToken}');
-
     try {
       final response = await http.get(
         Uri.parse('$baseUrl/api/Admin/users'),
       );
-
-      print('🔍 DEBUG STATUS: ${response.statusCode}');
-      print('🔍 DEBUG BODY: ${response.body}');
 
       if (response.statusCode == 200) {
         final body = jsonDecode(response.body);

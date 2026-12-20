@@ -40,7 +40,7 @@ class _HealthTile extends StatelessWidget {
   }
 }
 
-/// System health for admins: API and database, live connections, sessions, email queue, AI, and the security
+/// System health for admins: API and database, live connections, sessions, email, AI, and the security
 /// log's last 24 hours. [onRefresh] checks again.
 class DLSystemHealth extends StatelessWidget {
   final Map<String, dynamic> data;
@@ -63,7 +63,13 @@ class DLSystemHealth extends StatelessWidget {
     final security = data['security24h'] as Map?, accounts = data['accounts'] as Map?;
     final dbOk = db?['ok'] == true;
     final aiOn = (data['ai'] as Map?)?['configured'] == true;
-    final waiting = _num(data['email'] as Map?, 'waiting');
+    final email = data['email'] as Map?;
+    final waiting = _num(email, 'waiting');
+    final (emailText, emailDetail) = switch (email?['status']) {
+      'working' => (tr('Working'), waiting == 0 ? tr('Nothing waiting') : trf('{n} waiting to be sent', {'n': waiting})),
+      'notConfigured' => (tr('Not configured'), tr('No mail server is set, so codes cannot be sent')),
+      _ => (tr('Failing'), tr('The mail server does not accept our emails')),
+    };
     final muted = context.tt.bodySmall?.copyWith(color: context.cs.onSurfaceVariant);
 
     final now = [
@@ -73,8 +79,7 @@ class DLSystemHealth extends StatelessWidget {
       _HealthTile(tr('Open live pages'), '${_num(data['live'] as Map?, 'connections')}', tr('Pages receiving live updates now'), Icons.bolt_rounded),
       _HealthTile(tr('Sessions not expired'), '${_num(sessions, 'active')}',
           trf('Web {web} · app {app}', {'web': _num(sessions, 'web'), 'app': _num(sessions, 'mobile')}), Icons.devices_rounded),
-      _HealthTile(tr('Email queue'), '$waiting', waiting == 0 ? tr('Nothing waiting') : tr('Waiting to be sent'), Icons.mail_outline_rounded,
-          good: waiting < 100),
+      _HealthTile(tr('Email'), emailText, emailDetail, Icons.mail_outline_rounded, good: email?['status'] == 'working'),
       _HealthTile(tr('AI assistant'), aiOn ? tr('On') : tr('Off'), aiOn ? tr('A key is configured') : tr('No key: AI buttons stay hidden'),
           Icons.auto_awesome_rounded),
     ];

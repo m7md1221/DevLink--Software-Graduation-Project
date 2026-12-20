@@ -31,11 +31,6 @@ namespace Services.Auth
     // ============================================================
     public class PasswordChangeService
     {
-        public const string NoticeSubject = "Your DevLink password was changed";
-        public const string NoticeBody =
-            "Your DevLink password was just changed, and your other sessions were signed out.\n\n" +
-            "If this wasn't you, reset your password now and contact DevLink support.";
-
         private readonly AppDbContext _db;
         private readonly LoginService _login;
         private readonly RefreshSessionService _sessions;
@@ -131,7 +126,7 @@ namespace Services.Auth
             _sessionCache.Invalidate(user.Id);
 
             // The change stands even if the notice can't be queued (the queue logs the drop).
-            var noticeQueued = _emails.Enqueue(user.Email, NoticeSubject, NoticeBody);
+            var noticeQueued = _emails.Enqueue(user.Email, EmailTemplates.PasswordChanged(ServerText.Language(http.Request)));
             _logger.LogInformation("Auth.PasswordChanged user {UserId} sessions ended {Count} notice queued {Queued}", user.Id, ended, noticeQueued);
 
             return new PasswordChangeResult(PasswordChangeOutcome.Success,
