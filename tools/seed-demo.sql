@@ -293,9 +293,56 @@ END
 UPDATE ProgrammerProfiles SET Domains = N'Web,Mobile' WHERE UserId = @yousef AND Domains IS NULL;
 UPDATE ProgrammerProfiles SET Domains = N'Web,Embedded' WHERE UserId = @hala AND Domains IS NULL;
 
--- 6. Names for the older synthetic programmers, so lists of people read like a real community.
+-- 6. Names for the older synthetic members, so lists of people read like a real community.
 UPDATE ProgrammerProfiles SET Nickname = N'Karim Builds' WHERE Nickname = N'M27c Synthetic';
 UPDATE ProgrammerProfiles SET Nickname = N'Dana Apps' WHERE Nickname = N'm212_programmer';
+UPDATE CustomerProfiles SET Nickname = N'Rana Boutique' WHERE Nickname = N'M27d Customer';
+UPDATE CustomerProfiles SET Nickname = N'Sami Hardware' WHERE Nickname = N'M27c Customer';
+UPDATE CustomerProfiles SET Nickname = N'Wheat Bakery' WHERE Nickname = N'm212_customer';
+UPDATE ProgrammerProfiles SET University = N'An-Najah National University' WHERE University = N'Synthetic University';
+UPDATE ProgrammerProfiles SET CVName = N'Karim Builds CV.pdf' WHERE CVName = N'm28 synthetic cv.pdf';
+
+-- Two numbers looked like real mobile numbers; every demo number is now an obvious placeholder.
+UPDATE ProgrammerProfiles SET PhoneNumber = N'0590000013' WHERE PhoneNumber = N'+970599765432';
+UPDATE CustomerProfiles SET PhoneNumber = N'0590000012' WHERE PhoneNumber = N'+970599123456';
+
+-- 7. Posts, comments, applications and tickets that read like test data.
+DECLARE @texts TABLE (Old nvarchar(200), New nvarchar(400));
+INSERT @texts VALUES
+ (N'M2.7a synthetic post for the moderation screen check', N'Has anyone here built an online catalogue for a small clothing shop? I would like to hear what worked.'),
+ (N'M2.7b enforced check post', N'Looking for advice on taking orders through a website instead of phone calls.'),
+ (N'M2.7b programmer own post', N'I am open for small web projects this month.'),
+ (N'M2.7b apply check post', N'Need a one-page site for our summer collection.'),
+ (N'M2.7b fallback check: need a small booking website', N'Need a small booking website for fitting appointments. Two staff share one calendar.'),
+ (N'D-11 programmer-owned post', N'Sharing a short checklist I use before every website launch.'),
+ (N'D-11 customer-owned post', N'Need help moving our price list from paper to a web page.'),
+ (N'M2.7d programmer post for the like check', N'Just finished a stock page for a hardware shop. Happy to answer questions about how it works.'),
+ (N'M2.8 synthetic post with an image', N'A first idea for the colours of our shop page. What would you change?'),
+ (N'M2.8 synthetic post with a valid image', N'We are choosing a pattern for our online shop. Does this one work on a phone?'),
+ (N'M2.12 check: a small booking website for a bakery in Nablus. Budget 300-500 USD, 3 weeks.', N'We need a small order website for our bakery in Nablus. Budget 300-500 USD, 3 weeks.'),
+ (N'M2.7b comment through the unchanged app', N'Please include your price and how many days you need.'),
+ (N'M2.10 synthetic comment 1', N'It looks clean. I would make it a little lighter.'),
+ (N'M2.10 synthetic comment 2', N'Try it behind a product photo before you decide.'),
+ (N'M2.10 synthetic comment 3', N'On a small screen, wider stripes are easier to read.'),
+ (N'M2.10 synthetic comment 4', N'Keep the text on a plain background.'),
+ (N'M2.10 synthetic comment 5', N'I can send two colour options if that helps.'),
+ (N'M2.10 synthetic comment 6', N'Check that it also looks good in dark mode.'),
+ (N'M2.10 synthetic comment 7', N'Nice choice for a clothing shop.'),
+ (N'Spoofed id ignored', N'I can build the page in one week, with photos you can change yourself.'),
+ (N'M2.7b synthetic proposal', N'I will build a simple booking page with one shared calendar and a daily list for the staff.'),
+ (N'D-11 check', N'I will build the price page and a small screen to change prices without a programmer.'),
+ (N'M2.8 synthetic application', N'I can turn this idea into a full page design and build it in ten days.'),
+ (N'I build Flutter web apps. Plan: booking page, admin view, deploy. Synthetic M2.12 check.', N'I build Flutter web apps. Plan: order page, a view for the bakery staff, then launch.'),
+ (N'M2.7a inbox check', N'Changing my shop name'),
+ (N'Synthetic ticket for the support inbox screen check', N'We renamed our shop. How can I change the name on my profile?');
+UPDATE p SET Content = t.New FROM Posts p JOIN @texts t ON t.Old = p.Content;
+UPDATE c SET Content = t.New FROM PostComments c JOIN @texts t ON t.Old = c.Content;
+UPDATE a SET Proposal = t.New FROM PostApplications a JOIN @texts t ON t.Old = a.Proposal;
+UPDATE s SET Subject = t.New FROM SupportMessages s JOIN @texts t ON t.Old = s.Subject;
+UPDATE s SET Message = t.New FROM SupportMessages s JOIN @texts t ON t.Old = s.Message;
+UPDATE SupportMessages SET Name = N'Rana Boutique' WHERE Name = N'M2.7a synthetic';
+UPDATE Notifications SET Message = REPLACE(Message, N'M27c Synthetic', N'Karim Builds') WHERE Message LIKE N'%M27c Synthetic%';
+UPDATE Notifications SET Message = REPLACE(Message, N'M27d Customer', N'Rana Boutique') WHERE Message LIKE N'%M27d Customer%';
 
 COMMIT TRANSACTION;
 
