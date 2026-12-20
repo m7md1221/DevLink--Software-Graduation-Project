@@ -61,14 +61,15 @@ Stop / start later with `docker stop devlink-sql` / `docker start devlink-sql`.
    `Server=127.0.0.1,1433;Database=DevLink;User ID=sa;Password=<your password>;TrustServerCertificate=True`
    Use **`127.0.0.1`**, not `localhost`: on Windows `localhost` resolves to IPv6 first and the container only listens on IPv4.
 3. Set `Google:ClientId` (the web client ID used by `frontend/web/index.html`). More client IDs (for example Android) go in `Google:ClientIds`. Without any, Google sign-in answers 503 and password sign-in still works.
-4. **SMTP (optional)** — keep credentials in user-secrets, never in files that are committed:
-   ```powershell
-   cd backend
-   dotnet user-secrets set "Smtp:SenderEmail" "<sender address>"
-   dotnet user-secrets set "Smtp:Password" "<app password>"
-   ```
-   Without SMTP settings, the API in **Development** does not send email: it writes the message (including
-   verification codes) to the API console instead. Outside Development, sending fails safely.
+4. **Email** — nothing to set up for Development. `backend/appsettings.Development.json` sends every email to
+   [Mailpit](https://mailpit.axllent.org), a local inbox that `tools/start-demo.ps1` starts in Docker. Open
+   http://localhost:8025 to read the emails; none leaves your computer. If the mail server cannot be reached, the app
+   says "Email sending is not available right now" and Statistics > System health shows it.
+
+   Outside Development the API does not start without real SMTP settings. Keep them in user-secrets or the
+   environment, never in a committed file: `Smtp:Host` (default `smtp.gmail.com`), `Smtp:Port` (587),
+   `Smtp:SenderEmail`, `Smtp:Password` and `Smtp:Security` (`StartTls` or `SslOnConnect`). To send real email from
+   Development, set all five in user-secrets; they override the file.
 5. **JWT signing key (required)** — the API refuses to start without one. Each developer generates their own
    64-byte key; it is never shared, committed or printed. In **Git Bash**, from the repository root:
    ```bash

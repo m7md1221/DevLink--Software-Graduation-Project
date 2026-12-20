@@ -70,11 +70,11 @@ and `demo-clean\archive-before-p12\`.
 Check each item about 30 minutes before you start.
 
 - [ ] **Internet:** it works, and a phone hotspot is ready as a backup.
-- [ ] **Docker:** Docker Desktop is running and `docker start devlink-sql` reports the container.
-- [ ] **API:** in `backend`, run `dotnet run --launch-profile http`, then check that
-      http://localhost:5133/swagger opens.
-- [ ] **Web:** in `frontend`, run `flutter run -d chrome --web-port 5200 --web-hostname localhost`,
-      or serve `frontend/build/web` on port 5200. The welcome page opens.
+- [ ] **Everything running:** `powershell -File tools\start-demo.ps1` starts the database, the email inbox, the
+      API and the web app, each in its own window, and opens the welcome page. It uses the build in
+      `frontend/build/web`; make a fresh one with `flutter build web --release --no-web-resources-cdn`.
+- [ ] **Email:** open http://localhost:8025 to see emails. Every email the app sends arrives in this local inbox
+      (Mailpit), so sign-up works without the internet. **System health** shows **Email: Working**.
 - [ ] **AI status:** sign in as the Customer and open **New project**.
   - [ ] The **Scope Coach** box is shown. If it is missing, there is no AI key.
   - [ ] Try one idea and check that suggestions come back.
@@ -194,6 +194,13 @@ Times are cumulative. **Bold** words are the exact buttons and labels to click.
    send a request from the member's **Contact support**. It appears in the admin list at once. Reply,
    and the reply shows under the member's **My messages** without a refresh.
 
+### Optional: sign up with a real code (45 s), a private window
+
+1. On the welcome page choose **Customer**, click **Get started** and enter any address, for example
+   `demo@example.test`.
+2. Open http://localhost:8025 and show the verification email: the logo, the code and when it expires.
+3. Type the code and finish the sign-up. In Arabic, the email arrives in Arabic.
+
 ### Optional: the Android app (30 s), phone or emulator
 
 Only if time allows; it fits after the Arabic step.
@@ -232,7 +239,8 @@ Use one Customer window and one Admin window, both signed in.
 | The internet is down | Play `devlink-demo.mp4` (the full story, with voice-over), or `devlink-highlights.mp4` (90 seconds) if time is short. Every feature works without the internet except the AI. |
 | The AI fails or is slow (no **Scope Coach** box, or **AI suggestion unavailable**) | Say "the AI only advises; everything works without it". Continue by hand: use the template instead of the Scope Coach, and review the delivery without the summary. For the AI features, play the matching chapter of the video. |
 | You hit the AI quota (10 calls per person per hour) | Restart the API, which resets the count, or play the video chapter. |
-| The API or the database stops | Run `docker start devlink-sql`, then restart the API. If it does not recover within a minute, play the video. |
+| The app says "Email sending is not available right now" | Run `powershell -File tools\start-demo.ps1` again: it starts the email inbox if it stopped. |
+| The API or the database stops | Run `powershell -File tools\start-demo.ps1` again. If it does not recover within a minute, play the video. |
 | You are signed out | Sign in again *off screen*. Never type a password while sharing your screen. |
 | Messages or the bell do not update at once | The live connection is down (for example a proxy that blocks WebSockets). The app falls back to checking every few seconds, so wait a moment or continue. |
 | The data looks wrong after a rehearsal | Run `powershell -File tools\reset-demo.ps1`. It takes about a minute. |
