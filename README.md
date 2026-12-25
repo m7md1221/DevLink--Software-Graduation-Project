@@ -10,7 +10,8 @@ totals on their profile) are reporting on what the parties agreed, not money hel
 
 - `backend/` — ASP.NET Core Web API (C#)
 - `frontend/` — Flutter (Web + Mobile)
-- `database/` — SQL Server schema scripts
+- `backend/Migrations/` — EF Core migrations, which create the database
+- `database/` — scripts that bring an older hand-made database under the migrations
 - `tests/DevLink.Api.Tests/` — backend integration and unit tests (xUnit)
 - `docs/` — planning, task checklist, decision log, known issues
 
@@ -21,8 +22,8 @@ totals on their profile) are reporting on what the parties agreed, not money hel
 - Email: MailKit (SMTP settings from configuration, never from code)
 - Auth: email/password (hashed with ASP.NET Core Identity's PBKDF2 hasher) + Google Sign-In
 
-> ⚠️ **Security status:** the API has **no authentication/authorization yet** (planned milestone M2, see `docs/task-checklist.md`).
-> Run it on `localhost` only. Never expose port 5133 to a network until M2 is done.
+> **Security status:** every API route needs a signed-in user unless it is marked public, and roles are checked on the server
+> (design: `docs/M2_AUTH_DESIGN.md`). The setup below is for local use, so do not expose port 5133 to a network.
 
 ## Setup
 
@@ -45,9 +46,14 @@ totals on their profile) are reporting on what the parties agreed, not money hel
      -v devlink_sqldata:/var/opt/mssql --restart unless-stopped `
      mcr.microsoft.com/mssql/server:2022-latest
    ```
-3. Load the current schema from `database/scrip_23_10.sql`. That script was exported from a Windows SQL Server
-   Express instance: remove the `ON PRIMARY (...) LOG ON (...)` file clauses of `CREATE DATABASE` before running it
-   on Linux/Docker. (`database/DevLink_Full.sql` is **outdated** — do not use it.)
+3. After you finish section 3 (backend configuration), create the tables with the EF Core tools:
+   ```powershell
+   dotnet tool install --global dotnet-ef --version 9.0.0   # once
+   cd backend
+   dotnet ef database update
+   ```
+   This also creates the `DevLink` database. For a database made earlier from the old schema script, take a backup and
+   follow the notes in `database/align_schema_for_ef_baseline.sql` first.
 
 Stop / start later with `docker stop devlink-sql` / `docker start devlink-sql`.
 
@@ -165,3 +171,8 @@ class creates a database named `DevLinkTest_<guid>` and drops it afterwards.
    code refuses database names without the `DevLinkTest_` prefix and refuses port 1433.
 
 Frontend: `cd frontend && flutter analyze && flutter test`.
+
+## Team
+
+- [m7md1221](https://github.com/m7md1221) (Mohammad Dawabsheh)
+- [Eyasbusaeed](https://github.com/Eyasbusaeed)
